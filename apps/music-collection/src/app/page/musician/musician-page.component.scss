@@ -190,7 +190,7 @@ h1 {
 
 .section-nav {
 	position: sticky;
-	top: var(--mc-app-bar-height);
+	top: var(--mc-sticky-top);
 	z-index: 20;
 	display: flex;
 	flex-wrap: wrap;
@@ -249,7 +249,7 @@ h1 {
 .section {
 	margin-top: 2.5rem;
 	/* Clear the sticky section navigation when jumping to a section. */
-	scroll-margin-top: calc(var(--mc-app-bar-height) + 4rem);
+	scroll-margin-top: calc(var(--mc-sticky-top) + 4rem);
 }
 
 .section-head {

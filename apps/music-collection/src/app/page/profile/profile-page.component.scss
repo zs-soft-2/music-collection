@@ -52,7 +52,7 @@ h1 {
    the backdrop still shows through the way it does everywhere else. */
 .tabs {
 	position: sticky;
-	top: var(--mc-app-bar-height);
+	top: var(--mc-sticky-top);
 	z-index: 5;
 	display: flex;
 	gap: 0.25rem;

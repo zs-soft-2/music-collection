@@ -13,13 +13,14 @@
 
 .side {
 	position: sticky;
-	top: var(--mc-app-bar-height);
+	/* Under the top bar, and under the daily question while that is up. */
+	top: var(--mc-sticky-top);
 	z-index: 20;
 	width: 248px;
 	/* `dvh`: on a phone `vh` is taller than what is visible, and the foot of
 	   the menu — the system group, bundles among it — sat under the toolbar. */
-	height: calc(100vh - var(--mc-app-bar-height));
-	height: calc(100dvh - var(--mc-app-bar-height));
+	height: calc(100vh - var(--mc-sticky-top));
+	height: calc(100dvh - var(--mc-sticky-top));
 	flex-shrink: 0;
 	box-sizing: border-box;
 	display: flex;
@@ -347,7 +348,7 @@
 	/* A fiók: kívül áll, amíg ki nem nyitják. */
 	.side {
 		position: fixed;
-		top: var(--mc-app-bar-height);
+		top: var(--mc-sticky-top);
 		bottom: 0;
 		left: 0;
 		z-index: 20;
@@ -387,7 +388,7 @@
 
 	.is-expanded .scrim {
 		position: fixed;
-		inset: var(--mc-app-bar-height) 0 0 0;
+		inset: var(--mc-sticky-top) 0 0 0;
 		z-index: 19;
 		display: block;
 		padding: 0;
