@@ -449,6 +449,7 @@ ami a fejlesztő gcloud ADC-jében épp be van állítva, a prod apply is a dev�
 | `sync/backfill-collection-item-cover-color.mjs`                  | a kiadás borítószíne a már bepolcozott példányokra                         |
 | `sync/backfill-album-has-tracks.mjs`                             | `hasTracks` minden albumra: van-e saját tracklistája a katalógusban        |
 | `sync/backfill-release-catno.mjs`                                | `catno` a mező előtt importált kiadásokra                                  |
+| `sync/backfill-spotify-ids.mjs`                                  | hiányzó `spotifyAlbumId` / `spotifyTrackId` a Spotify keresőjéből          |
 | `sync/backfill-concert-lineup.mjs`                               | a koncertek és javaslatok fellépői, és egy elveszett előadófotó            |
 | `sync/backfill-document-webp.mjs`                                | a `document/` alatti PNG-k átkódolása WebP-re, helyben                     |
 | `sync/reseal-copy-photos.mjs`                                    | a példányfotók letöltési URL-jei ki a dokumentumból, és új token a képen   |
