@@ -127,6 +127,14 @@ html.mc-light {
 		Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 	--mc-app-bar-height: 64px;
 	/*
+	 * Ahová egy lap ragadós eleme kerül: a felső sáv alá, és ha a napi
+	 * kérdés sávja is fent van, az alá. A sáv a magasságát maga írja a
+	 * --mc-banner-height változóba; amíg nincs fent, az nulla.
+	 */
+	--mc-sticky-top: calc(
+		var(--mc-app-bar-height) + var(--mc-banner-height, 0px)
+	);
+	/*
 	 * Az álló bal oldali navigáció szélessége. Csak 1100px felett van
 	 * ilyen sáv; a lap ennyivel beljebb kezdődik, nem a sáv úszik a
 	 * tartalom fölött.

@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { DOCUMENT } from '@angular/common';
+import {
+	ChangeDetectionStrategy,
+	Component,
+	DestroyRef,
+	ElementRef,
+	inject,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { I18N_IMPORTS } from '@music-collection/core/i18n';
 
@@ -6,6 +13,9 @@ import {
 	DAILY_QUESTION_PATH,
 	DailyQuestionBannerStore,
 } from './daily-question-banner.store';
+
+/** Where the banner says how tall it is; read by `--mc-sticky-top`. */
+const BANNER_HEIGHT_PROPERTY = '--mc-banner-height';
 
 /**
  * A line under the top bar while today's question is still unanswered.
@@ -114,4 +124,32 @@ import {
 export class DailyQuestionBannerComponent {
 	protected readonly store = inject(DailyQuestionBannerStore);
 	protected readonly path = DAILY_QUESTION_PATH;
+
+	public constructor() {
+		/*
+		 * The banner sticks where a page's own sticky bar does, and being
+		 * above it in the stack it covers that bar's first row. So it says
+		 * how tall it is — it wraps on a phone, and is nothing at all once
+		 * played or sent away — and `--mc-sticky-top` puts the page's bar
+		 * under it.
+		 */
+		if (typeof ResizeObserver === 'undefined') {
+			return;
+		}
+
+		const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+		const root = inject(DOCUMENT).documentElement;
+		const observer = new ResizeObserver(() =>
+			root.style.setProperty(
+				BANNER_HEIGHT_PROPERTY,
+				`${host.offsetHeight}px`
+			)
+		);
+
+		observer.observe(host);
+		inject(DestroyRef).onDestroy(() => {
+			observer.disconnect();
+			root.style.removeProperty(BANNER_HEIGHT_PROPERTY);
+		});
+	}
 }

@@ -528,6 +528,12 @@ export const ProfilePageStore = signalStore(
 								view:
 									collection.view ??
 									COLLECTION_VIEW_DEFAULTS.view,
+								// Not chosen here, but saved from here with
+								// the rest: carried so a save does not fold
+								// what the collection page left unfolded.
+								glanceOpen:
+									collection.glanceOpen ??
+									COLLECTION_VIEW_DEFAULTS.glanceOpen,
 							},
 							albumCompact: album.compact ?? false,
 						})

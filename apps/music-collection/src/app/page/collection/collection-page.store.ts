@@ -112,6 +112,8 @@ interface CollectionPageState {
 	sort: CollectionSort;
 	group: CollectionGroup;
 	view: CollectionView;
+	/** The figures and the goals above the records are unfolded. */
+	glanceOpen: boolean;
 	/** The furniture the collector drew in their profile; empty for none. */
 	shelfUnits: ShelfUnitLayout[];
 	/** How wide the copies standing in it are, as the collector measured. */
@@ -491,6 +493,7 @@ export const CollectionPageStore = signalStore(
 						sort: store.sort(),
 						group: store.group(),
 						view: store.view(),
+						glanceOpen: store.glanceOpen(),
 					})
 					.catch((error) => {
 						console.error('Collection view not saved', error);
@@ -865,6 +868,10 @@ export const CollectionPageStore = signalStore(
 				},
 				setView: (view: CollectionView) => {
 					patchState(store, { view });
+					savePreferences();
+				},
+				setGlanceOpen: (glanceOpen: boolean) => {
+					patchState(store, { glanceOpen });
 					savePreferences();
 				},
 				clearFilters: () =>
