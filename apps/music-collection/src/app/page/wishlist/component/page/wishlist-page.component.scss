@@ -76,7 +76,7 @@ h1 {
 
 .toolbar {
 	position: sticky;
-	top: var(--mc-app-bar-height);
+	top: var(--mc-sticky-top);
 	z-index: 30;
 	display: flex;
 	flex-wrap: wrap;

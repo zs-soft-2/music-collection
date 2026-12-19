@@ -9,7 +9,7 @@
 
 .preview {
 	position: sticky;
-	top: calc(var(--mc-app-bar-height) + 1rem);
+	top: calc(var(--mc-sticky-top) + 1rem);
 	padding: 1.25rem;
 	background:
 		radial-gradient(

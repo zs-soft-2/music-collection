@@ -13,6 +13,8 @@ export interface CollectionViewSettings {
 	sort: CollectionSort | null;
 	group: CollectionGroup | null;
 	view: CollectionView | null;
+	/** Whether the figures and the goals above the records are unfolded. */
+	glanceOpen: boolean | null;
 }
 
 /** What the collection shows before anything is chosen. */
@@ -20,10 +22,14 @@ export const COLLECTION_VIEW_DEFAULTS: {
 	sort: CollectionSort;
 	group: CollectionGroup;
 	view: CollectionView;
+	glanceOpen: boolean;
 } = {
 	sort: 'artist',
 	group: 'none',
 	view: 'grid',
+	// Folded: the page is for the records, and the figures have a page of
+	// their own. Whoever wants them here opens them once and they stay.
+	glanceOpen: false,
 };
 
 /** A stored value counts only while the option it names still exists. */
@@ -43,6 +49,13 @@ export const COLLECTION_VIEW_SETTING: UserSetting<CollectionViewSettings> = {
 		sort: known(SORT_OPTIONS, data['sort']),
 		group: known(GROUP_OPTIONS, data['group']),
 		view: known(VIEW_OPTIONS, data['view']),
+		glanceOpen:
+			typeof data['glanceOpen'] === 'boolean' ? data['glanceOpen'] : null,
 	}),
-	toDocument: ({ sort, group, view }) => ({ sort, group, view }),
+	toDocument: ({ sort, group, view, glanceOpen }) => ({
+		sort,
+		group,
+		view,
+		glanceOpen,
+	}),
 };

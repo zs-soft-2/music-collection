@@ -60,7 +60,8 @@ h1 {
 
 .toolbar {
 	position: sticky;
-	top: var(--mc-app-bar-height);
+	/* Under the top bar, and under the daily question while that is up. */
+	top: var(--mc-sticky-top);
 	z-index: 30;
 	display: flex;
 	flex-wrap: wrap;
@@ -256,10 +257,65 @@ button {
 }
 
 .group-count {
+	flex: none;
 	font-family: var(--mc-font-body);
 	font-size: 0.8rem;
 	font-weight: 600;
 	color: var(--mc-text-subtle);
+}
+
+/*
+ * Grouped cards share the rows. The groups are laid on one grid, each across
+ * as many columns as it has records (the component says how many), and each
+ * hands those columns down to its own cards — so a card is the same width
+ * whether its group is one record or a full row, and the rows line up across
+ * groups.
+ */
+.groups.is-packed {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+	align-items: start;
+	gap: 2.5rem 1.25rem;
+
+	.group {
+		display: grid;
+		grid-template-columns: subgrid;
+		row-gap: 1.25rem;
+		min-width: 0;
+	}
+
+	.group + .group {
+		margin-top: 0;
+	}
+
+	/*
+	 * One line, however long the name and however narrow the group: a
+	 * heading that wraps under one record pushes that record down, out of
+	 * line with its neighbours. The whole name is in the title.
+	 */
+	.group-title {
+		grid-column: 1 / -1;
+		min-width: 0;
+		margin: 0 0 -0.25rem;
+		font-size: 1.5rem;
+	}
+
+	.group-name {
+		min-width: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.grid,
+	.chunk-placeholder {
+		grid-column: 1 / -1;
+		margin-top: 0;
+	}
+
+	.grid {
+		grid-template-columns: subgrid;
+	}
 }
 
 .grid,
@@ -374,7 +430,75 @@ button {
 /* ── At a glance ──────────────────────────────────────────────────────── */
 
 .glance-section {
-	margin-top: 1.5rem;
+	margin-top: 1rem;
+}
+
+.glance-bar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.5rem 1.5rem;
+	margin-bottom: 1rem;
+}
+
+.glance-bar .glance-title {
+	margin: 0;
+}
+
+/* The counts on one line, while the figures themselves are folded away. */
+.glance-line {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.25rem 1.25rem;
+	margin: 0;
+
+	div {
+		display: flex;
+		align-items: baseline;
+		gap: 0.4rem;
+	}
+
+	dt {
+		font-size: 0.8rem;
+		color: var(--mc-text-muted);
+	}
+
+	dd {
+		margin: 0;
+		font-weight: 600;
+		font-variant-numeric: tabular-nums;
+	}
+}
+
+.glance-toggle {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.4rem;
+	margin-left: auto;
+	padding: 0.35rem 0.8rem;
+	font: inherit;
+	font-size: 0.85rem;
+	color: var(--mc-text-muted);
+	background: none;
+	border: 1px solid var(--mc-border-strong);
+	border-radius: var(--mc-radius-md);
+	cursor: pointer;
+
+	&:hover,
+	&[aria-expanded='true'] {
+		color: var(--mc-text);
+		border-color: var(--mc-text-muted);
+	}
+
+	&:focus-visible {
+		outline: 2px solid var(--mc-info);
+		outline-offset: 2px;
+	}
+
+	.pi {
+		font-size: 0.7rem;
+	}
 }
 
 .glance-title {
@@ -532,6 +656,20 @@ button {
 	.grid {
 		grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
 		gap: 0.75rem;
+	}
+
+	/* The same columns as the cards they are handed down to. */
+	.groups.is-packed {
+		grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+		gap: 2rem 0.75rem;
+
+		.group {
+			row-gap: 0.75rem;
+		}
+
+		.grid {
+			grid-template-columns: subgrid;
+		}
 	}
 
 	.controls {

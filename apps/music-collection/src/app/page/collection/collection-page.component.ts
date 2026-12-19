@@ -3,6 +3,7 @@ import {
 	afterRenderEffect,
 	ChangeDetectionStrategy,
 	Component,
+	computed,
 	inject,
 	untracked,
 	viewChild,
@@ -33,6 +34,8 @@ import {
 	VIEW_OPTIONS,
 } from './collection.model';
 import { CollectionPageStore } from './collection-page.store';
+import { GridColumnsDirective } from './grid-columns.directive';
+import { groupSpan } from './group-span';
 
 /**
  * Collection page: media-aware release cards, a dense list and a record shelf
@@ -55,6 +58,7 @@ import { CollectionPageStore } from './collection-page.store';
 		DecadeChartComponent,
 		StyleBarsComponent,
 		CollectionProgressComponent,
+		GridColumnsDirective,
 		RouterLink,
 	],
 })
@@ -67,6 +71,16 @@ export class CollectionPageComponent {
 	protected readonly starOptions = STAR_OPTIONS;
 	protected readonly groupOptions = GROUP_OPTIONS;
 	protected readonly viewOptions = VIEW_OPTIONS;
+	protected readonly groupSpan = groupSpan;
+
+	/**
+	 * The groups stand side by side: cards, under headings. A list is read
+	 * down the page and ungrouped records are one grid already, so neither
+	 * has anything to pack.
+	 */
+	protected readonly packed = computed(
+		() => this.store.view() === 'grid' && this.store.group() !== 'none'
+	);
 
 	/** The shelf, where the search walks over to what it found. */
 	private readonly shelf = viewChild(RecordShelfComponent);
