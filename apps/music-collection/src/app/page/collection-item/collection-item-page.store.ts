@@ -55,6 +55,7 @@ import {
 	toPressingOptions,
 	toRemovedCopy,
 } from './collection-item.mapper';
+import { withCopyPlayer } from './copy-player.feature';
 
 /** Which picture a file is chosen for: the one shown, or the one behind it. */
 export type PhotoSlot = 'front' | 'back';
@@ -306,6 +307,7 @@ function toSerialError(error: unknown): string {
  */
 export const CollectionItemPageStore = signalStore(
 	withState(initialState),
+	withCopyPlayer(),
 	withCopyDisposal(),
 	withComputed((store) => ({
 		/** The album this copy is a recording of, as the catalog holds it. */
