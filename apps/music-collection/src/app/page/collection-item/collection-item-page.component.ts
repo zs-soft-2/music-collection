@@ -28,6 +28,7 @@ import { CopyDetailsFormComponent } from './component/copy-details-form';
 import { CopyPhotosComponent } from './component/copy-photos';
 import { PressingSwitchComponent } from './component/pressing-switch';
 import { CoverFallbackDirective } from '../../shared/image';
+import { PagePlayButtonComponent } from '../../shared/player';
 
 /**
  * The copy page: one record, on one shelf, in one collection.
@@ -54,6 +55,7 @@ import { CoverFallbackDirective } from '../../shared/image';
 		CopyRemovalComponent,
 		CopyPhotosComponent,
 		CopyDetailsFormComponent,
+		PagePlayButtonComponent,
 		PressingSwitchComponent,
 		StarRatingComponent,
 		DatePipe,

@@ -65,6 +65,12 @@
 						{{ album.artistName }}
 					</a>
 
+					@if (store.playable()) {
+						<div class="play-actions">
+							<mc-page-play-button />
+						</div>
+					}
+
 					@if (store.pressing(); as pressing) {
 						<p class="pressing-line">
 							<mc-format-badge [format]="pressing.format" />
@@ -504,8 +510,33 @@
 			} @else if (store.tracklist().length) {
 				<ol class="tracks">
 					@for (track of store.tracklist(); track track.id) {
-						<li class="track" [class.exclusive]="track.exclusive">
-							<span class="position">{{ track.position }}</span>
+						<li
+							class="track"
+							[class.exclusive]="track.exclusive"
+							[class.playing]="
+								store.playingTrackId() === track.id
+							"
+						>
+							@if (store.playable()) {
+								<button
+									type="button"
+									class="play-track"
+									[attr.aria-label]="
+										'page.collection-item.play-track'
+											| transloco: { name: track.name }
+									"
+									(click)="store.playTrack(track.id)"
+								>
+									<i
+										class="pi pi-play"
+										aria-hidden="true"
+									></i>
+								</button>
+							} @else {
+								<span class="position">{{
+									track.position
+								}}</span>
+							}
 							<a
 								class="name"
 								[routerLink]="[
