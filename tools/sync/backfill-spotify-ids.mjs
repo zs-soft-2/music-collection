@@ -5,7 +5,8 @@
  *
  *   SPOTIFY_CLIENT_ID=… SPOTIFY_CLIENT_SECRET=… \
  *   node tools/sync/backfill-spotify-ids.mjs [--env dev|prod]
- *     [--collector <uid>] [--artist <name>] [--limit <n>] [--no-tracks]
+ *     [--collector <uid>] [--artist <name>] [--album <title>] [--limit <n>]
+ *     [--no-tracks]
  *     [--report <file.json>] [--read-all] [--catch-up] [--confirm]
  *
  * Both ids are otherwise typed in by hand on the admin pages, one record at
@@ -26,6 +27,8 @@
  * Which albums:
  *   --collector <uid>  only the albums that collector owns a copy of
  *   --artist <name>    only that artist's albums
+ *   --album <title>    only the albums with that title (with --artist: one
+ *                      artist's album); every album that matches is listed
  *   --limit <n>        at most n albums a run (default 200; 0 for no limit)
  * Spotify counts the requests of an app, and a whole catalog is tens of
  * thousands of them — which is why there is a limit, and why the sensible
@@ -69,6 +72,7 @@ const { values: options } = parseArgs({
 		env: ENV_OPTION,
 		collector: { type: 'string' },
 		artist: { type: 'string' },
+		album: { type: 'string' },
 		limit: { type: 'string', default: '200' },
 		'no-tracks': { type: 'boolean', default: false },
 		report: { type: 'string' },
@@ -207,6 +211,7 @@ if (options.collector) {
 
 const withTracks = !options['no-tracks'];
 const artist = options.artist ? normalizeTitle(options.artist) : null;
+const albumTitle = options.album ? normalizeTitle(options.album) : null;
 const wanted = [...albums.documents]
 	.map(([path, album]) => ({
 		path,
@@ -223,7 +228,8 @@ const wanted = [...albums.documents]
 			album.name &&
 			album.artist &&
 			(!owned || owned.has(uidOf(album.path))) &&
-			(!artist || normalizeTitle(album.artist) === artist)
+			(!artist || normalizeTitle(album.artist) === artist) &&
+			(!albumTitle || normalizeTitle(album.name) === albumTitle)
 	)
 	.sort(
 		(a, b) =>
@@ -231,6 +237,20 @@ const wanted = [...albums.documents]
 	);
 // The same test the backfill applies, here so that the limit counts work
 // to be done and not albums that are already complete.
+if ((artist || albumTitle) && !wanted.length) {
+	console.error(
+		`${projectId}: no album matches ` +
+			[
+				options.artist && `artist "${options.artist}"`,
+				options.album && `title "${options.album}"`,
+			]
+				.filter(Boolean)
+				.join(' and ') +
+			' (check the spelling and the environment)'
+	);
+	process.exit(1);
+}
+
 const pending = wanted.filter(
 	(album) =>
 		!album.spotifyAlbumId ||
