@@ -117,7 +117,7 @@ async function load(file) {
 	}
 }
 
-const { albumYear, backfillSpotifyIds, normalizeTitle } =
+const { albumInScope, albumYear, backfillSpotifyIds } =
 	await load('spotify-match.ts');
 const { createSpotifyClient } = await load('spotify-client.ts');
 
@@ -210,8 +210,11 @@ if (options.collector) {
 }
 
 const withTracks = !options['no-tracks'];
-const artist = options.artist ? normalizeTitle(options.artist) : null;
-const albumTitle = options.album ? normalizeTitle(options.album) : null;
+const scope = {
+	ownedUids: owned,
+	artist: options.artist,
+	title: options.album,
+};
 const wanted = [...albums.documents]
 	.map(([path, album]) => ({
 		path,
@@ -223,21 +226,14 @@ const wanted = [...albums.documents]
 			(a, b) => a.index - b.index
 		),
 	}))
-	.filter(
-		(album) =>
-			album.name &&
-			album.artist &&
-			(!owned || owned.has(uidOf(album.path))) &&
-			(!artist || normalizeTitle(album.artist) === artist) &&
-			(!albumTitle || normalizeTitle(album.name) === albumTitle)
-	)
+	.filter((album) => albumInScope(album, scope))
 	.sort(
 		(a, b) =>
 			a.artist.localeCompare(b.artist) || a.name.localeCompare(b.name)
 	);
 // The same test the backfill applies, here so that the limit counts work
 // to be done and not albums that are already complete.
-if ((artist || albumTitle) && !wanted.length) {
+if ((options.artist || options.album) && !wanted.length) {
 	console.error(
 		`${projectId}: no album matches ` +
 			[

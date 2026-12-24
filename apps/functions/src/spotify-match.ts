@@ -430,6 +430,47 @@ export interface BackfillAlbum {
 	tracks: (TrackToMatch & { path: string })[];
 }
 
+/** Mely albumok tartoznak egy futás hatókörébe; ami nincs megadva, az nem szűr. */
+export interface AlbumScope {
+	/** Csak ezeknek az albumoknak az uid-ja (pl. egy gyűjtő példányai). */
+	ownedUids?: ReadonlySet<string> | null;
+	/** Az előadó neve; a normalizált alak egyezése számít. */
+	artist?: string | null;
+	/** Az album címe; a normalizált alak egyezése számít. */
+	title?: string | null;
+}
+
+/** Igaz, ha az album a megadott hatókörben van (cím, név, uid egyaránt). */
+export function albumInScope(
+	album: Pick<BackfillAlbum, 'path' | 'name' | 'artist'>,
+	scope: AlbumScope
+): boolean {
+	if (!album.name || !album.artist) return false;
+
+	if (
+		scope.ownedUids &&
+		!scope.ownedUids.has(album.path.split('/').pop() ?? '')
+	) {
+		return false;
+	}
+
+	if (
+		scope.artist &&
+		normalizeTitle(album.artist) !== normalizeTitle(scope.artist)
+	) {
+		return false;
+	}
+
+	if (
+		scope.title &&
+		normalizeTitle(album.name) !== normalizeTitle(scope.title)
+	) {
+		return false;
+	}
+
+	return true;
+}
+
 /** Amit a visszatöltés a Spotify-tól kér. */
 export interface SpotifyCatalog {
 	searchAlbums(

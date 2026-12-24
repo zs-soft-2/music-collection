@@ -8,6 +8,7 @@ import {
 	SpotifyWrite,
 	TrackToMatch,
 	UNSURE_SCORE,
+	albumInScope,
 	albumYear,
 	backfillSpotifyIds,
 	matchAlbum,
@@ -743,5 +744,57 @@ describe('a visszatöltés', () => {
 		expect(report.stoppedBy).toBe('elfogyott a keret');
 		expect(onAlbum).toHaveBeenCalledTimes(1);
 		expect(commit).toHaveBeenCalledWith(EXPECTED_WRITES);
+	});
+});
+
+describe('albumInScope', () => {
+	const rip = {
+		path: 'album/rip',
+		name: 'Rust in Peace',
+		artist: 'Megadeth',
+	};
+
+	it('hatókör nélkül minden névvel és előadóval rendelkező albumot beenged', () => {
+		expect(albumInScope(rip, {})).toBe(true);
+		expect(
+			albumInScope(rip, { artist: null, title: '', ownedUids: null })
+		).toBe(true);
+	});
+
+	it('a nevet vagy előadót nélkülöző albumot sosem engedi be', () => {
+		expect(albumInScope({ ...rip, name: '' }, {})).toBe(false);
+		expect(albumInScope({ ...rip, artist: '' }, {})).toBe(false);
+	});
+
+	it('a címet a normalizált alakja szerint egyezteti', () => {
+		expect(albumInScope(rip, { title: 'rust in peace' })).toBe(true);
+		expect(albumInScope(rip, { title: 'RUST  IN PEACE!' })).toBe(true);
+		expect(albumInScope(rip, { title: 'Rust in' })).toBe(false);
+		expect(albumInScope(rip, { title: 'Peace Sells' })).toBe(false);
+	});
+
+	it('az előadót a normalizált alakja szerint egyezteti', () => {
+		expect(albumInScope(rip, { artist: 'MEGADETH' })).toBe(true);
+		expect(albumInScope(rip, { artist: 'Metallica' })).toBe(false);
+	});
+
+	it('a cím és az előadó együtt szűr: mindkettőnek egyeznie kell', () => {
+		expect(
+			albumInScope(rip, { artist: 'Megadeth', title: 'Rust in Peace' })
+		).toBe(true);
+		expect(
+			albumInScope(rip, { artist: 'Metallica', title: 'Rust in Peace' })
+		).toBe(false);
+		expect(
+			albumInScope(rip, { artist: 'Megadeth', title: 'Peace Sells' })
+		).toBe(false);
+	});
+
+	it('a gyűjtő példányai közül csak a birtokolt album uid-ját engedi be', () => {
+		expect(albumInScope(rip, { ownedUids: new Set(['rip']) })).toBe(true);
+		expect(albumInScope(rip, { ownedUids: new Set(['other']) })).toBe(
+			false
+		);
+		expect(albumInScope(rip, { ownedUids: new Set() })).toBe(false);
 	});
 });
