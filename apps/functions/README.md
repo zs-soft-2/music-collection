@@ -70,6 +70,19 @@ secretet és a hozzáférését az `infra/environments` teremti, az értékét k
 tesszük fel (`gcloud secrets versions add DISCOGS_TOKEN --data-file=-`); érték
 nélkül a function deployja elszáll.
 
+A `spotifyAlbum` callable két secretet használ: `SPOTIFY_CLIENT_ID` és
+`SPOTIFY_CLIENT_SECRET` — egy Spotify-app kliensazonosítója és titka a
+developer.spotify.com/dashboardról (Client Credentials, senki nem jelentkezik
+be). A secreteket az `infra/environments` teremti, az értéket kézzel tesszük
+fel:
+
+```sh
+printf %s "$VALUE" | gcloud secrets versions add SPOTIFY_CLIENT_ID --data-file=- --project <project_id>
+printf %s "$VALUE" | gcloud secrets versions add SPOTIFY_CLIENT_SECRET --data-file=- --project <project_id>
+```
+
+Amíg mindkettőnek nincs értéke, az összes function deployja elszáll.
+
 ## A katalógus írásai, amik csak innen mehetnek
 
 - **`approveReleaseRequest`** — callable, release-kérés jóváhagyása (ADMIN): a
