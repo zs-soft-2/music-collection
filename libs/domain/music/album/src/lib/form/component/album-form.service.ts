@@ -122,6 +122,10 @@ export class AlbumFormService {
 	);
 	public readonly externalError = signal<string | null>(null);
 	public readonly externalLoading = signal(false);
+	/** Whether a Spotify lookup is running; a second press waits for it. */
+	public readonly spotifyLoading = signal(false);
+	/** The translation key of what the last Spotify lookup has to say. */
+	public readonly spotifyMessage = signal<string | null>(null);
 
 	public constructor() {
 		this.params$$ = new ReplaySubject();
@@ -261,6 +265,69 @@ export class AlbumFormService {
 			this.externalError.set('Loading album data failed.');
 		} finally {
 			this.externalLoading.set(false);
+		}
+	}
+
+	/**
+	 * Looks the album up on Spotify by the title and artist in the form and
+	 * fills the Spotify link field when the match is beyond doubt. Nothing is
+	 * saved: like the loaded external data, it is the admin who saves. A link
+	 * that is already in the field is never replaced.
+	 */
+	public async findOnSpotify(): Promise<void> {
+		const value = this.params.formGroup.value;
+		const name = (value['name'] as string | null)?.trim();
+		const artistName = (
+			value['artist'] as ArtistEntity | null
+		)?.name?.trim();
+		const control = this.params.formGroup.controls['spotify'];
+
+		if (!name || !artistName || !control || this.spotifyLoading()) {
+			return;
+		}
+
+		this.spotifyMessage.set(null);
+
+		if (String(control.value ?? '').trim()) {
+			this.spotifyMessage.set('ui.albumForm.spotify-already-filled');
+
+			return;
+		}
+
+		this.spotifyLoading.set(true);
+
+		try {
+			const answer = await firstValueFrom(
+				this.albumStateService.matchSpotify$({
+					artist: artistName,
+					name,
+					year:
+						typeof value['year'] === 'number'
+							? value['year']
+							: null,
+					albumUid: this.album?.uid ?? null,
+				})
+			);
+
+			if (answer.status === 'matched' && answer.spotifyAlbumId) {
+				control.setValue(
+					`https://open.spotify.com/album/${answer.spotifyAlbumId}`
+				);
+				this.params.formGroup.markAsDirty();
+				this.params$$.next(this.params);
+			} else {
+				this.spotifyMessage.set('ui.albumForm.spotify-not-found');
+			}
+		} catch (error) {
+			console.error(error);
+			this.spotifyMessage.set(
+				(error as { code?: string })?.code ===
+					'functions/resource-exhausted'
+					? 'ui.albumForm.spotify-rate-limited'
+					: 'ui.albumForm.spotify-error'
+			);
+		} finally {
+			this.spotifyLoading.set(false);
 		}
 	}
 

@@ -3,7 +3,7 @@ import {
 	provideGenreTesting,
 } from '@music-collection/domain/genre/testing';
 import { provideI18nTesting } from '@music-collection/core/i18n/testing';
-import { of } from 'rxjs';
+import { NEVER, of, throwError } from 'rxjs';
 
 import { TestBed } from '@angular/core/testing';
 import { FormControl, FormGroup } from '@angular/forms';
@@ -30,13 +30,16 @@ const createFormGroup = (album: AlbumEntity | undefined) =>
 		artist: new FormControl(album?.artist ?? artist),
 		genre: new FormControl(album?.genre ?? null),
 		name: new FormControl(album?.name ?? ''),
+		spotify: new FormControl(''),
 		styles: new FormControl([]),
+		year: new FormControl<number | null>(null),
 	});
 
 function setup(
 	catalog: AlbumEntity[],
 	edited: AlbumEntity | undefined,
-	taxonomy: GenreEntity[] = []
+	taxonomy: GenreEntity[] = [],
+	state: Record<string, jest.Mock> = {}
 ): AlbumFormService {
 	TestBed.configureTestingModule({
 		providers: [
@@ -50,6 +53,9 @@ function setup(
 					selectEntities$: jest.fn(() => of(catalog)),
 					dispatchListEntitiesAction: jest.fn(),
 					selectEntityById$: jest.fn(() => of(edited)),
+					dispatchAddEntityAction: jest.fn(),
+					dispatchUpdateEntityAction: jest.fn(),
+					...state,
 				},
 			},
 			{
@@ -168,5 +174,144 @@ describe('AlbumFormService', () => {
 			expect(formGroup.controls['styles'].value).toEqual([]);
 			expect(params().styleList).toEqual(['Bebop', 'Fusion']);
 		});
+	});
+});
+
+describe('AlbumFormService, Spotify search', () => {
+	const edited = albumOf('album-1', 'Burning Bridges');
+	const ID = '4LH4d3cOWNNsVw41Gqt2kv';
+	const LINK = `https://open.spotify.com/album/${ID}`;
+	const matched = {
+		status: 'matched',
+		spotifyAlbumId: ID,
+		candidates: [],
+		songs: null,
+	};
+
+	function search(response: jest.Mock) {
+		const service = setup([edited], edited, [], {
+			matchSpotify$: response,
+		});
+		const params = track(service);
+		const state = TestBed.inject(AlbumStateService) as unknown as Record<
+			string,
+			jest.Mock
+		>;
+
+		return { params, service, state };
+	}
+
+	it('fills the Spotify field with the link of an exact match and leaves the saving to the admin (AC-1)', async () => {
+		const response = jest.fn(() => of(matched));
+		const { params, service, state } = search(response);
+
+		await service.findOnSpotify();
+
+		expect(response).toHaveBeenCalledWith({
+			artist: 'Arch Enemy',
+			name: 'Burning Bridges',
+			year: null,
+			albumUid: 'album-1',
+		});
+		expect(params().formGroup.controls['spotify'].value).toBe(LINK);
+		expect(params().formGroup.dirty).toBe(true);
+		expect(service.spotifyMessage()).toBeNull();
+		expect(state['dispatchUpdateEntityAction']).not.toHaveBeenCalled();
+		expect(state['dispatchAddEntityAction']).not.toHaveBeenCalled();
+	});
+
+	it('leaves a filled Spotify field alone and does not even ask Spotify (AC-3)', async () => {
+		const response = jest.fn(() => of(matched));
+		const { params, service } = search(response);
+
+		params().formGroup.controls['spotify'].setValue(
+			'https://open.spotify.com/album/0000000000000000000000'
+		);
+		await service.findOnSpotify();
+
+		expect(response).not.toHaveBeenCalled();
+		expect(params().formGroup.controls['spotify'].value).toBe(
+			'https://open.spotify.com/album/0000000000000000000000'
+		);
+		expect(service.spotifyMessage()).toBe(
+			'ui.albumForm.spotify-already-filled'
+		);
+	});
+
+	it('says so when Spotify has no such album, and can be pressed again (AC-7)', async () => {
+		const response = jest
+			.fn()
+			.mockReturnValueOnce(
+				of({
+					status: 'none',
+					spotifyAlbumId: null,
+					candidates: [],
+					songs: null,
+				})
+			)
+			.mockReturnValueOnce(of(matched));
+		const { params, service } = search(response);
+
+		await service.findOnSpotify();
+
+		expect(service.spotifyMessage()).toBe('ui.albumForm.spotify-not-found');
+		expect(service.spotifyLoading()).toBe(false);
+		expect(params().formGroup.controls['spotify'].value).toBe('');
+
+		await service.findOnSpotify();
+
+		expect(response).toHaveBeenCalledTimes(2);
+		expect(service.spotifyMessage()).toBeNull();
+		expect(params().formGroup.controls['spotify'].value).toBe(LINK);
+	});
+
+	it('shows an error message when the lookup fails, and can be pressed again (AC-7)', async () => {
+		const spy = jest.spyOn(console, 'error').mockImplementation();
+		const response = jest.fn(() => throwError(() => new Error('down')));
+		const { service } = search(response);
+
+		await service.findOnSpotify();
+
+		expect(service.spotifyMessage()).toBe('ui.albumForm.spotify-error');
+		expect(service.spotifyLoading()).toBe(false);
+
+		spy.mockRestore();
+	});
+
+	it('asks for patience when Spotify asks for a pause (AC-7)', async () => {
+		const spy = jest.spyOn(console, 'error').mockImplementation();
+		const response = jest.fn(() =>
+			throwError(() => ({ code: 'functions/resource-exhausted' }))
+		);
+		const { service } = search(response);
+
+		await service.findOnSpotify();
+
+		expect(service.spotifyMessage()).toBe(
+			'ui.albumForm.spotify-rate-limited'
+		);
+
+		spy.mockRestore();
+	});
+
+	it('does nothing while the first lookup is still running (AC-7)', () => {
+		const response = jest.fn(() => NEVER);
+		const { service } = search(response);
+
+		void service.findOnSpotify();
+		void service.findOnSpotify();
+
+		expect(service.spotifyLoading()).toBe(true);
+		expect(response).toHaveBeenCalledTimes(1);
+	});
+
+	it('does nothing without a title or an artist', async () => {
+		const response = jest.fn(() => of(matched));
+		const { params, service } = search(response);
+
+		params().formGroup.controls['name'].setValue('');
+		await service.findOnSpotify();
+
+		expect(response).not.toHaveBeenCalled();
 	});
 });

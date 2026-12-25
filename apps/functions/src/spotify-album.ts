@@ -18,6 +18,7 @@
 
 import { SpotifyRequestError } from './spotify-client';
 import type { SpotifyAlbumResult, SpotifyTrackResult } from './spotify-client';
+import { matchAlbum } from './spotify-match';
 
 /** Az a jogosultság, amelyik az album szerkesztőjét megilleti (az ADMIN is átmegy). */
 export const SPOTIFY_ALBUM_PERMISSION = 'updateAlbumEntity';
@@ -299,11 +300,39 @@ export async function handleSpotifyAlbum(
 }
 
 async function matchSpotifyAlbum(
-	_request: SpotifyMatchRequest,
-	_deps: SpotifyAlbumDeps
+	request: SpotifyMatchRequest,
+	deps: SpotifyAlbumDeps
 ): Promise<SpotifyMatchResponse> {
-	// A T013 (keresés), a T021 (jelöltek) és a T026 (számok) tölti ki.
-	throw new Error('unimplemented');
+	const results = await deps.spotify.searchAlbums(
+		request.artist,
+		request.name
+	);
+	const match = matchAlbum(
+		{
+			name: request.name,
+			artist: request.artist,
+			year: request.year,
+			trackCount: null,
+		},
+		results
+	);
+
+	if (match.status === 'matched' && match.candidate) {
+		return {
+			status: 'matched',
+			spotifyAlbumId: match.candidate.id,
+			candidates: [],
+			songs: null,
+		};
+	}
+
+	// A közelítő jelölteket a T021, a számokat a T026 tölti ki.
+	return {
+		status: 'none',
+		spotifyAlbumId: null,
+		candidates: [],
+		songs: null,
+	};
 }
 
 async function applySpotifyTrackIds(

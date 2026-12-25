@@ -144,16 +144,38 @@
 						<label for="spotify">{{
 							'ui.albumForm.spotify-link' | transloco
 						}}</label>
-						<input
-							id="spotify"
-							type="url"
-							pInputText
-							formControlName="spotify"
-							aria-describedby="spotify-help"
-							[attr.aria-invalid]="
-								params.formGroup.controls['spotify'].invalid
-							"
-						/>
+						<div class="album-form-spotify">
+							<input
+								id="spotify"
+								type="url"
+								pInputText
+								formControlName="spotify"
+								aria-describedby="spotify-help"
+								[attr.aria-invalid]="
+									params.formGroup.controls['spotify'].invalid
+								"
+							/>
+							<p-button
+								[label]="
+									'ui.albumForm.spotify-search' | transloco
+								"
+								icon="pi pi-search"
+								size="small"
+								severity="secondary"
+								[outlined]="true"
+								[loading]="spotifyLoading()"
+								[disabled]="
+									!params.formGroup.value.name ||
+									!params.formGroup.value.artist?.name
+								"
+								(onClick)="findOnSpotify()"
+							></p-button>
+						</div>
+						@if (spotifyMessage(); as spotifyKey) {
+							<small class="album-form-error" role="status">{{
+								spotifyKey | transloco
+							}}</small>
+						}
 						<small
 							id="spotify-help"
 							[class.is-error]="
