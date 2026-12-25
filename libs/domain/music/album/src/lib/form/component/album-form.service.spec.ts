@@ -396,3 +396,147 @@ describe('AlbumFormService, Spotify candidates', () => {
 		expect(params().formGroup.controls['spotify'].value).toBe('');
 	});
 });
+
+describe('AlbumFormService, Spotify songs', () => {
+	const edited = albumOf('album-1', 'Burning Bridges');
+	const ID = '4LH4d3cOWNNsVw41Gqt2kv';
+	const pair = (
+		trackUid: string,
+		overrides: Record<string, unknown> = {}
+	) => ({
+		trackUid,
+		index: 1,
+		name: `Song ${trackUid}`,
+		existingId: null,
+		spotifyTrack: { id: `sp-${trackUid}`, name: `Song ${trackUid}` },
+		selectable: true,
+		...overrides,
+	});
+	const SONGS = [
+		pair('t1'),
+		pair('t2'),
+		pair('t3', { existingId: 'old', selectable: false }),
+		pair('t4', { spotifyTrack: null, selectable: false }),
+	];
+	const matched = {
+		status: 'matched',
+		spotifyAlbumId: ID,
+		candidates: [],
+		songs: SONGS,
+	};
+
+	function search(
+		album: typeof edited | null = edited,
+		apply = jest.fn(() => of({ written: 2, skipped: 0 }))
+	) {
+		const match = jest.fn(() => of(matched));
+		const service = setup([edited], album ?? undefined, [], {
+			matchSpotify$: match,
+			applySpotifyTrackIds$: apply,
+		});
+
+		const params = track(service);
+
+		return { service, match, apply, params };
+	}
+
+	it('holds the pairs of a saved album after a match (AC-5)', async () => {
+		const { service } = search();
+
+		await service.findOnSpotify();
+
+		expect(service.spotifySongs()).toEqual(SONGS);
+	});
+
+	it('gives an unsaved album no song comparison (AC-5)', async () => {
+		const { service, match, params } = search(null);
+
+		params().formGroup.patchValue({
+			name: 'Burning Bridges',
+			artist: { name: 'Arch Enemy' },
+		});
+		await service.findOnSpotify();
+
+		expect(match).toHaveBeenCalledWith(
+			expect.objectContaining({ albumUid: null })
+		);
+		expect(service.spotifySongs()).toEqual([]);
+	});
+
+	it('ticks the selectable pairs only, and a pair with an id cannot be ticked (AC-5)', async () => {
+		const { service } = search();
+
+		await service.findOnSpotify();
+
+		expect(service.spotifyTicked()).toEqual(new Set(['t1', 't2']));
+
+		service.toggleSpotifySong('t3');
+		service.toggleSpotifySong('t4');
+		expect(service.spotifyTicked()).toEqual(new Set(['t1', 't2']));
+
+		service.toggleSpotifySong('t2');
+		expect(service.spotifyTicked()).toEqual(new Set(['t1']));
+	});
+
+	it('saves only the ticked pairs and reports it (AC-5)', async () => {
+		const { service, apply } = search();
+
+		await service.findOnSpotify();
+		service.toggleSpotifySong('t2');
+		await service.confirmSpotifySongs();
+
+		expect(apply).toHaveBeenCalledWith({
+			albumUid: 'album-1',
+			spotifyAlbumId: ID,
+			pairs: [{ trackUid: 't1', spotifyTrackId: 'sp-t1' }],
+		});
+		expect(service.spotifySongs()).toEqual([]);
+		expect(service.spotifyMessage()).toBe(
+			'ui.albumForm.spotify-songs-saved'
+		);
+	});
+
+	it('calls nothing when the comparison is cancelled (AC-5)', async () => {
+		const { service, apply } = search();
+
+		await service.findOnSpotify();
+		service.closeSpotifySongs();
+
+		expect(apply).not.toHaveBeenCalled();
+		expect(service.spotifySongs()).toEqual([]);
+	});
+
+	it('asks for the songs of a chosen candidate with the album uid (AC-5)', async () => {
+		const unsure = {
+			status: 'unsure',
+			spotifyAlbumId: null,
+			candidates: [
+				{
+					id: ID,
+					name: 'Burning Bridges (Live)',
+					artists: ['Arch Enemy'],
+					releaseDate: '1999',
+					url: `https://open.spotify.com/album/${ID}`,
+					score: 0.7,
+				},
+			],
+			songs: null,
+		};
+		const match = jest
+			.fn()
+			.mockReturnValueOnce(of(unsure))
+			.mockReturnValueOnce(of(matched));
+		const service = setup([edited], edited, [], {
+			matchSpotify$: match,
+		});
+
+		track(service);
+		await service.findOnSpotify();
+		await service.chooseSpotifyCandidate(ID);
+
+		expect(match).toHaveBeenLastCalledWith(
+			expect.objectContaining({ albumUid: 'album-1', spotifyAlbumId: ID })
+		);
+		expect(service.spotifySongs()).toEqual(SONGS);
+	});
+});

@@ -32,6 +32,7 @@ import {
 	styleOptions,
 	stylesOfGenre,
 	SpotifyAlbumSuggestion,
+	SpotifySongPair,
 } from '@music-collection/api';
 import { isSameCatalogName } from '@music-collection/common/engine';
 import { GenreEffect } from '@music-collection/domain/genre';
@@ -145,6 +146,11 @@ export class AlbumFormService {
 	public readonly spotifyMessage = signal<string | null>(null);
 	/** The near matches Spotify offered; empty when no list is open. */
 	public readonly spotifyCandidates = signal<SpotifyAlbumSuggestion[]>([]);
+	/** The song comparison of a saved album; empty when no list is open. */
+	public readonly spotifySongs = signal<SpotifySongPair[]>([]);
+	/** The songs ticked for saving: only selectable ones can be in it. */
+	public readonly spotifyTicked = signal<ReadonlySet<string>>(new Set());
+	private spotifyAlbumId: string | null = null;
 
 	public constructor() {
 		this.params$$ = new ReplaySubject();
@@ -320,16 +326,17 @@ export class AlbumFormService {
 				this.albumStateService.matchSpotify$({
 					artist: artistName,
 					name,
-					year:
-						typeof value['year'] === 'number'
-							? value['year']
-							: null,
+					year: this.spotifyYear(),
 					albumUid: this.album?.uid ?? null,
 				})
 			);
 
 			if (answer.status === 'matched' && answer.spotifyAlbumId) {
 				this.fillSpotifyLink(answer.spotifyAlbumId);
+				this.showSpotifySongs(
+					answer.spotifyAlbumId,
+					this.album?.uid ? answer.songs : null
+				);
 			} else if (
 				answer.status === 'unsure' &&
 				answer.candidates.length > 0
@@ -351,8 +358,11 @@ export class AlbumFormService {
 		}
 	}
 
-	/** Takes one of the offered near matches into the Spotify link field. */
-	public chooseSpotifyCandidate(id: string): void {
+	/**
+	 * Takes one of the offered near matches into the Spotify link field and,
+	 * for a saved album, asks for the song comparison of that album.
+	 */
+	public async chooseSpotifyCandidate(id: string): Promise<void> {
 		const candidate = this.spotifyCandidates().find(
 			(suggestion) => suggestion.id === id
 		);
@@ -363,6 +373,120 @@ export class AlbumFormService {
 
 		this.fillSpotifyLink(candidate.id);
 		this.spotifyCandidates.set([]);
+
+		const albumUid = this.album?.uid;
+		const value = this.params.formGroup.value;
+		const artistName = (value['artist'] as ArtistEntity | null)?.name;
+		const name = value['name'] as string | null;
+
+		if (!albumUid || !artistName || !name) {
+			return;
+		}
+
+		this.spotifyLoading.set(true);
+
+		try {
+			const answer = await firstValueFrom(
+				this.albumStateService.matchSpotify$({
+					artist: artistName.trim(),
+					name: name.trim(),
+					year: this.spotifyYear(),
+					albumUid,
+					spotifyAlbumId: candidate.id,
+				})
+			);
+
+			this.showSpotifySongs(candidate.id, answer.songs);
+		} catch (error) {
+			console.error(error);
+			this.spotifyMessage.set('ui.albumForm.spotify-error');
+		} finally {
+			this.spotifyLoading.set(false);
+		}
+	}
+
+	public toggleSpotifySong(trackUid: string): void {
+		const song = this.spotifySongs().find(
+			(pair) => pair.trackUid === trackUid
+		);
+
+		if (!song?.selectable) {
+			return;
+		}
+
+		this.spotifyTicked.update((ticked) => {
+			const next = new Set(ticked);
+
+			if (!next.delete(trackUid)) next.add(trackUid);
+
+			return next;
+		});
+	}
+
+	/** Saves the ticked pairs onto the song documents; nothing else is written. */
+	public async confirmSpotifySongs(): Promise<void> {
+		const albumUid = this.album?.uid;
+		const spotifyAlbumId = this.spotifyAlbumId;
+		const ticked = this.spotifyTicked();
+		const pairs = this.spotifySongs()
+			.filter((song) => song.selectable && ticked.has(song.trackUid))
+			.map((song) => ({
+				trackUid: song.trackUid,
+				spotifyTrackId: song.spotifyTrack?.id ?? '',
+			}))
+			.filter((pair) => pair.spotifyTrackId);
+
+		if (!albumUid || !spotifyAlbumId || pairs.length === 0) {
+			this.closeSpotifySongs();
+
+			return;
+		}
+
+		this.spotifyLoading.set(true);
+
+		try {
+			await firstValueFrom(
+				this.albumStateService.applySpotifyTrackIds$({
+					albumUid,
+					spotifyAlbumId,
+					pairs,
+				})
+			);
+			this.closeSpotifySongs();
+			this.spotifyMessage.set('ui.albumForm.spotify-songs-saved');
+		} catch (error) {
+			console.error(error);
+			this.spotifyMessage.set('ui.albumForm.spotify-error');
+		} finally {
+			this.spotifyLoading.set(false);
+		}
+	}
+
+	public closeSpotifySongs(): void {
+		this.spotifySongs.set([]);
+		this.spotifyTicked.set(new Set());
+	}
+
+	private spotifyYear(): number | null {
+		const year = this.params.formGroup.value['year'];
+
+		return typeof year === 'number' ? year : null;
+	}
+
+	/** Opens the comparison with every selectable song ticked. */
+	private showSpotifySongs(
+		spotifyAlbumId: string,
+		songs: SpotifySongPair[] | null
+	): void {
+		this.spotifyAlbumId = spotifyAlbumId;
+		this.spotifySongs.set(songs ?? []);
+		this.spotifyTicked.set(
+			new Set(
+				(songs ?? [])
+					.filter((song) => song.selectable)
+					.map((song) => song.trackUid)
+			)
+		);
 	}
 
 	/** Closes the list of near matches; the field stays as it was. */

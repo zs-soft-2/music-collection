@@ -25,6 +25,7 @@ import {
 	limitedSleep,
 	mapSpotifyError,
 } from './spotify-album';
+import { writeSpotifyTrackIds } from './spotify-track-writer';
 
 /** Ennél hosszabb szünetet a hívás nem ül ki: a gomb nem várhat percekig. */
 const MAX_SLEEP_MS = 5_000;
@@ -79,10 +80,7 @@ export const spotifyAlbum = onCall(
 			}),
 			tracks: { ofAlbum: tracksOfAlbum },
 			writer: {
-				// A T027 köti be: tranzakcióban, `stamp` és `touchCatalog('track')` szerint.
-				write: async () => {
-					throw new Error('unimplemented');
-				},
+				write: (writes) => writeSpotifyTrackIds(database(), writes),
 			},
 		};
 

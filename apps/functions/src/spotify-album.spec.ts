@@ -10,6 +10,7 @@ import {
 	handleSpotifyAlbum,
 	limitedSleep,
 	mapSpotifyError,
+	pairSongs,
 	parseSpotifyAlbumRequest,
 	rankAlbumCandidates,
 } from './spotify-album';
@@ -440,6 +441,239 @@ describe('rankAlbumCandidates és a közelítő találat (AC-2, AC-4)', () => {
 			status: 'matched',
 			spotifyAlbumId: ALBUM_ID,
 			candidates: [],
+		});
+	});
+});
+
+describe('számok párosítása és az apply (AC-5)', () => {
+	const T1 = '1111111111111111111111';
+	const T2 = '2222222222222222222222';
+	const S1 = 'sp1aaaaaaaaaaaaaaaaaaa';
+	const S2 = 'sp2bbbbbbbbbbbbbbbbbbb';
+	const OTHER = 'sp9zzzzzzzzzzzzzzzzzzz';
+
+	function own(
+		overrides: Partial<TrackRecord> & { uid: string }
+	): TrackRecord {
+		return {
+			albumUid: 'album-1',
+			releaseUid: null,
+			index: 1,
+			name: 'Holy Wars',
+			durationSec: null,
+			spotifyTrackId: null,
+			...overrides,
+		};
+	}
+
+	function spotifyTrack(
+		id: string,
+		name: string,
+		trackNumber: number
+	): SpotifyTrackResult {
+		return { id, name, discNumber: 1, trackNumber, durationMs: null };
+	}
+
+	const OWN_TRACKS = [
+		own({ uid: T2, index: 2, name: 'Hangar 18' }),
+		own({ uid: T1, index: 1, name: 'Holy Wars' }),
+		own({ uid: 'bonus', index: 3, name: 'Bonus', releaseUid: 'rel-1' }),
+	];
+	const SPOTIFY = [
+		spotifyTrack(S1, 'Holy Wars - 2004 Remaster', 1),
+		spotifyTrack(S2, 'Hangar 18', 2),
+	];
+
+	describe('pairSongs', () => {
+		it('számonként egy sort ad, index szerint, a kiadáshoz kötöttet kihagyva', () => {
+			const pairs = pairSongs(OWN_TRACKS, SPOTIFY);
+
+			expect(pairs.map((pair) => pair.trackUid)).toEqual([T1, T2]);
+			expect(pairs[0]).toEqual({
+				trackUid: T1,
+				index: 1,
+				name: 'Holy Wars',
+				existingId: null,
+				spotifyTrack: {
+					id: S1,
+					name: 'Holy Wars - 2004 Remaster',
+				},
+				selectable: true,
+			});
+		});
+
+		it('a már azonosítóval bíró szám nem választható, és megőrzi az azonosítóját', () => {
+			const [first] = pairSongs(
+				[own({ uid: T1, spotifyTrackId: OTHER })],
+				SPOTIFY
+			);
+
+			expect(first.existingId).toBe(OTHER);
+			expect(first.selectable).toBe(false);
+		});
+
+		it('a pár nélküli szám nem választható', () => {
+			const [first] = pairSongs(
+				[own({ uid: T1, name: 'Teljesen más cím' })],
+				[spotifyTrack(S1, 'Hangar 18', 1), spotifyTrack(S2, 'X', 2)]
+			);
+
+			expect(first.spotifyTrack).toBeNull();
+			expect(first.selectable).toBe(false);
+		});
+	});
+
+	describe('match, songs', () => {
+		it('album-uid-vel és album-azonosítóval visszaadja a párokat, és nem ír', async () => {
+			const { deps, write } = fakes({
+				albums: [result()],
+				tracks: OWN_TRACKS,
+				spotifyTracks: SPOTIFY,
+			});
+
+			const response = (await handleSpotifyAlbum(
+				{ ...MATCH, albumUid: 'album-1' },
+				deps
+			)) as SpotifyMatchResponse;
+
+			expect(response.songs?.map((song) => song.trackUid)).toEqual([
+				T1,
+				T2,
+			]);
+			expect(write).not.toHaveBeenCalled();
+		});
+
+		it('album-azonosító nélkül (none) a songs null', async () => {
+			const { deps } = fakes({ albums: [], tracks: OWN_TRACKS });
+
+			const response = (await handleSpotifyAlbum(
+				{ ...MATCH, albumUid: 'album-1' },
+				deps
+			)) as SpotifyMatchResponse;
+
+			expect(response.songs).toBeNull();
+		});
+
+		it('a kérésben hozott spotifyAlbumId-hez is párosít', async () => {
+			const { deps, albumTracks } = fakes({
+				tracks: OWN_TRACKS,
+				spotifyTracks: SPOTIFY,
+			});
+
+			const response = (await handleSpotifyAlbum(
+				{ ...MATCH, albumUid: 'album-1', spotifyAlbumId: ALBUM_ID },
+				deps
+			)) as SpotifyMatchResponse;
+
+			expect(albumTracks).toHaveBeenCalledWith(ALBUM_ID);
+			expect(response.songs).toHaveLength(2);
+		});
+	});
+
+	describe('apply', () => {
+		const APPLY = {
+			kind: 'apply',
+			albumUid: 'album-1',
+			spotifyAlbumId: ALBUM_ID,
+		};
+
+		function applyDeps(tracks: TrackRecord[] = OWN_TRACKS) {
+			return fakes({ tracks, spotifyTracks: SPOTIFY });
+		}
+
+		it('a jó párokat egyetlen írásban menti', async () => {
+			const { deps, write } = applyDeps();
+			write.mockResolvedValue(2);
+
+			const response = await handleSpotifyAlbum(
+				{
+					...APPLY,
+					pairs: [
+						{ trackUid: T1, spotifyTrackId: S1 },
+						{ trackUid: T2, spotifyTrackId: S2 },
+					],
+				},
+				deps
+			);
+
+			expect(write).toHaveBeenCalledTimes(1);
+			expect(write).toHaveBeenCalledWith([
+				{ trackUid: T1, spotifyTrackId: S1 },
+				{ trackUid: T2, spotifyTrackId: S2 },
+			]);
+			expect(response).toEqual({ written: 2, skipped: 0 });
+		});
+
+		it.each([
+			['másik album száma', { trackUid: 'idegen', spotifyTrackId: S1 }],
+			[
+				'kiadáshoz kötött szám',
+				{ trackUid: 'bonus', spotifyTrackId: S1 },
+			],
+			['nem létező szám', { trackUid: 'nincs', spotifyTrackId: S1 }],
+			[
+				'a Spotify számlistájában nincs ilyen azonosító',
+				{ trackUid: T1, spotifyTrackId: OTHER },
+			],
+		])('kihagyja: %s', async (_name, pair) => {
+			const { deps, write } = applyDeps([
+				...OWN_TRACKS,
+				own({ uid: 'idegen', albumUid: 'album-2' }),
+			]);
+			write.mockResolvedValue(1);
+
+			const response = await handleSpotifyAlbum(
+				{
+					...APPLY,
+					pairs: [pair, { trackUid: T2, spotifyTrackId: S2 }],
+				},
+				deps
+			);
+
+			expect(write).toHaveBeenCalledWith([
+				{ trackUid: T2, spotifyTrackId: S2 },
+			]);
+			expect(response).toEqual({ written: 1, skipped: 1 });
+		});
+
+		it('a meglévő azonosítót nem írja felül', async () => {
+			const { deps, write } = applyDeps([
+				own({ uid: T1, spotifyTrackId: OTHER }),
+			]);
+
+			const response = await handleSpotifyAlbum(
+				{ ...APPLY, pairs: [{ trackUid: T1, spotifyTrackId: S1 }] },
+				deps
+			);
+
+			expect(write).not.toHaveBeenCalled();
+			expect(response).toEqual({ written: 0, skipped: 1 });
+		});
+
+		it('ha nincs elfogadott pár, nem ír', async () => {
+			const { deps, write } = applyDeps();
+
+			const response = await handleSpotifyAlbum(
+				{
+					...APPLY,
+					pairs: [{ trackUid: 'nincs', spotifyTrackId: S1 }],
+				},
+				deps
+			);
+
+			expect(write).not.toHaveBeenCalled();
+			expect(response).toEqual({ written: 0, skipped: 1 });
+		});
+
+		it('számok nélküli albumra not-found', async () => {
+			const { deps } = applyDeps([]);
+
+			await expect(
+				handleSpotifyAlbum(
+					{ ...APPLY, pairs: [{ trackUid: T1, spotifyTrackId: S1 }] },
+					deps
+				)
+			).rejects.toBeInstanceOf(SpotifyAlbumNotFound);
 		});
 	});
 });

@@ -18,7 +18,12 @@
 
 import { SpotifyRequestError } from './spotify-client';
 import type { SpotifyAlbumResult, SpotifyTrackResult } from './spotify-client';
-import { UNSURE_SCORE, matchAlbum, scoreAlbumCandidate } from './spotify-match';
+import {
+	UNSURE_SCORE,
+	matchAlbum,
+	matchTracks,
+	scoreAlbumCandidate,
+} from './spotify-match';
 import type { AlbumToMatch } from './spotify-match';
 
 /** Az a jogosultság, amelyik az album szerkesztőjét megilleti (az ADMIN is átmegy). */
@@ -323,6 +328,61 @@ export function rankAlbumCandidates(
 		}));
 }
 
+/**
+ * A saját számok és a Spotify számlistája egy-egy sorban. A kiadáshoz kötött
+ * ráadásszámot nem párosítjuk; a meglévő azonosítójú vagy pár nélküli sor nem
+ * választható.
+ */
+export function pairSongs(
+	tracks: TrackRecord[],
+	spotifyTracks: SpotifyTrackResult[]
+): SpotifySongPair[] {
+	const own = tracks
+		.filter((track) => !track.releaseUid)
+		.sort((a, b) => a.index - b.index);
+	const matches = matchTracks(
+		own.map((track) => ({
+			uid: track.uid,
+			name: track.name,
+			index: track.index,
+			durationSec: track.durationSec,
+			spotifyTrackId: track.spotifyTrackId,
+		})),
+		spotifyTracks
+	);
+	const byId = new Map(spotifyTracks.map((track) => [track.id, track]));
+
+	return own.map((track) => {
+		const paired = matches[track.uid]
+			? byId.get(matches[track.uid])
+			: undefined;
+
+		return {
+			trackUid: track.uid,
+			index: track.index,
+			name: track.name,
+			existingId: track.spotifyTrackId,
+			spotifyTrack: paired ? { id: paired.id, name: paired.name } : null,
+			selectable: !track.spotifyTrackId && !!paired,
+		};
+	});
+}
+
+async function songsOf(
+	albumUid: string | null,
+	spotifyAlbumId: string,
+	deps: SpotifyAlbumDeps
+): Promise<SpotifySongPair[] | null> {
+	if (!albumUid) return null;
+
+	const [tracks, spotifyTracks] = await Promise.all([
+		deps.tracks.ofAlbum(albumUid),
+		deps.spotify.albumTracks(spotifyAlbumId),
+	]);
+
+	return pairSongs(tracks, spotifyTracks);
+}
+
 async function matchSpotifyAlbum(
 	request: SpotifyMatchRequest,
 	deps: SpotifyAlbumDeps
@@ -333,7 +393,11 @@ async function matchSpotifyAlbum(
 			status: 'matched',
 			spotifyAlbumId: request.spotifyAlbumId,
 			candidates: [],
-			songs: null,
+			songs: await songsOf(
+				request.albumUid,
+				request.spotifyAlbumId,
+				deps
+			),
 		};
 	}
 
@@ -350,12 +414,11 @@ async function matchSpotifyAlbum(
 	const match = matchAlbum(album, results);
 
 	if (match.status === 'matched' && match.candidate) {
-		// A számokat a T026 tölti ki.
 		return {
 			status: 'matched',
 			spotifyAlbumId: match.candidate.id,
 			candidates: [],
-			songs: null,
+			songs: await songsOf(request.albumUid, match.candidate.id, deps),
 		};
 	}
 
@@ -370,9 +433,35 @@ async function matchSpotifyAlbum(
 }
 
 async function applySpotifyTrackIds(
-	_request: SpotifyApplyRequest,
-	_deps: SpotifyAlbumDeps
+	request: SpotifyApplyRequest,
+	deps: SpotifyAlbumDeps
 ): Promise<SpotifyApplyResponse> {
-	// A T026 tölti ki.
-	throw new Error('unimplemented');
+	const [tracks, spotifyTracks] = await Promise.all([
+		deps.tracks.ofAlbum(request.albumUid),
+		deps.spotify.albumTracks(request.spotifyAlbumId),
+	]);
+
+	if (tracks.length === 0) {
+		throw new SpotifyAlbumNotFound('Az albumnak nincsenek számai.');
+	}
+
+	const own = new Map(
+		tracks
+			.filter((track) => track.albumUid === request.albumUid)
+			.map((track) => [track.uid, track])
+	);
+	const onSpotify = new Set(spotifyTracks.map((track) => track.id));
+	const accepted = request.pairs.filter((pair) => {
+		const track = own.get(pair.trackUid);
+
+		return (
+			!!track &&
+			!track.releaseUid &&
+			!track.spotifyTrackId &&
+			onSpotify.has(pair.spotifyTrackId)
+		);
+	});
+	const written = accepted.length > 0 ? await deps.writer.write(accepted) : 0;
+
+	return { written, skipped: request.pairs.length - accepted.length };
 }
