@@ -34,7 +34,7 @@ document is not written by the server.
 **Performance Goals**: one lookup ≈ 1 album search + 1 tracklist call to Spotify (2-3 requests); no polling.
 
 **Constraints**: europe-west4 20 vCPU quota (hence one callable); Spotify 429s handled by the client's `Retry-After`
-retry; functions deploy blocked until the two new secrets have a value; deploys and `tofu apply` only with the
+retry; no server secret (the user's own Spotify credentials arrive with each request); deploys only with the
 maintainer's go-ahead (XIX).
 
 **Scale/Scope**: one album per press; tens of songs; admin-only.
@@ -53,7 +53,7 @@ maintainer's go-ahead (XIX).
 | VII. Logic in the store | ✅ the decisions live in the form service, the component only shows state |
 | XIII. Functions are a project of their own | ✅ the matching is in `apps/functions`; the client mirrors the shapes in `libs/api` as `discogs-lookup.ts` does |
 | XVII. Writes through wrappers | ✅ server side: `catalog-sync.ts` (`stamp`, `touchCatalog`) |
-| XIX. Dev verification, no deploy without the maintainer | ⚠️ the function deploy, the secrets and `tofu apply` are separate approvals (see quickstart) |
+| XIX. Dev verification, no deploy without the maintainer | ⚠️ the function deploy needs the maintainer's approval; there is no secret step (see quickstart) |
 | XX. Model calls through the gateway | ✅ no model is called |
 
 No violations; Complexity Tracking is empty.
@@ -81,15 +81,16 @@ specs/131-spotify-parositas/
 apps/functions/src/
 ├── spotify-album.ts            # NEW pure: request check, candidate ranking, song pairing, write plan, error mapping, sleep cap
 ├── spotify-album.spec.ts       # NEW AC-2, AC-5, AC-6 (pure parts)
-├── spotify.functions.ts        # NEW onCall `spotifyAlbum` (kinds match / apply), secrets, requireCaller
-├── functions-runtime.ts        # + spotifyClientId, spotifyClientSecret (defineSecret)
+├── spotify.functions.ts        # NEW onCall `spotifyAlbum` (kinds match / apply), requireCaller, then `deps.spotifyFor(credentials)`
+├── functions-runtime.ts        # unchanged: no Spotify secret (withdrawn, AC-8)
 ├── index.ts                    # + export { spotifyAlbum } (and index.spec.ts if it lists exports)
 └── spotify-match.ts            # reused; only a small export if the ranking needs one
 
 libs/api/src/lib/
 ├── domain/music/external/spotify-album.ts      # NEW callable name + request/response types (mirror)
 ├── domain/music/external/index.ts              # + export
-├── core/spotify/spotify-album.client.ts        # NEW httpsCallable wrapper (like DiscogsLookupClient)
+├── core/spotify/spotify-album.client.ts        # NEW httpsCallable wrapper (like DiscogsLookupClient); adds `credentials` to every request
+├── core/spotify/spotify-credentials.store.ts   # NEW localStorage store of the user's Client ID / Client secret
 ├── core/index.ts                               # + export
 └── domain/music/album/
     ├── album-data.service.ts                   # + abstract matchSpotify$, applySpotifyTrackIds$
@@ -105,8 +106,7 @@ libs/domain/music/album/src/lib/
     └── album-form.component.spec.ts            # AC-6 (button hidden)
 
 libs/core/i18n/assets/i18n/{en,hu,de}.json      # ui.albumForm.spotify-* keys (AC-9)
-infra/environments/{dev,prod}/main.tf           # + SPOTIFY_CLIENT_ID / SPOTIFY_CLIENT_SECRET secrets (AC-8)
-apps/functions/README.md                        # the two secrets, next to DISCOGS_TOKEN
+apps/functions/README.md                        # says the Spotify credentials are per request, no secret (AC-8)
 docs/technikai/architektura/spotify-parositas.md # one callable with kinds (see research R1)
 ```
 

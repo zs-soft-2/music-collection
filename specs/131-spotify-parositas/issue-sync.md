@@ -60,7 +60,7 @@ added later, with the analysis fixes).
 | AC-5 | The song comparison is shown; after confirmation the `spotifyTrackId`s are written to the `track` documents (`stamp` + `touchCatalog('track')`), never overwriting | REQ-SPOT-005 | functions + manual |
 | AC-6 | Both kinds of the callable and the button need `updateAlbumEntity`: the server answers `permission-denied`, the button is hidden | REQ-SPOT-004 | functions + unit |
 | AC-7 | No match or an error gives a clear message and the button can be used again | REQ-SPOT-001 | unit |
-| AC-8 | The Spotify client id and secret come from Secret Manager (`defineSecret`) and are declared in tofu for dev and prod | REQ-SPOT-001, REQ-SPOT-005 | manual |
+| AC-8 | Every user gives their own Spotify credentials (Client ID, Client secret) on the form; the browser stores them and sends them per request, the server neither stores nor logs them, there is no shared secret; a rejected key gives an understandable message and the dialog reopens | REQ-SPOT-001, REQ-SPOT-005 | unit |
 | AC-9 | Every new label exists in `en`, `hu`, `de` | REQ-SPOT-001 | unit |
 
 ## Decisions taken at the gate
@@ -68,3 +68,7 @@ added later, with the analysis fixes).
 1. Layer chain: the existing album form chain.
 2. Permission: `updateAlbumEntity` (an admin passes it too).
 3. The acceptance criteria AC-1…AC-9 approved as listed in `spec.md`.
+
+## Change
+
+AC-8 was reworded on the maintainer's decision: shared server secret → every user's own Spotify credentials (sent per request from the browser, nothing stored on the server). The row 4 finding above (new secrets, `tofu apply`) is withdrawn: no secret, no tofu entry, no deploy precondition. Verification changed from manual to unit.

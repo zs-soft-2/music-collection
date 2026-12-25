@@ -1,6 +1,6 @@
 # Quickstart: validating #131
 
-Prerequisites: Node 22.18+, Firebase Admin credentials, the `nx` workspace installed. Deploys, `tofu apply` and
+Prerequisites: Node 22.18+, Firebase Admin credentials, the `nx` workspace installed. Deploys and
 anything that writes to dev need the maintainer's go-ahead (XIX).
 
 ## 1. Automated (no shared environment)
@@ -13,22 +13,18 @@ npx tsc -p apps/functions/tsconfig.app.json --noEmit     # the app config, not t
 npm run lint && npm run verify:csp                       # after `npm run build`
 ```
 
-## 2. Secrets (AC-8), once per environment, with approval
+## 2. Credentials (AC-8): no secret step
 
-```bash
-tofu -chdir=infra/environments/dev plan          # shows the two new secrets and their IAM
-tofu -chdir=infra/environments/dev apply         # on approval
-printf %s "$SPOTIFY_CLIENT_ID" | gcloud secrets versions add SPOTIFY_CLIENT_ID --data-file=- --project <dev project>
-printf %s "$SPOTIFY_CLIENT_SECRET" | gcloud secrets versions add SPOTIFY_CLIENT_SECRET --data-file=- --project <dev project>
-```
-
-Without a value the functions deploy fails for every function. Prod is the same, later.
+There is no secret, no `tofu apply` and no deploy precondition. Every user uses their own Spotify app: create one at
+developer.spotify.com/dashboard and, on the album form, enter its Client ID and Client secret in the dialog "A te
+Spotify-appod kulcsai" (it opens by itself at the first search; later the "Spotify-kulcsaim" button reopens it).
 
 ## 3. Deploy and check on dev (AC-5 end to end), with approval
 
 Deploy only the new function, with its codebase name: `firebase deploy --only functions:security:spotifyAlbum`.
 Then `npm start`, open `http://127.0.0.1:4200`, sign in as an admin (see `grant-permissions.mjs`), and:
 
+0. Press the button without keys: the dialog opens; enter your own Client ID and Client secret, "Mentés és keresés" runs the search by itself. A wrong key gives "A Spotify nem fogadta el a kulcsokat…" and the dialog reopens.
 1. Open an album without a Spotify link, press the button: the field fills, nothing is saved until Save.
 2. Open an album with only near matches: the candidate list appears, closing it changes nothing.
 3. Confirm the song comparison: the songs get their ids; a song that had one is greyed and unchanged.

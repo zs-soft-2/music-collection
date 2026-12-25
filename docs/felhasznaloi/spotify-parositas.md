@@ -18,7 +18,7 @@ külső adatoknál is.
 ### REQ-SPOT-001: Az album Spotify-azonosítójának betöltése az űrlapra
 
 Az admin az album szerkesztő űrlapján egy gombbal elindíthatja a Spotify-keresést az adott albumra. Egyértelmű találat
-esetén az album Spotify-link mezője kitöltődik az album azonosítójával. Az űrlap a mentésig nem ír semmit az adatbázisba.
+esetén az album Spotify-link mezője kitöltődik az album azonosítójával. Az űrlap a mentésig nem ír semmit az adatbázisba. A keresés a felhasználó saját Spotify-kulcsaival (Client ID, Client secret) megy, amelyeket első használatkor ad meg, és a böngésző megjegyzi.
 
 **Felület:** web
 **UX:** [album űrlap](../ux/web/spotify-parositas.md#album-űrlap)

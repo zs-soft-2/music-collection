@@ -131,8 +131,10 @@ direct call.
   server MUST check it itself (REQ-SPOT-004).
 - **FR-007**: A missing match and a failed lookup MUST each give an understandable message and leave the button
   usable again (REQ-SPOT-001).
-- **FR-008**: The Spotify credentials MUST be kept in the project's secret store and declared for the dev and prod
-  environments (REQ-SPOT-001, REQ-SPOT-005).
+- **FR-008**: Every user MUST give their own Spotify credentials (Client ID, Client secret) on the album form; the
+  browser stores them and sends them with each request, the server neither stores nor logs them, and there is no
+  shared server secret. A rejected key MUST give an understandable message and reopen the credentials dialog
+  (REQ-SPOT-001, REQ-SPOT-005).
 - **FR-009**: Every new label MUST exist in English, Hungarian and German (REQ-SPOT-001).
 
 ### Key Entities
@@ -144,7 +146,7 @@ direct call.
 
 ## Acceptance Criteria (issue #131)
 
-Wording as approved by the maintainer at the sync gate on 2026-12-24. Two changes were approved with the analysis fixes (same day): the `REQ` column was added, and AC-6 now says "both kinds of the callable" instead of "both callables", because the plan uses one callable with two kinds.
+Wording as approved by the maintainer at the sync gate on 2026-12-24. AC-8 was later reworded on the maintainer's decision (shared secret → every user's own credentials). Two changes were approved with the analysis fixes (same day): the `REQ` column was added, and AC-6 now says "both kinds of the callable" instead of "both callables", because the plan uses one callable with two kinds.
 
 | AC | Given / When / Then | FR / SC | REQ | Verification | Test file |
 |---|---|---|---|---|---|
@@ -155,7 +157,7 @@ Wording as approved by the maintainer at the sync gate on 2026-12-24. Two change
 | AC-5 | A számok összevetése megjelenik; megerősítés után a `track` dokumentumokba íródik a `spotifyTrackId` (`stamp` + `touchCatalog('track')`), a kitöltöttet nem írja felül | FR-005, SC-003 | REQ-SPOT-005 | functions + manual (dev, deploy után) | új `apps/functions/src/spotify-album.spec.ts` |
 | AC-6 | A `spotifyAlbum` callable mindkét fajtája (`match`, `apply`) és a gomb csak a megfelelő (`updateAlbumEntity`) permissionnel él: a szerver `permission-denied`-ot ad, a gomb nem látszik | FR-006 | REQ-SPOT-004 | functions + unit | `spotify-album.spec.ts`, `album-form.component.spec.ts` |
 | AC-7 | Nincs találat vagy hiba esetén érthető üzenet jelenik meg, és a gomb újra használható | FR-007 | REQ-SPOT-001 | unit | `album-form.service.spec.ts` |
-| AC-8 | A Spotify client id és secret Secret Managerből jön (`defineSecret`), a secretek a tofu-ban dev és prod alatt is deklarálva vannak | FR-008 | REQ-SPOT-001, REQ-SPOT-005 | manual | `tofu plan` (dev, prod), deploy után |
+| AC-8 | Minden felhasználó a saját Spotify-kulcsait (Client ID, Client secret) adja meg az űrlapon; a böngésző tárolja és kérésenként küldi, a szerver nem tárolja és nem naplózza, nincs közös secret; hibás kulcsra érthető üzenet és újra megnyíló ablak | FR-008 | REQ-SPOT-001, REQ-SPOT-005 | unit | `spotify-album.spec.ts`, `spotify-credentials.store.spec.ts`, `spotify-album.client.spec.ts`, `album-form.service.spec.ts` |
 | AC-9 | Minden új felirat megvan `en`, `hu`, `de` nyelven | FR-009 | REQ-SPOT-001 | unit | `libs/core/i18n` ellenőrzés |
 
 ## Success Criteria *(mandatory)*
@@ -178,6 +180,6 @@ Wording as approved by the maintainer at the sync gate on 2026-12-24. Two change
 - Songs that belong to a single pressing (extra tracks) are not matched, as in the script.
 - The permission that guards the button is the one that allows editing albums; an admin has it.
 - The app talks to the deployed server operations, so the feature works for real only after the maintainer has
-  approved a deploy of the new operations and created the Spotify secrets in dev and prod.
+  approved a deploy of the new operations. No secret is needed: every user enters their own Spotify credentials.
 - The layer chain follows the album form as it is today (component → form service → state service → data service →
   server operation); this was decided at the sync gate.

@@ -5,7 +5,7 @@
 **Decision**: one callable, `spotifyAlbum`, with `kind: 'match' | 'apply'`.
 **Rationale**: the region has a 20 vCPU quota and each function costs 0.5 vCPU (`functions-runtime.ts` warns at 39
 functions); `discogsLookup` already answers five questions with one function for this reason. Both kinds need the
-same secrets and permission.
+same credentials and permission.
 **Alternatives**: two callables (`matchSpotifyAlbum`, `applySpotifyTrackIds`), as the first architecture draft said:
 cleaner names but one more function slot and one more export. The architecture doc is updated to the single callable.
 
@@ -48,13 +48,19 @@ batch with `stamp` and touches `track` once (`touchCatalog`).
 boolean/signal, not the `ngxPermissions` directive: an `@if` inside that directive never renders under zoneless
 change detection.
 
-## R7. Secrets
+## R7. Spotify credentials
 
-**Decision**: `SPOTIFY_CLIENT_ID` and `SPOTIFY_CLIENT_SECRET` as `defineSecret` in `functions-runtime.ts`, created by
-Terraform in dev and prod with runtime and deployer IAM like `DISCOGS_TOKEN`; the values are put in by hand.
-**Rationale**: the same pattern as the Discogs token; a function that binds a secret without a value fails the whole
-functions deploy, so the order is: `tofu apply`, values, then deploy.
-**Alternative**: one JSON secret: rejected, the pattern is one value per secret.
+**Decision**: every user enters their own Spotify app's Client ID and Client secret in a dialog on the album form.
+The browser keeps them (`localStorage`, `SpotifyCredentialsStore` in `libs/api`), `SpotifyAlbumClient` adds
+`credentials: { clientId, clientSecret }` to every `match`/`apply` request, and the server builds the Spotify client
+per request (`deps.spotifyFor(credentials)`), after the permission check, validating the shape
+(`/^[A-Za-z0-9]{16,64}$/`). Nothing is stored or logged server side; no `defineSecret`, no tofu secret, so the deploy
+has no secret precondition. Without keys the client does not call the server (`SpotifyCredentialsMissingError`) but
+opens the dialog; a Spotify 400/401 becomes `failed-precondition` and the dialog reopens.
+**Rationale**: the maintainer does not want a shared key; each user takes their own Spotify quota and responsibility.
+**Trade-off**: the key lives in the browser's `localStorage`, so an XSS could read it.
+**Alternatives**: a shared server secret (`defineSecret` + tofu): rejected, the maintainer does not want it; an
+encrypted key stored in the user's profile: rejected, too much work for this ticket.
 
 ## R8. Testing without a callable mock
 

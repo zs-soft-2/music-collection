@@ -1,6 +1,6 @@
 # Contract: `spotifyAlbum` callable
 
-Region and runtime like the other callables. Secrets: `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET`.
+Region and runtime like the other callables. No server secret: the caller's own Spotify credentials come in the request (`credentials`).
 Permission: `updateAlbumEntity` (an `ADMIN` passes). Name constant in `libs/api`: `SPOTIFY_ALBUM_FUNCTION`.
 
 ## Request
@@ -13,12 +13,18 @@ type SpotifyAlbumRequest =
       year?: number | null;
       albumUid?: string | null;  // set when the album is saved: songs are paired
       spotifyAlbumId?: string;   // set after the admin chose a candidate: skips the search
+      credentials: SpotifyCredentials;
     }
   | { kind: 'apply';
       albumUid: string;
       spotifyAlbumId: string;
       pairs: { trackUid: string; spotifyTrackId: string }[];
+      credentials: SpotifyCredentials;
     };
+
+// The user's own Spotify app keys, from the browser's localStorage. Checked after the permission check,
+// /^[A-Za-z0-9]{16,64}$/ each; used to build the Spotify client for this request only, never stored or logged.
+interface SpotifyCredentials { clientId: string; clientSecret: string }
 ```
 
 ## Response
@@ -38,10 +44,11 @@ interface SpotifyApplyResponse { written: number; skipped: number }
 | Code | When |
 |---|---|
 | `unauthenticated` / `permission-denied` | from `requireCaller` |
-| `invalid-argument` | missing `artist`/`name`, empty `pairs`, unknown `kind` |
+| `invalid-argument` | missing `artist`/`name`, empty `pairs`, unknown `kind`, missing or malformed `credentials` |
+| `failed-precondition` | Spotify answered 400/401 to the credentials: "A Spotify nem fogadta el a megadott kulcsokat." |
 | `not-found` | `apply` for an album without such tracks |
 | `resource-exhausted` | Spotify asked for a pause longer than the cap (R9) |
-| `unavailable` | Spotify unreachable or its credentials rejected (the message does not leak the secret) |
+| `unavailable` | Spotify unreachable (the message never carries the credentials) |
 
 ## Rules
 

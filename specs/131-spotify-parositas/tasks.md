@@ -118,7 +118,7 @@ Angular monorepo + Cloud Functions: client code in `libs/api` and `libs/domain/m
 
 - [X] T030 [sonnet] (AC-1…AC-7, AC-9) Run and report, without changing code: `npx tsc -p apps/functions/tsconfig.app.json --noEmit`; `npx nx test functions`; `npx nx test domain-album`; `npx nx test core-i18n`; `npm run lint`; `npm run build` then `npm run verify:csp`. Done when the output of each is collected with pass/fail counts and any failing test name. (Constitution XII.)
 - [X] T031 [sonnet] (AC-1…AC-9; REQ-SPOT-001…006) (Docs are already written: they came first, in feature-define; this only reconciles them with the finished code.) In `docs/felhasznaloi/spotify-parositas.md`, `docs/technikai/architektura/spotify-parositas.md` and `docs/ux/web/spotify-parositas.md` re-read the text against the finished code and fix any wording that no longer matches (the single `spotifyAlbum` callable with `match`/`apply`, the layer chain, the permission `updateAlbumEntity`); do not change requirement ids or meaning. Done when no sentence names a second callable or `FirestoreSyncService` on the server.
-- [ ] T032 [opus] With the maintainer's explicit go-ahead only: run quickstart.md §2-§3 on dev (`tofu plan`/`apply`, the two secret values, `firebase deploy --only functions:security:spotifyAlbum`, then the five manual checks) and record the result for AC-5, AC-8 and the manual half of the others. If approval is not given, leave this task open for `/speckit-issue-verify`.
+- [ ] T032 [opus] With the maintainer's explicit go-ahead only: run quickstart.md §3 on dev (`firebase deploy --only functions:security:spotifyAlbum`, then the five manual checks) and record the result for AC-5, AC-8 and the manual half of the others. If approval is not given, leave this task open for `/speckit-issue-verify`.
 - [ ] T033 [opus] (AC-1, AC-4, AC-5, AC-6) After T032 (it needs the deployed callable and dev data, so with the maintainer's go-ahead only): capture the real states of the album form (button idle and loading, filled field, not-found message, candidate dialog, song comparison dialog, button hidden without the permission) with headless Chrome and CDP viewport emulation (`tools/ux-capture/` does not exist yet; do not rely on `--window-size`), save them under `docs/ux/web/` next to `spotify-parositas.md`, and replace the hand-made wireframes in that file with the captures. `.specify/project/docs.md` §Képernyők. Done when `/speckit-issue-verify` finds every state matching its capture. If approval is not given, leave it open for `/speckit-issue-verify`.
 
 ---
@@ -139,7 +139,7 @@ Angular monorepo + Cloud Functions: client code in `libs/api` and `libs/domain/m
 
 ## Implementation Strategy
 
-- **MVP**: Phase 1 (T003 and T005 at least) + Phase 2 + US1 + US4: the button fills an exact match, behind the permission. Deployable once the secrets exist.
+- **MVP**: Phase 1 (T003 and T005 at least) + Phase 2 + US1 + US4: the button fills an exact match, behind the permission. Deployable with the maintainer's go-ahead (no secret precondition, see Change).
 - Then US2 (candidates), then US3 (songs, the only part that writes data).
 - Stop and validate after each story with its independent test; the dev check (T032) needs the deploy approval.
 
@@ -148,3 +148,7 @@ Angular monorepo + Cloud Functions: client code in `libs/api` and `libs/domain/m
 - Never paste or log the Spotify credentials; the callable's messages carry no secret.
 - The album's own Spotify id is never written by the server (research R2): only `track.spotifyTrackId`.
 - Commit per task or per story with `(#131)` at the end of the subject.
+
+## Change
+
+On the maintainer's decision (AC-8: every user's own Spotify credentials, sent per request; no shared secret) the secret tasks are withdrawn: the secret part of T001–T004 (tofu secrets, `defineSecret`, README secret text) no longer applies and was removed from the code; the lines above are kept as history, the IDs and `[X]` marks are unchanged. T032 lost its secret and `tofu plan`/`apply` steps: only the deploy (`firebase deploy --only functions:security:spotifyAlbum`) and the five manual checks remain (quickstart §3; the user enters their own keys in the dialog).
