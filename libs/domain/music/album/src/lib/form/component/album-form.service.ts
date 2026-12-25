@@ -31,6 +31,7 @@ import {
 	StyleName,
 	styleOptions,
 	stylesOfGenre,
+	SpotifyAlbumSuggestion,
 } from '@music-collection/api';
 import { isSameCatalogName } from '@music-collection/common/engine';
 import { GenreEffect } from '@music-collection/domain/genre';
@@ -142,6 +143,8 @@ export class AlbumFormService {
 	public readonly spotifyLoading = signal(false);
 	/** The translation key of what the last Spotify lookup has to say. */
 	public readonly spotifyMessage = signal<string | null>(null);
+	/** The near matches Spotify offered; empty when no list is open. */
+	public readonly spotifyCandidates = signal<SpotifyAlbumSuggestion[]>([]);
 
 	public constructor() {
 		this.params$$ = new ReplaySubject();
@@ -326,11 +329,12 @@ export class AlbumFormService {
 			);
 
 			if (answer.status === 'matched' && answer.spotifyAlbumId) {
-				control.setValue(
-					`https://open.spotify.com/album/${answer.spotifyAlbumId}`
-				);
-				this.params.formGroup.markAsDirty();
-				this.params$$.next(this.params);
+				this.fillSpotifyLink(answer.spotifyAlbumId);
+			} else if (
+				answer.status === 'unsure' &&
+				answer.candidates.length > 0
+			) {
+				this.spotifyCandidates.set(answer.candidates);
 			} else {
 				this.spotifyMessage.set('ui.albumForm.spotify-not-found');
 			}
@@ -345,6 +349,33 @@ export class AlbumFormService {
 		} finally {
 			this.spotifyLoading.set(false);
 		}
+	}
+
+	/** Takes one of the offered near matches into the Spotify link field. */
+	public chooseSpotifyCandidate(id: string): void {
+		const candidate = this.spotifyCandidates().find(
+			(suggestion) => suggestion.id === id
+		);
+
+		if (!candidate) {
+			return;
+		}
+
+		this.fillSpotifyLink(candidate.id);
+		this.spotifyCandidates.set([]);
+	}
+
+	/** Closes the list of near matches; the field stays as it was. */
+	public closeSpotifyCandidates(): void {
+		this.spotifyCandidates.set([]);
+	}
+
+	private fillSpotifyLink(spotifyAlbumId: string): void {
+		this.params.formGroup.controls['spotify'].setValue(
+			`https://open.spotify.com/album/${spotifyAlbumId}`
+		);
+		this.params.formGroup.markAsDirty();
+		this.params$$.next(this.params);
 	}
 
 	public toggleExternalRow(field: AlbumExternalField): void {

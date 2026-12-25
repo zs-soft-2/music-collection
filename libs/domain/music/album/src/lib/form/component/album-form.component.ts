@@ -69,6 +69,7 @@ export class AlbumFormComponent extends BaseComponent implements OnInit {
 	public readonly canMatchSpotify = this.componentService.canMatchSpotify;
 	public readonly spotifyLoading = this.componentService.spotifyLoading;
 	public readonly spotifyMessage = this.componentService.spotifyMessage;
+	public readonly spotifyCandidates = this.componentService.spotifyCandidates;
 	public readonly hasSelectedExternalRow = computed(
 		() => !!this.externalComparison()?.rows.some((row) => row.selected)
 	);
@@ -83,6 +84,14 @@ export class AlbumFormComponent extends BaseComponent implements OnInit {
 
 	public closeExternal(): void {
 		this.componentService.closeExternal();
+	}
+
+	public chooseSpotifyCandidate(id: string): void {
+		this.componentService.chooseSpotifyCandidate(id);
+	}
+
+	public closeSpotifyCandidates(): void {
+		this.componentService.closeSpotifyCandidates();
 	}
 
 	public findOnSpotify(): void {

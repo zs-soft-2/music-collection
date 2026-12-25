@@ -11,6 +11,7 @@ import {
 	limitedSleep,
 	mapSpotifyError,
 	parseSpotifyAlbumRequest,
+	rankAlbumCandidates,
 } from './spotify-album';
 
 const ALBUM_ID = '4LH4d3cOWNNsVw41Gqt2kv';
@@ -313,4 +314,132 @@ describe('handleSpotifyAlbum, jogosultság (AC-6)', () => {
 			expect(write).not.toHaveBeenCalled();
 		}
 	);
+});
+
+describe('rankAlbumCandidates és a közelítő találat (AC-2, AC-4)', () => {
+	const KEEPER = {
+		name: 'Keeper of the Seven Keys, Part I',
+		artist: 'Helloween',
+		year: 1987,
+		trackCount: null,
+	};
+
+	function helloween(
+		id: string,
+		name: string,
+		overrides: Partial<SpotifyAlbumResult> = {}
+	): SpotifyAlbumResult {
+		return {
+			id,
+			name,
+			artists: ['Helloween'],
+			releaseDate: '1987-05-23',
+			albumType: 'album',
+			totalTracks: 8,
+			...overrides,
+		};
+	}
+
+	const NEAR = [
+		helloween('live00000000000', 'Keeper of the Seven Keys, Part I (Live)'),
+		helloween('part2000000000', 'Keeper of the Seven Keys, Part II'),
+		helloween('whole00000000', 'Keeper of the Seven Keys'),
+		helloween('jericho000000', 'Walls of Jericho'),
+	];
+
+	it('a 0,65 alatti és a hamis pontszámú találatot kiszűri, a többit a legjobbtól sorolja', () => {
+		const ranked = rankAlbumCandidates(KEEPER, NEAR);
+
+		expect(ranked.map((suggestion) => suggestion.id)).toEqual([
+			'part2000000000',
+			'whole00000000',
+			'live00000000000',
+		]);
+		expect(ranked.every((suggestion) => suggestion.score >= 0.65)).toBe(
+			true
+		);
+	});
+
+	it('minden jelölthöz ad Spotify-linket és a megjelenést', () => {
+		const [first] = rankAlbumCandidates(KEEPER, NEAR);
+
+		expect(first).toEqual({
+			id: 'part2000000000',
+			name: 'Keeper of the Seven Keys, Part II',
+			artists: ['Helloween'],
+			releaseDate: '1987-05-23',
+			url: 'https://open.spotify.com/album/part2000000000',
+			score: expect.any(Number),
+		});
+	});
+
+	it('legfeljebb ötöt ad vissza', () => {
+		const many = Array.from({ length: 8 }, (_, index) =>
+			helloween(
+				`part2${index}0000000000`,
+				'Keeper of the Seven Keys, Part II'
+			)
+		);
+
+		expect(rankAlbumCandidates(KEEPER, many)).toHaveLength(5);
+	});
+
+	it('a match közelítő találatnál unsure, és sosem állít be azonosítót (AC-2)', async () => {
+		const { deps } = fakes({ albums: NEAR });
+
+		const response = (await handleSpotifyAlbum(
+			{
+				kind: 'match',
+				artist: 'Helloween',
+				name: KEEPER.name,
+				year: 1987,
+			},
+			deps
+		)) as SpotifyMatchResponse;
+
+		expect(response.status).toBe('unsure');
+		expect(response.spotifyAlbumId).toBeNull();
+		expect(response.candidates.map((suggestion) => suggestion.id)).toEqual([
+			'part2000000000',
+			'whole00000000',
+			'live00000000000',
+		]);
+		expect(response.songs).toBeNull();
+	});
+
+	it('az egyértelmű találatnál nincs jelöltlista (AC-2)', async () => {
+		const { deps } = fakes({
+			albums: [helloween('exact0000000000', KEEPER.name), ...NEAR],
+		});
+
+		const response = (await handleSpotifyAlbum(
+			{
+				kind: 'match',
+				artist: 'Helloween',
+				name: KEEPER.name,
+				year: 1987,
+			},
+			deps
+		)) as SpotifyMatchResponse;
+
+		expect(response.status).toBe('matched');
+		expect(response.spotifyAlbumId).toBe('exact0000000000');
+		expect(response.candidates).toEqual([]);
+	});
+
+	it('a kérésben hozott spotifyAlbumId kihagyja a keresést', async () => {
+		const { deps, searchAlbums } = fakes({ albums: NEAR });
+
+		const response = (await handleSpotifyAlbum(
+			{ ...MATCH, spotifyAlbumId: ALBUM_ID },
+			deps
+		)) as SpotifyMatchResponse;
+
+		expect(searchAlbums).not.toHaveBeenCalled();
+		expect(response).toMatchObject({
+			status: 'matched',
+			spotifyAlbumId: ALBUM_ID,
+			candidates: [],
+		});
+	});
 });

@@ -18,7 +18,8 @@
 
 import { SpotifyRequestError } from './spotify-client';
 import type { SpotifyAlbumResult, SpotifyTrackResult } from './spotify-client';
-import { matchAlbum } from './spotify-match';
+import { UNSURE_SCORE, matchAlbum, scoreAlbumCandidate } from './spotify-match';
+import type { AlbumToMatch } from './spotify-match';
 
 /** Az a jogosultság, amelyik az album szerkesztőjét megilleti (az ADMIN is átmegy). */
 export const SPOTIFY_ALBUM_PERMISSION = 'updateAlbumEntity';
@@ -299,25 +300,57 @@ export async function handleSpotifyAlbum(
 	return applySpotifyTrackIds(request, deps);
 }
 
+/** A közelítő találatok: a `UNSURE_SCORE` felettiek, a legjobbtól, legfeljebb `MAX_SUGGESTIONS`. */
+export function rankAlbumCandidates(
+	album: AlbumToMatch,
+	results: SpotifyAlbumResult[]
+): SpotifyAlbumSuggestion[] {
+	return results
+		.map((result) => ({
+			result,
+			score: scoreAlbumCandidate(album, result),
+		}))
+		.filter(({ score }) => score >= UNSURE_SCORE)
+		.sort((a, b) => b.score - a.score)
+		.slice(0, MAX_SUGGESTIONS)
+		.map(({ result, score }) => ({
+			id: result.id,
+			name: result.name,
+			artists: result.artists,
+			releaseDate: result.releaseDate,
+			url: `https://open.spotify.com/album/${result.id}`,
+			score,
+		}));
+}
+
 async function matchSpotifyAlbum(
 	request: SpotifyMatchRequest,
 	deps: SpotifyAlbumDeps
 ): Promise<SpotifyMatchResponse> {
+	// A kérésben hozott azonosítót az ember már kiválasztotta: nincs keresés.
+	if (request.spotifyAlbumId) {
+		return {
+			status: 'matched',
+			spotifyAlbumId: request.spotifyAlbumId,
+			candidates: [],
+			songs: null,
+		};
+	}
+
 	const results = await deps.spotify.searchAlbums(
 		request.artist,
 		request.name
 	);
-	const match = matchAlbum(
-		{
-			name: request.name,
-			artist: request.artist,
-			year: request.year,
-			trackCount: null,
-		},
-		results
-	);
+	const album: AlbumToMatch = {
+		name: request.name,
+		artist: request.artist,
+		year: request.year ?? null,
+		trackCount: null,
+	};
+	const match = matchAlbum(album, results);
 
 	if (match.status === 'matched' && match.candidate) {
+		// A számokat a T026 tölti ki.
 		return {
 			status: 'matched',
 			spotifyAlbumId: match.candidate.id,
@@ -326,11 +359,12 @@ async function matchSpotifyAlbum(
 		};
 	}
 
-	// A közelítő jelölteket a T021, a számokat a T026 tölti ki.
+	const candidates = rankAlbumCandidates(album, results);
+
 	return {
-		status: 'none',
+		status: candidates.length > 0 ? 'unsure' : 'none',
 		spotifyAlbumId: null,
-		candidates: [],
+		candidates,
 		songs: null,
 	};
 }

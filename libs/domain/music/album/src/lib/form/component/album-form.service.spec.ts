@@ -323,3 +323,76 @@ describe('AlbumFormService, Spotify search', () => {
 		expect(response).not.toHaveBeenCalled();
 	});
 });
+
+describe('AlbumFormService, Spotify candidates', () => {
+	const edited = albumOf('album-1', 'Burning Bridges');
+	const CHOSEN = '0000000000000000000000';
+	const unsure = {
+		status: 'unsure',
+		spotifyAlbumId: null,
+		candidates: [
+			{
+				id: CHOSEN,
+				name: 'Burning Bridges (Live)',
+				artists: ['Arch Enemy'],
+				releaseDate: '1999',
+				url: `https://open.spotify.com/album/${CHOSEN}`,
+				score: 0.7,
+			},
+		],
+		songs: null,
+	};
+
+	function search() {
+		const response = jest.fn(() => of(unsure));
+		const service = setup([edited], edited, [], {
+			matchSpotify$: response,
+		});
+		const params = track(service);
+
+		return { params, service, response };
+	}
+
+	it('lists the near matches and leaves the field untouched (AC-4)', async () => {
+		const { params, service } = search();
+
+		await service.findOnSpotify();
+
+		expect(service.spotifyCandidates()).toEqual(unsure.candidates);
+		expect(params().formGroup.controls['spotify'].value).toBe('');
+		expect(service.spotifyMessage()).toBeNull();
+	});
+
+	it('puts the chosen candidate into the field and closes the list (AC-4)', async () => {
+		const { params, service } = search();
+
+		await service.findOnSpotify();
+		service.chooseSpotifyCandidate(CHOSEN);
+
+		expect(params().formGroup.controls['spotify'].value).toBe(
+			`https://open.spotify.com/album/${CHOSEN}`
+		);
+		expect(params().formGroup.dirty).toBe(true);
+		expect(service.spotifyCandidates()).toEqual([]);
+	});
+
+	it('leaves the field unchanged when the list is closed (AC-4)', async () => {
+		const { params, service } = search();
+
+		await service.findOnSpotify();
+		service.closeSpotifyCandidates();
+
+		expect(service.spotifyCandidates()).toEqual([]);
+		expect(params().formGroup.controls['spotify'].value).toBe('');
+		expect(params().formGroup.dirty).toBe(false);
+	});
+
+	it('ignores a choice that is not on the list', async () => {
+		const { params, service } = search();
+
+		await service.findOnSpotify();
+		service.chooseSpotifyCandidate('1111111111111111111111');
+
+		expect(params().formGroup.controls['spotify'].value).toBe('');
+	});
+});

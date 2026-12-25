@@ -476,4 +476,48 @@
 			></p-button>
 		</ng-template>
 	</p-dialog>
+
+	<p-dialog
+		[header]="'ui.albumForm.spotify-candidates-title' | transloco"
+		[modal]="true"
+		[visible]="spotifyCandidates().length > 0"
+		(visibleChange)="$event || closeSpotifyCandidates()"
+		[style]="{ width: 'min(40rem, 95vw)' }"
+		[dismissableMask]="true"
+	>
+		<p>{{ 'ui.albumForm.spotify-candidates-hint' | transloco }}</p>
+		<ul class="album-spotify-candidates">
+			@for (candidate of spotifyCandidates(); track candidate.id) {
+				<li>
+					<div>
+						<strong>{{ candidate.name }}</strong>
+						<small>
+							{{ candidate.artists.join(', ') }}
+							@if (candidate.releaseDate) {
+								· {{ candidate.releaseDate }}
+							}
+						</small>
+					</div>
+					<a [href]="candidate.url" target="_blank" rel="noopener">{{
+						'ui.albumForm.spotify-open' | transloco
+					}}</a>
+					<p-button
+						[label]="
+							'ui.albumForm.spotify-use-candidate' | transloco
+						"
+						size="small"
+						(onClick)="chooseSpotifyCandidate(candidate.id)"
+					></p-button>
+				</li>
+			}
+		</ul>
+		<ng-template #footer>
+			<p-button
+				[label]="'ui.albumForm.cancel2' | transloco"
+				severity="secondary"
+				[outlined]="true"
+				(onClick)="closeSpotifyCandidates()"
+			></p-button>
+		</ng-template>
+	</p-dialog>
 }
