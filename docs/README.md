@@ -21,6 +21,7 @@ szabályai: [`.specify/project/docs.md`](../.specify/project/docs.md).
 | Kölcsönadás (LOAN) | [kolcsonadas](felhasznaloi/kolcsonadas.md) | [kolcsonadas](technikai/architektura/kolcsonadas.md) | [kolcsonadas](ux/mobil/kolcsonadas.md) |
 | Napi kérdés (DAILY) | [napi-kerdes](felhasznaloi/napi-kerdes.md) | [napi-kerdes](technikai/architektura/napi-kerdes.md) | [napi-kerdes](ux/mobil/napi-kerdes.md) |
 | Katalógus-képek (IMG) | [katalogus-kepek](felhasznaloi/katalogus-kepek.md) | — | — |
+| Spotify-párosítás (SPOT) | [spotify-parositas](felhasznaloi/spotify-parositas.md) | [spotify-parositas](technikai/architektura/spotify-parositas.md) | [spotify-parositas](ux/web/spotify-parositas.md) |
 | Collection-pontozás (SCORE) | [gyujtemeny-pontozas](felhasznaloi/gyujtemeny-pontozas.md) | [gyujtemeny-pontozas](technikai/architektura/gyujtemeny-pontozas.md) | [gyujtemeny-pontozas](ux/web/gyujtemeny-pontozas.md) |
 
 ## Döntési rekordok
