@@ -183,6 +183,18 @@
 								spotifyKey | transloco
 							}}</small>
 						}
+						@if (canMatchSpotify) {
+							<button
+								type="button"
+								class="album-form-spotify-keys"
+								(click)="openSpotifyCredentials()"
+							>
+								{{
+									'ui.albumForm.spotify-credentials-change'
+										| transloco
+								}}
+							</button>
+						}
 						<small
 							id="spotify-help"
 							[class.is-error]="
@@ -585,6 +597,64 @@
 				icon="pi pi-check"
 				[disabled]="spotifyTicked().size === 0 || spotifyLoading()"
 				(onClick)="confirmSpotifySongs()"
+			></p-button>
+		</ng-template>
+	</p-dialog>
+
+	<p-dialog
+		[header]="'ui.albumForm.spotify-credentials-title' | transloco"
+		[modal]="true"
+		[visible]="spotifyCredentialsOpen()"
+		(visibleChange)="$event || closeSpotifyCredentials()"
+		[style]="{ width: 'min(32rem, 95vw)' }"
+		[dismissableMask]="true"
+	>
+		<p>{{ 'ui.albumForm.spotify-credentials-hint' | transloco }}</p>
+		<p>
+			<a
+				href="https://developer.spotify.com/dashboard"
+				target="_blank"
+				rel="noopener"
+				>{{ 'ui.albumForm.spotify-credentials-open' | transloco }}</a
+			>
+		</p>
+		<div class="album-spotify-keys">
+			<label for="spotify-client-id">{{
+				'ui.albumForm.spotify-credentials-id' | transloco
+			}}</label>
+			<input
+				#clientId
+				id="spotify-client-id"
+				pInputText
+				type="text"
+				autocomplete="off"
+				spellcheck="false"
+			/>
+			<label for="spotify-client-secret">{{
+				'ui.albumForm.spotify-credentials-secret' | transloco
+			}}</label>
+			<input
+				#clientSecret
+				id="spotify-client-secret"
+				pInputText
+				type="password"
+				autocomplete="off"
+				spellcheck="false"
+			/>
+		</div>
+		<ng-template #footer>
+			<p-button
+				[label]="'ui.albumForm.cancel2' | transloco"
+				severity="secondary"
+				[outlined]="true"
+				(onClick)="closeSpotifyCredentials()"
+			></p-button>
+			<p-button
+				[label]="'ui.albumForm.spotify-credentials-save' | transloco"
+				icon="pi pi-check"
+				(onClick)="
+					saveSpotifyCredentials(clientId.value, clientSecret.value)
+				"
 			></p-button>
 		</ng-template>
 	</p-dialog>

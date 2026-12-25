@@ -12,11 +12,7 @@ import { logger } from 'firebase-functions/v2';
 import { HttpsError, onCall } from 'firebase-functions/v2/https';
 
 import { requireCaller } from './callable-caller';
-import {
-	database,
-	spotifyClientId,
-	spotifyClientSecret,
-} from './functions-runtime';
+import { database } from './functions-runtime';
 import { createSpotifyClient, SpotifyFetch } from './spotify-client';
 import {
 	SpotifyAlbumDeps,
@@ -64,41 +60,39 @@ async function tracksOfAlbum(albumUid: string): Promise<TrackRecord[]> {
 	});
 }
 
-export const spotifyAlbum = onCall(
-	{ secrets: [spotifyClientId, spotifyClientSecret] },
-	async (request) => {
-		const deps: SpotifyAlbumDeps = {
-			requireCaller: (permission) => requireCaller(request, permission),
-			spotify: createSpotifyClient({
-				clientId: spotifyClientId.value(),
-				clientSecret: spotifyClientSecret.value(),
+export const spotifyAlbum = onCall(async (request) => {
+	const deps: SpotifyAlbumDeps = {
+		requireCaller: (permission) => requireCaller(request, permission),
+		spotifyFor: (credentials) =>
+			createSpotifyClient({
+				clientId: credentials.clientId,
+				clientSecret: credentials.clientSecret,
 				fetch: fetch as unknown as SpotifyFetch,
 				sleep: limitedSleep(
 					MAX_SLEEP_MS,
 					(ms) => new Promise((resolve) => setTimeout(resolve, ms))
 				),
 			}),
-			tracks: { ofAlbum: tracksOfAlbum },
-			writer: {
-				write: (writes) => writeSpotifyTrackIds(database(), writes),
-			},
-		};
+		tracks: { ofAlbum: tracksOfAlbum },
+		writer: {
+			write: (writes) => writeSpotifyTrackIds(database(), writes),
+		},
+	};
 
-		try {
-			return await handleSpotifyAlbum(request.data, deps);
-		} catch (error) {
-			// A jogosultság-hiba már HttpsError: változatlanul megy tovább.
-			if (error instanceof HttpsError) throw error;
+	try {
+		return await handleSpotifyAlbum(request.data, deps);
+	} catch (error) {
+		// A jogosultság-hiba már HttpsError: változatlanul megy tovább.
+		if (error instanceof HttpsError) throw error;
 
-			const { code, message } = mapSpotifyError(error);
+		const { code, message } = mapSpotifyError(error);
 
-			// Csak a hiba fajtáját naplózzuk: se secret, se Spotify-üzenet.
-			logger.warn('spotifyAlbum', {
-				code,
-				error: error instanceof Error ? error.name : typeof error,
-			});
+		// Csak a hiba fajtáját naplózzuk: se secret, se Spotify-üzenet.
+		logger.warn('spotifyAlbum', {
+			code,
+			error: error instanceof Error ? error.name : typeof error,
+		});
 
-			throw new HttpsError(code, message);
-		}
+		throw new HttpsError(code, message);
 	}
-);
+});

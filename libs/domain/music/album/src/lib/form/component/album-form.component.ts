@@ -70,6 +70,8 @@ export class AlbumFormComponent extends BaseComponent implements OnInit {
 	public readonly spotifyLoading = this.componentService.spotifyLoading;
 	public readonly spotifyMessage = this.componentService.spotifyMessage;
 	public readonly spotifyCandidates = this.componentService.spotifyCandidates;
+	public readonly spotifyCredentialsOpen =
+		this.componentService.spotifyCredentialsOpen;
 	public readonly spotifySongs = this.componentService.spotifySongs;
 	public readonly spotifyTicked = this.componentService.spotifyTicked;
 	public readonly hasSelectedExternalRow = computed(
@@ -106,6 +108,24 @@ export class AlbumFormComponent extends BaseComponent implements OnInit {
 
 	public closeSpotifyCandidates(): void {
 		this.componentService.closeSpotifyCandidates();
+	}
+
+	public openSpotifyCredentials(): void {
+		this.componentService.openSpotifyCredentials();
+	}
+
+	public closeSpotifyCredentials(): void {
+		this.componentService.closeSpotifyCredentials();
+	}
+
+	public saveSpotifyCredentials(
+		clientId: string,
+		clientSecret: string
+	): void {
+		void this.componentService.saveSpotifyCredentials({
+			clientId,
+			clientSecret,
+		});
 	}
 
 	public findOnSpotify(): void {

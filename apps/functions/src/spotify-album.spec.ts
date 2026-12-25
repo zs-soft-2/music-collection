@@ -16,6 +16,10 @@ import {
 } from './spotify-album';
 
 const ALBUM_ID = '4LH4d3cOWNNsVw41Gqt2kv';
+const CREDENTIALS = {
+	clientId: 'a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6',
+	clientSecret: '0f9e8d7c6b5a49382716f5e4d3c2b1a0',
+};
 
 function result(
 	overrides: Partial<SpotifyAlbumResult> = {}
@@ -36,6 +40,7 @@ interface Fakes {
 	requireCaller: jest.Mock;
 	searchAlbums: jest.Mock;
 	albumTracks: jest.Mock;
+	spotifyFor: jest.Mock;
 	ofAlbum: jest.Mock;
 	write: jest.Mock;
 }
@@ -55,23 +60,30 @@ function fakes(
 		.mockResolvedValue(options.spotifyTracks ?? []);
 	const ofAlbum = jest.fn().mockResolvedValue(options.tracks ?? []);
 	const write = jest.fn().mockResolvedValue(0);
+	const spotifyFor = jest.fn(() => ({ searchAlbums, albumTracks }));
 
 	return {
 		deps: {
 			requireCaller,
-			spotify: { searchAlbums, albumTracks },
+			spotifyFor,
 			tracks: { ofAlbum },
 			writer: { write },
 		},
 		requireCaller,
 		searchAlbums,
 		albumTracks,
+		spotifyFor,
 		ofAlbum,
 		write,
 	};
 }
 
-const MATCH = { kind: 'match', artist: 'Megadeth', name: 'Rust in Peace' };
+const MATCH = {
+	kind: 'match',
+	credentials: CREDENTIALS,
+	artist: 'Megadeth',
+	name: 'Rust in Peace',
+};
 
 describe('handleSpotifyAlbum, match', () => {
 	it('az azonos című és előadójú albumot egyértelmű találatnak veszi (AC-1, AC-2)', async () => {
@@ -150,6 +162,7 @@ describe('parseSpotifyAlbumRequest', () => {
 		expect(
 			parseSpotifyAlbumRequest({
 				kind: 'match',
+				credentials: CREDENTIALS,
 				artist: '  Megadeth ',
 				name: 'Rust in Peace',
 				year: 1990.4,
@@ -158,6 +171,7 @@ describe('parseSpotifyAlbumRequest', () => {
 			})
 		).toEqual({
 			kind: 'match',
+			credentials: CREDENTIALS,
 			artist: 'Megadeth',
 			name: 'Rust in Peace',
 			year: 1990,
@@ -173,7 +187,12 @@ describe('parseSpotifyAlbumRequest', () => {
 
 	it('hiányzó előadónál vagy címnél, ismeretlen fajtánál és hibás azonosítónál invalid', () => {
 		expect(() =>
-			parseSpotifyAlbumRequest({ kind: 'match', artist: '', name: 'x' })
+			parseSpotifyAlbumRequest({
+				kind: 'match',
+				credentials: CREDENTIALS,
+				artist: '',
+				name: 'x',
+			})
 		).toThrow(InvalidSpotifyRequest);
 		expect(() => parseSpotifyAlbumRequest({ kind: 'drop' })).toThrow(
 			InvalidSpotifyRequest
@@ -189,6 +208,7 @@ describe('parseSpotifyAlbumRequest', () => {
 	it('az apply üres párlistát és hiányzó azonosítókat elutasít', () => {
 		const apply = {
 			kind: 'apply',
+			credentials: CREDENTIALS,
 			albumUid: 'album-1',
 			spotifyAlbumId: ALBUM_ID,
 			pairs: [
@@ -219,13 +239,12 @@ describe('mapSpotifyError', () => {
 		);
 	});
 
-	it('a 401, az 500 és a hálózati hiba unavailable, a kliens azonosítóit nem szivárogtatja', () => {
+	it('az 500-as és a hálózati hiba unavailable, a kliens azonosítóit nem szivárogtatja', () => {
 		const leaky =
 			'A Spotify nem adott tokent (401): a Client ID=abc123secret hibás.';
 
 		for (const error of [
-			new SpotifyRequestError(401, leaky),
-			new SpotifyRequestError(500),
+			new SpotifyRequestError(500, leaky),
 			new TypeError('fetch failed'),
 		]) {
 			const mapped = mapSpotifyError(error);
@@ -267,6 +286,7 @@ describe('limitedSleep', () => {
 describe('handleSpotifyAlbum, jogosultság (AC-6)', () => {
 	const APPLY = {
 		kind: 'apply',
+		credentials: CREDENTIALS,
 		albumUid: 'album-1',
 		spotifyAlbumId: ALBUM_ID,
 		pairs: [{ trackUid: 't1', spotifyTrackId: '11dFghVXANMlKmJXsNCbNl' }],
@@ -391,6 +411,7 @@ describe('rankAlbumCandidates és a közelítő találat (AC-2, AC-4)', () => {
 		const response = (await handleSpotifyAlbum(
 			{
 				kind: 'match',
+				credentials: CREDENTIALS,
 				artist: 'Helloween',
 				name: KEEPER.name,
 				year: 1987,
@@ -416,6 +437,7 @@ describe('rankAlbumCandidates és a közelítő találat (AC-2, AC-4)', () => {
 		const response = (await handleSpotifyAlbum(
 			{
 				kind: 'match',
+				credentials: CREDENTIALS,
 				artist: 'Helloween',
 				name: KEEPER.name,
 				year: 1987,
@@ -573,6 +595,7 @@ describe('számok párosítása és az apply (AC-5)', () => {
 	describe('apply', () => {
 		const APPLY = {
 			kind: 'apply',
+			credentials: CREDENTIALS,
 			albumUid: 'album-1',
 			spotifyAlbumId: ALBUM_ID,
 		};
@@ -676,4 +699,62 @@ describe('számok párosítása és az apply (AC-5)', () => {
 			).rejects.toBeInstanceOf(SpotifyAlbumNotFound);
 		});
 	});
+});
+
+describe('a felhasználó saját Spotify-kulcsai (AC-8)', () => {
+	it('a Spotify klienst a kérésben hozott kulcsokkal hozza létre', async () => {
+		const { deps, spotifyFor } = fakes({ albums: [result()] });
+
+		await handleSpotifyAlbum(MATCH, deps);
+
+		expect(spotifyFor).toHaveBeenCalledWith(CREDENTIALS);
+	});
+
+	it.each([
+		['hiányzik', undefined],
+		['üres', { clientId: '', clientSecret: '' }],
+		['rövid', { clientId: 'abc', clientSecret: 'def' }],
+		[
+			'idegen karakterekkel',
+			{ clientId: CREDENTIALS.clientId, clientSecret: 'x/../'.repeat(8) },
+		],
+		['a secret hiányzik', { clientId: CREDENTIALS.clientId }],
+	])(
+		'érvénytelen a kérés, ha a kulcs %s, és a Spotifyhoz nem nyúl',
+		async (_name, credentials) => {
+			const { deps, spotifyFor } = fakes();
+
+			await expect(
+				handleSpotifyAlbum({ ...MATCH, credentials }, deps)
+			).rejects.toBeInstanceOf(InvalidSpotifyRequest);
+			expect(spotifyFor).not.toHaveBeenCalled();
+		}
+	);
+
+	it('a kulcsot a jogosultság után olvassa: jogosulatlannak nem derül ki semmi', async () => {
+		const { deps, requireCaller, spotifyFor } = fakes();
+
+		requireCaller.mockRejectedValue(new Error('denied'));
+
+		await expect(
+			handleSpotifyAlbum({ ...MATCH, credentials: undefined }, deps)
+		).rejects.toThrow('denied');
+		expect(spotifyFor).not.toHaveBeenCalled();
+	});
+
+	it.each([400, 401])(
+		'a Spotify %s-es elutasítása failed-precondition, a kulcsot nem szivárogtatja',
+		(status) => {
+			const mapped = mapSpotifyError(
+				new SpotifyRequestError(
+					status,
+					`rossz ${CREDENTIALS.clientSecret}`
+				)
+			);
+
+			expect(mapped.code).toBe('failed-precondition');
+			expect(mapped.message).not.toContain(CREDENTIALS.clientSecret);
+			expect(mapped.message).not.toContain(CREDENTIALS.clientId);
+		}
+	);
 });

@@ -25,18 +25,6 @@ export const DISCOGS_CACHE_COLLECTION = 'discogs-cache';
  */
 export const discogsToken = defineSecret('DISCOGS_TOKEN');
 /**
- * A Spotify-alkalmazás client id-ja az album-párosító `spotifyAlbum`
- * callable-hez (Secret Manager). A secretet a tofu hozza létre
- * (infra/environments), az értékét kézzel kell beletenni.
- */
-export const spotifyClientId = defineSecret('SPOTIFY_CLIENT_ID');
-/**
- * A Spotify-alkalmazás client secretje az album-párosító `spotifyAlbum`
- * callable-hez (Secret Manager). A secretet a tofu hozza létre
- * (infra/environments), az értékét kézzel kell beletenni.
- */
-export const spotifyClientSecret = defineSecret('SPOTIFY_CLIENT_SECRET');
-/**
  * A fotós azonosítás az AI-gatewayen át megy (`vision-client.ts`). A kulcs a
  * gateway-tenant API-kulcsa (Secret Manager, infra/environments); a
  * szolgáltatói kulcsok a gatewaynél vannak, nem itt.
