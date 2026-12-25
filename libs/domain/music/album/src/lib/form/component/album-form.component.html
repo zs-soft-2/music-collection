@@ -155,23 +155,30 @@
 									params.formGroup.controls['spotify'].invalid
 								"
 							/>
-							<p-button
-								[label]="
-									'ui.albumForm.spotify-search' | transloco
-								"
-								icon="pi pi-search"
-								size="small"
-								severity="secondary"
-								[outlined]="true"
-								[loading]="spotifyLoading()"
-								[disabled]="
-									!params.formGroup.value.name ||
-									!params.formGroup.value.artist?.name
-								"
-								(onClick)="findOnSpotify()"
-							></p-button>
+							@if (canMatchSpotify) {
+								<p-button
+									styleClass="album-form-spotify-search"
+									[label]="
+										'ui.albumForm.spotify-search'
+											| transloco
+									"
+									icon="pi pi-search"
+									size="small"
+									severity="secondary"
+									[outlined]="true"
+									[loading]="spotifyLoading()"
+									[disabled]="
+										!params.formGroup.value.name ||
+										!params.formGroup.value.artist?.name
+									"
+									(onClick)="findOnSpotify()"
+								></p-button>
+							}
 						</div>
-						@if (spotifyMessage(); as spotifyKey) {
+						@if (
+							canMatchSpotify && spotifyMessage();
+							as spotifyKey
+						) {
 							<small class="album-form-error" role="status">{{
 								spotifyKey | transloco
 							}}</small>

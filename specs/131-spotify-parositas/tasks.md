@@ -79,9 +79,9 @@ Angular monorepo + Cloud Functions: client code in `libs/api` and `libs/domain/m
 
 **Independent Test**: sign in without it: no button; a direct call is refused.
 
-- [ ] T016 [P] [US4] [opus] In `apps/functions/src/spotify-album.spec.ts` add: both kinds call `requireCaller('updateAlbumEntity')`, and when `deps.requireCaller` rejects with `permission-denied` the handler rejects with it and neither the Spotify client nor the tracks/writer deps are touched (AC-6, server half).
-- [ ] T017 [P] [US4] [opus] In `libs/domain/music/album/src/lib/form/component/album-form.component.spec.ts` add: without the permission the Spotify button is not in the DOM; with it, it is (AC-6, frontend half). Fake `AuthorizationService`.
-- [ ] T018 [US4] [opus] (AC-6) In `album-form.service.ts` expose `canMatchSpotify`, a boolean/signal from `AuthorizationService.hasPermission(generatePermissionName(Action.UPDATE, Resource.ALBUM))` (see how `apps/music-collection/src/app/module/top-bar/component/top-bar/top-bar.service.ts` asks); in `album-form.component.html` wrap the button in `@if (canMatchSpotify())`. Do NOT use the `ngxPermissions` directive: an `@if` inside it never renders under zoneless change detection (research R6). Done when T016 and T017 pass.
+- [X] T016 [P] [US4] [opus] In `apps/functions/src/spotify-album.spec.ts` add: both kinds call `requireCaller('updateAlbumEntity')`, and when `deps.requireCaller` rejects with `permission-denied` the handler rejects with it and neither the Spotify client nor the tracks/writer deps are touched (AC-6, server half).
+- [X] T017 [P] [US4] [opus] In `libs/domain/music/album/src/lib/form/component/album-form.component.spec.ts` add: without the permission the Spotify button is not in the DOM; with it, it is (AC-6, frontend half). Fake `AuthorizationService`.
+- [X] T018 [US4] [opus] (AC-6) In `album-form.service.ts` expose `canMatchSpotify`, a boolean/signal from `AuthorizationService.hasPermission(generatePermissionName(Action.UPDATE, Resource.ALBUM))` (see how `apps/music-collection/src/app/module/top-bar/component/top-bar/top-bar.service.ts` asks); in `album-form.component.html` wrap the button in `@if (canMatchSpotify())`. Do NOT use the `ngxPermissions` directive: an `@if` inside it never renders under zoneless change detection (research R6). Done when T016 and T017 pass.
 
 ---
 

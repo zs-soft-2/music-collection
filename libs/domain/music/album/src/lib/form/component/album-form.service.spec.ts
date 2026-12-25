@@ -14,6 +14,7 @@ import {
 	AlbumStateService,
 	AlbumUtilService,
 	ArtistStateService,
+	AuthorizationService,
 	DocumentStateService,
 	GenreEntity,
 } from '@music-collection/api';
@@ -61,6 +62,13 @@ function setup(
 			{
 				provide: AlbumUtilService,
 				useValue: { createFormGroup: jest.fn(createFormGroup) },
+			},
+			{
+				provide: AuthorizationService,
+				useValue: {
+					hasPermission: jest.fn(() => true),
+					hasRole: jest.fn(() => false),
+				},
 			},
 			{
 				provide: ArtistStateService,

@@ -13,10 +13,12 @@ import {
 	AlbumExternalField,
 	AlbumExternalProfile,
 	AlbumFormParams,
+	AlbumPermissionsService,
 	AlbumStateService,
 	AlbumUtilService,
 	ArtistEntity,
 	ArtistStateService,
+	AuthorizationService,
 	DocumentEntity,
 	DocumentStateService,
 	EntityTypeEnum,
@@ -24,6 +26,7 @@ import {
 	GenreEntity,
 	liveDocuments,
 	ReturnNavigationService,
+	RoleNames,
 	SearchParams,
 	StyleName,
 	styleOptions,
@@ -100,6 +103,7 @@ export class AlbumFormService {
 	private albumStateService = inject(AlbumStateService);
 	private albumUtilService = inject(AlbumUtilService);
 	private artistStateService = inject(ArtistStateService);
+	private authorizationService = inject(AuthorizationService);
 	private componentUtil = inject(AlbumUtilService);
 	private destroyRef = inject(DestroyRef);
 	private documentStateService = inject(DocumentStateService);
@@ -122,6 +126,18 @@ export class AlbumFormService {
 	);
 	public readonly externalError = signal<string | null>(null);
 	public readonly externalLoading = signal(false);
+	/**
+	 * Whether this user may use the Spotify button: an admin, or whoever may
+	 * edit albums. A plain value, not the `ngxPermissions` directive: an `@if`
+	 * inside that directive never renders under zoneless change detection. The
+	 * permissions are loaded before any admin page opens, so reading them once
+	 * is enough.
+	 */
+	public readonly canMatchSpotify =
+		this.authorizationService.hasRole(RoleNames.ADMIN) ||
+		this.authorizationService.hasPermission(
+			AlbumPermissionsService.updateAlbumEntity
+		);
 	/** Whether a Spotify lookup is running; a second press waits for it. */
 	public readonly spotifyLoading = signal(false);
 	/** The translation key of what the last Spotify lookup has to say. */

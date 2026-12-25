@@ -261,3 +261,56 @@ describe('limitedSleep', () => {
 		expect(sleep).not.toHaveBeenCalled();
 	});
 });
+
+describe('handleSpotifyAlbum, jogosultság (AC-6)', () => {
+	const APPLY = {
+		kind: 'apply',
+		albumUid: 'album-1',
+		spotifyAlbumId: ALBUM_ID,
+		pairs: [{ trackUid: 't1', spotifyTrackId: '11dFghVXANMlKmJXsNCbNl' }],
+	};
+
+	it.each([
+		['match', MATCH],
+		['apply', APPLY],
+	])(
+		'a(z) %s fajta is az updateAlbumEntity jogosultságot kéri',
+		async (_kind, body) => {
+			const { deps, requireCaller } = fakes();
+
+			// Az apply ága ebben a lépésben még hibázhat: a jogosultság-kérés a lényeg.
+			await handleSpotifyAlbum(body, deps).catch(() => undefined);
+
+			expect(requireCaller).toHaveBeenCalledWith('updateAlbumEntity');
+		}
+	);
+
+	it.each([
+		['match', MATCH],
+		['apply', APPLY],
+	])(
+		'jogosultság nélkül a(z) %s fajta elutasít, és semmihez nem nyúl',
+		async (_kind, body) => {
+			const denied = Object.assign(new Error('Nincs jogosultság.'), {
+				code: 'permission-denied',
+			});
+			const {
+				deps,
+				requireCaller,
+				searchAlbums,
+				albumTracks,
+				ofAlbum,
+				write,
+			} = fakes({ albums: [result()] });
+
+			requireCaller.mockRejectedValue(denied);
+
+			await expect(handleSpotifyAlbum(body, deps)).rejects.toBe(denied);
+
+			expect(searchAlbums).not.toHaveBeenCalled();
+			expect(albumTracks).not.toHaveBeenCalled();
+			expect(ofAlbum).not.toHaveBeenCalled();
+			expect(write).not.toHaveBeenCalled();
+		}
+	);
+});

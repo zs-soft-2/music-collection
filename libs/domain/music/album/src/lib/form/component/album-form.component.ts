@@ -66,6 +66,7 @@ export class AlbumFormComponent extends BaseComponent implements OnInit {
 		this.componentService.externalComparison;
 	public readonly externalError = this.componentService.externalError;
 	public readonly externalLoading = this.componentService.externalLoading;
+	public readonly canMatchSpotify = this.componentService.canMatchSpotify;
 	public readonly spotifyLoading = this.componentService.spotifyLoading;
 	public readonly spotifyMessage = this.componentService.spotifyMessage;
 	public readonly hasSelectedExternalRow = computed(
