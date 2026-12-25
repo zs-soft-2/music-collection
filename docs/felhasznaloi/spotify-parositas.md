@@ -27,9 +27,11 @@ esetén az album Spotify-link mezője kitöltődik az album azonosítójával. A
 
 ### REQ-SPOT-005: A számok azonosítóinak párosítása megerősítéssel
 
-A gomb a számokat is párosítja az album Spotify-tracklistájával. Az eredményt összevetésként mutatja (szám, a hozzá
-talált Spotify-szám), és csak az admin megerősítése után ír a számok dokumentumaiba. Az már kitöltött
-`spotifyTrackId`-t nem írja felül. A megerősítés az album mentésétől független.
+Ha az album már mentett (van uid-ja), a gomb a számokat is párosítja az album Spotify-tracklistájával. Az eredményt
+ablakban mutatja (szám, a hozzá talált Spotify-szám): minden jelölhető sor alapból be van jelölve, a „Spotify-azonosítók
+mentése (n)” gomb csak a jelölteket írja a számok dokumentumaiba. A kitöltött `spotifyTrackId`-jű vagy pár nélküli
+sor nem jelölhető, a kitöltöttet a rendszer nem írja felül. Csak a saját (kiadás nélküli) számok szerepelnek. A
+megerősítés az album mentésétől független; az album saját Spotify-linkjét ez sosem írja.
 
 **Felület:** web
 **UX:** [számok összevetése](../ux/web/spotify-parositas.md#számok-összevetése)
@@ -38,8 +40,9 @@ talált Spotify-szám), és csak az admin megerősítése után ír a számok do
 
 ### REQ-SPOT-006: Közelítő találat: jelöltek listája
 
-Ha nincs egyértelmű találat, de van közelítő, a gomb kilistázza a jelölteket a Spotify-linkjükkel. Az admin választ
-egyet, és a választott azonosító kerül a mezőbe. Választás nélkül semmi nem töltődik be.
+Ha nincs egyértelmű találat, de van közelítő, a gomb ablakban kilistázza a jelölteket (legfeljebb 5), mindegyiknél
+„Megnyitás a Spotifyon” linkkel és „Ezt használom” gombbal. A választott azonosító kerül a mezőbe (mentett albumnál
+ezután a számok ablaka is megnyílik). Választás nélkül semmi nem töltődik be.
 
 **Felület:** web
 **UX:** [album űrlap](../ux/web/spotify-parositas.md#album-űrlap)
