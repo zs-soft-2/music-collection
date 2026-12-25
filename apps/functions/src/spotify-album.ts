@@ -1,0 +1,315 @@
+/**
+ * Az album űrlap Spotify-párosítása (#131): a `spotifyAlbum` callable tiszta
+ * magja. Nem importál Firebase-t: a hívó jogosultság-ellenőrzése, a Spotify
+ * kliens, a számok olvasása és az írás kívülről jön (`SpotifyAlbumDeps`),
+ * így mindez valódi hálózat és adatbázis nélkül tesztelhető.
+ *
+ * Két fajta kérés van, egy callable-ben, mert minden új function 0,5 vCPU-t
+ * eszik a régió 20 vCPU-s kvótájából (lásd `discogsLookup`):
+ * - `match`: megkeresi az albumot a Spotify-on, a közelítő jelölteket sorba
+ *   rendezi, és (mentett albumnál) párosítja a számokat. Soha nem ír.
+ * - `apply`: a megerősített számpárok azonosítóját írja a `track`
+ *   dokumentumokba, de csak azt, ami a Spotify számlistájában tényleg ott van.
+ *
+ * A kliens (`libs/api`, `spotify-album.ts`) ugyanezeket az alakokat tükrözi: a
+ * functions app külön npm projekt, a libs-ből nem importálhat, ezért a két
+ * másolatot együtt kell tartani.
+ */
+
+import { SpotifyRequestError } from './spotify-client';
+import type { SpotifyAlbumResult, SpotifyTrackResult } from './spotify-client';
+
+/** Az a jogosultság, amelyik az album szerkesztőjét megilleti (az ADMIN is átmegy). */
+export const SPOTIFY_ALBUM_PERMISSION = 'updateAlbumEntity';
+
+/** Ennyi közelítő jelöltet adunk vissza legfeljebb. */
+export const MAX_SUGGESTIONS = 5;
+
+/** Egy `apply` ennyi számot írhat legfeljebb. */
+const MAX_PAIRS = 500;
+
+/** A Spotify azonosítója: base62, az URL-be kerül, ezért szigorúan ellenőrzött. */
+const SPOTIFY_ID = /^[A-Za-z0-9]{10,40}$/;
+
+export interface SpotifySongWrite {
+	trackUid: string;
+	spotifyTrackId: string;
+}
+
+export interface SpotifyMatchRequest {
+	kind: 'match';
+	artist: string;
+	name: string;
+	year: number | null;
+	/** Megvan, ha az album már el van mentve: ekkor a számok is párosulnak. */
+	albumUid: string | null;
+	/** Megvan, ha az admin már választott egy jelöltet: a keresés kimarad. */
+	spotifyAlbumId: string | null;
+}
+
+export interface SpotifyApplyRequest {
+	kind: 'apply';
+	albumUid: string;
+	spotifyAlbumId: string;
+	pairs: SpotifySongWrite[];
+}
+
+export type SpotifyAlbumRequest = SpotifyMatchRequest | SpotifyApplyRequest;
+
+/** Egy jelölt az űrlap listájához. */
+export interface SpotifyAlbumSuggestion {
+	id: string;
+	name: string;
+	artists: string[];
+	releaseDate: string | null;
+	url: string;
+	score: number;
+}
+
+/** A mi számunk és a hozzá talált Spotify-szám egy sorban. */
+export interface SpotifySongPair {
+	trackUid: string;
+	index: number;
+	name: string;
+	existingId: string | null;
+	spotifyTrack: { id: string; name: string } | null;
+	/** Hamis, ha a számnak már van azonosítója, vagy nem találtunk párt. */
+	selectable: boolean;
+}
+
+export type SpotifyMatchStatus = 'matched' | 'unsure' | 'none';
+
+export interface SpotifyMatchResponse {
+	status: SpotifyMatchStatus;
+	/** Megvan egyértelmű találatnál, vagy ha a kérés hozta. */
+	spotifyAlbumId: string | null;
+	/** Közelítő jelöltek, a legjobb elöl; egyértelmű találatnál üres. */
+	candidates: SpotifyAlbumSuggestion[];
+	/** Null, ha nincs album-uid vagy nincs album-azonosító. */
+	songs: SpotifySongPair[] | null;
+}
+
+export interface SpotifyApplyResponse {
+	written: number;
+	skipped: number;
+}
+
+/** Egy `track` dokumentum, amennyit a párosításhoz olvasunk belőle. */
+export interface TrackRecord {
+	uid: string;
+	albumUid: string;
+	/** Kiadáshoz kötött ráadás-számnál megvan; azt nem párosítjuk. */
+	releaseUid: string | null;
+	index: number;
+	name: string;
+	durationSec: number | null;
+	spotifyTrackId: string | null;
+}
+
+/** A Spotify kliensből amennyit használunk. */
+export interface SpotifyAlbumSearch {
+	searchAlbums(artist: string, album: string): Promise<SpotifyAlbumResult[]>;
+	albumTracks(albumId: string): Promise<SpotifyTrackResult[]>;
+}
+
+export interface SpotifyAlbumDeps {
+	/** A hívó jogosultságát ellenőrzi; hibával áll meg, ha nincs meg. */
+	requireCaller(permission: string): Promise<unknown>;
+	spotify: SpotifyAlbumSearch;
+	tracks: { ofAlbum(albumUid: string): Promise<TrackRecord[]> };
+	/** Az azonosítókat írja; visszaadja, hányat írt tényleg. */
+	writer: { write(writes: SpotifySongWrite[]): Promise<number> };
+}
+
+/** A kérés alakja hibás: a hívónak `invalid-argument`. */
+export class InvalidSpotifyRequest extends Error {
+	public constructor(message: string) {
+		super(message);
+		this.name = 'InvalidSpotifyRequest';
+	}
+}
+
+/** Az albumnak nincsenek számai, amikre az írás vonatkozna: `not-found`. */
+export class SpotifyAlbumNotFound extends Error {
+	public constructor(message: string) {
+		super(message);
+		this.name = 'SpotifyAlbumNotFound';
+	}
+}
+
+export type SpotifyErrorCode =
+	'invalid-argument' | 'not-found' | 'resource-exhausted' | 'unavailable';
+
+/**
+ * A hiba, amit a callable a hívónak visszaad. Az üzenet fix szöveg: a
+ * Spotify saját hibaüzenete és a kliens azonosítói sosem kerülnek bele.
+ */
+export function mapSpotifyError(error: unknown): {
+	code: SpotifyErrorCode;
+	message: string;
+} {
+	if (error instanceof InvalidSpotifyRequest) {
+		return { code: 'invalid-argument', message: error.message };
+	}
+
+	if (error instanceof SpotifyAlbumNotFound) {
+		return { code: 'not-found', message: error.message };
+	}
+
+	if (error instanceof SpotifyRequestError && error.status === 429) {
+		return {
+			code: 'resource-exhausted',
+			message: 'A Spotify szünetet kér, próbáld újra egy pillanat múlva.',
+		};
+	}
+
+	return {
+		code: 'unavailable',
+		message: 'A Spotify most nem érhető el.',
+	};
+}
+
+/**
+ * Olyan várakozás, ami a megadott határnál hosszabb szünetet nem ül ki: a
+ * callable-nek időkorlátja van, a gomb nem várhat percekig. A túl hosszú szünet
+ * 429-es hibává válik, amit `mapSpotifyError` `resource-exhausted`-re képez.
+ */
+export function limitedSleep(
+	capMs: number,
+	sleep: (ms: number) => Promise<void>
+): (ms: number) => Promise<void> {
+	return (ms) =>
+		ms > capMs
+			? Promise.reject(
+					new SpotifyRequestError(
+						429,
+						'A Spotify hosszabb szünetet kér, mint amit a hívás kivár.'
+					)
+				)
+			: sleep(ms);
+}
+
+function text(value: unknown): string {
+	return typeof value === 'string' ? value.trim() : '';
+}
+
+function spotifyId(value: unknown, field: string): string | null {
+	const id = text(value);
+
+	if (!id) return null;
+
+	if (!SPOTIFY_ID.test(id)) {
+		throw new InvalidSpotifyRequest(`A(z) ${field} nem Spotify-azonosító.`);
+	}
+
+	return id;
+}
+
+/** A nyers kérés → típusos kérés, vagy `InvalidSpotifyRequest`. */
+export function parseSpotifyAlbumRequest(data: unknown): SpotifyAlbumRequest {
+	const input = (
+		typeof data === 'object' && data !== null ? data : {}
+	) as Record<string, unknown>;
+
+	if (input['kind'] === 'match') {
+		const artist = text(input['artist']);
+		const name = text(input['name']);
+
+		if (!artist || !name) {
+			throw new InvalidSpotifyRequest(
+				'Az előadó és az album címe kötelező.'
+			);
+		}
+
+		const year = Number(input['year']);
+
+		return {
+			kind: 'match',
+			artist,
+			name,
+			year: Number.isFinite(year) && year > 0 ? Math.trunc(year) : null,
+			albumUid: text(input['albumUid']) || null,
+			spotifyAlbumId: spotifyId(
+				input['spotifyAlbumId'],
+				'spotifyAlbumId'
+			),
+		};
+	}
+
+	if (input['kind'] === 'apply') {
+		const albumUid = text(input['albumUid']);
+		const spotifyAlbumId = spotifyId(
+			input['spotifyAlbumId'],
+			'spotifyAlbumId'
+		);
+		const rawPairs = Array.isArray(input['pairs']) ? input['pairs'] : [];
+
+		if (!albumUid || !spotifyAlbumId) {
+			throw new InvalidSpotifyRequest(
+				'Az album és a Spotify-album azonosítója kötelező.'
+			);
+		}
+
+		if (!rawPairs.length || rawPairs.length > MAX_PAIRS) {
+			throw new InvalidSpotifyRequest(
+				`A párok száma 1 és ${MAX_PAIRS} között lehet.`
+			);
+		}
+
+		const pairs = rawPairs.map((pair) => {
+			const record = (pair ?? {}) as Record<string, unknown>;
+			const trackUid = text(record['trackUid']);
+			const spotifyTrackId = spotifyId(
+				record['spotifyTrackId'],
+				'spotifyTrackId'
+			);
+
+			if (!trackUid || !spotifyTrackId) {
+				throw new InvalidSpotifyRequest(
+					'Minden párnak kell szám- és Spotify-szám-azonosító.'
+				);
+			}
+
+			return { trackUid, spotifyTrackId };
+		});
+
+		return { kind: 'apply', albumUid, spotifyAlbumId, pairs };
+	}
+
+	throw new InvalidSpotifyRequest('Ismeretlen kérés.');
+}
+
+/**
+ * A kérés kiszolgálása. A jogosultságot mindenek előtt ellenőrzi, a kérést
+ * csak utána olvassa.
+ */
+export async function handleSpotifyAlbum(
+	data: unknown,
+	deps: SpotifyAlbumDeps
+): Promise<SpotifyMatchResponse | SpotifyApplyResponse> {
+	await deps.requireCaller(SPOTIFY_ALBUM_PERMISSION);
+
+	const request = parseSpotifyAlbumRequest(data);
+
+	if (request.kind === 'match') {
+		return matchSpotifyAlbum(request, deps);
+	}
+
+	return applySpotifyTrackIds(request, deps);
+}
+
+async function matchSpotifyAlbum(
+	_request: SpotifyMatchRequest,
+	_deps: SpotifyAlbumDeps
+): Promise<SpotifyMatchResponse> {
+	// A T013 (keresés), a T021 (jelöltek) és a T026 (számok) tölti ki.
+	throw new Error('unimplemented');
+}
+
+async function applySpotifyTrackIds(
+	_request: SpotifyApplyRequest,
+	_deps: SpotifyAlbumDeps
+): Promise<SpotifyApplyResponse> {
+	// A T026 tölti ki.
+	throw new Error('unimplemented');
+}

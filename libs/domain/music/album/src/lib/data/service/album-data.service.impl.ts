@@ -37,6 +37,11 @@ import {
 	EntityTypeEnum,
 	ExternalSource,
 	MusicBrainzClient,
+	SpotifyAlbumClient,
+	SpotifyApplyRequest,
+	SpotifyApplyResponse,
+	SpotifyMatchRequest,
+	SpotifyMatchResponse,
 	discogsMasterUrl,
 	ReleaseTrackDraft,
 	StyleName,
@@ -75,6 +80,7 @@ export class AlbumDataServiceImpl extends AlbumDataService {
 	private genre = inject(GenreEffect);
 	private http = inject(HttpClient);
 	private musicBrainz = inject(MusicBrainzClient);
+	private spotify = inject(SpotifyAlbumClient);
 
 	public constructor() {
 		super();
@@ -121,6 +127,20 @@ export class AlbumDataServiceImpl extends AlbumDataService {
 						)
 			)
 		);
+	}
+
+	/** Looks the album up on Spotify, through the server; never writes. */
+	public matchSpotify$(
+		request: Omit<SpotifyMatchRequest, 'kind'>
+	): Observable<SpotifyMatchResponse> {
+		return this.spotify.match$(request);
+	}
+
+	/** Writes the confirmed Spotify ids of the songs, through the server. */
+	public applySpotifyTrackIds$(
+		request: Omit<SpotifyApplyRequest, 'kind'>
+	): Observable<SpotifyApplyResponse> {
+		return this.spotify.apply$(request);
 	}
 
 	/**

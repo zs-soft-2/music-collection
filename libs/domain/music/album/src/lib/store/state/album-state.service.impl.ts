@@ -11,6 +11,10 @@ import {
 	AlbumExternalTracks,
 	AlbumStateService,
 	ExternalSource,
+	SpotifyApplyRequest,
+	SpotifyApplyResponse,
+	SpotifyMatchRequest,
+	SpotifyMatchResponse,
 	AlbumTrackAdd,
 	AlbumTrackDraft,
 	ReleaseTrackDraft,
@@ -88,6 +92,18 @@ export class AlbumStateServiceImpl extends AlbumStateService {
 		name: string
 	): Observable<AlbumExternalTracks | null> {
 		return this.albumDataService.fetchExternalTracks$(artistName, name);
+	}
+
+	public matchSpotify$(
+		request: Omit<SpotifyMatchRequest, 'kind'>
+	): Observable<SpotifyMatchResponse> {
+		return this.albumDataService.matchSpotify$(request);
+	}
+
+	public applySpotifyTrackIds$(
+		request: Omit<SpotifyApplyRequest, 'kind'>
+	): Observable<SpotifyApplyResponse> {
+		return this.albumDataService.applySpotifyTrackIds$(request);
 	}
 
 	public listTracks$(albumUid: string): Observable<TrackEntity[]> {
