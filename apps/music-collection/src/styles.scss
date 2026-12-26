@@ -765,6 +765,13 @@ body .p-chip.archived {
 	top: 1rem;
 	right: 1rem;
 	z-index: 3;
+
+	// 1100px alatt a gomb csak ikon (a két link maga húzza össze magát), és
+	// közelebb ül a sarokhoz: így a cím első sora alá sem ér be.
+	@media (max-width: 1099px) {
+		top: 0.5rem;
+		right: 0.5rem;
+	}
 }
 
 // Törött borító helyőrzője (CoverFallbackDirective). A kép helyére átlátszó
