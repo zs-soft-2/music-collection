@@ -6,6 +6,11 @@
 	z-index: 999;
 	display: grid;
 	grid-template-rows: auto 1fr auto;
+	// Egy hasáb, pontosan a képernyő szélességében. Enélkül az oszlop a
+	// legszélesebb sor tartalmához nő: a cím nem törik (nowrap), így egy
+	// hosszú albumcím az egész színpadot kitolta jobbra, a bezárás és a
+	// lejátszás gombbal együtt a képernyőn kívülre.
+	grid-template-columns: minmax(0, 1fr);
 	color: #fff;
 	background: #050505;
 	overflow: hidden;
@@ -237,6 +242,7 @@
 
 .top-actions {
 	display: flex;
+	flex: none;
 	gap: 0.5rem;
 }
 
