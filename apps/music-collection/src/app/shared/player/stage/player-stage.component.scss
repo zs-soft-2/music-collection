@@ -6,6 +6,11 @@
 	z-index: 999;
 	display: grid;
 	grid-template-rows: auto 1fr auto;
+	// Egy hasáb, pontosan a képernyő szélességében. Enélkül az oszlop a
+	// legszélesebb sor tartalmához nő: a cím nem törik (nowrap), így egy
+	// hosszú albumcím az egész színpadot kitolta jobbra, a bezárás és a
+	// lejátszás gombbal együtt a képernyőn kívülre.
+	grid-template-columns: minmax(0, 1fr);
 	color: #fff;
 	background: #050505;
 	overflow: hidden;
@@ -195,6 +200,9 @@
 	justify-content: space-between;
 	gap: 1rem;
 	padding: 1.25rem clamp(1rem, 4vw, 2.5rem);
+	// A színpad a kijelző széléig ér: telepített appként a fejléc az
+	// állapotsor/bevágás alá kerülne.
+	padding-top: calc(1.25rem + env(safe-area-inset-top, 0px));
 }
 
 .now {
@@ -234,6 +242,7 @@
 
 .top-actions {
 	display: flex;
+	flex: none;
 	gap: 0.5rem;
 }
 
@@ -378,6 +387,8 @@
 	align-items: center;
 	gap: 0.75rem;
 	padding: 1rem clamp(1rem, 4vw, 2.5rem) 1.75rem;
+	// Ugyanez alul: a forrás sora ne üljön a home indicatoron.
+	padding-bottom: calc(1.75rem + env(safe-area-inset-bottom, 0px));
 }
 
 .transport {

@@ -778,3 +778,13 @@ body .p-chip.archived {
 	background-position: center;
 	background-size: 40%;
 }
+
+// A teljes képernyős lejátszó alatt nincs helye a bemutató-túra indítójának:
+// a könyvtár 9502-es z-indexe a színpad (999) fölé tenné, rá az időjelzőre.
+// A túra rétegei (kiemelés, buborék) maradnak; csak az indító gomb tűnik el,
+// amíg a színpad nyitva van. Az !important a könyvtár saját
+// `:host { display: block }` szabálya miatt kell: az attribútum-szelektora
+// erősebb, mint bármi, amit innen elem-névvel írni lehet.
+html:has(mc-player-stage) zs-autopilot-controls {
+	display: none !important;
+}
