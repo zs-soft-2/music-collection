@@ -60,6 +60,7 @@ export type ProposeEntity =
 				<a
 					class="propose"
 					[routerLink]="['/propose', entity(), 'edit', id()]"
+					[attr.title]="'ui.proposeLink.suggest-a-change' | transloco"
 				>
 					<i class="pi pi-pen-to-square" aria-hidden="true"></i>
 					<span>{{
@@ -107,6 +108,33 @@ export type ProposeEntity =
 				transparent
 			);
 			color: var(--mc-status-warn);
+		}
+
+		/*
+		 * In the corner of a hero there is room for the icon and not for the
+		 * sentence until the page is wide (1100px, where the side rail comes
+		 * in): at full length the link lay over the cover on a phone, and
+		 * over a long title on a tablet. The words stay for a
+		 * screen reader and as the link's title; a pending proposal keeps its
+		 * colour and its clock.
+		 */
+		@media (max-width: 1099px) {
+			:host(.mc-hero-admin) .propose {
+				position: relative;
+				justify-content: center;
+				width: 36px;
+				padding: 0;
+				border-radius: 50%;
+			}
+
+			:host(.mc-hero-admin) .propose span {
+				position: absolute;
+				width: 1px;
+				height: 1px;
+				overflow: hidden;
+				clip-path: inset(50%);
+				white-space: nowrap;
+			}
 		}
 	`,
 })

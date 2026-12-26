@@ -112,6 +112,30 @@ const ENTITY_NAMES: Record<AdminEditEntity, string> = {
 			padding: 0;
 			border-radius: 9999px;
 		}
+
+		/*
+		 * A fejléc sarkában 1100px alatt csak az ikonnak van helye: a teljes
+		 * felirat telefonon a borítóra, tableten a hosszú címre lógott. A szöveg a képernyőolvasónak
+		 * megmarad.
+		 */
+		@media (max-width: 1099px) {
+			:host(.mc-hero-admin) .edit {
+				position: relative;
+				justify-content: center;
+				width: var(--mc-admin-edit-height, 36px);
+				padding: 0;
+				border-radius: 50%;
+			}
+
+			:host(.mc-hero-admin) .edit span {
+				position: absolute;
+				width: 1px;
+				height: 1px;
+				overflow: hidden;
+				clip-path: inset(50%);
+				white-space: nowrap;
+			}
+		}
 	`,
 })
 export class AdminEditLinkComponent {
