@@ -13,18 +13,18 @@ npx tsc -p apps/functions/tsconfig.app.json --noEmit     # the app config, not t
 npm run lint && npm run verify:csp                       # after `npm run build`
 ```
 
-## 2. Credentials (AC-8): no secret step
+## 2. Spotify access (AC-8): no secret step
 
-There is no secret, no `tofu apply` and no deploy precondition. Every user uses their own Spotify app: create one at
-developer.spotify.com/dashboard and, on the album form, enter its Client ID and Client secret in the dialog "A te
-Spotify-appod kulcsai" (it opens by itself at the first search; later the "Spotify-kulcsaim" button reopens it).
+There is no secret, no `tofu apply` and no deploy precondition. The search uses the Spotify connection of the signed-in
+user: before checking, connect Spotify in the profile (PKCE sign-in with your own Spotify app's Client ID). Nothing is
+entered on the album form.
 
 ## 3. Deploy and check on dev (AC-5 end to end), with approval
 
 Deploy only the new function, with its codebase name: `firebase deploy --only functions:security:spotifyAlbum`.
 Then `npm start`, open `http://127.0.0.1:4200`, sign in as an admin (see `grant-permissions.mjs`), and:
 
-0. Press the button without keys: the dialog opens; enter your own Client ID and Client secret, "Mentés és keresés" runs the search by itself. A wrong key gives "A Spotify nem fogadta el a kulcsokat…" and the dialog reopens.
+0. With the Spotify connected in the profile, the button needs nothing else. Without a connection the form says "A kereséshez kapcsold össze a Spotify-fiókodat a profilodban." and does not call the server; the button is usable again.
 1. Open an album without a Spotify link, press the button: the field fills, nothing is saved until Save.
 2. Open an album with only near matches: the candidate list appears, closing it changes nothing.
 3. Confirm the song comparison: the songs get their ids; a song that had one is greyed and unchanged.

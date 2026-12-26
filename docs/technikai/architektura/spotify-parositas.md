@@ -6,8 +6,8 @@
 
 - `apps/functions/src/spotify-match.ts`: a döntés tiszta függvényekben (`matchAlbum`, `matchTracks`,
   `backfillSpotifyIds`, `albumInScope`), tesztelve.
-- `apps/functions/src/spotify-client.ts`: albumkeresés és számlista Client Credentials hitelesítéssel, 429-re
-  `Retry-After` szerinti újrapróbálással.
+- `apps/functions/src/spotify-client.ts`: albumkeresés és számlista a felhasználó `accessToken`-jével (nincs
+  client-credentials; 401-re nincs újrapróba), 429-re `Retry-After` szerinti újrapróbálással.
 - `tools/sync/backfill-spotify-ids.mjs`: a tömeges visszatöltő, `--confirm` nélkül dry run. A client id és secret a
   környezetből jön.
 - Az album űrlap (`libs/domain/music/album`, `AlbumFormComponent`) a külső adatot a `loadExternal()`-lal tölti be
@@ -26,22 +26,23 @@ Egyetlen új `onCall`, a `spotifyAlbum`, `kind` mezővel (`match`, `apply`), min
   csak a saját, `releaseUid` nélküli számok). Az írás külön lépés (lásd az Írás szakaszt). A szerződés:
   `specs/131-spotify-parositas/contracts/spotify-album-callable.md`.
 - A döntés a meglévő `spotify-match.ts` és `spotify-client.ts` függvényeivel történik, nem új logikával.
-- **A Spotify-kulcsok kérésenként érkeznek.** Nincs közös szerver-secret és nincs `defineSecret`: minden kérés
-  `credentials: { clientId, clientSecret }` mezőt hordoz, a felhasználó saját Spotify-appjáét. A szerver a
-  jogosultság-ellenőrzés **után** olvassa, formailag ellenőrzi (`/^[A-Za-z0-9]{16,64}$/`), és vele kérésenként hozza
-  létre a Spotify klienst (`deps.spotifyFor(credentials)`); nem tárolja és nem naplózza. Ha a Spotify 400/401-gyel
-  elutasítja, a callable `failed-precondition`-t ad („A Spotify nem fogadta el a megadott kulcsokat.”). A tömeges
-  szkript továbbra is a környezetből olvassa a sajátját.
-- **Kockázat:** a kulcs a böngésző `localStorage`-ában él, ezért XSS esetén olvasható; ezt a kompromisszumot tudatosan
-  vállaltuk a közös secret helyett.
+- **A Spotify-token kérésenként érkezik.** Nincs közös szerver-secret, nincs `defineSecret`, a tofu-ban sincs secret:
+  minden kérés `accessToken` mezőt hordoz, a felhasználó profiljában már összekötött Spotify-fiók tokenjét. A szerver a
+  jogosultság-ellenőrzés **után** olvassa, formailag ellenőrzi (`/^[A-Za-z0-9._~+/=-]{20,2048}$/`, különben
+  `invalid-argument`), és vele kérésenként hozza létre a Spotify klienst (`deps.spotifyFor(accessToken)`); nem tárolja
+  és nem naplózza. Ha a Spotify 400/401-gyel elutasítja, a callable `failed-precondition`-t ad („A Spotify nem fogadta
+  el a bejelentkezést.”). A tömeges szkript továbbra is a környezetből olvassa a sajátját.
 
 ## A rétegek a kliensben
 
 Az album űrlap nem store-alapú, ezért a meglévő láncot követjük, a `loadExternal()` mintájára:
 `AlbumFormComponent` → `AlbumFormService` → `AlbumStateService` → `AlbumDataService` → `SpotifyAlbumClient`
-(`libs/api`, `httpsCallable`). A kliens a kulcsokat a `SpotifyCredentialsStore`-ból (`libs/api/src/lib/core/spotify/`,
-`localStorage`) olvassa, és minden `match`/`apply` kérésre rárakja; kulcs nélkül nem hívja a szervert
-(`SpotifyCredentialsMissingError`), hanem az űrlap megnyitja a kulcsok ablakát. Az új képesség (keresés `matchSpotify$`, a számok írása `applySpotifyTrackIds$`) minden rétegben megjelenik:
+(`libs/api`, `httpsCallable`). A kliens a tokent az injektálható `SPOTIFY_ACCESS_TOKEN` függvényből kapja
+(`libs/api/src/lib/core/spotify/spotify-access.ts`), és minden `match`/`apply` kérésre rárakja. Az app ezt a
+`provideSpotifyAccessToken()`-nel köti be (`apps/music-collection/src/app/data/spotify/`): a token a
+`SpotifyPlaybackEffect.accessToken()`-ből jön (lejárat előtt frissítve), a lejátszó kódját lazy tölti. Ha a felhasználó
+még nem kötötte össze a Spotifyt, a kliens nem hívja a szervert (`SpotifyAccessMissingError`), az űrlap pedig a profilra
+utaló üzenetet mutat. Az új képesség (keresés `matchSpotify$`, a számok írása `applySpotifyTrackIds$`) minden rétegben megjelenik:
 absztrakt osztály a `libs/api`-ban → implementáció a state és data service-ben → az űrlap service-e → a komponens.
 A komponens csak a gombot és a két ablakot mutatja, a döntés (jelölt választása, jelölések, megerősítés) az
 `AlbumFormService`-ben van.

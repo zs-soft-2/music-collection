@@ -1,6 +1,6 @@
 # Contract: `spotifyAlbum` callable
 
-Region and runtime like the other callables. No server secret: the caller's own Spotify credentials come in the request (`credentials`).
+Region and runtime like the other callables. No server secret: the access token of the caller's Spotify connection (made in their profile) comes in the request (`accessToken`).
 Permission: `updateAlbumEntity` (an `ADMIN` passes). Name constant in `libs/api`: `SPOTIFY_ALBUM_FUNCTION`.
 
 ## Request
@@ -13,18 +13,17 @@ type SpotifyAlbumRequest =
       year?: number | null;
       albumUid?: string | null;  // set when the album is saved: songs are paired
       spotifyAlbumId?: string;   // set after the admin chose a candidate: skips the search
-      credentials: SpotifyCredentials;
+      accessToken: string;
     }
   | { kind: 'apply';
       albumUid: string;
       spotifyAlbumId: string;
       pairs: { trackUid: string; spotifyTrackId: string }[];
-      credentials: SpotifyCredentials;
+      accessToken: string;
     };
 
-// The user's own Spotify app keys, from the browser's localStorage. Checked after the permission check,
-// /^[A-Za-z0-9]{16,64}$/ each; used to build the Spotify client for this request only, never stored or logged.
-interface SpotifyCredentials { clientId: string; clientSecret: string }
+// The access token of the user's Spotify connection from the profile. Checked after the permission check,
+// /^[A-Za-z0-9._~+/=-]{20,2048}$/; used to build the Spotify client for this request only, never stored or logged.
 ```
 
 ## Response
@@ -44,11 +43,11 @@ interface SpotifyApplyResponse { written: number; skipped: number }
 | Code | When |
 |---|---|
 | `unauthenticated` / `permission-denied` | from `requireCaller` |
-| `invalid-argument` | missing `artist`/`name`, empty `pairs`, unknown `kind`, missing or malformed `credentials` |
-| `failed-precondition` | Spotify answered 400/401 to the credentials: "A Spotify nem fogadta el a megadott kulcsokat." |
+| `invalid-argument` | missing `artist`/`name`, empty `pairs`, unknown `kind`, missing or malformed `accessToken` |
+| `failed-precondition` | Spotify answered 400/401 to the token (rejected or expired): "A Spotify nem fogadta el a bejelentkezést." |
 | `not-found` | `apply` for an album without such tracks |
 | `resource-exhausted` | Spotify asked for a pause longer than the cap (R9) |
-| `unavailable` | Spotify unreachable (the message never carries the credentials) |
+| `unavailable` | Spotify unreachable (the message never carries the token) |
 
 ## Rules
 

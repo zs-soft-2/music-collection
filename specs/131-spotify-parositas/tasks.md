@@ -60,7 +60,7 @@ Angular monorepo + Cloud Functions: client code in `libs/api` and `libs/domain/m
 
 ### Tests for User Story 1 (write first, must fail)
 
-- [X] T011 [P] [US1] [opus] In `apps/functions/src/spotify-album.spec.ts` (new, injected fake `spotify` client like `spotify-match.spec.ts`) test `handleSpotifyAlbum` kind `match`: exact title+artist → `status: 'matched'`, `spotifyAlbumId` set, `candidates: []`; no result → `status: 'none'`; a same-title album by another artist is NOT matched (AC-2); `songs: null` without `albumUid`; and that `requireCaller` is called with `'updateAlbumEntity'` before anything else; and tests for `mapSpotifyError` (429 → `resource-exhausted`; 401, 500 and a network error → `unavailable` with a message free of the client id and secret; an invalid-request `Error` → `invalid-argument`) and `limitedSleep` (a pause under the cap resolves, over the cap rejects: the spec's "Spotify asks for a pause" edge case). Verify the tests fail because the branch is `unimplemented`, not because of a typo.
+- [X] T011 [P] [US1] [opus] In `apps/functions/src/spotify-album.spec.ts` (new, injected fake `spotify` client like `spotify-match.spec.ts`) test `handleSpotifyAlbum` kind `match`: exact title+artist → `status: 'matched'`, `spotifyAlbumId` set, `candidates: []`; no result → `status: 'none'`; a same-title album by another artist is NOT matched (AC-2); `songs: null` without `albumUid`; and that `requireCaller` is called with `'updateAlbumEntity'` before anything else; and tests for `mapSpotifyError` (429 → `resource-exhausted`; 401, 500 and a network error → `unavailable` with a message free of the access token; an invalid-request `Error` → `invalid-argument`) and `limitedSleep` (a pause under the cap resolves, over the cap rejects: the spec's "Spotify asks for a pause" edge case). Verify the tests fail because the branch is `unimplemented`, not because of a typo.
 - [X] T012 [P] [US1] [opus] In `libs/domain/music/album/src/lib/form/component/album-form.service.spec.ts` add tests with a fake `AlbumStateService`: AC-1 (matched → the `spotify` control holds `https://open.spotify.com/album/<id>`, the form is dirty, no save call), AC-3 (a filled `spotify` control is left alone and a notice is shown), AC-7 (`none` → a not-found message; a thrown error → an error message; after either the loading flag is false and the search can run again; a second press while loading does nothing).
 
 ### Implementation for User Story 1
@@ -145,10 +145,10 @@ Angular monorepo + Cloud Functions: client code in `libs/api` and `libs/domain/m
 
 ## Notes
 
-- Never paste or log the Spotify credentials; the callable's messages carry no secret.
+- Never paste or log the Spotify access token; the callable's messages carry no secret.
 - The album's own Spotify id is never written by the server (research R2): only `track.spotifyTrackId`.
 - Commit per task or per story with `(#131)` at the end of the subject.
 
 ## Change
 
-On the maintainer's decision (AC-8: every user's own Spotify credentials, sent per request; no shared secret) the secret tasks are withdrawn: the secret part of T001–T004 (tofu secrets, `defineSecret`, README secret text) no longer applies and was removed from the code; the lines above are kept as history, the IDs and `[X]` marks are unchanged. T032 lost its secret and `tofu plan`/`apply` steps: only the deploy (`firebase deploy --only functions:security:spotifyAlbum`) and the five manual checks remain (quickstart §3; the user enters their own keys in the dialog).
+On the maintainer's decisions on AC-8 the secret tasks were withdrawn first (the secret part of T001–T004: tofu secrets, `defineSecret`, README secret text no longer applies and was removed from the code), then the key prompt too (every user's own Client ID/secret in a browser dialog was dropped): the search uses the access token of the Spotify connection already made in the profile (`accessToken` per request, `SPOTIFY_ACCESS_TOKEN` + `provideSpotifyAccessToken()` in the app). The lines above are kept as history; the IDs and `[X]` marks are unchanged. T032 lost its secret and `tofu plan`/`apply` steps: only the deploy (`firebase deploy --only functions:security:spotifyAlbum`) and the manual checks remain (quickstart §3; the Spotify must be connected in the profile first).

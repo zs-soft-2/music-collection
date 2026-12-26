@@ -34,7 +34,7 @@ document is not written by the server.
 **Performance Goals**: one lookup ≈ 1 album search + 1 tracklist call to Spotify (2-3 requests); no polling.
 
 **Constraints**: europe-west4 20 vCPU quota (hence one callable); Spotify 429s handled by the client's `Retry-After`
-retry; no server secret (the user's own Spotify credentials arrive with each request); deploys only with the
+retry; no server secret (the access token of the user's Spotify connection from the profile arrives with each request); deploys only with the
 maintainer's go-ahead (XIX).
 
 **Scale/Scope**: one album per press; tens of songs; admin-only.
@@ -81,7 +81,7 @@ specs/131-spotify-parositas/
 apps/functions/src/
 ├── spotify-album.ts            # NEW pure: request check, candidate ranking, song pairing, write plan, error mapping, sleep cap
 ├── spotify-album.spec.ts       # NEW AC-2, AC-5, AC-6 (pure parts)
-├── spotify.functions.ts        # NEW onCall `spotifyAlbum` (kinds match / apply), requireCaller, then `deps.spotifyFor(credentials)`
+├── spotify.functions.ts        # NEW onCall `spotifyAlbum` (kinds match / apply), requireCaller, then `deps.spotifyFor(accessToken)`
 ├── functions-runtime.ts        # unchanged: no Spotify secret (withdrawn, AC-8)
 ├── index.ts                    # + export { spotifyAlbum } (and index.spec.ts if it lists exports)
 └── spotify-match.ts            # reused; only a small export if the ranking needs one
@@ -89,8 +89,8 @@ apps/functions/src/
 libs/api/src/lib/
 ├── domain/music/external/spotify-album.ts      # NEW callable name + request/response types (mirror)
 ├── domain/music/external/index.ts              # + export
-├── core/spotify/spotify-album.client.ts        # NEW httpsCallable wrapper (like DiscogsLookupClient); adds `credentials` to every request
-├── core/spotify/spotify-credentials.store.ts   # NEW localStorage store of the user's Client ID / Client secret
+├── core/spotify/spotify-album.client.ts        # NEW httpsCallable wrapper (like DiscogsLookupClient); adds `accessToken` (from the injected `SPOTIFY_ACCESS_TOKEN` function) to every request
+├── core/spotify/spotify-access.ts              # NEW `SPOTIFY_ACCESS_TOKEN` injection token + `SpotifyAccessMissingError`
 ├── core/index.ts                               # + export
 └── domain/music/album/
     ├── album-data.service.ts                   # + abstract matchSpotify$, applySpotifyTrackIds$
@@ -106,7 +106,8 @@ libs/domain/music/album/src/lib/
     └── album-form.component.spec.ts            # AC-6 (button hidden)
 
 libs/core/i18n/assets/i18n/{en,hu,de}.json      # ui.albumForm.spotify-* keys (AC-9)
-apps/functions/README.md                        # says the Spotify credentials are per request, no secret (AC-8)
+apps/music-collection/src/app/data/spotify/spotify-access-token.provider.ts  # NEW `provideSpotifyAccessToken()`: token from `SpotifyPlaybackEffect.accessToken()`, player code loaded lazily
+apps/functions/README.md                        # says the access token is per request, no secret (AC-8)
 docs/technikai/architektura/spotify-parositas.md # one callable with kinds (see research R1)
 ```
 

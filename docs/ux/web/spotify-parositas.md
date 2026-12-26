@@ -25,33 +25,9 @@ Opcionális. Illeszd be az album linkjét a Spotify-ból…
 | nincs találat | „A Spotifyon nincs ilyen album.” |
 | a Spotify szünetet kér | „A Spotify szünetet kér. Próbáld újra egy pillanat múlva.” |
 | hiba | „A Spotify-keresés nem sikerült. Próbáld újra.”, a gomb újra használható |
-| nincs kulcs | a keresés nem indul; megnyílik a Spotify-kulcsok ablaka, mentés után a keresés magától újraindul |
-| a Spotify elutasította a kulcsot | „A Spotify nem fogadta el a kulcsokat. Ellenőrizd a Client ID-t és a Client secretet.”, és újra megnyílik a kulcsok ablaka |
+| nincs Spotify-kapcsolat | „A kereséshez kapcsold össze a Spotify-fiókodat a profilodban.”; a keresés nem indul, a gomb újra használható |
+| a Spotify elutasította a bejelentkezést | „A Spotify nem fogadta el a bejelentkezést. Jelentkezz be újra a profilodban.”, a gomb újra használható |
 | a mező már kitöltött | „A Spotify-link már ki van töltve.”, a gomb nem cserél, nem is keres (REQ-SPOT-003) |
-
-A keresés gombja alatt egy „Spotify-kulcsaim” szöveges gomb áll: vele a kulcsok később módosíthatók.
-
-## Spotify-kulcsok ablaka
-
-- **Belépés:** az első kereséskor, ha nincs mentett kulcs; a Spotify elutasításakor; és a „Spotify-kulcsaim”
-  gombbal. A háttér elsötétül.
-
-```
-┌ A te Spotify-appod kulcsai ────────────────────────────┐
-│ A Spotify-keresés a saját Spotify-appodat használja.   │
-│ Hozz létre egyet a Spotify fejlesztői felületén, és    │
-│ másold ide a Client ID-t és a Client secretet. Csak    │
-│ ebben a böngészőben maradnak.                          │
-│ → A Spotify fejlesztői felülete (developer.spotify.com │
-│   /dashboard)                                          │
-│ Client ID      [______________________________]        │
-│ Client secret  [______________________________]        │
-│                      [Mégse]  [Mentés és keresés]      │
-└────────────────────────────────────────────────────────┘
-```
-
-A „Mentés és keresés” a böngészőbe menti a kulcsokat, bezárja az ablakot és elindítja a keresést; a „Mégse” nem
-ment és nem keres.
 
 ## Jelöltek ablaka
 
@@ -96,11 +72,10 @@ semmit nem tölt be.
 
 ```mermaid
 flowchart LR
-  A[Keresés a Spotifyon] --> A2{Van kulcs?}
-  A2 -->|nincs| A3[Spotify-kulcsok ablaka]
-  A3 -->|Mentés és keresés| B
+  A[Keresés a Spotifyon] --> A2{Van Spotify-kapcsolat?}
+  A2 -->|nincs| A3[Üzenet: kösd össze a profilodban]
   A2 -->|van| B[spotifyAlbum: match]
-  B -->|a Spotify elutasította| A3
+  B -->|a Spotify elutasította| A4[Üzenet: jelentkezz be újra a profilodban]
   B --> C{Találat}
   C -->|egyértelmű| D[Mező kitöltve]
   C -->|közelítő| E[Jelöltek ablaka]

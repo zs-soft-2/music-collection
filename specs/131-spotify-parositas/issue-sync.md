@@ -60,7 +60,7 @@ added later, with the analysis fixes).
 | AC-5 | The song comparison is shown; after confirmation the `spotifyTrackId`s are written to the `track` documents (`stamp` + `touchCatalog('track')`), never overwriting | REQ-SPOT-005 | functions + manual |
 | AC-6 | Both kinds of the callable and the button need `updateAlbumEntity`: the server answers `permission-denied`, the button is hidden | REQ-SPOT-004 | functions + unit |
 | AC-7 | No match or an error gives a clear message and the button can be used again | REQ-SPOT-001 | unit |
-| AC-8 | Every user gives their own Spotify credentials (Client ID, Client secret) on the form; the browser stores them and sends them per request, the server neither stores nor logs them, there is no shared secret; a rejected key gives an understandable message and the dialog reopens | REQ-SPOT-001, REQ-SPOT-005 | unit |
+| AC-8 | The search uses the token of the Spotify connection already made in the user's profile: nothing is asked a second time on the form, there is no shared server secret, the server neither stores nor logs the token; with no connection or a rejected token an understandable message appears (connect / sign in again in the profile) | REQ-SPOT-001, REQ-SPOT-005 | unit |
 | AC-9 | Every new label exists in `en`, `hu`, `de` | REQ-SPOT-001 | unit |
 
 ## Decisions taken at the gate
@@ -71,4 +71,4 @@ added later, with the analysis fixes).
 
 ## Change
 
-AC-8 was reworded on the maintainer's decision: shared server secret → every user's own Spotify credentials (sent per request from the browser, nothing stored on the server). The row 4 finding above (new secrets, `tofu apply`) is withdrawn: no secret, no tofu entry, no deploy precondition. Verification changed from manual to unit.
+AC-8 was reworded on the maintainer's decision, twice: shared server secret → every user's own keys → finally the access token of the Spotify connection already made in the profile (sent per request, nothing stored on the server). The row 4 finding above (new secrets, `tofu apply`) is withdrawn: no secret, no tofu entry, no deploy precondition. Verification changed from manual to unit.

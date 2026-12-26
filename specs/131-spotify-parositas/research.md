@@ -5,7 +5,7 @@
 **Decision**: one callable, `spotifyAlbum`, with `kind: 'match' | 'apply'`.
 **Rationale**: the region has a 20 vCPU quota and each function costs 0.5 vCPU (`functions-runtime.ts` warns at 39
 functions); `discogsLookup` already answers five questions with one function for this reason. Both kinds need the
-same credentials and permission.
+same access token and permission.
 **Alternatives**: two callables (`matchSpotifyAlbum`, `applySpotifyTrackIds`), as the first architecture draft said:
 cleaner names but one more function slot and one more export. The architecture doc is updated to the single callable.
 
@@ -48,19 +48,21 @@ batch with `stamp` and touches `track` once (`touchCatalog`).
 boolean/signal, not the `ngxPermissions` directive: an `@if` inside that directive never renders under zoneless
 change detection.
 
-## R7. Spotify credentials
+## R7. Spotify access
 
-**Decision**: every user enters their own Spotify app's Client ID and Client secret in a dialog on the album form.
-The browser keeps them (`localStorage`, `SpotifyCredentialsStore` in `libs/api`), `SpotifyAlbumClient` adds
-`credentials: { clientId, clientSecret }` to every `match`/`apply` request, and the server builds the Spotify client
-per request (`deps.spotifyFor(credentials)`), after the permission check, validating the shape
-(`/^[A-Za-z0-9]{16,64}$/`). Nothing is stored or logged server side; no `defineSecret`, no tofu secret, so the deploy
-has no secret precondition. Without keys the client does not call the server (`SpotifyCredentialsMissingError`) but
-opens the dialog; a Spotify 400/401 becomes `failed-precondition` and the dialog reopens.
-**Rationale**: the maintainer does not want a shared key; each user takes their own Spotify quota and responsibility.
-**Trade-off**: the key lives in the browser's `localStorage`, so an XSS could read it.
-**Alternatives**: a shared server secret (`defineSecret` + tofu): rejected, the maintainer does not want it; an
-encrypted key stored in the user's profile: rejected, too much work for this ticket.
+**Decision**: the search uses the access token of the Spotify connection the user already made in their profile
+(PKCE sign-in with their own Spotify app's Client ID; no Client secret is needed anywhere). The app gives the token
+to `SpotifyAlbumClient` through the injectable `SPOTIFY_ACCESS_TOKEN` function (`provideSpotifyAccessToken()`, which
+reads `SpotifyPlaybackEffect.accessToken()`, refreshed before expiry, and loads the player code lazily). The client
+adds `accessToken` to every `match`/`apply` request; without a connection it throws `SpotifyAccessMissingError`
+and does not call the server. The server reads the token after the permission check, validates its shape
+(`/^[A-Za-z0-9._~+/=-]{20,2048}$/`, else `invalid-argument`), builds the Spotify client per request
+(`deps.spotifyFor(accessToken)`) and never stores or logs it; no `defineSecret`, no tofu secret, so the deploy has
+no secret precondition. A Spotify 400/401 becomes `failed-precondition` (no retry on 401).
+**Rationale**: the profile already holds the connection, so nothing is asked twice and no secret sits anywhere new.
+**Alternatives**: a shared server secret (`defineSecret` + tofu): rejected, the maintainer did not want it; every user
+types their own Client ID + Client secret into a dialog on the album form and the browser stores them: rejected, it
+asks again for what the profile already knows, and the secret would live in the browser.
 
 ## R8. Testing without a callable mock
 
@@ -71,7 +73,7 @@ tests also start that coverage.
 
 ## R9. Spotify client in a function
 
-**Decision**: `createSpotifyClient({ clientId, clientSecret, fetch, sleep })` with the global `fetch` and a
+**Decision**: `createSpotifyClient({ accessToken, fetch, sleep })` with the global `fetch` and a
 `setTimeout` sleep; the client already retries on 429 with a 120 s cap. For a callable the wait is capped lower: a
 `Retry-After` over a few seconds returns a "try again shortly" error instead of holding the call open.
 **Rationale**: a callable has a timeout; the script can wait minutes, a button cannot.
