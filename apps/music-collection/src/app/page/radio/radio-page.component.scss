@@ -1,7 +1,23 @@
+:host {
+	display: block;
+	color: var(--mc-text);
+	font-family: var(--mc-font-body);
+}
+
+/*
+ * The same frame the other pages stand in: a widest width, and a margin at
+ * the sides that narrows with the screen. Without it the text ran to the
+ * left edge of a phone and the cards to the right one, and the header sat
+ * against the top bar.
+ */
 .page {
 	display: grid;
+	/* One column that may shrink: without it a long title widens the page. */
+	grid-template-columns: minmax(0, 1fr);
 	gap: 1.25rem;
-	padding-bottom: 2rem;
+	max-width: var(--mc-page-max-width);
+	margin: 0 auto;
+	padding: 2rem clamp(1rem, 3vw, 2.5rem) 3rem;
 }
 
 /* ── Header ───────────────────────────────────────────────────────────── */
