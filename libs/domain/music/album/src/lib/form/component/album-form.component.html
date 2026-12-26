@@ -179,9 +179,16 @@
 							canMatchSpotify && spotifyMessage();
 							as spotifyKey
 						) {
-							<small class="album-form-error" role="status">{{
-								spotifyKey | transloco
-							}}</small>
+							<small
+								[class.album-form-error]="
+									!spotifyMessageIsSuccess()
+								"
+								[class.album-form-success]="
+									spotifyMessageIsSuccess()
+								"
+								role="status"
+								>{{ spotifyKey | transloco }}</small
+							>
 						}
 						<small
 							id="spotify-help"

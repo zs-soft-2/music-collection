@@ -69,6 +69,8 @@ export class AlbumFormComponent extends BaseComponent implements OnInit {
 	public readonly canMatchSpotify = this.componentService.canMatchSpotify;
 	public readonly spotifyLoading = this.componentService.spotifyLoading;
 	public readonly spotifyMessage = this.componentService.spotifyMessage;
+	public readonly spotifyMessageIsSuccess =
+		this.componentService.spotifyMessageIsSuccess;
 	public readonly spotifyCandidates = this.componentService.spotifyCandidates;
 	public readonly spotifySongs = this.componentService.spotifySongs;
 	public readonly spotifyTicked = this.componentService.spotifyTicked;

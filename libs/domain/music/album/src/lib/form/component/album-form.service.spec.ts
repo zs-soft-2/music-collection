@@ -563,6 +563,7 @@ describe('AlbumFormService, Spotify connection (AC-8)', () => {
 		expect(service.spotifyMessage()).toBe(
 			'ui.albumForm.spotify-not-connected'
 		);
+		expect(service.spotifyMessageIsSuccess()).toBe(false);
 		expect(service.spotifyLoading()).toBe(false);
 	});
 

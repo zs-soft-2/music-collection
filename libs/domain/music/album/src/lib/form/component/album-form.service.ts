@@ -1,7 +1,13 @@
 import { combineLatest, firstValueFrom, Observable, ReplaySubject } from 'rxjs';
 import { switchMap } from 'rxjs/operators';
 
-import { DestroyRef, Injectable, inject, signal } from '@angular/core';
+import {
+	DestroyRef,
+	Injectable,
+	computed,
+	inject,
+	signal,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormGroup } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -145,6 +151,10 @@ export class AlbumFormService {
 	public readonly spotifyLoading = signal(false);
 	/** The translation key of what the last Spotify lookup has to say. */
 	public readonly spotifyMessage = signal<string | null>(null);
+	/** Whether the message reports a success (shown green), not a problem. */
+	public readonly spotifyMessageIsSuccess = computed(
+		() => this.spotifyMessage() === 'ui.albumForm.spotify-songs-saved'
+	);
 	/** The near matches Spotify offered; empty when no list is open. */
 	public readonly spotifyCandidates = signal<SpotifyAlbumSuggestion[]>([]);
 	/** The song comparison of a saved album; empty when no list is open. */
