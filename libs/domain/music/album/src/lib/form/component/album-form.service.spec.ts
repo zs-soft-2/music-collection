@@ -449,6 +449,31 @@ describe('AlbumFormService, Spotify songs', () => {
 		expect(service.spotifySongs()).toEqual(SONGS);
 	});
 
+	it('forgets an earlier song list when a later lookup finds nothing', async () => {
+		const { service, match, apply, params } = search();
+
+		await service.findOnSpotify();
+		expect(service.spotifySongs()).toEqual(SONGS);
+
+		match.mockReturnValueOnce(
+			of({
+				status: 'none',
+				spotifyAlbumId: null,
+				candidates: [],
+				songs: null,
+			}) as never
+		);
+		params().formGroup.controls['spotify'].setValue('');
+		await service.findOnSpotify();
+
+		expect(service.spotifySongs()).toEqual([]);
+		expect(service.spotifyTicked().size).toBe(0);
+
+		await service.confirmSpotifySongs();
+
+		expect(apply).not.toHaveBeenCalled();
+	});
+
 	it('gives an unsaved album no song comparison (AC-5)', async () => {
 		const { service, match, params } = search(null);
 

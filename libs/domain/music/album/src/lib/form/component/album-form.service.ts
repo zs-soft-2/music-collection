@@ -137,12 +137,12 @@ export class AlbumFormService {
 	public readonly externalLoading = signal(false);
 	/**
 	 * Whether this user may use the Spotify button: an admin, or whoever may
-	 * edit albums. A plain value, not the `ngxPermissions` directive: an `@if`
-	 * inside that directive never renders under zoneless change detection. The
-	 * permissions are loaded before any admin page opens, so reading them once
-	 * is enough.
+	 * edit albums. A plain function, not the `ngxPermissions` directive: an
+	 * `@if` inside that directive never renders under zoneless change
+	 * detection. The template calls it on every render, so permissions that
+	 * arrive after the form exists still show the button.
 	 */
-	public readonly canMatchSpotify =
+	public readonly canMatchSpotify = (): boolean =>
 		this.authorizationService.hasRole(RoleNames.ADMIN) ||
 		this.authorizationService.hasPermission(
 			AlbumPermissionsService.updateAlbumEntity
@@ -330,6 +330,7 @@ export class AlbumFormService {
 			return;
 		}
 
+		this.clearSpotifySongs();
 		this.spotifyLoading.set(true);
 
 		try {
@@ -378,6 +379,7 @@ export class AlbumFormService {
 
 		this.fillSpotifyLink(candidate.id);
 		this.spotifyCandidates.set([]);
+		this.clearSpotifySongs();
 
 		const albumUid = this.album?.uid;
 		const value = this.params.formGroup.value;
@@ -466,6 +468,12 @@ export class AlbumFormService {
 	}
 
 	public closeSpotifySongs(): void {
+		this.clearSpotifySongs();
+	}
+
+	/** Forgets the last song comparison, so a later lookup cannot confirm it. */
+	private clearSpotifySongs(): void {
+		this.spotifyAlbumId = null;
 		this.spotifySongs.set([]);
 		this.spotifyTicked.set(new Set());
 	}

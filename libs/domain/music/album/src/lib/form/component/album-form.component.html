@@ -155,7 +155,7 @@
 									params.formGroup.controls['spotify'].invalid
 								"
 							/>
-							@if (canMatchSpotify) {
+							@if (canMatchSpotify()) {
 								<p-button
 									styleClass="album-form-spotify-search"
 									[label]="
@@ -176,7 +176,7 @@
 							}
 						</div>
 						@if (
-							canMatchSpotify && spotifyMessage();
+							canMatchSpotify() && spotifyMessage();
 							as spotifyKey
 						) {
 							<small
