@@ -604,6 +604,8 @@
 			"open-the-file": "Fájl megnyitása"
 		},
 		"album": {
+			"add-another-copy": "Még egy példány",
+			"add-to-collection": "Hozzáadás a gyűjteményhez",
 			"year": "Év",
 			"genre": "Műfaj",
 			"tracks": "Számok",

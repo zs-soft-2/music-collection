@@ -604,6 +604,8 @@
 			"open-the-file": "Datei öffnen"
 		},
 		"album": {
+			"add-another-copy": "Weiteres Exemplar hinzufügen",
+			"add-to-collection": "Zur Sammlung hinzufügen",
 			"year": "Jahr",
 			"genre": "Genre",
 			"tracks": "Titel",

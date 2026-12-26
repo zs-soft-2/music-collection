@@ -114,9 +114,29 @@ const BANNER_HEIGHT_PROPERTY = '--mc-banner-height';
 			}
 		}
 
+		/*
+		 * On a phone the three do not fit a row at their natural width, and
+		 * wrapping dropped the close button alone to the left of a second
+		 * row. So nothing wraps but the sentence: the buttons keep the right.
+		 */
 		@media (width <= 600px) {
 			.banner {
+				flex-wrap: nowrap;
+				gap: 0.5rem;
 				padding-inline: 1rem;
+			}
+
+			.text {
+				min-width: 0;
+			}
+
+			.go,
+			.close {
+				flex: none;
+			}
+
+			.go {
+				white-space: nowrap;
 			}
 		}
 	`,
