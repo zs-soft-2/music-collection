@@ -104,6 +104,12 @@ import { PlayerStore } from './player.store';
 								"
 								[value]="player.volume()"
 								[disabled]="!player.volumeSupported()"
+								[title]="
+									player.volumeSupported()
+										? player.volume() + '%'
+										: ('ui.playerPanel.volume-on-device'
+											| transloco)
+								"
 								(input)="setVolume($event)"
 							/>
 						</label>

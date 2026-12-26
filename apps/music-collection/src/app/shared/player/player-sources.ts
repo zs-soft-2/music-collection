@@ -145,3 +145,22 @@ export function runningPositionMs(
 
 	return Math.min(Math.max(0, position), durationMs || position);
 }
+
+/**
+ * Whether the volume slider does anything for what plays now. Another
+ * Spotify device answers for itself; what plays in this page follows the
+ * page, which on iPhone and iPad cannot set a volume at all.
+ */
+export function volumeAdjustable(playing: {
+	onSpotify: boolean;
+	deviceAllows: boolean;
+	remoteDevice: boolean;
+	pageSetsVolume: boolean;
+}): boolean {
+	if (!playing.onSpotify) {
+		return playing.pageSetsVolume;
+	}
+	return (
+		playing.deviceAllows && (playing.remoteDevice || playing.pageSetsVolume)
+	);
+}

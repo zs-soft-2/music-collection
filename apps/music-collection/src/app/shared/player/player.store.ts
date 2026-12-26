@@ -38,6 +38,7 @@ import { AlbumDetailsEffect } from '../../data/album-details';
 import { ExternalPlayerConsentService } from '../../data/external-player';
 import { PlayLogEffect } from '../../data/play-log';
 import {
+	MediaVolumeEffect,
 	type PlayerContext,
 	type PlayerSettings,
 	type PlayerSettingsOverrides,
@@ -70,6 +71,7 @@ import {
 	chooseSource,
 	pickNow,
 	runningPositionMs,
+	volumeAdjustable,
 } from './player-sources';
 import { withPlayerSpotifyAccount } from './player-spotify-account.feature';
 import { type TrackSide, sideBreaks } from './sides';
@@ -144,7 +146,8 @@ export const PlayerStore = signalStore(
 			spotify = inject(SpotifyPlaybackStore),
 			embed = inject(SpotifyEmbedStore),
 			youtube = inject(YoutubePlaybackStore),
-			consent = inject(ExternalPlayerConsentService)
+			consent = inject(ExternalPlayerConsentService),
+			mediaVolume = inject(MediaVolumeEffect)
 		) => {
 			const albums = store._albums;
 
@@ -526,10 +529,18 @@ export const PlayerStore = signalStore(
 							? youtube.volume()
 							: null;
 				}),
-				/** Some Spotify Connect devices do not allow volume changes. */
-				volumeSupported: computed(
-					() =>
-						now()?.source !== 'spotify' || spotify.volumeSupported()
+				/**
+				 * Whether the slider does anything. Some Spotify Connect
+				 * devices do not allow volume changes, and on iPhone and
+				 * iPad no page sets the volume of what it plays itself.
+				 */
+				volumeSupported: computed(() =>
+					volumeAdjustable({
+						onSpotify: now()?.source === 'spotify',
+						deviceAllows: spotify.volumeSupported(),
+						remoteDevice: !!spotify.remoteDeviceId(),
+						pageSetsVolume: mediaVolume.pageSetsVolume(),
+					})
 				),
 				/**
 				 * The source's last error, e.g. a missing Premium account or

@@ -446,12 +446,11 @@
 		width: 10rem;
 		accent-color: #ff5a1f;
 		cursor: pointer;
-
-		&:disabled {
-			opacity: 0.4;
-			cursor: default;
-		}
 	}
+}
+
+.volume-hint {
+	font-size: 0.8125rem;
 }
 
 .follow {
