@@ -9,6 +9,7 @@
 		"overview": "Áttekintés",
 		"brandHome": "Music Collection — főoldal",
 		"main": "Fő menü",
+		"tour": "Bemutató erről az oldalról",
 		"home": "Főoldal",
 		"collection": "Gyűjteményem",
 		"scan": "Beolvasás",
@@ -510,7 +511,7 @@
 			"appearance": "Megjelenés",
 			"the-theme-and-how": "A téma, és hogy az oldalak mennyit használnak a képernyőből.",
 			"demoTour": "Vezetett bemutató",
-			"demoTourIntro": "Az iránytű a képernyő sarkában, ami mindig az épp nyitott oldalt mutatja be.",
+			"demoTourIntro": "Az iránytű a képernyő sarkában — telefonon a menü alján —, ami mindig az épp nyitott oldalt mutatja be.",
 			"what-the-collection-opens": "Mivel nyíljon a gyűjtemény, és mennyi látszódjon egyszerre egy albumoldalból.",
 			"shelves": "Polcok",
 			"the-furniture-your-records": "A bútor, amiben a lemezeid állnak. Rajzold le, amid valóban van — hány elem, és rekeszből mennyi széltében és magasságban —, és a gyűjtemény polcnézete ebbe kerül be.",
@@ -2542,7 +2543,7 @@
 		"profileDemoTour": {
 			"the-launcher": "Indító",
 			"show-me-around": "Vezess körbe",
-			"puts-the-play-button": "Kitesz egy iránytűt minden oldal sarkába, és innen is elindíthatod.",
+			"puts-the-play-button": "Kitesz egy iránytűt minden oldal sarkába (telefonon a menü aljára), és innen is elindíthatod.",
 			"start-the-tour-now": "Mutasd be ezt az oldalt"
 		},
 		"profileListening": {

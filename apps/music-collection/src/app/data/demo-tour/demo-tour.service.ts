@@ -137,7 +137,16 @@ export class DemoTourService {
 	private readonly asked = signal(false);
 
 	/** What the launcher is holding, so it can be taken back on the way out. */
-	private offered: string | null = null;
+	private readonly offeredId = signal<string | null>(null);
+
+	/**
+	 * Whether there is a walkthrough to start right here: the tour is on and
+	 * this page has one. What a second way in — the phone's menu, where the
+	 * floating launcher is not drawn — shows itself by.
+	 */
+	public readonly available = computed(
+		() => this.enabled() && this.offeredId() !== null
+	);
 
 	public constructor() {
 		this.settings
@@ -241,7 +250,9 @@ export class DemoTourService {
 		const { tourFor } = await this.load();
 		const fits = tourFor(this.page(), this.signedIn());
 
-		if (this.offered && this.offered !== fits?.id) {
+		const held = this.offeredId();
+
+		if (held && held !== fits?.id) {
 			this.withdraw();
 		}
 
@@ -254,7 +265,7 @@ export class DemoTourService {
 		// Registering the same id again replaces it, which is the point on a
 		// second offer: the stops are read off the page as it is now.
 		this.autopilot.registerScript(offered);
-		this.offered = offered.id;
+		this.offeredId.set(offered.id);
 
 		return offered;
 	}
@@ -271,12 +282,14 @@ export class DemoTourService {
 	}
 
 	private withdraw(): void {
-		if (!this.offered) {
+		const held = this.offeredId();
+
+		if (!held) {
 			return;
 		}
 
-		this.autopilot.unregisterScript(this.offered);
-		this.offered = null;
+		this.autopilot.unregisterScript(held);
+		this.offeredId.set(null);
 	}
 
 	private load(): Promise<Tours> {

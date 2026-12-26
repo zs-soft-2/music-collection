@@ -9,6 +9,7 @@
 		"overview": "Overview",
 		"brandHome": "Music Collection — home",
 		"main": "Main",
+		"tour": "Show me this page",
 		"home": "Home",
 		"collection": "My Collection",
 		"scan": "Scan",
@@ -510,7 +511,7 @@
 			"appearance": "Appearance",
 			"the-theme-and-how": "The theme and how much of the screen the pages use.",
 			"demoTour": "Guided tour",
-			"demoTourIntro": "The compass in the corner of the screen, which always shows the page you have open.",
+			"demoTourIntro": "The compass in the corner of the screen — on a phone, at the bottom of the menu — which always shows the page you have open.",
 			"what-the-collection-opens": "What the collection opens with, and how much of an album page shows at once.",
 			"shelves": "Shelves",
 			"the-furniture-your-records": "The furniture your records stand in. Draw what you actually own — how many units, and how many compartments across and down — and the collection's shelf view is filed into it.",
@@ -2542,7 +2543,7 @@
 		"profileDemoTour": {
 			"the-launcher": "Launcher",
 			"show-me-around": "Show me around",
-			"puts-the-play-button": "Puts a compass in the corner of every page, and lets the tour be started from here as well.",
+			"puts-the-play-button": "Puts a compass in the corner of every page (on a phone, at the bottom of the menu), and lets the tour be started from here as well.",
 			"start-the-tour-now": "Show me this page"
 		},
 		"profileListening": {

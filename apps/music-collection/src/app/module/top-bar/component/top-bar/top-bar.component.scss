@@ -329,6 +329,17 @@
 	}
 }
 
+/* The one row of the sheet that plays something instead of going somewhere. */
+.sheet-tour {
+	width: 100%;
+	border: 0;
+	border-top: 1px solid var(--mc-border);
+	font-family: inherit;
+	text-align: left;
+	background: none;
+	cursor: pointer;
+}
+
 @media (max-width: 768px) {
 	.bar {
 		gap: 0;

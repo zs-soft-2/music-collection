@@ -9,6 +9,7 @@
 		"overview": "Überblick",
 		"brandHome": "Music Collection — Startseite",
 		"main": "Hauptmenü",
+		"tour": "Diese Seite zeigen",
 		"home": "Startseite",
 		"collection": "Meine Sammlung",
 		"scan": "Scannen",
@@ -510,7 +511,7 @@
 			"appearance": "Darstellung",
 			"the-theme-and-how": "Das Design und wie viel vom Bildschirm die Seiten nutzen.",
 			"demoTour": "Geführte Tour",
-			"demoTourIntro": "Der Kompass in der Ecke des Bildschirms, der immer die gerade offene Seite erklärt.",
+			"demoTourIntro": "Der Kompass in der Ecke des Bildschirms — auf dem Handy am Ende des Menüs —, der immer die gerade offene Seite erklärt.",
 			"what-the-collection-opens": "Womit die Sammlung öffnet und wie viel einer Albumseite auf einmal zu sehen ist.",
 			"shelves": "Regale",
 			"the-furniture-your-records": "Das Möbel, in dem deine Platten stehen. Zeichne, was du wirklich hast — wie viele Elemente, und wie viele Fächer in Breite und Höhe — und die Regalansicht der Sammlung wird darin eingeräumt.",
@@ -2542,7 +2543,7 @@
 		"profileDemoTour": {
 			"the-launcher": "Starter",
 			"show-me-around": "Zeig mir die App",
-			"puts-the-play-button": "Legt einen Kompass in die Ecke jeder Seite — und von hier aus lässt sich die Tour ebenfalls starten.",
+			"puts-the-play-button": "Legt einen Kompass in die Ecke jeder Seite (auf dem Handy ans Ende des Menüs) — und von hier aus lässt sich die Tour ebenfalls starten.",
 			"start-the-tour-now": "Diese Seite zeigen"
 		},
 		"profileListening": {

@@ -309,5 +309,15 @@
 			<i class="pi pi-cog" aria-hidden="true"></i>
 			{{ t('nav.admin') }}
 		</a>
+		@if (tourAvailable()) {
+			<button
+				type="button"
+				class="sheet-link sheet-tour"
+				(click)="startTour()"
+			>
+				<i class="pi pi-compass" aria-hidden="true"></i>
+				{{ t('nav.tour') }}
+			</button>
+		}
 	</nav>
 }

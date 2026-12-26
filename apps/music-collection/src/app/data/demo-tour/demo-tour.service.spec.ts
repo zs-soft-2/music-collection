@@ -259,6 +259,23 @@ describe('DemoTourService', () => {
 		expect(registered()).toEqual(['home-collector']);
 	});
 
+	/** What the phone's menu shows its own way in by. */
+	it('says whether the page it is on has a walkthrough', async () => {
+		const service = tour();
+
+		user$.next({ uid: 'u1' });
+		expect(service.available()).toBe(false);
+
+		service.prepare();
+		await flush();
+		expect(service.available()).toBe(true);
+
+		open('/admin/album');
+		TestBed.tick();
+		await flush();
+		expect(service.available()).toBe(false);
+	});
+
 	/**
 	 * A walkthrough that is through stays on offer, so it can be walked
 	 * again — but handed over afresh, because the stops are read off the page
