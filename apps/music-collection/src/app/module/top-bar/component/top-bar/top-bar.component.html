@@ -48,20 +48,6 @@
 		<span class="word">Music Collection</span>
 	</button>
 
-	<nav class="nav" [attr.aria-label]="t('nav.main')">
-		@for (item of navItems; track item.labelKey) {
-			<a
-				class="nav-link"
-				[routerLink]="item.routerLink"
-				routerLinkActive="is-active"
-				ariaCurrentWhenActive="page"
-			>
-				<i class="pi {{ item.icon }}" aria-hidden="true"></i>
-				{{ t(item.labelKey) }}
-			</a>
-		}
-	</nav>
-
 	<div class="actions">
 		<!-- Nincs mit mutatni, ha nincs mivel szólnia: a külső lejátszókat
 		     vendégnek, és hozzájárulás nélkül, nem tesszük ki. -->
