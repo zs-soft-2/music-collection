@@ -36,6 +36,7 @@ export {
 	discogsLookup,
 	discogsMasterVersions,
 } from './discogs.functions';
+export { spotifyAlbum } from './spotify.functions';
 export {
 	identifyRecordFromPhoto,
 	identifyShelfFromPhotos,

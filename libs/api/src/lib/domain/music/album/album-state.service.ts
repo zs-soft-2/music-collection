@@ -2,7 +2,13 @@ import { Observable } from 'rxjs';
 
 import { EntityStateService } from '../../../common';
 import { AlbumEntity, AlbumEntityAdd, AlbumEntityUpdate } from './album';
-import { ExternalSource } from '../external';
+import {
+	ExternalSource,
+	SpotifyApplyRequest,
+	SpotifyApplyResponse,
+	SpotifyMatchRequest,
+	SpotifyMatchResponse,
+} from '../external';
 import {
 	AlbumTrackAdd,
 	AlbumTrackDraft,
@@ -33,6 +39,17 @@ export abstract class AlbumStateService extends EntityStateService<
 		artistName: string,
 		name: string
 	): Observable<AlbumExternalTracks | null>;
+	/**
+	 * Looks the album up on Spotify by title and artist; never writes. The
+	 * saved album's songs are paired as well.
+	 */
+	public abstract matchSpotify$(
+		request: Omit<SpotifyMatchRequest, 'kind'>
+	): Observable<SpotifyMatchResponse>;
+	/** Writes the confirmed Spotify ids of the album's songs. */
+	public abstract applySpotifyTrackIds$(
+		request: Omit<SpotifyApplyRequest, 'kind'>
+	): Observable<SpotifyApplyResponse>;
 	/**
 	 * Looks the name up in the catalog on the server — as an album title and
 	 * as a band's name — and keeps whatever comes back, so that the rest of

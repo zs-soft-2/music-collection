@@ -2,7 +2,13 @@ import { Observable } from 'rxjs';
 
 import { FirebaseDataService } from '../../../core';
 import { AlbumModel, AlbumModelAdd, AlbumModelUpdate } from './album';
-import { ExternalSource } from '../external';
+import {
+	ExternalSource,
+	SpotifyApplyRequest,
+	SpotifyApplyResponse,
+	SpotifyMatchRequest,
+	SpotifyMatchResponse,
+} from '../external';
 import {
 	AlbumTrackAdd,
 	AlbumTrackDraft,
@@ -30,6 +36,17 @@ export abstract class AlbumDataService extends FirebaseDataService<
 		artistName: string,
 		name: string
 	): Observable<AlbumExternalTracks | null>;
+	/**
+	 * Looks the album up on Spotify by title and artist; never writes. The
+	 * saved album's songs are paired as well.
+	 */
+	public abstract matchSpotify$(
+		request: Omit<SpotifyMatchRequest, 'kind'>
+	): Observable<SpotifyMatchResponse>;
+	/** Writes the confirmed Spotify ids of the album's songs. */
+	public abstract applySpotifyTrackIds$(
+		request: Omit<SpotifyApplyRequest, 'kind'>
+	): Observable<SpotifyApplyResponse>;
 	/**
 	 * The albums of the catalog whose own name or whose artist's name begins
 	 * with the term, asked of the server — what this client's own copy of the

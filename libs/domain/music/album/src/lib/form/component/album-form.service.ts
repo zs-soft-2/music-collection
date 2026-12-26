@@ -1,7 +1,13 @@
 import { combineLatest, firstValueFrom, Observable, ReplaySubject } from 'rxjs';
 import { switchMap } from 'rxjs/operators';
 
-import { DestroyRef, Injectable, inject, signal } from '@angular/core';
+import {
+	DestroyRef,
+	Injectable,
+	computed,
+	inject,
+	signal,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormGroup } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -13,10 +19,12 @@ import {
 	AlbumExternalField,
 	AlbumExternalProfile,
 	AlbumFormParams,
+	AlbumPermissionsService,
 	AlbumStateService,
 	AlbumUtilService,
 	ArtistEntity,
 	ArtistStateService,
+	AuthorizationService,
 	DocumentEntity,
 	DocumentStateService,
 	EntityTypeEnum,
@@ -24,10 +32,14 @@ import {
 	GenreEntity,
 	liveDocuments,
 	ReturnNavigationService,
+	RoleNames,
 	SearchParams,
 	StyleName,
 	styleOptions,
 	stylesOfGenre,
+	SpotifyAlbumSuggestion,
+	SpotifyAccessMissingError,
+	SpotifySongPair,
 } from '@music-collection/api';
 import { isSameCatalogName } from '@music-collection/common/engine';
 import { GenreEffect } from '@music-collection/domain/genre';
@@ -100,6 +112,7 @@ export class AlbumFormService {
 	private albumStateService = inject(AlbumStateService);
 	private albumUtilService = inject(AlbumUtilService);
 	private artistStateService = inject(ArtistStateService);
+	private authorizationService = inject(AuthorizationService);
 	private componentUtil = inject(AlbumUtilService);
 	private destroyRef = inject(DestroyRef);
 	private documentStateService = inject(DocumentStateService);
@@ -122,6 +135,33 @@ export class AlbumFormService {
 	);
 	public readonly externalError = signal<string | null>(null);
 	public readonly externalLoading = signal(false);
+	/**
+	 * Whether this user may use the Spotify button: an admin, or whoever may
+	 * edit albums. A plain function, not the `ngxPermissions` directive: an
+	 * `@if` inside that directive never renders under zoneless change
+	 * detection. The template calls it on every render, so permissions that
+	 * arrive after the form exists still show the button.
+	 */
+	public readonly canMatchSpotify = (): boolean =>
+		this.authorizationService.hasRole(RoleNames.ADMIN) ||
+		this.authorizationService.hasPermission(
+			AlbumPermissionsService.updateAlbumEntity
+		);
+	/** Whether a Spotify lookup is running; a second press waits for it. */
+	public readonly spotifyLoading = signal(false);
+	/** The translation key of what the last Spotify lookup has to say. */
+	public readonly spotifyMessage = signal<string | null>(null);
+	/** Whether the message reports a success (shown green), not a problem. */
+	public readonly spotifyMessageIsSuccess = computed(
+		() => this.spotifyMessage() === 'ui.albumForm.spotify-songs-saved'
+	);
+	/** The near matches Spotify offered; empty when no list is open. */
+	public readonly spotifyCandidates = signal<SpotifyAlbumSuggestion[]>([]);
+	/** The song comparison of a saved album; empty when no list is open. */
+	public readonly spotifySongs = signal<SpotifySongPair[]>([]);
+	/** The songs ticked for saving: only selectable ones can be in it. */
+	public readonly spotifyTicked = signal<ReadonlySet<string>>(new Set());
+	private spotifyAlbumId: string | null = null;
 
 	public constructor() {
 		this.params$$ = new ReplaySubject();
@@ -262,6 +302,239 @@ export class AlbumFormService {
 		} finally {
 			this.externalLoading.set(false);
 		}
+	}
+
+	/**
+	 * Looks the album up on Spotify by the title and artist in the form and
+	 * fills the Spotify link field when the match is beyond doubt. Nothing is
+	 * saved: like the loaded external data, it is the admin who saves. A link
+	 * that is already in the field is never replaced.
+	 */
+	public async findOnSpotify(): Promise<void> {
+		const value = this.params.formGroup.value;
+		const name = (value['name'] as string | null)?.trim();
+		const artistName = (
+			value['artist'] as ArtistEntity | null
+		)?.name?.trim();
+		const control = this.params.formGroup.controls['spotify'];
+
+		if (!name || !artistName || !control || this.spotifyLoading()) {
+			return;
+		}
+
+		this.spotifyMessage.set(null);
+
+		if (String(control.value ?? '').trim()) {
+			this.spotifyMessage.set('ui.albumForm.spotify-already-filled');
+
+			return;
+		}
+
+		this.clearSpotifySongs();
+		this.spotifyLoading.set(true);
+
+		try {
+			const answer = await firstValueFrom(
+				this.albumStateService.matchSpotify$({
+					artist: artistName,
+					name,
+					year: this.spotifyYear(),
+					albumUid: this.album?.uid ?? null,
+				})
+			);
+
+			if (answer.status === 'matched' && answer.spotifyAlbumId) {
+				this.fillSpotifyLink(answer.spotifyAlbumId);
+				this.showSpotifySongs(
+					answer.spotifyAlbumId,
+					this.album?.uid ? answer.songs : null
+				);
+			} else if (
+				answer.status === 'unsure' &&
+				answer.candidates.length > 0
+			) {
+				this.spotifyCandidates.set(answer.candidates);
+			} else {
+				this.spotifyMessage.set('ui.albumForm.spotify-not-found');
+			}
+		} catch (error) {
+			this.spotifyFailed(error);
+		} finally {
+			this.spotifyLoading.set(false);
+		}
+	}
+
+	/**
+	 * Takes one of the offered near matches into the Spotify link field and,
+	 * for a saved album, asks for the song comparison of that album.
+	 */
+	public async chooseSpotifyCandidate(id: string): Promise<void> {
+		const candidate = this.spotifyCandidates().find(
+			(suggestion) => suggestion.id === id
+		);
+
+		if (!candidate) {
+			return;
+		}
+
+		this.fillSpotifyLink(candidate.id);
+		this.spotifyCandidates.set([]);
+		this.clearSpotifySongs();
+
+		const albumUid = this.album?.uid;
+		const value = this.params.formGroup.value;
+		const artistName = (value['artist'] as ArtistEntity | null)?.name;
+		const name = value['name'] as string | null;
+
+		if (!albumUid || !artistName || !name) {
+			return;
+		}
+
+		this.spotifyLoading.set(true);
+
+		try {
+			const answer = await firstValueFrom(
+				this.albumStateService.matchSpotify$({
+					artist: artistName.trim(),
+					name: name.trim(),
+					year: this.spotifyYear(),
+					albumUid,
+					spotifyAlbumId: candidate.id,
+				})
+			);
+
+			this.showSpotifySongs(candidate.id, answer.songs);
+		} catch (error) {
+			this.spotifyFailed(error);
+		} finally {
+			this.spotifyLoading.set(false);
+		}
+	}
+
+	public toggleSpotifySong(trackUid: string): void {
+		const song = this.spotifySongs().find(
+			(pair) => pair.trackUid === trackUid
+		);
+
+		if (!song?.selectable) {
+			return;
+		}
+
+		this.spotifyTicked.update((ticked) => {
+			const next = new Set(ticked);
+
+			if (!next.delete(trackUid)) next.add(trackUid);
+
+			return next;
+		});
+	}
+
+	/** Saves the ticked pairs onto the song documents; nothing else is written. */
+	public async confirmSpotifySongs(): Promise<void> {
+		const albumUid = this.album?.uid;
+		const spotifyAlbumId = this.spotifyAlbumId;
+		const ticked = this.spotifyTicked();
+		const pairs = this.spotifySongs()
+			.filter((song) => song.selectable && ticked.has(song.trackUid))
+			.map((song) => ({
+				trackUid: song.trackUid,
+				spotifyTrackId: song.spotifyTrack?.id ?? '',
+			}))
+			.filter((pair) => pair.spotifyTrackId);
+
+		if (!albumUid || !spotifyAlbumId || pairs.length === 0) {
+			this.closeSpotifySongs();
+
+			return;
+		}
+
+		this.spotifyLoading.set(true);
+
+		try {
+			await firstValueFrom(
+				this.albumStateService.applySpotifyTrackIds$({
+					albumUid,
+					spotifyAlbumId,
+					pairs,
+				})
+			);
+			this.closeSpotifySongs();
+			this.spotifyMessage.set('ui.albumForm.spotify-songs-saved');
+		} catch (error) {
+			this.spotifyFailed(error);
+		} finally {
+			this.spotifyLoading.set(false);
+		}
+	}
+
+	public closeSpotifySongs(): void {
+		this.clearSpotifySongs();
+	}
+
+	/** Forgets the last song comparison, so a later lookup cannot confirm it. */
+	private clearSpotifySongs(): void {
+		this.spotifyAlbumId = null;
+		this.spotifySongs.set([]);
+		this.spotifyTicked.set(new Set());
+	}
+
+	/** What a failed Spotify call tells the user. */
+	private spotifyFailed(error: unknown): void {
+		if (error instanceof SpotifyAccessMissingError) {
+			this.spotifyMessage.set('ui.albumForm.spotify-not-connected');
+
+			return;
+		}
+
+		console.error(error);
+
+		switch ((error as { code?: string })?.code) {
+			case 'functions/failed-precondition':
+				this.spotifyMessage.set(
+					'ui.albumForm.spotify-session-rejected'
+				);
+				break;
+			case 'functions/resource-exhausted':
+				this.spotifyMessage.set('ui.albumForm.spotify-rate-limited');
+				break;
+			default:
+				this.spotifyMessage.set('ui.albumForm.spotify-error');
+		}
+	}
+
+	private spotifyYear(): number | null {
+		const year = this.params.formGroup.value['year'];
+
+		return typeof year === 'number' ? year : null;
+	}
+
+	/** Opens the comparison with every selectable song ticked. */
+	private showSpotifySongs(
+		spotifyAlbumId: string,
+		songs: SpotifySongPair[] | null
+	): void {
+		this.spotifyAlbumId = spotifyAlbumId;
+		this.spotifySongs.set(songs ?? []);
+		this.spotifyTicked.set(
+			new Set(
+				(songs ?? [])
+					.filter((song) => song.selectable)
+					.map((song) => song.trackUid)
+			)
+		);
+	}
+
+	/** Closes the list of near matches; the field stays as it was. */
+	public closeSpotifyCandidates(): void {
+		this.spotifyCandidates.set([]);
+	}
+
+	private fillSpotifyLink(spotifyAlbumId: string): void {
+		this.params.formGroup.controls['spotify'].setValue(
+			`https://open.spotify.com/album/${spotifyAlbumId}`
+		);
+		this.params.formGroup.markAsDirty();
+		this.params$$.next(this.params);
 	}
 
 	public toggleExternalRow(field: AlbumExternalField): void {

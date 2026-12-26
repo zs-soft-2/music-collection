@@ -144,16 +144,52 @@
 						<label for="spotify">{{
 							'ui.albumForm.spotify-link' | transloco
 						}}</label>
-						<input
-							id="spotify"
-							type="url"
-							pInputText
-							formControlName="spotify"
-							aria-describedby="spotify-help"
-							[attr.aria-invalid]="
-								params.formGroup.controls['spotify'].invalid
-							"
-						/>
+						<div class="album-form-spotify">
+							<input
+								id="spotify"
+								type="url"
+								pInputText
+								formControlName="spotify"
+								aria-describedby="spotify-help"
+								[attr.aria-invalid]="
+									params.formGroup.controls['spotify'].invalid
+								"
+							/>
+							@if (canMatchSpotify()) {
+								<p-button
+									styleClass="album-form-spotify-search"
+									[label]="
+										'ui.albumForm.spotify-search'
+											| transloco
+									"
+									icon="pi pi-search"
+									size="small"
+									severity="secondary"
+									[outlined]="true"
+									[loading]="spotifyLoading()"
+									[disabled]="
+										!params.formGroup.value.name ||
+										!params.formGroup.value.artist?.name
+									"
+									(onClick)="findOnSpotify()"
+								></p-button>
+							}
+						</div>
+						@if (
+							canMatchSpotify() && spotifyMessage();
+							as spotifyKey
+						) {
+							<small
+								[class.album-form-error]="
+									!spotifyMessageIsSuccess()
+								"
+								[class.album-form-success]="
+									spotifyMessageIsSuccess()
+								"
+								role="status"
+								>{{ spotifyKey | transloco }}</small
+							>
+						}
 						<small
 							id="spotify-help"
 							[class.is-error]="
@@ -444,6 +480,118 @@
 				icon="pi pi-check"
 				[disabled]="!hasSelectedExternalRow()"
 				(onClick)="applyExternal()"
+			></p-button>
+		</ng-template>
+	</p-dialog>
+
+	<p-dialog
+		[header]="'ui.albumForm.spotify-candidates-title' | transloco"
+		[modal]="true"
+		[visible]="spotifyCandidates().length > 0"
+		(visibleChange)="$event || closeSpotifyCandidates()"
+		[style]="{ width: 'min(40rem, 95vw)' }"
+		[dismissableMask]="true"
+	>
+		<p>{{ 'ui.albumForm.spotify-candidates-hint' | transloco }}</p>
+		<ul class="album-spotify-candidates">
+			@for (candidate of spotifyCandidates(); track candidate.id) {
+				<li>
+					<div>
+						<strong>{{ candidate.name }}</strong>
+						<small>
+							{{ candidate.artists.join(', ') }}
+							@if (candidate.releaseDate) {
+								· {{ candidate.releaseDate }}
+							}
+						</small>
+					</div>
+					<a [href]="candidate.url" target="_blank" rel="noopener">{{
+						'ui.albumForm.spotify-open' | transloco
+					}}</a>
+					<p-button
+						[label]="
+							'ui.albumForm.spotify-use-candidate' | transloco
+						"
+						size="small"
+						(onClick)="chooseSpotifyCandidate(candidate.id)"
+					></p-button>
+				</li>
+			}
+		</ul>
+		<ng-template #footer>
+			<p-button
+				[label]="'ui.albumForm.cancel2' | transloco"
+				severity="secondary"
+				[outlined]="true"
+				(onClick)="closeSpotifyCandidates()"
+			></p-button>
+		</ng-template>
+	</p-dialog>
+
+	<p-dialog
+		[header]="'ui.albumForm.spotify-songs-title' | transloco"
+		[modal]="true"
+		[visible]="spotifySongs().length > 0"
+		(visibleChange)="$event || closeSpotifySongs()"
+		[style]="{ width: 'min(48rem, 95vw)' }"
+		[dismissableMask]="true"
+	>
+		<table class="album-spotify-songs">
+			<tbody>
+				@for (song of spotifySongs(); track song.trackUid) {
+					<tr [class.is-disabled]="!song.selectable">
+						<td>
+							<p-checkbox
+								[inputId]="'spotify-song-' + song.trackUid"
+								[binary]="true"
+								[ngModel]="spotifyTicked().has(song.trackUid)"
+								[ngModelOptions]="{ standalone: true }"
+								[disabled]="!song.selectable"
+								(onChange)="toggleSpotifySong(song.trackUid)"
+							></p-checkbox>
+						</td>
+						<td>{{ song.index }}</td>
+						<th scope="row">
+							<label [for]="'spotify-song-' + song.trackUid">{{
+								song.name
+							}}</label>
+						</th>
+						<td>
+							@if (song.existingId) {
+								{{
+									'ui.albumForm.spotify-song-has-id'
+										| transloco
+								}}
+							} @else if (song.spotifyTrack; as paired) {
+								→ {{ paired.name }}
+							} @else {
+								{{
+									'ui.albumForm.spotify-song-no-pair'
+										| transloco
+								}}
+							}
+						</td>
+					</tr>
+				}
+			</tbody>
+		</table>
+		<ng-template #footer>
+			<p-button
+				[label]="'ui.albumForm.cancel2' | transloco"
+				severity="secondary"
+				[outlined]="true"
+				(onClick)="closeSpotifySongs()"
+			></p-button>
+			<p-button
+				[label]="
+					('ui.albumForm.spotify-songs-confirm' | transloco) +
+					' (' +
+					spotifyTicked().size +
+					')'
+				"
+				icon="pi pi-check"
+				[disabled]="spotifyTicked().size === 0 || spotifyLoading()"
+				(onClick)="confirmSpotifySongs()"
 			></p-button>
 		</ng-template>
 	</p-dialog>

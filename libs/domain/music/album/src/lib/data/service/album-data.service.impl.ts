@@ -2,6 +2,7 @@ import {
 	Observable,
 	catchError,
 	forkJoin,
+	from,
 	map,
 	of,
 	switchMap,
@@ -37,6 +38,11 @@ import {
 	EntityTypeEnum,
 	ExternalSource,
 	MusicBrainzClient,
+	SpotifyAlbumClient,
+	SpotifyApplyRequest,
+	SpotifyApplyResponse,
+	SpotifyMatchRequest,
+	SpotifyMatchResponse,
 	discogsMasterUrl,
 	ReleaseTrackDraft,
 	StyleName,
@@ -75,6 +81,7 @@ export class AlbumDataServiceImpl extends AlbumDataService {
 	private genre = inject(GenreEffect);
 	private http = inject(HttpClient);
 	private musicBrainz = inject(MusicBrainzClient);
+	private spotify = inject(SpotifyAlbumClient);
 
 	public constructor() {
 		super();
@@ -121,6 +128,42 @@ export class AlbumDataServiceImpl extends AlbumDataService {
 						)
 			)
 		);
+	}
+
+	/** Looks the album up on Spotify, through the server; never writes. */
+	public matchSpotify$(
+		request: Omit<SpotifyMatchRequest, 'kind'>
+	): Observable<SpotifyMatchResponse> {
+		return this.spotify.match$(request);
+	}
+
+	/**
+	 * Writes the confirmed Spotify ids of the songs, through the server, and
+	 * then reads the songs back into the local cache: the server's write does
+	 * not pass through this client, which would go on showing the old songs.
+	 */
+	public applySpotifyTrackIds$(
+		request: Omit<SpotifyApplyRequest, 'kind'>
+	): Observable<SpotifyApplyResponse> {
+		return this.spotify
+			.apply$(request)
+			.pipe(
+				switchMap((response) =>
+					response.written > 0
+						? from(
+								this.firestoreSync.readFromServer(
+									request.pairs.map((pair) =>
+										doc(
+											this.firestore,
+											TRACK_FEATURE_KEY,
+											pair.trackUid
+										)
+									)
+								)
+							).pipe(map(() => response))
+						: of(response)
+				)
+			);
 	}
 
 	/**

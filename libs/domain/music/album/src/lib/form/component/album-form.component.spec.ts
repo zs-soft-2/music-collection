@@ -8,10 +8,13 @@ import { FormGroup, FormGroupDirective } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 import {
+	AlbumPermissionsService,
 	AlbumStateService,
 	AlbumUtilService,
 	ArtistStateService,
+	AuthorizationService,
 	DocumentStateService,
+	RoleNames,
 } from '@music-collection/api';
 
 import { AlbumUtilServiceImpl } from '../../util/service/album-util.service.impl';
@@ -37,6 +40,13 @@ describe('AlbumFormComponent', () => {
 					},
 				},
 				{ provide: AlbumUtilService, useClass: AlbumUtilServiceImpl },
+				{
+					provide: AuthorizationService,
+					useValue: {
+						hasPermission: jest.fn(() => false),
+						hasRole: jest.fn(() => false),
+					},
+				},
 				{
 					provide: ArtistStateService,
 					useValue: {
@@ -106,7 +116,11 @@ describe('AlbumFormComponent: editing an album that has a cover attached', () =>
 		uid: 'album-1',
 		name: 'Nevermind',
 		coverImageUrl: 'https://a/url.jpg',
-		coverImage: { uid: 'doc-1', name: 'cover', filePath: 'https://s/c.jpg' },
+		coverImage: {
+			uid: 'doc-1',
+			name: 'cover',
+			filePath: 'https://s/c.jpg',
+		},
 	};
 
 	beforeEach(async () => {
@@ -125,6 +139,13 @@ describe('AlbumFormComponent: editing an album that has a cover attached', () =>
 					},
 				},
 				{ provide: AlbumUtilService, useClass: AlbumUtilServiceImpl },
+				{
+					provide: AuthorizationService,
+					useValue: {
+						hasPermission: jest.fn(() => false),
+						hasRole: jest.fn(() => false),
+					},
+				},
 				{
 					provide: ArtistStateService,
 					useValue: {
@@ -152,9 +173,7 @@ describe('AlbumFormComponent: editing an album that has a cover attached', () =>
 
 	/** The attachment it already has is still the one the form holds. */
 	it('keeps the attachment it was opened with', async () => {
-		const params = await firstValueFrom(
-			fixture.componentInstance.params$
-		);
+		const params = await firstValueFrom(fixture.componentInstance.params$);
 
 		expect(params.formGroup.value['coverImage']).toEqual(album.coverImage);
 	});
@@ -211,9 +230,8 @@ describe('AlbumFormComponent: the cover address preview', () => {
 	}
 
 	function saveButton(): HTMLButtonElement | undefined {
-		const label = TestBed.inject(TranslocoService).translate(
-			'ui.albumForm.save'
-		);
+		const label =
+			TestBed.inject(TranslocoService).translate('ui.albumForm.save');
 
 		return Array.from<HTMLButtonElement>(
 			fixture.nativeElement.querySelectorAll('button')
@@ -236,6 +254,13 @@ describe('AlbumFormComponent: the cover address preview', () => {
 					},
 				},
 				{ provide: AlbumUtilService, useClass: AlbumUtilServiceImpl },
+				{
+					provide: AuthorizationService,
+					useValue: {
+						hasPermission: jest.fn(() => false),
+						hasRole: jest.fn(() => false),
+					},
+				},
 				{
 					provide: ArtistStateService,
 					useValue: {
@@ -289,5 +314,74 @@ describe('AlbumFormComponent: the cover address preview', () => {
 
 		expect(picture()?.getAttribute('src')).toBe('https://a/good.jpg');
 		expect(message()).toBe('');
+	});
+});
+
+describe('AlbumFormComponent, Spotify button (AC-6)', () => {
+	function render(allowed: { role?: boolean; permission?: boolean }) {
+		TestBed.configureTestingModule({
+			imports: [AlbumFormComponent],
+			providers: [
+				provideI18nTesting(),
+				provideGenreTesting(),
+				provideRouter([]),
+				{
+					provide: AlbumStateService,
+					useValue: {
+						selectEntities$: jest.fn(() => of([])),
+						dispatchListEntitiesAction: jest.fn(),
+						selectEntityById$: jest.fn(() => of(undefined)),
+					},
+				},
+				{ provide: AlbumUtilService, useClass: AlbumUtilServiceImpl },
+				{
+					provide: AuthorizationService,
+					useValue: {
+						hasPermission: jest.fn(
+							(name: string) =>
+								!!allowed.permission &&
+								name ===
+									AlbumPermissionsService.updateAlbumEntity
+						),
+						hasRole: jest.fn(
+							(name: string) =>
+								!!allowed.role && name === RoleNames.ADMIN
+						),
+					},
+				},
+				{
+					provide: ArtistStateService,
+					useValue: {
+						selectEntities$: jest.fn(() => of([])),
+						dispatchListEntitiesAction: jest.fn(),
+						selectSearchResult$: jest.fn(() => of([])),
+					},
+				},
+				{
+					provide: DocumentStateService,
+					useValue: { selectSearchResult$: jest.fn(() => of([])) },
+				},
+			],
+		});
+
+		const fixture = TestBed.createComponent(AlbumFormComponent);
+
+		fixture.detectChanges();
+
+		return fixture.nativeElement.querySelector(
+			'.album-form-spotify-search'
+		) as HTMLElement | null;
+	}
+
+	it('hides the button from a user who may not edit albums', () => {
+		expect(render({})).toBeNull();
+	});
+
+	it('shows the button to an admin', () => {
+		expect(render({ role: true })).not.toBeNull();
+	});
+
+	it('shows the button to a user with the album-editing permission', () => {
+		expect(render({ permission: true })).not.toBeNull();
 	});
 });

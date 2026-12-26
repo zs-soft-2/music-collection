@@ -9,6 +9,7 @@ import {
 	AlbumStateService,
 	AlbumUtilService,
 	ArtistStateService,
+	AuthorizationService,
 	DocumentStateService,
 } from '@music-collection/api';
 
@@ -51,6 +52,13 @@ describe('AlbumEditComponent', () => {
 								youtubeVideos: [null],
 							})
 						),
+					},
+				},
+				{
+					provide: AuthorizationService,
+					useValue: {
+						hasPermission: jest.fn(() => false),
+						hasRole: jest.fn(() => false),
 					},
 				},
 				{

@@ -66,6 +66,14 @@ export class AlbumFormComponent extends BaseComponent implements OnInit {
 		this.componentService.externalComparison;
 	public readonly externalError = this.componentService.externalError;
 	public readonly externalLoading = this.componentService.externalLoading;
+	public readonly canMatchSpotify = this.componentService.canMatchSpotify;
+	public readonly spotifyLoading = this.componentService.spotifyLoading;
+	public readonly spotifyMessage = this.componentService.spotifyMessage;
+	public readonly spotifyMessageIsSuccess =
+		this.componentService.spotifyMessageIsSuccess;
+	public readonly spotifyCandidates = this.componentService.spotifyCandidates;
+	public readonly spotifySongs = this.componentService.spotifySongs;
+	public readonly spotifyTicked = this.componentService.spotifyTicked;
 	public readonly hasSelectedExternalRow = computed(
 		() => !!this.externalComparison()?.rows.some((row) => row.selected)
 	);
@@ -80,6 +88,30 @@ export class AlbumFormComponent extends BaseComponent implements OnInit {
 
 	public closeExternal(): void {
 		this.componentService.closeExternal();
+	}
+
+	public chooseSpotifyCandidate(id: string): void {
+		void this.componentService.chooseSpotifyCandidate(id);
+	}
+
+	public toggleSpotifySong(trackUid: string): void {
+		this.componentService.toggleSpotifySong(trackUid);
+	}
+
+	public confirmSpotifySongs(): void {
+		void this.componentService.confirmSpotifySongs();
+	}
+
+	public closeSpotifySongs(): void {
+		this.componentService.closeSpotifySongs();
+	}
+
+	public closeSpotifyCandidates(): void {
+		this.componentService.closeSpotifyCandidates();
+	}
+
+	public findOnSpotify(): void {
+		void this.componentService.findOnSpotify();
 	}
 
 	public loadExternal(): void {

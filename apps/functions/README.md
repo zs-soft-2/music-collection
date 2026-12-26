@@ -70,6 +70,11 @@ secretet és a hozzáférését az `infra/environments` teremti, az értékét k
 tesszük fel (`gcloud secrets versions add DISCOGS_TOKEN --data-file=-`); érték
 nélkül a function deployja elszáll.
 
+A `spotifyAlbum` callable **nem használ secretet**: a felhasználó a profiljában már összekötött
+Spotify-fiókjának tokenjével keres (a kliens minden hívással elküldi az `accessToken` mezőt, a
+szerver csak arra az egy hívásra használja, nem tárolja és nem naplózza). Ha a token lejárt vagy
+érvénytelen, `failed-precondition` a válasz.
+
 ## A katalógus írásai, amik csak innen mehetnek
 
 - **`approveReleaseRequest`** — callable, release-kérés jóváhagyása (ADMIN): a
