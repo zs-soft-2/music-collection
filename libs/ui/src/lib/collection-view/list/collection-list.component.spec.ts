@@ -243,4 +243,57 @@ describe('CollectionListComponent', () => {
 
 		expect(text('.card')).toEqual(['Pixies', 'Nirvana']);
 	});
+
+	describe('on a phone', () => {
+		let listeners: Array<() => void>;
+		let matches: boolean;
+
+		/** The screen turning, as the list hears about it. */
+		const resize = (narrow: boolean): void => {
+			matches = narrow;
+			listeners.forEach((listener) => listener());
+			fixture.detectChanges();
+		};
+
+		beforeEach(() => {
+			listeners = [];
+			matches = true;
+			(window as unknown as { matchMedia: unknown }).matchMedia = jest.fn(
+				() => ({
+					get matches() {
+						return matches;
+					},
+					addEventListener: (_: string, listener: () => void) =>
+						listeners.push(listener),
+					removeEventListener: jest.fn(),
+				})
+			);
+
+			reopen();
+		});
+
+		afterEach(() => {
+			delete (window as unknown as { matchMedia?: unknown }).matchMedia;
+		});
+
+		it('shows the cards and no table, whatever was chosen', () => {
+			expect(text('.card')).toEqual(['Nirvana', 'Pixies']);
+			expect(fixture.nativeElement.querySelector('table')).toBeNull();
+		});
+
+		it('draws no toggle to turn the table on with', () => {
+			expect(
+				fixture.nativeElement.querySelector('mc-collection-view-toggle')
+			).toBeNull();
+		});
+
+		it('gives the table back once the screen is wide again', () => {
+			resize(false);
+
+			expect(text('th')).toEqual(['Name', 'Actions']);
+			expect(
+				fixture.nativeElement.querySelector('mc-collection-view-toggle')
+			).not.toBeNull();
+		});
+	});
 });

@@ -2,15 +2,17 @@
 	<div class="mc-table-tools">
 		<ng-content select="[tools]" />
 
-		<mc-collection-view-toggle
-			[view]="view().view()"
-			(viewChange)="view().setView($event)"
-		/>
+		@if (!narrow()) {
+			<mc-collection-view-toggle
+				[view]="view().view()"
+				(viewChange)="view().setView($event)"
+			/>
+		}
 	</div>
 
 	<ng-content select="[banner]" />
 
-	@if (view().view() === 'cards') {
+	@if (shown() === 'cards') {
 		@if (cardPage().length) {
 			<ul class="mc-card-grid">
 				@for (item of cardPage(); track item.uid) {

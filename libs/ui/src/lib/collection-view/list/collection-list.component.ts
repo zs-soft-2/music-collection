@@ -2,12 +2,15 @@ import { NgTemplateOutlet } from '@angular/common';
 import {
 	ChangeDetectionStrategy,
 	Component,
+	DestroyRef,
 	TemplateRef,
 	booleanAttribute,
 	computed,
 	contentChild,
 	contentChildren,
+	inject,
 	input,
+	signal,
 } from '@angular/core';
 import { Paginator } from 'primeng/paginator';
 import { Table } from 'primeng/table';
@@ -28,6 +31,12 @@ interface PageEvent {
 export interface CollectionListItem {
 	uid: string;
 }
+
+/**
+ * Below this a table has no room: its columns squeeze until a name breaks at
+ * every word. The same width the app's phone layout starts at (the tab bar).
+ */
+export const NARROW_LIST_QUERY = '(max-width: 720px)';
 
 /**
  * The collection pages of the admin: the same list in two views, a card grid
@@ -79,6 +88,35 @@ export class CollectionListComponent<T extends CollectionListItem> {
 	public readonly card = contentChild.required<TemplateRef<unknown>>('card');
 
 	public readonly columns = contentChildren(CollectionColumnDirective);
+
+	/** Whether the screen is a phone's; follows the window as it changes. */
+	public readonly narrow = signal(false);
+
+	/**
+	 * The view on the page. On a phone that is always the cards, whatever was
+	 * chosen: the choice is kept for the wide screen it was made on, and the
+	 * toggle that would change it is not drawn.
+	 */
+	public readonly shown = computed(() =>
+		this.narrow() ? 'cards' : this.view().view()
+	);
+
+	public constructor() {
+		// No `matchMedia` where there is no window to measure (the server,
+		// the tests): there the list stays as it was chosen.
+		if (typeof matchMedia !== 'function') {
+			return;
+		}
+
+		const query = matchMedia(NARROW_LIST_QUERY);
+		const follow = (): void => this.narrow.set(query.matches);
+
+		follow();
+		query.addEventListener('change', follow);
+		inject(DestroyRef).onDestroy(() =>
+			query.removeEventListener('change', follow)
+		);
+	}
 
 	/** The whole list in the order the columns ask for. */
 	public readonly sorted = computed(() =>
