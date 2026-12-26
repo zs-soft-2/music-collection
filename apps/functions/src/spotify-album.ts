@@ -43,18 +43,10 @@ export interface SpotifySongWrite {
 	spotifyTrackId: string;
 }
 
-/**
- * A felhasználó saját Spotify-appjának kulcsai: minden hívás magával hozza,
- * a szerver sehol nem tárolja és nem naplózza.
- */
-export interface SpotifyCredentials {
-	clientId: string;
-	clientSecret: string;
-}
-
 export interface SpotifyMatchRequest {
 	kind: 'match';
-	credentials: SpotifyCredentials;
+	/** A felhasználó saját Spotify-tokenje (a profilbeli kapcsolatból); sehol nem tároljuk, nem naplózzuk. */
+	accessToken: string;
 	artist: string;
 	name: string;
 	year: number | null;
@@ -66,7 +58,8 @@ export interface SpotifyMatchRequest {
 
 export interface SpotifyApplyRequest {
 	kind: 'apply';
-	credentials: SpotifyCredentials;
+	/** A felhasználó saját Spotify-tokenje (a profilbeli kapcsolatból); sehol nem tároljuk, nem naplózzuk. */
+	accessToken: string;
 	albumUid: string;
 	spotifyAlbumId: string;
 	pairs: SpotifySongWrite[];
@@ -133,8 +126,8 @@ export interface SpotifyAlbumSearch {
 export interface SpotifyAlbumDeps {
 	/** A hívó jogosultságát ellenőrzi; hibával áll meg, ha nincs meg. */
 	requireCaller(permission: string): Promise<unknown>;
-	/** A Spotify kliens a hívó saját kulcsaival; hálózat csak az első használatkor. */
-	spotifyFor(credentials: SpotifyCredentials): SpotifyAlbumSearch;
+	/** A Spotify kliens a hívó saját tokenjével; hálózat csak az első használatkor. */
+	spotifyFor(accessToken: string): SpotifyAlbumSearch;
 	tracks: { ofAlbum(albumUid: string): Promise<TrackRecord[]> };
 	/** Az azonosítókat írja; visszaadja, hányat írt tényleg. */
 	writer: { write(writes: SpotifySongWrite[]): Promise<number> };
@@ -186,14 +179,14 @@ export function mapSpotifyError(error: unknown): {
 		};
 	}
 
-	// A Spotify a hibás Client ID / Secret-et 400-zal vagy 401-gyel utasítja el.
+	// A lejárt vagy érvénytelen tokent a Spotify 401-gyel (ritkán 400-zal) utasítja el.
 	if (
 		error instanceof SpotifyRequestError &&
 		(error.status === 400 || error.status === 401)
 	) {
 		return {
 			code: 'failed-precondition',
-			message: 'A Spotify nem fogadta el a megadott kulcsokat.',
+			message: 'A Spotify nem fogadta el a bejelentkezést.',
 		};
 	}
 
@@ -227,23 +220,19 @@ function text(value: unknown): string {
 	return typeof value === 'string' ? value.trim() : '';
 }
 
-/** Spotify-appok kulcsai: hexa/base62 sztringek; ami nem ilyen, az nem kulcs. */
-const CREDENTIAL = /^[A-Za-z0-9]{16,64}$/;
+/** A Spotify hozzáférési tokenje: URL-biztos karakterek, ésszerű hosszban. */
+const ACCESS_TOKEN = /^[A-Za-z0-9._~+/=-]{20,2048}$/;
 
-function credentialsOf(value: unknown): SpotifyCredentials {
-	const record = (
-		typeof value === 'object' && value !== null ? value : {}
-	) as Record<string, unknown>;
-	const clientId = text(record['clientId']);
-	const clientSecret = text(record['clientSecret']);
+function accessTokenOf(value: unknown): string {
+	const token = text(value);
 
-	if (!CREDENTIAL.test(clientId) || !CREDENTIAL.test(clientSecret)) {
+	if (!ACCESS_TOKEN.test(token)) {
 		throw new InvalidSpotifyRequest(
-			'A Spotify Client ID és Client Secret kötelező.'
+			'A Spotify-bejelentkezés hiányzik vagy hibás.'
 		);
 	}
 
-	return { clientId, clientSecret };
+	return token;
 }
 
 function spotifyId(value: unknown, field: string): string | null {
@@ -278,7 +267,7 @@ export function parseSpotifyAlbumRequest(data: unknown): SpotifyAlbumRequest {
 
 		return {
 			kind: 'match',
-			credentials: credentialsOf(input['credentials']),
+			accessToken: accessTokenOf(input['accessToken']),
 			artist,
 			name,
 			year: Number.isFinite(year) && year > 0 ? Math.trunc(year) : null,
@@ -329,7 +318,7 @@ export function parseSpotifyAlbumRequest(data: unknown): SpotifyAlbumRequest {
 
 		return {
 			kind: 'apply',
-			credentials: credentialsOf(input['credentials']),
+			accessToken: accessTokenOf(input['accessToken']),
 			albumUid,
 			spotifyAlbumId,
 			pairs,
@@ -441,7 +430,7 @@ async function matchSpotifyAlbum(
 	request: SpotifyMatchRequest,
 	deps: SpotifyAlbumDeps
 ): Promise<SpotifyMatchResponse> {
-	const spotify = deps.spotifyFor(request.credentials);
+	const spotify = deps.spotifyFor(request.accessToken);
 
 	// A kérésben hozott azonosítót az ember már kiválasztotta: nincs keresés.
 	if (request.spotifyAlbumId) {
@@ -495,7 +484,7 @@ async function applySpotifyTrackIds(
 	request: SpotifyApplyRequest,
 	deps: SpotifyAlbumDeps
 ): Promise<SpotifyApplyResponse> {
-	const spotify = deps.spotifyFor(request.credentials);
+	const spotify = deps.spotifyFor(request.accessToken);
 	const [tracks, spotifyTracks] = await Promise.all([
 		deps.tracks.ofAlbum(request.albumUid),
 		spotify.albumTracks(request.spotifyAlbumId),

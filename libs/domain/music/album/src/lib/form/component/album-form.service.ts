@@ -32,9 +32,7 @@ import {
 	styleOptions,
 	stylesOfGenre,
 	SpotifyAlbumSuggestion,
-	SpotifyCredentials,
-	SpotifyCredentialsMissingError,
-	SpotifyCredentialsStore,
+	SpotifyAccessMissingError,
 	SpotifySongPair,
 } from '@music-collection/api';
 import { isSameCatalogName } from '@music-collection/common/engine';
@@ -106,7 +104,6 @@ function formatValue(value: unknown): string {
 export class AlbumFormService {
 	private activatedRoute = inject(ActivatedRoute);
 	private albumStateService = inject(AlbumStateService);
-	private spotifyCredentialsStore = inject(SpotifyCredentialsStore);
 	private albumUtilService = inject(AlbumUtilService);
 	private artistStateService = inject(ArtistStateService);
 	private authorizationService = inject(AuthorizationService);
@@ -148,11 +145,6 @@ export class AlbumFormService {
 	public readonly spotifyLoading = signal(false);
 	/** The translation key of what the last Spotify lookup has to say. */
 	public readonly spotifyMessage = signal<string | null>(null);
-	/** Whether the dialog for the user's own Spotify keys is open. */
-	public readonly spotifyCredentialsOpen = signal(false);
-	/** Whether this user has entered their Spotify keys in this browser. */
-	public readonly hasSpotifyCredentials =
-		this.spotifyCredentialsStore.hasCredentials;
 	/** The near matches Spotify offered; empty when no list is open. */
 	public readonly spotifyCandidates = signal<SpotifyAlbumSuggestion[]>([]);
 	/** The song comparison of a saved album; empty when no list is open. */
@@ -468,36 +460,10 @@ export class AlbumFormService {
 		this.spotifyTicked.set(new Set());
 	}
 
-	/** Opens the dialog for the user's own Spotify keys. */
-	public openSpotifyCredentials(): void {
-		this.spotifyCredentialsOpen.set(true);
-	}
-
-	public closeSpotifyCredentials(): void {
-		this.spotifyCredentialsOpen.set(false);
-	}
-
-	/**
-	 * Saves the user's own Spotify keys in this browser, and runs the search
-	 * again that was waiting for them. Empty fields change nothing.
-	 */
-	public async saveSpotifyCredentials(
-		credentials: SpotifyCredentials
-	): Promise<void> {
-		if (!this.spotifyCredentialsStore.save(credentials)) {
-			return;
-		}
-
-		this.spotifyCredentialsOpen.set(false);
-		this.spotifyMessage.set(null);
-		await this.findOnSpotify();
-	}
-
-	/** What a failed Spotify call tells the user; missing or refused keys ask for new ones. */
+	/** What a failed Spotify call tells the user. */
 	private spotifyFailed(error: unknown): void {
-		if (error instanceof SpotifyCredentialsMissingError) {
-			this.spotifyMessage.set('ui.albumForm.spotify-credentials-missing');
-			this.spotifyCredentialsOpen.set(true);
+		if (error instanceof SpotifyAccessMissingError) {
+			this.spotifyMessage.set('ui.albumForm.spotify-not-connected');
 
 			return;
 		}
@@ -507,9 +473,8 @@ export class AlbumFormService {
 		switch ((error as { code?: string })?.code) {
 			case 'functions/failed-precondition':
 				this.spotifyMessage.set(
-					'ui.albumForm.spotify-credentials-rejected'
+					'ui.albumForm.spotify-session-rejected'
 				);
-				this.spotifyCredentialsOpen.set(true);
 				break;
 			case 'functions/resource-exhausted':
 				this.spotifyMessage.set('ui.albumForm.spotify-rate-limited');

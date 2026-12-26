@@ -63,10 +63,9 @@ async function tracksOfAlbum(albumUid: string): Promise<TrackRecord[]> {
 export const spotifyAlbum = onCall(async (request) => {
 	const deps: SpotifyAlbumDeps = {
 		requireCaller: (permission) => requireCaller(request, permission),
-		spotifyFor: (credentials) =>
+		spotifyFor: (accessToken) =>
 			createSpotifyClient({
-				clientId: credentials.clientId,
-				clientSecret: credentials.clientSecret,
+				accessToken,
 				fetch: fetch as unknown as SpotifyFetch,
 				sleep: limitedSleep(
 					MAX_SLEEP_MS,

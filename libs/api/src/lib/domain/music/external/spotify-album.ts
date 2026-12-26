@@ -18,15 +18,6 @@ export interface SpotifySongWrite {
 	spotifyTrackId: string;
 }
 
-/**
- * The Client ID and Client Secret of the user's own Spotify app. Every user
- * enters their own; the browser keeps them and sends them with every call.
- */
-export interface SpotifyCredentials {
-	clientId: string;
-	clientSecret: string;
-}
-
 /** Looks for the Spotify album of the given artist and title. */
 export interface SpotifyMatchRequest {
 	kind: 'match';
@@ -50,9 +41,12 @@ export interface SpotifyApplyRequest {
 /** Request of the callable, told apart by `kind`. */
 export type SpotifyAlbumRequest = SpotifyMatchRequest | SpotifyApplyRequest;
 
-/** What goes over the wire: the request and the caller's own Spotify keys. */
+/**
+ * What goes over the wire: the request and the access token of the caller's
+ * own Spotify connection. The server uses it for this call only.
+ */
 export type SpotifyAlbumCall = SpotifyAlbumRequest & {
-	credentials: SpotifyCredentials;
+	accessToken: string;
 };
 
 /** One Spotify album the chooser offers. */

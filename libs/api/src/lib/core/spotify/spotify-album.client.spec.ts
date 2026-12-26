@@ -4,76 +4,90 @@ import { TestBed } from '@angular/core/testing';
 import { Functions, httpsCallable } from '@angular/fire/functions';
 
 import {
-	SpotifyAlbumClient,
-	SpotifyCredentialsMissingError,
-} from './spotify-album.client';
-import { SpotifyCredentialsStore } from './spotify-credentials.store';
+	SPOTIFY_ACCESS_TOKEN,
+	SpotifyAccessMissingError,
+} from './spotify-access';
+import { SpotifyAlbumClient } from './spotify-album.client';
 
 jest.mock('@angular/fire/functions', () => ({
 	Functions: class {},
 	httpsCallable: jest.fn(),
 }));
 
-const CREDENTIALS = {
-	clientId: 'a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6',
-	clientSecret: '0f9e8d7c6b5a49382716f5e4d3c2b1a0',
-};
+const MATCH = { artist: 'Megadeth', name: 'Rust in Peace' };
 
 describe('SpotifyAlbumClient (AC-8)', () => {
 	const callable = jest.fn();
 
-	beforeEach(() => {
-		localStorage.clear();
+	function setup(token?: () => Promise<string>) {
 		callable.mockReset().mockResolvedValue({ data: { status: 'none' } });
 		(httpsCallable as jest.Mock).mockReturnValue(callable);
 		TestBed.configureTestingModule({
-			providers: [{ provide: Functions, useValue: {} }],
+			providers: [
+				{ provide: Functions, useValue: {} },
+				...(token
+					? [{ provide: SPOTIFY_ACCESS_TOKEN, useValue: token }]
+					: []),
+			],
 		});
-	});
 
-	it('a tárolt kulcsot minden kérésre ráteszi', async () => {
-		TestBed.inject(SpotifyCredentialsStore).save(CREDENTIALS);
+		return TestBed.inject(SpotifyAlbumClient);
+	}
 
-		await firstValueFrom(
-			TestBed.inject(SpotifyAlbumClient).match$({
-				artist: 'Megadeth',
-				name: 'Rust in Peace',
-			})
-		);
+	it('a felhasználó Spotify-kapcsolatának tokenjét teszi a kérésre', async () => {
+		const client = setup(async () => 'user-token');
+
+		await firstValueFrom(client.match$(MATCH));
 
 		expect(callable).toHaveBeenCalledWith({
 			kind: 'match',
-			artist: 'Megadeth',
-			name: 'Rust in Peace',
-			credentials: CREDENTIALS,
+			...MATCH,
+			accessToken: 'user-token',
 		});
 	});
 
-	it('az apply is a kulccsal megy', async () => {
-		TestBed.inject(SpotifyCredentialsStore).save(CREDENTIALS);
+	it('az apply is a tokennel megy, és minden híváskor friss tokent kér', async () => {
+		const token = jest
+			.fn()
+			.mockResolvedValueOnce('first')
+			.mockResolvedValueOnce('second');
+		const client = setup(token);
+		const apply = {
+			albumUid: 'a1',
+			spotifyAlbumId: 'x'.repeat(22),
+			pairs: [],
+		};
 
-		await firstValueFrom(
-			TestBed.inject(SpotifyAlbumClient).apply$({
-				albumUid: 'a1',
-				spotifyAlbumId: 'x'.repeat(22),
-				pairs: [],
-			})
+		await firstValueFrom(client.apply$(apply));
+		await firstValueFrom(client.apply$(apply));
+
+		expect(callable).toHaveBeenNthCalledWith(
+			1,
+			expect.objectContaining({ kind: 'apply', accessToken: 'first' })
 		);
-
-		expect(callable).toHaveBeenCalledWith(
-			expect.objectContaining({ kind: 'apply', credentials: CREDENTIALS })
+		expect(callable).toHaveBeenNthCalledWith(
+			2,
+			expect.objectContaining({ accessToken: 'second' })
 		);
 	});
 
-	it('kulcs nélkül nem hívja a szervert, hanem külön hibát dob', async () => {
+	it('kapcsolat nélkül nem hívja a szervert', async () => {
+		const client = setup(async () => {
+			throw new SpotifyAccessMissingError();
+		});
+
 		await expect(
-			firstValueFrom(
-				TestBed.inject(SpotifyAlbumClient).match$({
-					artist: 'Megadeth',
-					name: 'Rust in Peace',
-				})
-			)
-		).rejects.toBeInstanceOf(SpotifyCredentialsMissingError);
+			firstValueFrom(client.match$(MATCH))
+		).rejects.toBeInstanceOf(SpotifyAccessMissingError);
+		expect(callable).not.toHaveBeenCalled();
+	});
+
+	it('ha az app nem ad tokent, ugyanígy a hiányzó kapcsolat hibája jön', async () => {
+		const client = setup();
+
+		await expect(
+			firstValueFrom(client.match$(MATCH))
+		).rejects.toBeInstanceOf(SpotifyAccessMissingError);
 		expect(callable).not.toHaveBeenCalled();
 	});
 });

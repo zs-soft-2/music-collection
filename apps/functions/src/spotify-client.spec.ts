@@ -304,3 +304,47 @@ describe('a többi hiba', () => {
 		expect(sleep).not.toHaveBeenCalled();
 	});
 });
+
+describe('a felhasználó saját tokenje (AC-8)', () => {
+	function withToken(responses: SpotifyResponse[]) {
+		const queue = [...responses];
+		const fetch = jest.fn<
+			ReturnType<SpotifyFetch>,
+			Parameters<SpotifyFetch>
+		>(async () => {
+			const next = queue.shift();
+
+			if (!next) throw new Error('váratlan kérés');
+
+			return next;
+		});
+		const client = createSpotifyClient({
+			accessToken: 'user-token-abc',
+			fetch,
+			sleep: jest.fn().mockResolvedValue(undefined),
+		});
+
+		return { client, fetch };
+	}
+
+	it('token-kérés nélkül, a kapott tokennel keres', async () => {
+		const { client, fetch } = withToken([FOUND]);
+
+		await client.searchAlbums('Megadeth', 'Rust in Peace');
+
+		expect(fetch).toHaveBeenCalledTimes(1);
+		expect(fetch.mock.calls[0][0]).toContain('/search');
+		expect(JSON.stringify(fetch.mock.calls[0][1])).toContain(
+			'Bearer user-token-abc'
+		);
+	});
+
+	it('a 401-re nem próbálkozik újra, hanem 401-gyel hibázik', async () => {
+		const { client, fetch } = withToken([response(401, {})]);
+
+		await expect(
+			client.searchAlbums('Megadeth', 'Rust in Peace')
+		).rejects.toMatchObject({ status: 401 });
+		expect(fetch).toHaveBeenCalledTimes(1);
+	});
+});

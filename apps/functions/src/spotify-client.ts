@@ -44,8 +44,11 @@ export type SpotifyFetch = (
 ) => Promise<SpotifyResponse>;
 
 export interface SpotifyClientOptions {
-	clientId: string;
-	clientSecret: string;
+	/** Alkalmazás-szintű hitelesítés (a backfill szkript): kulcspárból kér tokent. */
+	clientId?: string;
+	clientSecret?: string;
+	/** A felhasználó saját, már érvényes tokenje: azzal megy minden hívás. */
+	accessToken?: string;
 	fetch: SpotifyFetch;
 	/** Várakozás ezredmásodpercben; tesztben azonnal visszatér. */
 	sleep: (ms: number) => Promise<void>;
@@ -106,6 +109,10 @@ export function createSpotifyClient(options: SpotifyClientOptions) {
 	let token: { value: string; expiresAt: number } | null = null;
 
 	async function accessToken(): Promise<string> {
+		if (options.accessToken) {
+			return options.accessToken;
+		}
+
 		if (token && token.expiresAt - TOKEN_MARGIN_MS > now()) {
 			return token.value;
 		}
@@ -170,7 +177,11 @@ export function createSpotifyClient(options: SpotifyClientOptions) {
 			}
 
 			// Lejárt token: egyszer újat kérünk.
-			if (response.status === 401 && attempt === 1) {
+			if (
+				response.status === 401 &&
+				attempt === 1 &&
+				!options.accessToken
+			) {
 				token = null;
 				continue;
 			}

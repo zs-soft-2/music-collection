@@ -70,6 +70,7 @@ import { FirebaseAnalyticsService } from './data/analytics';
 import { CollectorShelfLayoutService } from './page/collection/shelf-layout.service';
 import { emulatorProviders } from './emulator/emulator-providers';
 import { HookModule } from './module/hook';
+import { provideSpotifyAccessToken } from './data/spotify/spotify-access-token.provider';
 import { installPerformanceConsole } from './performance';
 import { metaReducers } from './reducer';
 import { storeDevtools } from './store-devtools';
@@ -114,6 +115,8 @@ function enableAppCheckDebugToken(): void {
 export const appConfig: ApplicationConfig = {
 	providers: [
 		provideZonelessChangeDetection(),
+		// Az album Spotify-párosítása a profilbeli Spotify-kapcsolattal keres.
+		provideSpotifyAccessToken(),
 		provideRouter(routes),
 		// Hungarian, English and German. The dictionary is fetched before
 		// the first screen, so nothing is ever drawn in the wrong language.

@@ -1,4 +1,4 @@
-import { Observable, from, map, throwError } from 'rxjs';
+import { Observable, from, map, switchMap } from 'rxjs';
 
 import { Injectable, inject } from '@angular/core';
 import { Functions, httpsCallable } from '@angular/fire/functions';
@@ -11,23 +11,19 @@ import {
 	SpotifyApplyRequest,
 	SpotifyMatchRequest,
 } from '../../domain/music/external';
-import { SpotifyCredentialsStore } from './spotify-credentials.store';
-
-/** A felhasználó még nem adta meg a saját Spotify-kulcsait. */
-export class SpotifyCredentialsMissingError extends Error {
-	public constructor() {
-		super('The Spotify Client ID and Client Secret are not set.');
-		this.name = 'SpotifyCredentialsMissingError';
-	}
-}
+import {
+	SPOTIFY_ACCESS_TOKEN,
+	SpotifyAccessMissingError,
+} from './spotify-access';
 
 /**
  * The Spotify pairing of an album, through the `spotifyAlbum` callable.
  *
- * Spotify is not called from the browser (CORS, and the pairing writes through
- * the server). Every user brings their own Spotify app keys: they are read from
- * the `SpotifyCredentialsStore` and sent with each call; the server never keeps
- * them. Unlike the Discogs
+ * Spotify is not called from the browser (the pairing writes through the
+ * server). The call carries the access token of the user's own Spotify
+ * connection (the one the profile already has), provided by the app through
+ * `SPOTIFY_ACCESS_TOKEN`; the server uses it for that call only. Unlike the
+ * Discogs
  * lookup there is no "miss answered by null" variant: a failed call must reach
  * the album form, which tells the admin what went wrong and lets them try
  * again.
@@ -35,7 +31,7 @@ export class SpotifyCredentialsMissingError extends Error {
 @Injectable({ providedIn: 'root' })
 export class SpotifyAlbumClient {
 	private functions = inject(Functions);
-	private credentials = inject(SpotifyCredentialsStore);
+	private accessToken = inject(SPOTIFY_ACCESS_TOKEN, { optional: true });
 
 	/** Looks the album up on Spotify; never writes. */
 	public match$(
@@ -51,22 +47,27 @@ export class SpotifyAlbumClient {
 		return this.call$('apply', { ...request, kind: 'apply' });
 	}
 
+	private async token(): Promise<string> {
+		if (!this.accessToken) {
+			throw new SpotifyAccessMissingError();
+		}
+
+		return this.accessToken();
+	}
+
 	private call$<K extends SpotifyAlbumRequest['kind']>(
 		_kind: K,
 		request: Extract<SpotifyAlbumRequest, { kind: K }>
 	): Observable<SpotifyAlbumResponse[K]> {
-		const credentials = this.credentials.credentials();
-
-		if (!credentials) {
-			return throwError(() => new SpotifyCredentialsMissingError());
-		}
-
 		const callable = httpsCallable<
 			SpotifyAlbumCall,
 			SpotifyAlbumResponse[K]
 		>(this.functions, SPOTIFY_ALBUM_FUNCTION);
 
-		return from(callable({ ...request, credentials })).pipe(
+		return from(this.token()).pipe(
+			switchMap((accessToken) =>
+				from(callable({ ...request, accessToken }))
+			),
 			map((result) => result.data)
 		);
 	}

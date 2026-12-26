@@ -17,8 +17,7 @@ import {
 	AuthorizationService,
 	DocumentStateService,
 	GenreEntity,
-	SpotifyCredentialsMissingError,
-	SpotifyCredentialsStore,
+	SpotifyAccessMissingError,
 } from '@music-collection/api';
 
 import { AlbumFormService } from './album-form.service';
@@ -543,22 +542,10 @@ describe('AlbumFormService, Spotify songs', () => {
 	});
 });
 
-describe('AlbumFormService, Spotify keys (AC-8)', () => {
+describe('AlbumFormService, Spotify connection (AC-8)', () => {
 	const edited = albumOf('album-1', 'Burning Bridges');
-	const KEYS = {
-		clientId: 'a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6',
-		clientSecret: '0f9e8d7c6b5a49382716f5e4d3c2b1a0',
-	};
-	const none = {
-		status: 'none',
-		spotifyAlbumId: null,
-		candidates: [],
-		songs: null,
-	};
 
 	function search(match: jest.Mock) {
-		localStorage.clear();
-
 		const service = setup([edited], edited, [], { matchSpotify$: match });
 
 		track(service);
@@ -566,95 +553,52 @@ describe('AlbumFormService, Spotify keys (AC-8)', () => {
 		return service;
 	}
 
-	it('opens the key dialog instead of searching when the user has no keys yet', async () => {
-		const match = jest.fn(() =>
-			throwError(() => new SpotifyCredentialsMissingError())
+	it('tells the user to connect Spotify in the profile, and asks for no key', async () => {
+		const service = search(
+			jest.fn(() => throwError(() => new SpotifyAccessMissingError()))
 		);
-		const service = search(match);
 
 		await service.findOnSpotify();
 
-		expect(service.spotifyCredentialsOpen()).toBe(true);
 		expect(service.spotifyMessage()).toBe(
-			'ui.albumForm.spotify-credentials-missing'
+			'ui.albumForm.spotify-not-connected'
 		);
+		expect(service.spotifyLoading()).toBe(false);
 	});
 
-	it('saves the keys, closes the dialog and runs the search again', async () => {
-		const match = jest
-			.fn()
-			.mockReturnValueOnce(
-				throwError(() => new SpotifyCredentialsMissingError())
-			)
-			.mockReturnValueOnce(of(none));
-		const service = search(match);
-
-		await service.findOnSpotify();
-		await service.saveSpotifyCredentials(KEYS);
-
-		expect(TestBed.inject(SpotifyCredentialsStore).credentials()).toEqual(
-			KEYS
-		);
-		expect(service.spotifyCredentialsOpen()).toBe(false);
-		expect(match).toHaveBeenCalledTimes(2);
-		expect(service.spotifyMessage()).toBe('ui.albumForm.spotify-not-found');
-	});
-
-	it('does not save or close on an empty field', async () => {
-		const match = jest.fn(() =>
-			throwError(() => new SpotifyCredentialsMissingError())
-		);
-		const service = search(match);
-
-		await service.findOnSpotify();
-		await service.saveSpotifyCredentials({
-			clientId: KEYS.clientId,
-			clientSecret: ' ',
-		});
-
-		expect(service.spotifyCredentialsOpen()).toBe(true);
-		expect(
-			TestBed.inject(SpotifyCredentialsStore).credentials()
-		).toBeNull();
-		expect(match).toHaveBeenCalledTimes(1);
-	});
-
-	it('says the keys are wrong and reopens the dialog when Spotify refuses them', async () => {
+	it('says the sign-in was refused when Spotify rejects the token', async () => {
 		const refused = Object.assign(new Error('x'), {
 			code: 'functions/failed-precondition',
 		});
-		const match = jest.fn(() => throwError(() => refused));
-		const service = search(match);
+		const service = search(jest.fn(() => throwError(() => refused)));
 
 		await service.findOnSpotify();
 
-		expect(service.spotifyCredentialsOpen()).toBe(true);
 		expect(service.spotifyMessage()).toBe(
-			'ui.albumForm.spotify-credentials-rejected'
+			'ui.albumForm.spotify-session-rejected'
 		);
 	});
 
-	it('cancelling the dialog calls nothing and keeps no keys', async () => {
-		const match = jest.fn(() =>
-			throwError(() => new SpotifyCredentialsMissingError())
-		);
+	it('the button can be used again after a missing connection', async () => {
+		const match = jest
+			.fn()
+			.mockReturnValueOnce(
+				throwError(() => new SpotifyAccessMissingError())
+			)
+			.mockReturnValueOnce(
+				of({
+					status: 'none',
+					spotifyAlbumId: null,
+					candidates: [],
+					songs: null,
+				})
+			);
 		const service = search(match);
 
 		await service.findOnSpotify();
-		service.closeSpotifyCredentials();
+		await service.findOnSpotify();
 
-		expect(service.spotifyCredentialsOpen()).toBe(false);
-		expect(match).toHaveBeenCalledTimes(1);
-		expect(
-			TestBed.inject(SpotifyCredentialsStore).credentials()
-		).toBeNull();
-	});
-
-	it('lets the user open the dialog to change the keys', () => {
-		const service = search(jest.fn(() => of(none)));
-
-		service.openSpotifyCredentials();
-
-		expect(service.spotifyCredentialsOpen()).toBe(true);
+		expect(match).toHaveBeenCalledTimes(2);
+		expect(service.spotifyMessage()).toBe('ui.albumForm.spotify-not-found');
 	});
 });

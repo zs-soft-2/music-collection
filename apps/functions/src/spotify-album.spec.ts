@@ -16,10 +16,7 @@ import {
 } from './spotify-album';
 
 const ALBUM_ID = '4LH4d3cOWNNsVw41Gqt2kv';
-const CREDENTIALS = {
-	clientId: 'a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6',
-	clientSecret: '0f9e8d7c6b5a49382716f5e4d3c2b1a0',
-};
+const TOKEN = 'BQDx9v2KpL0aZ-3mN_7wQeR5tYuIoPaSdFgHjKlZxCvBnM1234567890';
 
 function result(
 	overrides: Partial<SpotifyAlbumResult> = {}
@@ -80,7 +77,7 @@ function fakes(
 
 const MATCH = {
 	kind: 'match',
-	credentials: CREDENTIALS,
+	accessToken: TOKEN,
 	artist: 'Megadeth',
 	name: 'Rust in Peace',
 };
@@ -162,7 +159,7 @@ describe('parseSpotifyAlbumRequest', () => {
 		expect(
 			parseSpotifyAlbumRequest({
 				kind: 'match',
-				credentials: CREDENTIALS,
+				accessToken: TOKEN,
 				artist: '  Megadeth ',
 				name: 'Rust in Peace',
 				year: 1990.4,
@@ -171,7 +168,7 @@ describe('parseSpotifyAlbumRequest', () => {
 			})
 		).toEqual({
 			kind: 'match',
-			credentials: CREDENTIALS,
+			accessToken: TOKEN,
 			artist: 'Megadeth',
 			name: 'Rust in Peace',
 			year: 1990,
@@ -189,7 +186,7 @@ describe('parseSpotifyAlbumRequest', () => {
 		expect(() =>
 			parseSpotifyAlbumRequest({
 				kind: 'match',
-				credentials: CREDENTIALS,
+				accessToken: TOKEN,
 				artist: '',
 				name: 'x',
 			})
@@ -208,7 +205,7 @@ describe('parseSpotifyAlbumRequest', () => {
 	it('az apply üres párlistát és hiányzó azonosítókat elutasít', () => {
 		const apply = {
 			kind: 'apply',
-			credentials: CREDENTIALS,
+			accessToken: TOKEN,
 			albumUid: 'album-1',
 			spotifyAlbumId: ALBUM_ID,
 			pairs: [
@@ -286,7 +283,7 @@ describe('limitedSleep', () => {
 describe('handleSpotifyAlbum, jogosultság (AC-6)', () => {
 	const APPLY = {
 		kind: 'apply',
-		credentials: CREDENTIALS,
+		accessToken: TOKEN,
 		albumUid: 'album-1',
 		spotifyAlbumId: ALBUM_ID,
 		pairs: [{ trackUid: 't1', spotifyTrackId: '11dFghVXANMlKmJXsNCbNl' }],
@@ -411,7 +408,7 @@ describe('rankAlbumCandidates és a közelítő találat (AC-2, AC-4)', () => {
 		const response = (await handleSpotifyAlbum(
 			{
 				kind: 'match',
-				credentials: CREDENTIALS,
+				accessToken: TOKEN,
 				artist: 'Helloween',
 				name: KEEPER.name,
 				year: 1987,
@@ -437,7 +434,7 @@ describe('rankAlbumCandidates és a közelítő találat (AC-2, AC-4)', () => {
 		const response = (await handleSpotifyAlbum(
 			{
 				kind: 'match',
-				credentials: CREDENTIALS,
+				accessToken: TOKEN,
 				artist: 'Helloween',
 				name: KEEPER.name,
 				year: 1987,
@@ -595,7 +592,7 @@ describe('számok párosítása és az apply (AC-5)', () => {
 	describe('apply', () => {
 		const APPLY = {
 			kind: 'apply',
-			credentials: CREDENTIALS,
+			accessToken: TOKEN,
 			albumUid: 'album-1',
 			spotifyAlbumId: ALBUM_ID,
 		};
@@ -701,60 +698,53 @@ describe('számok párosítása és az apply (AC-5)', () => {
 	});
 });
 
-describe('a felhasználó saját Spotify-kulcsai (AC-8)', () => {
-	it('a Spotify klienst a kérésben hozott kulcsokkal hozza létre', async () => {
+describe('a felhasználó saját Spotify-tokenje (AC-8)', () => {
+	it('a Spotify klienst a kérésben hozott tokennel hozza létre', async () => {
 		const { deps, spotifyFor } = fakes({ albums: [result()] });
 
 		await handleSpotifyAlbum(MATCH, deps);
 
-		expect(spotifyFor).toHaveBeenCalledWith(CREDENTIALS);
+		expect(spotifyFor).toHaveBeenCalledWith(TOKEN);
 	});
 
 	it.each([
 		['hiányzik', undefined],
-		['üres', { clientId: '', clientSecret: '' }],
-		['rövid', { clientId: 'abc', clientSecret: 'def' }],
-		[
-			'idegen karakterekkel',
-			{ clientId: CREDENTIALS.clientId, clientSecret: 'x/../'.repeat(8) },
-		],
-		['a secret hiányzik', { clientId: CREDENTIALS.clientId }],
+		['üres', ''],
+		['rövid', 'abc'],
+		['idegen karakterekkel', 'x /../ <script> '.repeat(4)],
+		['nem szöveg', { token: TOKEN }],
 	])(
-		'érvénytelen a kérés, ha a kulcs %s, és a Spotifyhoz nem nyúl',
-		async (_name, credentials) => {
+		'érvénytelen a kérés, ha a token %s, és a Spotifyhoz nem nyúl',
+		async (_name, accessToken) => {
 			const { deps, spotifyFor } = fakes();
 
 			await expect(
-				handleSpotifyAlbum({ ...MATCH, credentials }, deps)
+				handleSpotifyAlbum({ ...MATCH, accessToken }, deps)
 			).rejects.toBeInstanceOf(InvalidSpotifyRequest);
 			expect(spotifyFor).not.toHaveBeenCalled();
 		}
 	);
 
-	it('a kulcsot a jogosultság után olvassa: jogosulatlannak nem derül ki semmi', async () => {
+	it('a tokent a jogosultság után olvassa: jogosulatlannak nem derül ki semmi', async () => {
 		const { deps, requireCaller, spotifyFor } = fakes();
 
 		requireCaller.mockRejectedValue(new Error('denied'));
 
 		await expect(
-			handleSpotifyAlbum({ ...MATCH, credentials: undefined }, deps)
+			handleSpotifyAlbum({ ...MATCH, accessToken: undefined }, deps)
 		).rejects.toThrow('denied');
 		expect(spotifyFor).not.toHaveBeenCalled();
 	});
 
 	it.each([400, 401])(
-		'a Spotify %s-es elutasítása failed-precondition, a kulcsot nem szivárogtatja',
+		'a Spotify %s-es elutasítása failed-precondition, a tokent nem szivárogtatja',
 		(status) => {
 			const mapped = mapSpotifyError(
-				new SpotifyRequestError(
-					status,
-					`rossz ${CREDENTIALS.clientSecret}`
-				)
+				new SpotifyRequestError(status, `rossz ${TOKEN}`)
 			);
 
 			expect(mapped.code).toBe('failed-precondition');
-			expect(mapped.message).not.toContain(CREDENTIALS.clientSecret);
-			expect(mapped.message).not.toContain(CREDENTIALS.clientId);
+			expect(mapped.message).not.toContain(TOKEN);
 		}
 	);
 });
