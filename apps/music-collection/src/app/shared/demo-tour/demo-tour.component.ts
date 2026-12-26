@@ -175,21 +175,16 @@ import { DemoTourService } from '../../data/demo-tour';
 		}
 
 		/*
-		 * The library draws the launcher at a fixed 3.5rem. On a phone that
-		 * corner is the busiest part of the screen, so it steps down with the
-		 * app's other round buttons (--mc-circle-* in styles.scss), and the
-		 * compass with it.
+		 * On a phone there is no corner the launcher does not cover something
+		 * in: a card, a tab, a field's label, and the open menu on top of
+		 * them. So it is not drawn there at all, and the walkthrough is
+		 * started from the menu instead (the top bar's sheet). The playback
+		 * bar of a tour that is running is not the launcher, and stays.
 		 */
 		@media (max-width: 720px) {
-			zs-autopilot-controls ::ng-deep .zs-autopilot-controls__fab {
-				width: var(--mc-circle-2xl);
-				height: var(--mc-circle-2xl);
-			}
-
-			zs-autopilot-controls
-				::ng-deep
-				.zs-autopilot-controls__fab::before {
-				font-size: 1.25rem;
+			zs-autopilot-controls ::ng-deep .zs-autopilot-controls__fab,
+			zs-autopilot-controls ::ng-deep .zs-autopilot-controls__menu {
+				display: none;
 			}
 		}
 	`,

@@ -2,7 +2,7 @@ import { provideI18nTesting } from '@music-collection/core/i18n/testing';
 import { NgxPermissionsModule } from 'ngx-permissions';
 import { BehaviorSubject, of } from 'rxjs';
 
-import { signal } from '@angular/core';
+import { WritableSignal, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import {
@@ -11,6 +11,7 @@ import {
 	AuthorizationService,
 } from '@music-collection/api';
 
+import { DemoTourService } from '../../../../data/demo-tour';
 import { ExternalPlayerConsentService } from '../../../../data/external-player';
 import { PlayerStore } from '../../../../shared/player';
 import { TopBarComponent } from './top-bar.component';
@@ -19,6 +20,8 @@ describe('TopBarComponent', () => {
 	let component: TopBarComponent;
 	let fixture: ComponentFixture<TopBarComponent>;
 	let isAuthenticated$: BehaviorSubject<boolean>;
+	let tourAvailable: WritableSignal<boolean>;
+	let startTour: jest.Mock;
 
 	const labels = (selector: string): string[] =>
 		Array.from(fixture.nativeElement.querySelectorAll(selector)).map(
@@ -58,6 +61,8 @@ describe('TopBarComponent', () => {
 
 	beforeEach(async () => {
 		isAuthenticated$ = new BehaviorSubject(false);
+		tourAvailable = signal(false);
+		startTour = jest.fn();
 
 		await TestBed.configureTestingModule({
 			imports: [TopBarComponent, NgxPermissionsModule.forRoot()],
@@ -87,6 +92,10 @@ describe('TopBarComponent', () => {
 				{
 					provide: AuthorizationService,
 					useValue: { removeAll: jest.fn() },
+				},
+				{
+					provide: DemoTourService,
+					useValue: { available: tourAvailable, start: startTour },
 				},
 				{
 					provide: AlbumStateService,
@@ -234,5 +243,22 @@ describe('TopBarComponent', () => {
 		openSheet();
 
 		expect(labels('.sheet .sheet-section')).toEqual(['Exploring']);
+	});
+
+	it('leaves the walkthrough off the sheet on a page that has none', () => {
+		openSheet();
+
+		expect(fixture.nativeElement.querySelector('.sheet-tour')).toBeNull();
+	});
+
+	it('starts the page walkthrough from the sheet, and closes the sheet', () => {
+		tourAvailable.set(true);
+		openSheet();
+
+		fixture.nativeElement.querySelector('.sheet-tour').click();
+		fixture.detectChanges();
+
+		expect(startTour).toHaveBeenCalledTimes(1);
+		expect(fixture.nativeElement.querySelector('.sheet')).toBeNull();
 	});
 });

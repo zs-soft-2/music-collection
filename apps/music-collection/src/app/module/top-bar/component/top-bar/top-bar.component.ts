@@ -13,6 +13,7 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
 import { BaseComponent, RoleNames } from '@music-collection/api';
 
 import { PlayerMiniComponent } from '../../../../shared/player/player-mini.component';
+import { DemoTourService } from '../../../../data/demo-tour';
 import { ExternalPlayerConsentService } from '../../../../data/external-player';
 import { LanguagePickerComponent } from '../../../../i18n';
 import { SceneBackdropService } from '../../../../shared/backdrop/scene-backdrop.service';
@@ -84,6 +85,11 @@ export class TopBarComponent extends BaseComponent {
 			)
 		)
 	);
+
+	/** The guided tour: the same service the launcher and the profile use. */
+	private readonly tour = inject(DemoTourService);
+	/** This page has a walkthrough: the sheet offers it on a phone. */
+	protected readonly tourAvailable = this.tour.available;
 
 	protected readonly accountOpen = signal(false);
 	protected readonly menuOpen = signal(false);
@@ -164,6 +170,15 @@ export class TopBarComponent extends BaseComponent {
 	protected logout(): void {
 		this.closeMenus();
 		this.componentService.logout();
+	}
+
+	/**
+	 * The sheet is closed first: the walkthrough points at the page, and the
+	 * sheet would be lying over what it points at.
+	 */
+	protected startTour(): void {
+		this.closeMenus();
+		this.tour.start();
 	}
 
 	protected goHome(): void {
