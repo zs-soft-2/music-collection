@@ -240,7 +240,7 @@
 				}
 			</div>
 			@if (player.volume() !== null) {
-				<label class="volume">
+				<div class="volume">
 					<i
 						class="pi"
 						[class.pi-volume-off]="player.volume() === 0"
@@ -250,22 +250,25 @@
 						[class.pi-volume-up]="player.volume()! >= 50"
 						aria-hidden="true"
 					></i>
-					<input
-						type="range"
-						min="0"
-						max="100"
-						step="1"
-						[attr.aria-label]="'ui.playerStage.volume' | transloco"
-						[value]="player.volume()"
-						[disabled]="!player.volumeSupported()"
-						[title]="
-							player.volumeSupported()
-								? player.volume() + '%'
-								: 'This device does not allow volume control'
-						"
-						(input)="setVolume($event)"
-					/>
-				</label>
+					@if (player.volumeSupported()) {
+						<input
+							type="range"
+							min="0"
+							max="100"
+							step="1"
+							[attr.aria-label]="
+								'ui.playerStage.volume' | transloco
+							"
+							[value]="player.volume()"
+							[title]="player.volume() + '%'"
+							(input)="setVolume($event)"
+						/>
+					} @else {
+						<span class="volume-hint">{{
+							'ui.playerStage.volume-on-device' | transloco
+						}}</span>
+					}
+				</div>
 			}
 			@if (audioCaptureSupported && effects() !== 'off') {
 				<button

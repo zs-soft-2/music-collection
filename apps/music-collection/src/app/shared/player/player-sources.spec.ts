@@ -7,6 +7,7 @@ import {
 	playableSourcesOf,
 	queuedRecordsOf,
 	runningPositionMs,
+	volumeAdjustable,
 } from './player-sources';
 
 const both = { spotify: true, youtube: true };
@@ -208,5 +209,44 @@ describe('runningPositionMs', () => {
 				101_000
 			)
 		).toBe(110_000);
+	});
+});
+
+describe('volumeAdjustable', () => {
+	const playing = {
+		onSpotify: false,
+		deviceAllows: true,
+		remoteDevice: false,
+		pageSetsVolume: true,
+	};
+
+	it('follows the page for YouTube', () => {
+		expect(volumeAdjustable(playing)).toBe(true);
+		expect(volumeAdjustable({ ...playing, pageSetsVolume: false })).toBe(
+			false
+		);
+	});
+
+	it('follows the page for Spotify playing in this browser', () => {
+		const here = { ...playing, onSpotify: true };
+
+		expect(volumeAdjustable(here)).toBe(true);
+		expect(volumeAdjustable({ ...here, pageSetsVolume: false })).toBe(
+			false
+		);
+	});
+
+	it('lets another Spotify device answer for itself', () => {
+		const remote = {
+			...playing,
+			onSpotify: true,
+			remoteDevice: true,
+			pageSetsVolume: false,
+		};
+
+		expect(volumeAdjustable(remote)).toBe(true);
+		expect(volumeAdjustable({ ...remote, deviceAllows: false })).toBe(
+			false
+		);
 	});
 });

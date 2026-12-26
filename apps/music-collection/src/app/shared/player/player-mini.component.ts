@@ -160,7 +160,10 @@ import { PlayerStore } from './player.store';
 									@if (player.volumeSupported()) {
 										{{ player.volume() }}%
 									} @else {
-										Not adjustable
+										{{
+											'ui.playerMini.volume-on-device'
+												| transloco
+										}}
 									}
 								</span>
 							</div>

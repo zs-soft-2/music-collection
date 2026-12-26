@@ -2237,6 +2237,7 @@
 			"lyrics-later": "Lyrics later",
 			"lyrics-later2": "Lyrics later",
 			"volume": "Volume",
+			"volume-on-device": "Use this device's own volume buttons",
 			"pick": "Pick",
 			"this-tab": "this tab",
 			"and-tick": "and tick",
@@ -2625,6 +2626,7 @@
 			"next-track": "Next track",
 			"next-record-of-the": "Next record of the station",
 			"volume": "Volume",
+			"volume-on-device": "Use this device's own volume buttons",
 			"volume2": "Volume",
 			"open-the-full-screen": "Open the full-screen player",
 			"full-screen": "Full screen"
@@ -2633,6 +2635,7 @@
 			"previous-track": "Previous track",
 			"next-track": "Next track",
 			"volume": "Volume",
+			"volume-on-device": "Use this device's own volume buttons",
 			"open-the-full-screen": "Open the full-screen player",
 			"full-screen": "Full screen",
 			"this-player-only-plays": "This is Spotify's own frame: it plays in full if you are signed in to Spotify, but nothing here drives it. Connect your Spotify Premium account in the settings (the cog) for the queue, the radio and your own speakers.",

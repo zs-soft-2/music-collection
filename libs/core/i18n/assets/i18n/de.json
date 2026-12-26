@@ -2237,6 +2237,7 @@
 			"lyrics-later": "Text später",
 			"lyrics-later2": "Text später",
 			"volume": "Lautstärke",
+			"volume-on-device": "Lautstärke mit den Tasten des Geräts regeln",
 			"pick": "Wähle",
 			"this-tab": "diesen Tab",
 			"and-tick": "und hake",
@@ -2625,6 +2626,7 @@
 			"next-track": "Nächster Titel",
 			"next-record-of-the": "Nächste Platte des Senders",
 			"volume": "Lautstärke",
+			"volume-on-device": "Lautstärke mit den Tasten des Geräts regeln",
 			"volume2": "Lautstärke",
 			"open-the-full-screen": "Vollbild-Player öffnen",
 			"full-screen": "Vollbild"
@@ -2633,6 +2635,7 @@
 			"previous-track": "Vorheriger Titel",
 			"next-track": "Nächster Titel",
 			"volume": "Lautstärke",
+			"volume-on-device": "Lautstärke mit den Tasten des Geräts regeln",
 			"open-the-full-screen": "Vollbild-Player öffnen",
 			"full-screen": "Vollbild",
 			"this-player-only-plays": "Das ist Spotifys eigener Rahmen: Er spielt vollständig, wenn du bei Spotify angemeldet bist, steuerbar ist er von hier aus aber nicht. Verbinde dein Spotify-Premium-Konto in den Einstellungen (Zahnrad), damit Warteschlange, Radio und deine Lautsprecher funktionieren.",
