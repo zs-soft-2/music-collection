@@ -424,6 +424,18 @@ export class FirestoreSyncService {
 		await this.run(() => clearIndexedDbPersistence(this.firestore));
 	}
 
+	/**
+	 * Brings documents the server changed behind this client's back (a write
+	 * of the Admin SDK in a callable) into the local cache. The client's own
+	 * writes go through the cache already; those do not, so until they are
+	 * read from the server the cache goes on serving the old copy, and a
+	 * narrowed catalog would not move before the next bundle is published.
+	 * A document that cannot be read now is left as it is.
+	 */
+	public readFromServer(references: DocumentReference[]): Promise<void> {
+		return this.evict(references);
+	}
+
 	/** Creates or overwrites a document. */
 	public set(
 		reference: DocumentReference,
