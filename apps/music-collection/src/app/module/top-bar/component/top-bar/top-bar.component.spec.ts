@@ -25,9 +25,6 @@ describe('TopBarComponent', () => {
 			(item) => (item as HTMLElement).textContent?.trim() ?? ''
 		);
 
-	/** The labels of the links on the bar itself, in order. */
-	const navLabels = (): string[] => labels('.nav .nav-link');
-
 	const openAccount = (): void => {
 		fixture.nativeElement.querySelector('.avatar-btn').click();
 		fixture.detectChanges();
@@ -121,7 +118,7 @@ describe('TopBarComponent', () => {
 	 * empty for them, or asks for a collection they have not got.
 	 */
 	it('keeps the personal links from a guest', () => {
-		expect(navLabels()).toEqual([
+		expect(sheetLabels()).toEqual([
 			'Home',
 			'Challenges',
 			'Discover',
@@ -133,22 +130,12 @@ describe('TopBarComponent', () => {
 	});
 
 	/**
-	 * The bar used to gain six links the moment a session was restored, which
-	 * moved every link already on it. It now says the same thing either way.
+	 * The bar itself carries no links: the row of seven needed 1137px, and
+	 * between the phone's sheet and the desktop's rail there was never that
+	 * much. The sheet is the menu all the way up to where the rail begins.
 	 */
-	it('leaves the bar as it is once the session is restored', () => {
-		isAuthenticated$.next(true);
-		fixture.detectChanges();
-
-		expect(navLabels()).toEqual([
-			'Home',
-			'Challenges',
-			'Discover',
-			'Collectors',
-			'Coming out',
-			'Concerts',
-			'Network',
-		]);
+	it('has no row of links on the bar', () => {
+		expect(fixture.nativeElement.querySelector('.bar nav')).toBeNull();
 	});
 
 	it('offers the collector their own pages under the avatar', () => {

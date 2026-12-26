@@ -40,51 +40,18 @@
 	white-space: nowrap;
 }
 
-.nav {
-	display: flex;
-	flex: 1;
-	align-items: stretch;
-	align-self: stretch;
-	gap: 0.25rem;
-	min-width: 0;
-}
-
 /*
- * Ahol a bal oldali sáv kirajzolódik, ott az a fő menü: a sorban álló
- * ugyanazok a linkek csak megkettőznék, ezért elmaradnak. A rugalmas hely
- * a sávé lesz, a bar jobb oldali vezérlői a helyükön maradnak.
+ * A sávon nincs linksor. 1100px fölött a bal oldali sáv a menü, alatta a
+ * jobb szélső hamburger nyitja a lapot kitöltő lemezt. A kettő között régen
+ * hét link állt egy sorban, de 1137px kellett nekik: tableten rácsúsztak a
+ * jobb oldali gombokra, és az egész lapot kitolták (#133).
+ *
+ * Ahol a bal oldali sáv él, ott a rugalmas hely a névé, hogy a jobb oldali
+ * vezérlők a helyükön maradjanak.
  */
 @media (min-width: 1100px) {
-	.nav {
-		display: none;
-	}
-
 	.brand {
 		flex: 1;
-	}
-}
-
-.nav-link {
-	display: flex;
-	align-items: center;
-	gap: 0.5rem;
-	padding: 0 1rem;
-	color: var(--mc-text-muted);
-	font-size: 0.875rem;
-	font-weight: 500;
-	text-decoration: none;
-	white-space: nowrap;
-	box-shadow: inset 0 -2px 0 transparent;
-
-	&:hover {
-		color: var(--mc-text);
-		background: var(--mc-surface-2);
-	}
-
-	&.is-active {
-		color: var(--mc-text);
-		font-weight: 600;
-		box-shadow: inset 0 -2px 0 var(--mc-primary);
 	}
 }
 
@@ -312,7 +279,13 @@
 	flex-direction: column;
 	padding: 0.5rem 0;
 	overflow-y: auto;
-	background: var(--mc-card-bg);
+	/*
+	 * A lemez letakarja a lapot, nem ül rajta: ahol jelenet áll a háttérben
+	 * (tableten már igen), a kártyaszín áttetsző, és a lap szövege átütne a
+	 * menün. A kártyaszín ezért a tömör lapszínre kerül.
+	 */
+	background:
+		linear-gradient(var(--mc-card-bg), var(--mc-card-bg)), var(--mc-bg);
 }
 
 .sheet-group {
@@ -381,14 +354,6 @@
 		display: none;
 	}
 
-	/* A gyűjtő oldalai a lapon vannak, teljes szélességben; a fiókmenüben
-	   csak megkettőznék őket, úgyhogy ott a fiók dolgai maradnak. A vonal
-	   is velük megy: a fejlécet a saját alsó szegélye választja el. */
-	.collector,
-	.menu-divider {
-		display: none;
-	}
-
 	.brand svg {
 		width: 24px;
 		height: 24px;
@@ -403,10 +368,6 @@
 		height: 44px;
 	}
 
-	.nav {
-		display: none;
-	}
-
 	.login-btn {
 		width: 44px;
 		height: 44px;
@@ -419,13 +380,30 @@
 	}
 
 	.menu-toggle {
-		display: inline-flex;
 		width: 44px;
 		height: 44px;
 	}
 }
 
-@media (min-width: 769px) {
+/*
+ * A hamburger és a lemeze addig él, amíg a bal oldali sáv át nem veszi a
+ * menüt — telefonon és tableten egyaránt.
+ */
+@media (max-width: 1099px) {
+	.menu-toggle {
+		display: inline-flex;
+	}
+
+	/* A gyűjtő oldalai a lemezen vannak, teljes szélességben; a fiókmenüben
+	   csak megkettőznék őket, úgyhogy ott a fiók dolgai maradnak. A vonal
+	   is velük megy: a fejlécet a saját alsó szegélye választja el. */
+	.collector,
+	.menu-divider {
+		display: none;
+	}
+}
+
+@media (min-width: 1100px) {
 	.sheet {
 		display: none;
 	}
