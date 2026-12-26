@@ -122,6 +122,12 @@
 									class="collect-button"
 									data-collect-toggle
 									aria-haspopup="dialog"
+									[title]="
+										(store.copies().length
+											? 'page.album.add-another-copy'
+											: 'page.album.add-to-collection'
+										) | transloco
+									"
 									(click)="store.openPicker()"
 								>
 									<i
@@ -129,9 +135,10 @@
 										aria-hidden="true"
 									></i>
 									<span>{{
-										store.copies().length
-											? 'Add another copy'
-											: 'Add to collection'
+										(store.copies().length
+											? 'page.album.add-another-copy'
+											: 'page.album.add-to-collection'
+										) | transloco
 									}}</span>
 								</button>
 								@if (store.pendingRequests().length) {
@@ -172,6 +179,10 @@
 										class="wish-button"
 										data-wish-toggle
 										aria-haspopup="dialog"
+										[title]="
+											'page.album.add-to-wishlist'
+												| transloco
+										"
 										(click)="store.openWishlist()"
 									>
 										<i

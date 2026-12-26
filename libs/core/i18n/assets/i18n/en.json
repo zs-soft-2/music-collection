@@ -604,6 +604,8 @@
 			"open-the-file": "Open the file"
 		},
 		"album": {
+			"add-another-copy": "Add another copy",
+			"add-to-collection": "Add to collection",
 			"year": "Year",
 			"genre": "Genre",
 			"tracks": "Tracks",
