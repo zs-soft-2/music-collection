@@ -4,8 +4,9 @@ main {
 	display: flex;
 	flex-direction: column;
 	min-height: calc(100vh - var(--mc-app-bar-height));
+	min-height: calc(100dvh - var(--mc-app-bar-height));
 	/* Telefonon az alsó lapsáv alatt is van lap; ennyi marad neki. */
-	padding-bottom: var(--mc-tab-bar-height);
+	padding-bottom: calc(var(--mc-tab-bar-height) + var(--mc-tab-bar-inset));
 }
 
 /*
@@ -16,6 +17,7 @@ main {
 	flex: 1;
 	min-width: 0;
 	min-height: calc(100vh - var(--mc-app-bar-height));
+	min-height: calc(100dvh - var(--mc-app-bar-height));
 }
 
 footer {

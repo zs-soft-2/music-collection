@@ -118,6 +118,7 @@
 
 .graph {
 	height: clamp(420px, calc(100vh - 20rem), 900px);
+	height: clamp(420px, calc(100dvh - 20rem), 900px);
 }
 
 .state {

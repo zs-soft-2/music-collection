@@ -11,7 +11,7 @@
 	display: flex;
 	align-items: center;
 	gap: 1.5rem;
-	padding: 0 1.5rem;
+	padding: env(safe-area-inset-top, 0px) 1.5rem 0;
 	background: var(--mc-card-bg);
 	border-bottom: 1px solid var(--mc-border);
 }
@@ -198,6 +198,7 @@
 	z-index: 2;
 	width: 240px;
 	max-height: calc(100vh - var(--mc-app-bar-height) - 1rem);
+	max-height: calc(100dvh - var(--mc-app-bar-height) - 1rem);
 	display: flex;
 	flex-direction: column;
 	padding: 0.375rem;
@@ -358,7 +359,7 @@
 @media (max-width: 768px) {
 	.bar {
 		gap: 0;
-		padding: 0 0.5rem;
+		padding: env(safe-area-inset-top, 0px) 0.5rem 0;
 	}
 
 	/* A gombok soha nem érnek a képernyőn kívülre: ha szűkös a hely, a név

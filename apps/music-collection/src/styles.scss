@@ -125,7 +125,14 @@ html.mc-light {
 		'Bebas Neue', 'Oswald', Impact, 'Arial Narrow', sans-serif;
 	--mc-font-body:
 		Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-	--mc-app-bar-height: 64px;
+	/*
+	 * A felső sáv magassága az állapotsor alatt: telepített appként a lap
+	 * a kijelző széléig ér (viewport-fit=cover), és a sáv tetejét az
+	 * állapotsor/bevágás takarná. Ahol nincs ilyen, a beszúrás nulla.
+	 */
+	--mc-app-bar-height: calc(64px + env(safe-area-inset-top, 0px));
+	/* Az alsó lapsáv alatti beszúrás (home indicator): csak ott nem nulla, ahol van sáv. */
+	--mc-tab-bar-inset: 0px;
 	/*
 	 * Ahová egy lap ragadós eleme kerül: a felső sáv alá, és ha a napi
 	 * kérdés sávja is fent van, az alá. A sáv a magasságát maga írja a
@@ -165,6 +172,7 @@ html.mc-light {
 @media (max-width: 720px) {
 	:root {
 		--mc-tab-bar-height: 3.75rem;
+		--mc-tab-bar-inset: env(safe-area-inset-bottom, 0px);
 		--mc-circle-xs: 1.75rem;
 		--mc-circle-sm: 2rem;
 		--mc-circle-md: 2.125rem;

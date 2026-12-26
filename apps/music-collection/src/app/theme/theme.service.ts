@@ -5,6 +5,15 @@ export type ThemeMode = 'dark' | 'light';
 
 const STORAGE_KEY = 'mc-theme';
 
+/**
+ * A böngészősáv és a telepített app állapotsorának színe: a felső sáv
+ * háttere (--mc-card-bg), hogy a kettő egy felületnek lássék.
+ */
+const THEME_COLOR: Record<ThemeMode, string> = {
+	dark: '#161616',
+	light: '#ffffff',
+};
+
 // Sötét / világos téma: a <html> osztálya és color-scheme-je váltja a --mc-*
 // tokeneket és a PrimeNG light-dark() színeit. A választás megmarad.
 @Injectable({ providedIn: 'root' })
@@ -21,6 +30,9 @@ export class ThemeService {
 
 			root.classList.toggle('mc-light', mode === 'light');
 			root.classList.toggle('mc-dark', mode === 'dark');
+			this.document
+				.querySelector('meta[name="theme-color"]')
+				?.setAttribute('content', THEME_COLOR[mode]);
 
 			try {
 				localStorage.setItem(STORAGE_KEY, mode);
