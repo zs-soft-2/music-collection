@@ -1,6 +1,7 @@
 .wish {
 	width: min(32rem, calc(100vw - 2rem));
 	max-height: min(40rem, calc(100vh - 2rem));
+	max-height: min(40rem, calc(100dvh - 2rem));
 	padding: 1.5rem;
 	color: var(--mc-text);
 	background: var(--mc-bg);

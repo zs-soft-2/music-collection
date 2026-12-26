@@ -100,12 +100,17 @@ import { ExternalPlayerConsentService } from '../../data/external-player';
 			z-index: 1100;
 			inset-inline: 0;
 			/* A telefonos lapsáv fölé: az sem takarható ki. */
-			bottom: var(--mc-tab-bar-height);
+			bottom: calc(var(--mc-tab-bar-height) + var(--mc-tab-bar-inset));
 			display: flex;
 			flex-direction: column;
 			gap: 0.75rem;
 			padding: 0.875rem 1.25rem
-				calc(0.875rem + env(safe-area-inset-bottom, 0px));
+				calc(
+					0.875rem +
+						env(safe-area-inset-bottom, 0px) - var(
+							--mc-tab-bar-inset
+						)
+				);
 			border-top: 1px solid var(--mc-border);
 			background: var(--mc-card-bg);
 			backdrop-filter: blur(8px);

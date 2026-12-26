@@ -298,6 +298,7 @@ interface Choice<T> {
 			gap: 0.875rem;
 			width: min(18rem, calc(100vw - 2rem));
 			max-height: min(36rem, calc(100vh - 6rem));
+			max-height: min(36rem, calc(100dvh - 6rem));
 			overflow-y: auto;
 			padding: 1rem;
 			color: #fff;

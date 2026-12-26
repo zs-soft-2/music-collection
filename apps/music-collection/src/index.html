@@ -4,7 +4,10 @@
 		<meta charset="utf-8" />
 		<title>MusicCollection</title>
 		<base href="/" />
-		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta
+			name="viewport"
+			content="width=device-width, initial-scale=1, viewport-fit=cover"
+		/>
 		<meta
 			name="description"
 			content="A record collection with a shelf of its own: catalog your vinyl and CDs, follow collections by genre and band, and hunt down the next record."
@@ -17,6 +20,20 @@
 		<link rel="icon" href="favicon.ico" sizes="48x48" />
 		<link rel="icon" type="image/svg+xml" href="favicon.svg" />
 		<link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
+		<!--
+			Telepíthető app: a kezdőképernyőről teljes képernyőn, saját
+			ikonnal indul. A theme-color a felső sáv színe; világos témára
+			a ThemeService írja át.
+		-->
+		<link rel="manifest" href="manifest.webmanifest" />
+		<meta name="theme-color" content="#161616" />
+		<meta name="mobile-web-app-capable" content="yes" />
+		<meta name="apple-mobile-web-app-capable" content="yes" />
+		<meta
+			name="apple-mobile-web-app-status-bar-style"
+			content="black-translucent"
+		/>
+		<meta name="apple-mobile-web-app-title" content="MusicCollection" />
 		<!--
 			Where the first data comes from: the App Check script (every
 			Firestore read waits on its token), Firestore, and the catalog
@@ -49,8 +66,8 @@
 				display: flex;
 				align-items: center;
 				gap: 0.5rem;
-				height: 64px;
-				padding: 0 1.5rem;
+				height: calc(64px + env(safe-area-inset-top, 0px));
+				padding: env(safe-area-inset-top, 0px) 1.5rem 0;
 				box-sizing: border-box;
 				background: var(--mc-card-bg, #161616);
 				border-bottom: 1px solid
@@ -115,7 +132,7 @@
 			}
 			@media (max-width: 768px) {
 				.mc-boot {
-					padding: 0 1rem;
+					padding: env(safe-area-inset-top, 0px) 1rem 0;
 				}
 			}
 		</style>
