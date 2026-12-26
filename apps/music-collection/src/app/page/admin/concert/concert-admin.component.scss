@@ -249,8 +249,11 @@
 	padding-top: 0.25rem;
 }
 
+/* A fülek törhetnek: telefonon egy sorban nem férnek el, és a sor a lapot
+   a képernyőnél szélesebbre nyújtotta (360px-en 419px-re). */
 .tabs {
 	display: flex;
+	flex-wrap: wrap;
 	gap: 0.25rem;
 	padding: 0.25rem;
 	margin-bottom: 1.5rem;
