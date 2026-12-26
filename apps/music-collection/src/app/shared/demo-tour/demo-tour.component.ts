@@ -109,13 +109,18 @@ import { DemoTourService } from '../../data/demo-tour';
 		}
 
 		/*
-		 * Above the bottom of the screen, which is taken: the consent bar
-		 * runs the width of the page and the YouTube dock sits in the other
-		 * corner. The library puts the launcher 1.5rem from the edge, which
-		 * lands it on top of the bar.
+		 * Above whatever has the bottom of the screen: the phone's tab bar
+		 * and, while it is asking, the consent bar — which runs the width of
+		 * the page and is as tall as its text wraps, so it reports its own
+		 * height (--mc-consent-height) instead of being guessed at. The
+		 * library's 1.5rem from the edge is kept, counted from the top of
+		 * those.
 		 */
 		zs-autopilot-controls.position-bottom-left {
-			bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
+			bottom: calc(
+				1.5rem + var(--mc-tab-bar-height) + var(--mc-tab-bar-inset) +
+					var(--mc-consent-height, 0px)
+			);
 		}
 
 		/*

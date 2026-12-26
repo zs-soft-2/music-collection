@@ -1,8 +1,12 @@
+import { DOCUMENT } from '@angular/common';
 import {
 	ChangeDetectionStrategy,
 	Component,
 	computed,
+	effect,
+	ElementRef,
 	inject,
+	viewChild,
 } from '@angular/core';
 import { I18N_IMPORTS } from '@music-collection/core/i18n';
 
@@ -11,6 +15,12 @@ import {
 	MeasurementConsentService,
 } from '../../data/analytics';
 import { ExternalPlayerConsentService } from '../../data/external-player';
+
+/**
+ * Where the bar says how tall it is, for whatever floats in the same corner
+ * (the walkthrough launcher) to stand above it. Unset while nothing is asked.
+ */
+const CONSENT_HEIGHT_PROPERTY = '--mc-consent-height';
 
 /**
  * The questions the app has to ask before it does something on someone else's
@@ -29,6 +39,7 @@ import { ExternalPlayerConsentService } from '../../data/external-player';
 	template: `
 		@if (askingMeasurement() || players.asking()) {
 			<div
+				#bar
 				class="bar"
 				role="region"
 				[attr.aria-label]="'ui.consentBar.your-choices' | transloco"
@@ -180,4 +191,36 @@ export class ConsentBarComponent {
 	protected readonly askingMeasurement = computed(
 		() => MEASUREMENT_OFFERED && this.measurement.consented() === null
 	);
+
+	private readonly bar = viewChild<ElementRef<HTMLElement>>('bar');
+
+	public constructor() {
+		const root = inject(DOCUMENT).documentElement;
+
+		/*
+		 * The bar is as tall as its questions wrap — one line on a desk,
+		 * five on a phone — so nothing can be told to stand "above it" with
+		 * a fixed number. It measures itself and says so on the root.
+		 */
+		effect((onCleanup) => {
+			const bar = this.bar()?.nativeElement;
+
+			if (!bar || typeof ResizeObserver === 'undefined') {
+				return;
+			}
+
+			const observer = new ResizeObserver(() =>
+				root.style.setProperty(
+					CONSENT_HEIGHT_PROPERTY,
+					`${bar.offsetHeight}px`
+				)
+			);
+
+			observer.observe(bar);
+			onCleanup(() => {
+				observer.disconnect();
+				root.style.removeProperty(CONSENT_HEIGHT_PROPERTY);
+			});
+		});
+	}
 }
