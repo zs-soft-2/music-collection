@@ -297,10 +297,22 @@
 											}}</label
 										>
 									</th>
-									<td class="is-current">
+									<td
+										class="is-current"
+										[attr.data-label]="
+											'ui.labelForm.current' | transloco
+										"
+									>
 										{{ row.current || '—' }}
 									</td>
-									<td class="is-loaded">{{ row.loaded }}</td>
+									<td
+										class="is-loaded"
+										[attr.data-label]="
+											'ui.labelForm.loaded' | transloco
+										"
+									>
+										{{ row.loaded }}
+									</td>
 								</tr>
 							}
 						</tbody>

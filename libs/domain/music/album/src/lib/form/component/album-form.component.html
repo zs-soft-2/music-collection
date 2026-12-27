@@ -430,7 +430,12 @@
 											}}</label
 										>
 									</th>
-									<td class="is-current">
+									<td
+										class="is-current"
+										[attr.data-label]="
+											'ui.albumForm.current' | transloco
+										"
+									>
 										@if (
 											row.field === 'coverImageUrl' &&
 											row.current
@@ -447,7 +452,12 @@
 											{{ row.current || '—' }}
 										}
 									</td>
-									<td class="is-loaded">
+									<td
+										class="is-loaded"
+										[attr.data-label]="
+											'ui.albumForm.loaded' | transloco
+										"
+									>
 										@if (row.field === 'coverImageUrl') {
 											<img
 												class="album-external-cover"
