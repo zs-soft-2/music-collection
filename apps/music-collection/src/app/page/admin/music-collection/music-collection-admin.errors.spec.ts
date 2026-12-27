@@ -56,16 +56,34 @@ describe('describeDrawError', () => {
 		});
 	});
 
-	it('a gateway elutasítását is továbbadja', () => {
+	it('a gateway besorolt hibáját a fordított mondattal adja', () => {
+		const translate = jest.fn((key: string) => `[${key}]`);
+
 		expect(
 			describeDrawError(
 				failure(
-					'functions/internal',
-					'A gateway a képet nem rajzolta meg (quota): elfogyott.',
-					{ reason: 'gateway-error' }
+					'functions/resource-exhausted',
+					'The AI service has run out of credit.',
+					{ reason: 'provider-quota', code: 'UNKNOWN' }
+				),
+				translate
+			)
+		).toStrictEqual({
+			message: '[ui.gateway.provider-quota]',
+			reason: 'provider-quota',
+		});
+	});
+
+	it('fordító nélkül a szerver tartalék-mondata megy ki', () => {
+		expect(
+			describeDrawError(
+				failure(
+					'functions/resource-exhausted',
+					'The AI service has run out of credit.',
+					{ reason: 'provider-quota' }
 				)
-			).reason
-		).toBe('gateway-error');
+			).message
+		).toBe('The AI service has run out of credit.');
 	});
 
 	/** Ok nélkül marad a régi út: egy ismeretlen hiba nem lesz beszédesebb. */

@@ -14,7 +14,7 @@ import {
 } from 'rxjs';
 
 import { DestroyRef, computed, effect, inject } from '@angular/core';
-import { TextService } from '@music-collection/core/i18n';
+import { TextService, Translator } from '@music-collection/core/i18n';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import {
@@ -52,6 +52,7 @@ import {
 } from '../../data/track-details';
 import { MAX_TRACK_IMAGES, TrackImageEffect } from '../../data/track-image';
 import { CLIP_POLL_MS, TrackMediaEffect } from '../../data/track-media';
+import { gatewayFailureKey } from '../../shared/gateway-failure';
 import { Crumb, pageTrail } from '../../shared/page-breadcrumb';
 import {
 	collectionOriginParams,
@@ -287,7 +288,8 @@ export const TrackPageStore = signalStore(
 			trackDetailsEffect = inject(TrackDetailsEffect),
 			trackImageEffect = inject(TrackImageEffect),
 			trackMediaEffect = inject(TrackMediaEffect),
-			player = inject(PlayerStore)
+			player = inject(PlayerStore),
+			text = inject(TextService)
 		) => ({
 			/** Follows `:albumId` / `:trackId`. */
 			loadTrack: rxMethod<void>(
@@ -509,7 +511,8 @@ export const TrackPageStore = signalStore(
 						loadingModels: false,
 						imageError: clipMessage(
 							error,
-							'A modell-listát nem tudtuk lekérni.'
+							'A modell-listát nem tudtuk lekérni.',
+							text.translator()
 						),
 					});
 				}
@@ -555,7 +558,8 @@ export const TrackPageStore = signalStore(
 						drawingImage: false,
 						imageError: clipMessage(
 							error,
-							'A kép generálása nem sikerült.'
+							'A kép generálása nem sikerült.',
+							text.translator()
 						),
 					});
 				}
@@ -589,7 +593,8 @@ export const TrackPageStore = signalStore(
 						clipBusy: false,
 						clipError: clipMessage(
 							error,
-							'Az árat nem tudtuk megkérdezni.'
+							'Az árat nem tudtuk megkérdezni.',
+							text.translator()
 						),
 					});
 				}
@@ -618,7 +623,8 @@ export const TrackPageStore = signalStore(
 						clipBusy: false,
 						clipError: clipMessage(
 							error,
-							'A videó-generálás nem indult el.'
+							'A videó-generálás nem indult el.',
+							text.translator()
 						),
 					});
 				}
@@ -642,7 +648,8 @@ export const TrackPageStore = signalStore(
 									patchState(store, {
 										clipError: clipMessage(
 											error,
-											'Nem sikerült megkérdezni, hol tart a videó.'
+											'Nem sikerült megkérdezni, hol tart a videó.',
+											text.translator()
 										),
 									}),
 							})
@@ -679,7 +686,8 @@ export const TrackPageStore = signalStore(
 									patchState(store, {
 										clipError: clipMessage(
 											error,
-											'Nem sikerült megkérdezni, hol tart a videó.'
+											'Nem sikerült megkérdezni, hol tart a videó.',
+											text.translator()
 										),
 									}),
 							})
@@ -790,8 +798,20 @@ function read(state: TrackClipState): {
  * with no pictures — so it is shown rather than swallowed, and the sentence
  * here is only for an error that never reached the function.
  */
-function clipMessage(error: unknown, fallback: string): string {
+function clipMessage(
+	error: unknown,
+	fallback: string,
+	translate: Translator
+): string {
 	console.error(error);
+
+	// A gateway failure comes sorted by the function; the provider's raw
+	// answer is for the log, not for the listener (#140).
+	const gatewayKey = gatewayFailureKey(error);
+
+	if (gatewayKey) {
+		return translate(gatewayKey);
+	}
 
 	const message = (error as { message?: string } | null)?.message?.trim();
 

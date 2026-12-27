@@ -3218,6 +3218,14 @@
 		},
 		"externalLoad": {
 			"musicbrainz-unavailable": "MusicBrainz cannot be reached right now, and Discogs found nothing either. Try again later."
+		},
+		"gateway": {
+			"provider-quota": "The AI service has run out of credit. Tell the admin, or try again later.",
+			"rate-limited": "The AI service is busy right now. Try again in a minute.",
+			"model-unavailable": "The chosen AI model is not available right now. Pick another, or let the gateway choose.",
+			"access": "The AI service is not accepting requests from this app. Tell the admin.",
+			"provider-error": "The AI service failed. Try again later.",
+			"unknown": "The AI service did not fulfil the request."
 		}
 	},
 	"admin": {

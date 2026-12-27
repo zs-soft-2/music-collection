@@ -30,6 +30,7 @@ import {
 	SceneLockText,
 	SceneModel,
 } from '@music-collection/domain/music-collection/api';
+import { TextService } from '@music-collection/core/i18n';
 import { GenreEffect } from '@music-collection/domain/genre';
 import { MusicCollectionEffect } from '@music-collection/domain/music-collection/core';
 import { tapResponse } from '@ngrx/operators';
@@ -273,7 +274,8 @@ export const MusicCollectionEditStore = signalStore(
 			artistStateService = inject(ArtistStateService),
 			genreEffect = inject(GenreEffect),
 			musicianStateService = inject(MusicianStateService),
-			router = inject(Router)
+			router = inject(Router),
+			text = inject(TextService)
 		) => {
 			const preview = rxMethod<CriteriaForm>(
 				pipe(
@@ -797,8 +799,10 @@ export const MusicCollectionEditStore = signalStore(
 											// mondata a hasznos: az mondja
 											// meg, mit felelt a modell a kép
 											// helyett.
-											error: describeDrawError(error)
-												.message,
+											error: describeDrawError(
+												error,
+												text.translator()
+											).message,
 										});
 									},
 								})

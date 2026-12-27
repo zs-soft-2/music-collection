@@ -7,6 +7,7 @@ import { HttpsError, onCall } from 'firebase-functions/v2/https';
 
 import { database, gatewayApiKey, gatewaySettings } from './functions-runtime';
 import { requireCaller } from './callable-caller';
+import { gatewayHttpsError } from './gateway-failure';
 import {
 	TrackMediaError,
 	drawTrackImage,
@@ -139,19 +140,14 @@ export const generateTrackMedia = onCall(
 
 			logger.error('A szám médiájának generálása elszállt', error);
 
-			// A gateway hibakódja megmondja, hogy van-e értelme újrapróbálni.
+			// A gateway hibája megmondja, hogy van-e értelme újrapróbálni.
 			// Egy beállítatlan minőségi sáv, egy jogosulatlan modell vagy egy
 			// kimerült keret ugyanúgy jön vissza, mint egy percnyi zavar —
-			// „próbáld újra később" pedig mindháromra hazugság: a hívás
-			// holnap is ugyanígy áll meg, amíg a gatewayen nem történik
-			// valami. A kódot és a gateway saját mondatát ezért kiadjuk; a
-			// kliens ezt az üzenetet mutatja a gomb mellett.
+			// „próbáld újra később" pedig mindháromra hazugság. A besorolás
+			// a kliensig jut, és ő mondja ki a hallgató nyelvén; a
+			// szolgáltató nyers válasza csak a naplóba kerül (#140).
 			if (error instanceof ZsAiError) {
-				throw new HttpsError(
-					'failed-precondition',
-					`A gateway nem vállalta a hívást (${error.code}): ${error.message}`,
-					{ reason: 'gateway-error', code: error.code }
-				);
+				throw gatewayHttpsError(error, `a szám médiája (${action})`);
 			}
 
 			throw new HttpsError(

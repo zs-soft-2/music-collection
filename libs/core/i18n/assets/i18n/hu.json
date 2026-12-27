@@ -3218,6 +3218,14 @@
 		},
 		"externalLoad": {
 			"musicbrainz-unavailable": "A MusicBrainz most nem érhető el, és a Discogs sem talált semmit. Próbáld újra később."
+		},
+		"gateway": {
+			"provider-quota": "Az AI-szolgáltatás kerete elfogyott. Szólj az adminnak, vagy próbáld később.",
+			"rate-limited": "Az AI-szolgáltatás most túlterhelt. Próbáld újra egy perc múlva.",
+			"model-unavailable": "A választott AI-modell most nem érhető el. Válassz másikat, vagy hagyd, hogy a gateway válasszon.",
+			"access": "Az AI-szolgáltatás nem fogadja az app kéréseit. Szólj az adminnak.",
+			"provider-error": "Az AI-szolgáltatás hibázott. Próbáld újra később.",
+			"unknown": "Az AI-szolgáltatás nem teljesítette a kérést."
 		}
 	},
 	"admin": {

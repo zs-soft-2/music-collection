@@ -1,3 +1,16 @@
+// A `firebase-functions` az Auth SDK-t is behúzza, azon át egy ESM-only
+// csomagot, amit a jest CommonJS-futtatója nem tölt be (#140 óta a gateway
+// hibájának besorolása miatt jön be).
+jest.mock('firebase-functions/v2', () => ({
+	logger: { info: jest.fn(), warn: jest.fn(), error: jest.fn() },
+}));
+
+jest.mock('firebase-functions/v2/https', () => ({
+	HttpsError: class HttpsError extends Error {},
+}));
+
+import { ZsAiError } from '@zssz-soft/zs-ai-sdk';
+
 import { GatewayClient } from './gateway-client';
 import {
 	MotifError,
@@ -160,6 +173,21 @@ describe('a motívum megíratása', () => {
 
 		await expect(writeBadgeMotif(client, BRIEF)).rejects.toBeInstanceOf(
 			MotifError
+		);
+	});
+	it('a szolgáltató nyers válaszát nem adja tovább', async () => {
+		const client = {
+			execute: jest.fn(async () => {
+				throw new ZsAiError(
+					'{"error":{"code":402,"status":"RESOURCE_EXHAUSTED"}}',
+					'UNKNOWN',
+					402
+				);
+			}),
+		} as unknown as GatewayClient;
+
+		await expect(writeBadgeMotif(client, BRIEF)).rejects.toThrow(
+			'The AI service has run out of credit.'
 		);
 	});
 });

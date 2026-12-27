@@ -3218,6 +3218,14 @@
 		},
 		"externalLoad": {
 			"musicbrainz-unavailable": "MusicBrainz ist gerade nicht erreichbar, und Discogs hat auch nichts gefunden. Versuche es später noch einmal."
+		},
+		"gateway": {
+			"provider-quota": "Das Guthaben des KI-Dienstes ist aufgebraucht. Sag dem Admin Bescheid oder versuch es später.",
+			"rate-limited": "Der KI-Dienst ist gerade überlastet. Versuch es in einer Minute noch einmal.",
+			"model-unavailable": "Das gewählte KI-Modell ist gerade nicht verfügbar. Wähl ein anderes oder lass das Gateway wählen.",
+			"access": "Der KI-Dienst nimmt keine Anfragen dieser App an. Sag dem Admin Bescheid.",
+			"provider-error": "Der KI-Dienst hat einen Fehler gemeldet. Versuch es später noch einmal.",
+			"unknown": "Der KI-Dienst hat die Anfrage nicht ausgeführt."
 		}
 	},
 	"admin": {
