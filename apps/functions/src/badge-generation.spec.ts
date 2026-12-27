@@ -520,7 +520,7 @@ describe('drawImages', () => {
 		try {
 			await drawImages(client, DRAW);
 		} catch (error) {
-			expect(reasonOf(error)).toBe('gateway-error');
+			expect(reasonOf(error)).toBe('unknown');
 		}
 	});
 

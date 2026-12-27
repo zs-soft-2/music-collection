@@ -1,3 +1,7 @@
+import { Translator } from '@music-collection/core/i18n';
+
+import { gatewayFailureKey } from '../../../shared/gateway-failure';
+
 /**
  * What the write callables can refuse, in the admin's words. The code comes
  * back as `functions/<code>`; anything unlisted is a failure the admin can do
@@ -44,14 +48,25 @@ export function describeWriteError(error: unknown): string {
  */
 export interface DrawFailure {
 	message: string;
-	/** `no-image`, `gateway-error`, `unexpected-shape` — vagy semmi. */
+	/** `no-image`, `unexpected-shape`, a gateway besorolása (#140) — vagy semmi. */
 	reason: string | null;
 }
 
-export function describeDrawError(error: unknown): DrawFailure {
+export function describeDrawError(
+	error: unknown,
+	translate?: Translator
+): DrawFailure {
 	const reason = (error as { details?: { reason?: unknown } })?.details
 		?.reason;
 	const message = (error as { message?: string })?.message;
+
+	// A gateway hibáját a function besorolja; a mondat a kliensé, a
+	// szolgáltató nyers válasza a function naplójáé (#140).
+	const gatewayKey = gatewayFailureKey(error);
+
+	if (gatewayKey && translate && typeof reason === 'string') {
+		return { message: translate(gatewayKey), reason };
+	}
 
 	return typeof reason === 'string' && message
 		? { message, reason }

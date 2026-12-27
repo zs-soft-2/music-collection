@@ -2,6 +2,7 @@ import { pipe, switchMap, tap } from 'rxjs';
 
 import { computed, inject } from '@angular/core';
 import { DocumentCategoryEnum } from '@music-collection/api';
+import { TextService } from '@music-collection/core/i18n';
 import {
 	SceneProbeResult,
 	SceneStyleDraft,
@@ -99,7 +100,8 @@ export const SceneGeneratorStore = signalStore(
 	withMethods((
 		store,
 		effect = inject(MusicCollectionEffect),
-		images = inject(CollectionImageEffect)
+		images = inject(CollectionImageEffect),
+		text = inject(TextService)
 	) => ({
 		/**
 		 * One probe picture, kept.
@@ -211,7 +213,10 @@ export const SceneGeneratorStore = signalStore(
 								error: (error: unknown) => {
 									console.error(error);
 
-									const failure = describeDrawError(error);
+									const failure = describeDrawError(
+										error,
+										text.translator()
+									);
 
 									patchState(store, {
 										isProbing: false,

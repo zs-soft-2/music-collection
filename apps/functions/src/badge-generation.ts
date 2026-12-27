@@ -31,7 +31,6 @@ import {
 import { getStorage } from 'firebase-admin/storage';
 import { logger } from 'firebase-functions/v2';
 import { HttpsError } from 'firebase-functions/v2/https';
-import { ZsAiError } from '@zssz-soft/zs-ai-sdk';
 
 import {
 	APP_SETTING_COLLECTION,
@@ -45,6 +44,7 @@ import { stamp, touchCatalog } from './catalog-sync';
 import { readCoverColor } from './cover-color';
 import { uploadDocumentFile } from './document-file';
 import { GatewayClient } from './gateway-client';
+import { gatewayHttpsError } from './gateway-failure';
 import {
 	dominantStyles,
 	earliestYearOf,
@@ -371,18 +371,10 @@ export async function drawImages(
 			qualityProfile: request.qualityProfile,
 		});
 	} catch (error) {
-		// A gateway hibakódja többet mond, mint egy HTTP-státusz: a kvóta, a
-		// jogosulatlan képesség és az elzárkózás más-más teendő.
-		throw new HttpsError(
-			'internal',
-			error instanceof ZsAiError
-				? `A gateway a képet nem rajzolta meg (${error.code}): ${error.message}`
-				: `A gateway nem válaszolt: ${String(error)}`,
-			// A `details` a kliensig eljut, az üzenet önmagában nem: az admin
-			// felülete az `internal`-t egy általános mondatra cseréli, hacsak
-			// nem mondja meg valami, hogy ez a mondat érdemi.
-			{ reason: 'gateway-error' }
-		);
+		// A gateway hibája többet mond, mint egy HTTP-státusz: a kvóta, a
+		// jogosulatlan képesség és az elzárkózás más-más teendő. A besorolás
+		// a `details`-ben jut a kliensig, a nyers válasz a naplóba (#140).
+		throw gatewayHttpsError(error, 'a jelvény rajzolása');
 	}
 
 	// A képgenerálás a gateway szinkron képessége; egy `accepted` válasz azt
@@ -1298,12 +1290,7 @@ export async function listSceneModels(
 		 */
 		models = await client.listModels();
 	} catch (error) {
-		throw new HttpsError(
-			'internal',
-			error instanceof ZsAiError
-				? `A gateway nem adta a modelleket (${error.code}): ${error.message}`
-				: `A gateway nem válaszolt: ${String(error)}`
-		);
+		throw gatewayHttpsError(error, 'a képmodellek listája');
 	}
 
 	/*

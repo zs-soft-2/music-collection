@@ -2,6 +2,7 @@ import { Observable, of, throwError } from 'rxjs';
 
 import { TestBed } from '@angular/core/testing';
 import { SceneProbeResult } from '@music-collection/domain/music-collection/api';
+import { TextService } from '@music-collection/core/i18n';
 import { MusicCollectionEffect } from '@music-collection/domain/music-collection/core';
 
 import { CollectionImageEffect } from '../../../../../data/collection-image';
@@ -45,6 +46,10 @@ function setUp(probe: FakeEffect['probeScene$']): {
 			SceneGeneratorStore,
 			{ provide: MusicCollectionEffect, useValue: effect },
 			{ provide: CollectionImageEffect, useValue: {} },
+			{
+				provide: TextService,
+				useValue: { translator: () => (key: string) => key },
+			},
 		],
 	});
 

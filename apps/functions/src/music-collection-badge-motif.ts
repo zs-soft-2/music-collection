@@ -22,7 +22,10 @@
 
 import { ResponseSchema, ZsAiError } from '@zssz-soft/zs-ai-sdk';
 
+import { logger } from 'firebase-functions/v2';
+
 import { GatewayClient } from './gateway-client';
+import { gatewayFailureMessage } from './gateway-failure';
 
 /** A motívumírás baja. A hívó fordítja `HttpsError`-ra. */
 export class MotifError extends Error {
@@ -239,12 +242,18 @@ export async function writeBadgeMotif(
 				},
 			});
 		} catch (error) {
-			throw new MotifError(
-				error instanceof ZsAiError
-					? `A gateway nem írt motívumot (${error.code}): ${error.message}`
-					: `A gateway nem válaszolt: ${String(error)}`,
-				{ cause: error }
+			// A nyers válasz a naplóba kerül, a hívó csak a rövid mondatot
+			// kapja (#140).
+			logger.warn(
+				`A gateway nem írt motívumot: ${
+					error instanceof ZsAiError
+						? `${error.code}, ${error.message}`
+						: String(error)
+				}`
 			);
+			throw new MotifError(gatewayFailureMessage(error), {
+				cause: error,
+			});
 		}
 
 		// A szövegírás a gateway szinkron képessége; egy `accepted` válasz azt

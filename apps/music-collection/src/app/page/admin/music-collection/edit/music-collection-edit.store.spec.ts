@@ -7,6 +7,7 @@ import {
 	MusicianStateService,
 } from '@music-collection/api';
 import { GenreEffect } from '@music-collection/domain/genre';
+import { TextService } from '@music-collection/core/i18n';
 import { MusicCollectionEffect } from '@music-collection/domain/music-collection/core';
 
 import { CollectionImageEffect } from '../../../../data/collection-image';
@@ -40,6 +41,10 @@ function setUp(total: number): InstanceType<typeof MusicCollectionEditStore> {
 				},
 			},
 			{ provide: CollectionImageEffect, useValue: {} },
+			{
+				provide: TextService,
+				useValue: { translator: () => (key: string) => key },
+			},
 			{ provide: ArtistStateService, useValue: named },
 			{ provide: MusicianStateService, useValue: named },
 			{ provide: GenreEffect, useValue: { styles$: of([]) } },
