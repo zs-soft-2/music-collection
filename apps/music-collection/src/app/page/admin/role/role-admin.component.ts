@@ -324,6 +324,28 @@ import { RoleAdminStore, RoleRow } from './role-admin.store';
 		.mc-stacked-table td.reach {
 			white-space: normal;
 		}
+
+		/*
+		 * On a phone the table is a stack of cards and each cell a row of its
+		 * own: the label on the left, the value on the right, on one line.
+		 * A dozen chips are not one value — on one line they ran out of the
+		 * card. Here they wrap under the label, still from the right.
+		 */
+		@media (max-width: 900px) {
+			.mc-stacked-table td.reach {
+				flex-wrap: wrap;
+				justify-content: flex-end;
+				gap: 0.25rem;
+
+				&::before {
+					margin-right: auto;
+				}
+			}
+
+			.chip {
+				margin: 0;
+			}
+		}
 	`,
 })
 export class RoleAdminComponent {
