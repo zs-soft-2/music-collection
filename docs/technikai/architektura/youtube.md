@@ -1,0 +1,129 @@
+# YouTube-integráció architektúra
+
+**Követelmények:** [REQ-YT-*](../../felhasznaloi/youtube.md)\
+**Döntés:** [ADR-006](../adr/ADR-006-youtube-data-api-szerveroldali-kulccsal.md)
+
+## Ami ma megvan
+
+- **Adatmodell** (`libs/api`):
+    - `album.youtubePlaylistId`: a YouTube Music-album lejátszási listája;
+    - `album.youtubeVideoIds`: a nyilvános videók;
+    - `track.youtubeVideoId`: a szám videója.
+    - A linkekből a `youtube-link.ts` bontja ki az azonosítót (`parseYoutubePlaylistId`, `parseYoutubeVideoId`), és
+      ugyanez validálja a mezőket.
+- **Lejátszás:** a `youtube-playback.store.ts` és a `youtube-dock.component.ts` a beágyazott YouTube IFrame-lejátszót
+  vezérli. A `player-sources.ts` (`chooseSource`, `pickNow`) a lejátszó-beállítás (`spotify` / `youtube` /
+  automatikus) és a lemez forrásai alapján dönt. Az album akkor játszható YouTube-on, ha van érvényes
+  `youtubePlaylistId`-je vagy legalább egy érvényes videója.
+- **CSP:** az `img-src` engedi az `i.ytimg.com`-ot (bélyegképek), a `frame-src` a `www.youtube.com`-ot és a
+  `www.youtube-nocookie.com`-ot. Új CSP-bejegyzés nem kell, mert a Data API-t a szerver hívja.
+- **Ami nincs:** szerveroldali YouTube-hívás, az előadó videós mezője, és az előfizetés fogalma.
+- **A minta:** a Spotify-párosítás ([spotify-parositas](spotify-parositas.md)), azaz a `spotifyAlbum` callable
+  `match` és `apply` fajtája, a jelöltválasztó, és a számok megerősítő ablaka.
+
+## A callable
+
+Egyetlen új `onCall`, a `youtubeLookup`, `kind` mezővel, mint a `discogsLookup` és a `spotifyAlbum`. Egy callable,
+mert minden új function 0,5 vCPU-t eszik a régió 20 vCPU-s kvótájából (europe-west4).
+
+| `kind`         | Bemenet                                                                                      | Kimenet                                                                                       | Kvóta                        |
+| -------------- | -------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- | ---------------------------- |
+| `album-match`  | előadó, cím, év; az album uid-ja, ha mentett; a választott lista, ha az admin már választott | `matched` / `unsure` / `none`, az azonosító, a jelöltek (legfeljebb 5) és a számok párosítása | 100 + 1 egység 50 elemenként |
+| `album-apply`  | az album uid-ja, a lista azonosítója, `{ trackUid, youtubeVideoId }` párok                   | `written`, `skipped`                                                                          | 0                            |
+| `video-search` | a keresett kifejezés részei (előadó, cím, szám), és a fajta (`album` / `track` / `artist`)   | legfeljebb 10 videó: azonosító, cím, csatorna, bélyegkép, hossz                               | 100 + 1                      |
+
+- **A döntés:** az album egyezése a Spotify-párosítás normalizáló és rangsoroló függvényeivel (`spotify-match.ts`)
+  történik. Ezeket egy közös, forrás-független modulba kell kiemelni, a `functions` saját fájljai közé,
+  mert a functions saját `tsc`-vel fordul, és nem lát a `libs` alá. A számok párosítása a `pairSongs` logikájával megy: pozíció, majd normalizált cím.
+- **A hossz:** a `search.list` nem adja vissza a hosszt, ezért a `video-search` utána egy `videos.list` hívást is tesz
+  (`contentDetails`, 1 egység legfeljebb 50 videóra).
+- **A kulcs:** `defineSecret('YOUTUBE_API_KEY')`. A secretnek a tofuban is léteznie kell értékkel, különben az **egész**
+  functions-deploy 403-mal elbukik. Ezért előbb tofu apply és a kézi érték, csak
+  utána a kód deployja.
+
+## Kvóta
+
+- A napi keret 10 000 egység projektenként. Egy album-keresés kb. 101 egység, egy videókeresés kb. 101 egység, vagyis
+  nagyjából 100 keresés fér egy napba.
+- A `quotaExceeded` (403) választ a callable `resource-exhausted` kóddal adja tovább, az űrlap a REQ-YT-009 szerinti
+  üzenetet mutatja.
+- Gyorsítótár nincs: a keresés ritka és kézi, és a régi találat könnyen elavul.
+
+## A rétegek a kliensben
+
+- **Album:** a Spotify mintájára, `AlbumFormComponent` → `AlbumFormService` → `AlbumStateService` → `AlbumDataService`
+  → `YoutubeLookupClient` (`libs/api`, `httpsCallable`). Új képességek: `matchYoutube$`, `applyYoutubeTrackIds$`,
+  `searchYoutubeVideos$`. Mindegyik minden rétegben megjelenik: absztrakt osztály a `libs/api`-ban, implementáció a
+  state és a data service-ben, aztán az űrlap service-e, végül a komponens.
+- **Szám:** a számlap store-ja (`track-page.store.ts`) a meglévő effect → repository láncon át, a `searchYoutubeVideos$`
+  ugyanazzal a klienssel.
+- **Előadó:** `ArtistFormService` → `ArtistStateService` → `ArtistDataService` → `YoutubeLookupClient`.
+- **A közös ablak:** a videókeresés ablaka egyetlen megosztott komponens (`libs/ui` vagy a `shared/youtube` alatt),
+  egy- és többválasztós módban. A döntés (mit választott, mi duplikátum) a hívó service-ében van.
+
+## Adatmodell
+
+| Útvonal                           | Mező                     | Új?      | Megjegyzés                                                |
+| --------------------------------- | ------------------------ | -------- | --------------------------------------------------------- |
+| `artist/{uid}/album/{uid}`        | `youtubePlaylistId`      | nem      | a keresés tölti az űrlapon                                |
+| `artist/{uid}/album/{uid}`        | `youtubeVideoIds`        | nem      | a keresés hozzáfűz az űrlapon                             |
+| `track/{uid}`                     | `youtubeVideoId`         | nem      | az `album-apply` írja, a számlapon a keresés tölti        |
+| `artist/{uid}`                    | `youtubeVideoIds`        | **igen** | `string[] \| null`, a `parseYoutubeVideoId`-dal validálva |
+| a lejátszó-beállítás (REQ-YT-007) | `youtubeMusicSubscriber` | **igen** | `boolean`, alapértelmezésként `false`                     |
+
+- Az előadó új mezője a katalógusba kerül, ezért a bundle újraépül (`touchCatalog`). A régi előadóknál a mező hiányzik,
+  és `null`-ként olvasandó. Visszatöltés nem kell.
+- A példányok release-pillanatfelvételét nem érinti, mert az csak a release mezőit másolja.
+
+## Az írás
+
+- **Az album mezői** nem íródnak a callable-ben, sosem: az űrlapra kerülnek, és az admin menti (REQ-YT-001, REQ-YT-004).
+- **A számok azonosítói** a megerősítés után íródnak, az `album-apply` fajtával, a `spotify-track-writer.ts`
+  mintájára. Egyetlen tranzakció, a `catalog-sync.ts` `stamp`-jével, egy `touchCatalog`-gal. A szerver csak azt a párt
+  fogadja el, ahol a szám az albumé, nincs `releaseUid`-ja, nincs még `youtubeVideoId`-ja, és a videó szerepel a lista
+  elemei között. A többit a `skipped` számolja (REQ-YT-003).
+- **A szám és az előadó videója** az űrlapra vagy a szerkesztett mezőbe kerül, és a meglévő mentés írja.
+
+## Lejátszás
+
+- A `chooseSource` és a `youtube-playback.store` kiegészül:
+    - **Előfizetőnél** a `youtubePlaylistId` az első elem, és a lejátszó mellett „Megnyitás a YouTube Musicban” link áll
+      (`https://music.youtube.com/playlist?list=<id>`).
+    - **Mindenki másnál** a beágyazott lista játszik. Ha a lejátszó hibát ad (az IFrame API `onError` 101/150-es kódja:
+      a beágyazás tiltott), a store kiveszi a listát, a videókra lép, és egy `fallback` jelzést állít, amit a lejátszó kiír.
+    - **Ha nincs videó**, az album YouTube-on nem játszható, és a lejátszó a YouTube Music-linket kínálja.
+- A beágyazás-tiltás albumonként nem tárolódik: minden lejátszáskor újra kiderül. Tárolni csak akkor érdemes, ha a mérés
+  szerint gyakori.
+
+## Rádió
+
+- **A sor eleme:** a lejátszó sora (`player-queue.feature.ts`) ma album-uid-ok listája (`queue: string[]`). Ebből
+  típusos elem lesz: `{ kind: 'album'; uid }` vagy `{ kind: 'video'; videoId; artistUid }`. A `queueRecords` a videót
+  a címével és a `video` jelzéssel adja a listának. A meglévő hívók album-elemet tesznek a sorba, a viselkedésük nem
+  változik.
+- **A szövés:** a `radio-picks.ts` új tiszta függvénye (`weaveVideos`) a kész lemezlistába minden `RADIO_VIDEO_EVERY`
+  (5.) helyre egy videót tesz az előző lemez előadójától, ha van neki. Egy állomáson egy videó egyszer szerepel. A
+  véletlen beadható, mint a `shuffle`-nél, így a szövés unit-tesztelhető.
+- **A forrás:** a `RadioEffect` csak akkor sző, ha a lejátszó forrása a YouTube. A Spotify-forrásnál a lista
+  változatlan.
+- **Az adat:** az előadók a katalógusban vannak, a `youtubeVideoIds` a bundle-lel jön. A rádióhangolás így továbbra is
+  memóriában fut, lekérdezés nélkül.
+- **Kvóta:** a beágyazott lejátszás nem a Data API-n megy, ezért a napi keretből nem fogy.
+- **A videó címe:** a keresés (REQ-YT-006) a választáskor csak az azonosítót menti. A címet a lejátszó az IFrame API
+  `getVideoData().title`-jéből veszi, amikor a videó szól; a sor listájában addig „<Előadó> – videó” áll.
+
+## Jogosultság
+
+- Az `album-match`, az `album-apply` és a `video-search` (`album`, `track`) fajták a
+  `requireCaller(request, 'updateAlbumEntity')`-t hívják. A `video-search` (`artist`) fajta az `updateArtistEntity`-t.
+  Az `ADMIN` mindent átenged.
+- A gombok ugyanezt kérik a felületen. Rules-változás nem kell: az előadó új mezőjét a meglévő katalógus-írás viszi.
+
+## Deploy-igény
+
+1. Tofu: a `YOUTUBE_API_KEY` secret és az értéke, mindkét projektben. A YouTube Data API v3 engedélyezése a
+   projektekben (`google_project_service`).
+2. Functions deploy: az új `youtubeLookup` callable. A kliens a kideployolt callable-ökkel beszél, az `nx serve` is,
+   ezért callable-deploy nélkül a gombok hibát adnak.
+3. Hosting: a kliens.
+4. Index- és rules-változás nem kell.

@@ -77,4 +77,4 @@ A szerver is ellenőriz, nem csak a felület.
 ## Nem része
 
 - A teljes katalógus tömeges párosítása az appból: az a szkript (#122, #130) dolga marad.
-- Nem Spotify-forrás (YouTube stb.) párosítása.
+- Nem Spotify-forrás párosítása. A YouTube-é a [YouTube-integráció](youtube.md) dolga.
