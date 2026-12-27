@@ -9,6 +9,8 @@
 			</h2>
 			<div class="album-tracks-heading-actions">
 				<p-button
+					class="mc-phone-icon"
+					[attr.title]="'ui.albumTracks.add' | transloco"
 					[label]="'ui.albumTracks.add' | transloco"
 					icon="pi pi-plus"
 					size="small"
@@ -19,6 +21,8 @@
 					(onClick)="add()"
 				></p-button>
 				<p-button
+					class="mc-phone-icon"
+					[attr.title]="'ui.albumTracks.load' | transloco"
 					[label]="'ui.albumTracks.load' | transloco"
 					icon="pi pi-cloud-download"
 					size="small"

@@ -275,3 +275,15 @@ a {
 	--mc-page-play-padding: 0.875rem;
 	--mc-page-play-font-size: 0.8125rem;
 }
+
+/*
+ * On a phone the buttons have a row of their own under the cover and the
+ * title: once they shrank to their icons (mc-phone-icon) they fitted beside
+ * the title, and the title — the one part that may shrink — broke inside its
+ * words.
+ */
+@media (max-width: 720px) {
+	.hero-actions {
+		flex-basis: 100%;
+	}
+}

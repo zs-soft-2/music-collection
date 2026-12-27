@@ -56,17 +56,33 @@
 				@if (store.playerAvailable()) {
 					<button
 						type="button"
-						class="button"
+						class="button mc-phone-icon"
+						[title]="
+							t(
+								store.lyrics()
+									? 'page.track.lyrics-player'
+									: 'page.track.full-screen'
+							)
+						"
 						(click)="store.openPlayer()"
 					>
 						<i class="pi pi-microphone" aria-hidden="true"></i>
 						<span>{{
-							store.lyrics() ? 'Lyrics player' : 'Full screen'
+							t(
+								store.lyrics()
+									? 'page.track.lyrics-player'
+									: 'page.track.full-screen'
+							)
 						}}</span>
 					</button>
 				}
 				@if (store.canEdit() && !editing()) {
-					<button type="button" class="button" (click)="startEdit()">
+					<button
+						type="button"
+						class="button mc-phone-icon"
+						[title]="t('page.track.edit')"
+						(click)="startEdit()"
+					>
 						<i class="pi pi-pencil" aria-hidden="true"></i>
 						<span>{{ t('page.track.edit') }}</span>
 					</button>

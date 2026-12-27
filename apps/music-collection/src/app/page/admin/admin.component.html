@@ -89,7 +89,11 @@
 
 	<div class="main">
 		@if (returnLink(); as returnLink) {
-			<a class="back" [routerLink]="returnLink">
+			<a
+				class="back mc-phone-icon"
+				[routerLink]="returnLink"
+				[title]="'ui.admin.back-to-page' | transloco"
+			>
 				<i class="pi pi-arrow-left" aria-hidden="true"></i>
 				<span>{{ 'ui.admin.back-to-page' | transloco }}</span>
 			</a>

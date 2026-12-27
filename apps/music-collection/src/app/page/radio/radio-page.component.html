@@ -49,14 +49,20 @@
 			<div class="on-air-actions">
 				<button
 					type="button"
-					class="ghost"
+					class="ghost mc-phone-icon"
+					[title]="'page.radio.next-record' | transloco"
 					[disabled]="!player.queue().length"
 					(click)="store.skip()"
 				>
 					<i class="pi pi-step-forward" aria-hidden="true"></i>
 					{{ 'page.radio.next-record' | transloco }}
 				</button>
-				<button type="button" class="ghost" (click)="store.stop()">
+				<button
+					type="button"
+					class="ghost mc-phone-icon"
+					[title]="'page.radio.stop-the-station' | transloco"
+					(click)="store.stop()"
+				>
 					<i class="pi pi-times" aria-hidden="true"></i>
 					{{ 'page.radio.stop-the-station' | transloco }}
 				</button>

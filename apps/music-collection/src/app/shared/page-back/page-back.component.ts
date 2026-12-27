@@ -34,6 +34,7 @@ import { NavigationHistoryService } from './navigation-history.service';
 				type="button"
 				class="back"
 				[attr.aria-label]="ariaLabel()"
+				[attr.title]="label() || ('ui.pageBack.back' | transloco)"
 				(click)="go()"
 			>
 				<i class="pi pi-arrow-left" aria-hidden="true"></i>
@@ -79,6 +80,35 @@ import { NavigationHistoryService } from './navigation-history.service';
 
 		.pi {
 			font-size: 0.6875rem;
+		}
+
+		/*
+		 * On a phone the word took a row of its own above the trail. The
+		 * arrow alone says it: the button is a circle, the word stays for a
+		 * screen reader and as its title, and the trail fits beside it.
+		 */
+		@media (max-width: 720px) {
+			.back {
+				position: relative;
+				flex: none;
+				justify-content: center;
+				width: var(--mc-circle-xs);
+				height: var(--mc-circle-xs);
+				padding: 0;
+			}
+
+			.back span {
+				position: absolute;
+				width: 1px;
+				height: 1px;
+				overflow: hidden;
+				clip-path: inset(50%);
+				white-space: nowrap;
+			}
+
+			.pi {
+				font-size: 0.8125rem;
+			}
 		}
 	`,
 })

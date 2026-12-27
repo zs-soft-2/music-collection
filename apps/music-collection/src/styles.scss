@@ -216,6 +216,74 @@ a {
 	border: 0;
 }
 
+// Telefonon csak ikon: a másodlagos gombok a mobil töréspont alatt kör alakú
+// ikongombbá zsugorodnak, a felirat a képernyőolvasónak marad, egérrel pedig a
+// gomb `title`-je mutatja. Natív gombra/linkre és PrimeNG `p-button`-ra is jó.
+// A lap fő művelete, az űrlapok és párbeszédablakok Mentés/Mégse/Törlés gombja
+// és a felirat nélkül értelmetlen gomb ne kapja meg.
+// A `!important` azért kell, mert a komponensek saját gombstílusa az emulált
+// beágyazás attribútum-szelektora miatt erősebb egy globális osztálynál.
+@media (max-width: 720px) {
+	:is(button, a).mc-phone-icon {
+		position: relative;
+		flex: none !important;
+		justify-content: center !important;
+		gap: 0 !important;
+		width: var(--mc-circle-md) !important;
+		min-width: 0 !important;
+		height: var(--mc-circle-md) !important;
+		padding: 0 !important;
+		border-radius: 50% !important;
+		// A puszta szöveg-csomópontot csak így lehet eltüntetni; a gyerek
+		// ikon saját betűméretet kap vissza.
+		font-size: 0 !important;
+		line-height: 0 !important;
+
+		.pi {
+			font-size: 0.9375rem;
+			line-height: 1;
+		}
+	}
+
+	p-button.mc-phone-icon {
+		flex: none;
+
+		.p-button {
+			position: relative;
+			justify-content: center;
+			gap: 0;
+			width: var(--mc-circle-md);
+			height: var(--mc-circle-md);
+			padding: 0;
+			border-radius: 50%;
+		}
+
+		.p-button-label {
+			position: absolute;
+			width: 1px;
+			height: 1px;
+			overflow: hidden;
+			clip-path: inset(50%);
+			white-space: nowrap;
+		}
+
+		.p-button-icon {
+			margin: 0;
+		}
+	}
+}
+
+// A `main` saját rétegkörnyezet (z-index: 1, hogy a hangulati háttér fölött
+// legyen), így a lapon belül nyíló párbeszédablak a maszkjával együtt a felső
+// sáv (100) és a telefonos fülsáv (900) alá szorult: a fülsáv eltakarta a
+// párbeszédablak alján a gombokat. Amíg modális maszk van nyitva, a `main`
+// mindkettő fölé emelkedik. Globális szabály, mert a komponens-stílus a
+// `:has()` belsejét is a saját attribútumára szűkítené, a maszk pedig a
+// PrimeNG-é.
+body main:has(.p-overlay-mask) {
+	z-index: 1000;
+}
+
 /* ── PrimeNG finomhangolás ─────────────────────────────────────────────── */
 
 .p-component {
@@ -450,9 +518,11 @@ body .p-chip.archived {
 	}
 }
 
+// Telefonon a rögzített fülsáv fölé tapad, nem mögé: különben a Mentés gomb
+// pont a fülsáv alá kerül. Asztalon a fülsáv magassága 0, ott nem változik.
 .mc-form-actions {
 	position: sticky;
-	bottom: 0;
+	bottom: calc(var(--mc-tab-bar-height) + var(--mc-tab-bar-inset));
 	z-index: 5;
 	display: flex;
 	justify-content: flex-end;

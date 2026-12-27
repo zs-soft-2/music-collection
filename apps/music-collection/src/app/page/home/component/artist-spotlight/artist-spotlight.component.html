@@ -68,14 +68,20 @@
 					{{ 'ui.artistSpotlight.listen-radio' | transloco }}
 				</a>
 			}
-			<button type="button" class="button ghost" (click)="shuffle.emit()">
+			<button
+				type="button"
+				class="button ghost mc-phone-icon"
+				[title]="'ui.artistSpotlight.show-another-artist' | transloco"
+				(click)="shuffle.emit()"
+			>
 				<i class="pi pi-sync" aria-hidden="true"></i>
 				{{ 'ui.artistSpotlight.show-another-artist' | transloco }}
 			</button>
 			@if (canReturn()) {
 				<button
 					type="button"
-					class="button ghost"
+					class="button ghost mc-phone-icon"
+					[title]="'ui.artistSpotlight.back-to-band' | transloco"
 					(click)="showBand.emit()"
 				>
 					<i class="pi pi-star-fill" aria-hidden="true"></i>
