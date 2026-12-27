@@ -184,7 +184,9 @@ export class TabBarComponent {
 						accent: true,
 					},
 					{
-						labelKey: 'nav.wishlist',
+						// Likewise: iOS draws the label some 15% larger, and
+						// "Kívánságlista" / "Wunschliste" lost their ends.
+						labelKey: 'nav.tabWishlist',
 						icon: 'pi-heart',
 						routerLink: ['/wishlist'],
 					},
