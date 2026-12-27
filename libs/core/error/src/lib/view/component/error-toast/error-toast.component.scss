@@ -1,7 +1,15 @@
 .error-toasts {
 	position: fixed;
 	right: 1rem;
-	bottom: 1rem;
+	/*
+	 * On a phone the app's tab bar is fixed to the bottom: the toast sits
+	 * above it rather than over it, where it hid the tabs. The bar's height is
+	 * the app's token, 0 without a tab bar; the fallback keeps the library
+	 * usable outside the app.
+	 */
+	bottom: calc(
+		1rem + var(--mc-tab-bar-height, 0px) + var(--mc-tab-bar-inset, 0px)
+	);
 	z-index: 1000;
 	display: flex;
 	flex-direction: column;
