@@ -1,5 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { I18N_IMPORTS } from '@music-collection/core/i18n';
+import { Button } from 'primeng/button';
+import { InputText } from 'primeng/inputtext';
 
 import { DailyQuestionSettingsStore } from './daily-question-settings.store';
 
@@ -16,7 +18,7 @@ import { DailyQuestionSettingsStore } from './daily-question-settings.store';
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	selector: 'mc-daily-question-settings',
 	providers: [DailyQuestionSettingsStore],
-	imports: [...I18N_IMPORTS],
+	imports: [...I18N_IMPORTS, Button, InputText],
 	template: `
 		<header class="mc-page-head">
 			<div>
@@ -73,6 +75,7 @@ import { DailyQuestionSettingsStore } from './daily-question-settings.store';
 							<input
 								id="time-limit"
 								type="number"
+								pInputText
 								min="0"
 								max="600"
 								[value]="settings.timeLimitSec"
@@ -108,6 +111,7 @@ import { DailyQuestionSettingsStore } from './daily-question-settings.store';
 							<input
 								id="points-easy"
 								type="number"
+								pInputText
 								min="0"
 								max="1000"
 								[value]="settings.points.easy"
@@ -123,6 +127,7 @@ import { DailyQuestionSettingsStore } from './daily-question-settings.store';
 							<input
 								id="points-medium"
 								type="number"
+								pInputText
 								min="0"
 								max="1000"
 								[value]="settings.points.medium"
@@ -140,6 +145,7 @@ import { DailyQuestionSettingsStore } from './daily-question-settings.store';
 							<input
 								id="points-hard"
 								type="number"
+								pInputText
 								min="0"
 								max="1000"
 								[value]="settings.points.hard"
@@ -155,6 +161,7 @@ import { DailyQuestionSettingsStore } from './daily-question-settings.store';
 							<input
 								id="streak-bonus"
 								type="number"
+								pInputText
 								min="0"
 								max="100"
 								[value]="settings.streakBonusPerDay"
@@ -179,6 +186,7 @@ import { DailyQuestionSettingsStore } from './daily-question-settings.store';
 							<input
 								id="streak-days"
 								type="number"
+								pInputText
 								min="0"
 								max="60"
 								[value]="settings.maxStreakBonusDays"
@@ -199,6 +207,7 @@ import { DailyQuestionSettingsStore } from './daily-question-settings.store';
 							<input
 								id="speed-bonus"
 								type="number"
+								pInputText
 								min="0"
 								max="500"
 								[value]="settings.speedBonusMax"
@@ -231,6 +240,7 @@ import { DailyQuestionSettingsStore } from './daily-question-settings.store';
 							<input
 								id="bonus-chance"
 								type="number"
+								pInputText
 								min="0"
 								max="100"
 								[value]="store.bonusDayPercent()"
@@ -250,6 +260,7 @@ import { DailyQuestionSettingsStore } from './daily-question-settings.store';
 							<input
 								id="bonus-multiplier"
 								type="number"
+								pInputText
 								min="1"
 								max="10"
 								[value]="settings.bonusDayMultiplier"
@@ -334,6 +345,7 @@ import { DailyQuestionSettingsStore } from './daily-question-settings.store';
 							<input
 								id="leaderboard-size"
 								type="number"
+								pInputText
 								min="1"
 								max="100"
 								[value]="settings.leaderboardSize"
@@ -353,19 +365,17 @@ import { DailyQuestionSettingsStore } from './daily-question-settings.store';
 				</section>
 
 				<div class="mc-form-actions">
-					<button
-						type="button"
-						class="primary"
-						[disabled]="!store.canSave()"
-						(click)="store.save()"
-					>
-						{{
+					<p-button
+						[label]="
 							(store.isSaving()
 								? 'ui.dailyQuestionSettings.saving'
 								: 'ui.dailyQuestionSettings.save'
 							) | transloco
-						}}
-					</button>
+						"
+						icon="pi pi-check"
+						[disabled]="!store.canSave()"
+						(onClick)="store.save()"
+					></p-button>
 					@if (store.savedAt()) {
 						<span class="saved" role="status">{{
 							'ui.dailyQuestionSettings.saved' | transloco
@@ -379,41 +389,41 @@ import { DailyQuestionSettingsStore } from './daily-question-settings.store';
 						<span class="count">{{ store.today() }}</span>
 					</h2>
 
-					<div class="mc-form-actions">
-						<button
-							type="button"
-							[disabled]="store.isComposing()"
-							(click)="store.compose(false)"
-						>
-							{{
+					<div class="today-actions">
+						<p-button
+							[label]="
 								(store.isComposing()
 									? 'ui.dailyQuestionSettings.composing'
 									: 'ui.dailyQuestionSettings.compose-now'
 								) | transloco
-							}}
-						</button>
-						<button
-							type="button"
+							"
+							severity="secondary"
+							[outlined]="true"
 							[disabled]="store.isComposing()"
-							(click)="store.compose(true)"
-						>
-							{{
+							(onClick)="store.compose(false)"
+						></p-button>
+						<p-button
+							[label]="
 								'ui.dailyQuestionSettings.compose-force'
 									| transloco
-							}}
-						</button>
-						<button
-							type="button"
-							[disabled]="store.isRefreshing()"
-							(click)="store.refreshLeaderboard()"
-						>
-							{{
+							"
+							severity="secondary"
+							[outlined]="true"
+							[disabled]="store.isComposing()"
+							(onClick)="store.compose(true)"
+						></p-button>
+						<p-button
+							[label]="
 								(store.isRefreshing()
 									? 'ui.dailyQuestionSettings.refreshing'
 									: 'ui.dailyQuestionSettings.refresh-leaderboard'
 								) | transloco
-							}}
-						</button>
+							"
+							severity="secondary"
+							[outlined]="true"
+							[disabled]="store.isRefreshing()"
+							(onClick)="store.refreshLeaderboard()"
+						></p-button>
 					</div>
 
 					@if (store.composed(); as composed) {
@@ -581,10 +591,19 @@ import { DailyQuestionSettingsStore } from './daily-question-settings.store';
 		}
 
 		.mc-form-actions {
-			display: flex;
-			flex-wrap: wrap;
 			align-items: center;
 			gap: 1rem;
+		}
+
+		/*
+		 * The day's buttons are no form's actions: they act at once, so they
+		 * are not pinned to the bottom like the settings' Save bar, and wrap
+		 * onto as many rows as a phone needs.
+		 */
+		.today-actions {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 0.5rem;
 		}
 
 		/* A napok listája: dátum, sablon, nehézség, majd maga a mondat. */
