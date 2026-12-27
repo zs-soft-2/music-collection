@@ -7,13 +7,14 @@ import {
 } from 'rxjs';
 import { map } from 'rxjs/operators';
 
-import { HttpErrorResponse } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
 import {
 	AlbumEntity,
 	AlbumExternalTracks,
 	AlbumStateService,
 	TrackEntity,
+	ExternalLoadMessage,
+	externalLoadFailure,
 } from '@music-collection/api';
 
 export interface AlbumTracksParams {
@@ -38,7 +39,7 @@ export class AlbumTracksService {
 	public readonly error = signal<string | null>(null);
 	/** The track the form is asking about before it deletes it. */
 	public readonly removing = signal<TrackEntity | null>(null);
-	public readonly externalError = signal<string | null>(null);
+	public readonly externalError = signal<ExternalLoadMessage | null>(null);
 	public readonly externalLoading = signal(false);
 	public readonly saving = signal(false);
 	public readonly externalTracks = signal<AlbumExternalTracks | null>(null);
@@ -104,7 +105,7 @@ export class AlbumTracksService {
 			this.externalTracks.set(null);
 		} catch (error) {
 			console.error(error);
-			this.externalError.set('Saving tracks failed.');
+			this.externalError.set({ key: 'ui.albumTracks.save-failed' });
 		} finally {
 			this.saving.set(false);
 		}
@@ -252,16 +253,15 @@ export class AlbumTracksService {
 			if (tracks?.tracks.length) {
 				this.externalTracks.set(tracks);
 			} else {
-				this.externalError.set(
-					`No tracks found for "${artistName} – ${name}".`
-				);
+				this.externalError.set({
+					key: 'ui.albumTracks.not-found',
+					params: { artist: artistName, name },
+				});
 			}
 		} catch (error) {
 			console.error(error);
 			this.externalError.set(
-				error instanceof HttpErrorResponse && error.status === 503
-					? 'MusicBrainz is busy right now, try again in a few seconds.'
-					: 'Loading tracks failed.'
+				externalLoadFailure(error, 'ui.albumTracks.load-failed')
 			);
 		} finally {
 			this.externalLoading.set(false);

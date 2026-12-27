@@ -30,6 +30,8 @@ import {
 	stylesOfGenre,
 	toDiscogsArtistId,
 	toMusicBrainzId,
+	ExternalLoadMessage,
+	externalLoadFailure,
 } from '@music-collection/api';
 import { isSameCatalogName } from '@music-collection/common/engine';
 import { GenreEffect } from '@music-collection/domain/genre';
@@ -140,7 +142,7 @@ export class ArtistFormService {
 	>(null);
 	public readonly externalComparison =
 		signal<ArtistExternalComparison | null>(null);
-	public readonly externalError = signal<string | null>(null);
+	public readonly externalError = signal<ExternalLoadMessage | null>(null);
 	public readonly externalLoading = signal(false);
 
 	public constructor() {
@@ -343,7 +345,10 @@ export class ArtistFormService {
 		if (profile) {
 			this.externalComparison.set(this.compare(profile));
 		} else {
-			this.externalError.set(`No artist found for "${name}".`);
+			this.externalError.set({
+				key: 'ui.artistForm.not-found',
+				params: { name },
+			});
 		}
 	}
 
@@ -355,7 +360,9 @@ export class ArtistFormService {
 			await step();
 		} catch (error) {
 			console.error(error);
-			this.externalError.set('Loading artist data failed.');
+			this.externalError.set(
+				externalLoadFailure(error, 'ui.artistForm.load-failed')
+			);
 		} finally {
 			this.externalLoading.set(false);
 		}

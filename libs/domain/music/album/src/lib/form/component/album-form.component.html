@@ -27,9 +27,9 @@
 						(onClick)="loadExternal()"
 					></p-button>
 				</div>
-				@if (externalError()) {
+				@if (externalError(); as error) {
 					<small class="album-form-error">{{
-						externalError()
+						error.key | transloco: error.params
 					}}</small>
 				}
 				<div class="mc-form-grid">

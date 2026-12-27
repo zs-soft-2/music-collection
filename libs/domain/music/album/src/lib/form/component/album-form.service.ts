@@ -40,6 +40,8 @@ import {
 	SpotifyAlbumSuggestion,
 	SpotifyAccessMissingError,
 	SpotifySongPair,
+	ExternalLoadMessage,
+	externalLoadFailure,
 } from '@music-collection/api';
 import { isSameCatalogName } from '@music-collection/common/engine';
 import { GenreEffect } from '@music-collection/domain/genre';
@@ -133,7 +135,7 @@ export class AlbumFormService {
 	public readonly externalComparison = signal<AlbumExternalComparison | null>(
 		null
 	);
-	public readonly externalError = signal<string | null>(null);
+	public readonly externalError = signal<ExternalLoadMessage | null>(null);
 	public readonly externalLoading = signal(false);
 	/**
 	 * Whether this user may use the Spotify button: an admin, or whoever may
@@ -292,13 +294,16 @@ export class AlbumFormService {
 			if (profile) {
 				this.externalComparison.set(this.compare(profile));
 			} else {
-				this.externalError.set(
-					`No album found for "${artistName} – ${name}".`
-				);
+				this.externalError.set({
+					key: 'ui.albumForm.not-found',
+					params: { artist: artistName, name },
+				});
 			}
 		} catch (error) {
 			console.error(error);
-			this.externalError.set('Loading album data failed.');
+			this.externalError.set(
+				externalLoadFailure(error, 'ui.albumForm.load-failed')
+			);
 		} finally {
 			this.externalLoading.set(false);
 		}

@@ -1889,7 +1889,9 @@
 			"the-loaded-data-matches": "Die geladenen Daten stimmen mit dem Formular überein.",
 			"cancel2": "Abbrechen",
 			"apply-to-form": "Auf das Formular anwenden",
-			"filled-in-from": "Ergänzt aus:"
+			"filled-in-from": "Ergänzt aus:",
+			"load-failed": "Die Albumdaten konnten nicht geladen werden.",
+			"not-found": "Kein Album gefunden für „{{artist}} – {{name}}“."
 		},
 		"albumTracks": {
 			"load": "Laden",
@@ -1917,7 +1919,10 @@
 			"remove": "Entfernen",
 			"removeHeading": "Titel entfernen",
 			"removeQuestion": "„{{name}}“ vom Album entfernen?",
-			"removeNote": "Der Text des Titels wird mit entfernt. Ein erneutes Laden der Titelliste bringt den Titel zurück, den Text nicht."
+			"removeNote": "Der Text des Titels wird mit entfernt. Ein erneutes Laden der Titelliste bringt den Titel zurück, den Text nicht.",
+			"load-failed": "Die Titelliste konnte nicht geladen werden.",
+			"not-found": "Keine Titelliste gefunden für „{{artist}} – {{name}}“.",
+			"save-failed": "Die Titelliste konnte nicht gespeichert werden."
 		},
 		"albumTable": {
 			"no-albums-found": "Keine Alben gefunden.",
@@ -2034,7 +2039,9 @@
 			"discogs": "Discogs",
 			"discogsArtistId": "Discogs-ID",
 			"discogs-answers-when": "Kommt zum Einsatz, wenn MusicBrainz den Künstler nicht kennt.",
-			"filled-in-from": "Ergänzt aus:"
+			"filled-in-from": "Ergänzt aus:",
+			"load-failed": "Die Künstlerdaten konnten nicht geladen werden.",
+			"not-found": "Kein Künstler gefunden für „{{name}}“."
 		},
 		"artistAlbums": {
 			"load": "Laden",
@@ -2054,7 +2061,9 @@
 			"every-album-found-is": "Jedes gefundene Album ist bereits im Katalog.",
 			"cancel": "Abbrechen",
 			"heading": "Alben ({{count}})",
-			"note": "Studioalben und EPs von MusicBrainz, die noch nicht im Katalog sind. Die ausgewählten werden angelegt."
+			"note": "Studioalben und EPs von MusicBrainz, die noch nicht im Katalog sind. Die ausgewählten werden angelegt.",
+			"load-failed": "Die Alben konnten nicht geladen werden.",
+			"not-found": "Keine Alben gefunden für „{{name}}“."
 		},
 		"artistTable": {
 			"no-artists-found": "Keine Künstler gefunden.",
@@ -3205,6 +3214,9 @@
 			"save": "Überschreibung speichern",
 			"clear": "Überschreibung entfernen",
 			"refresh": "Jetzt neu berechnen"
+		},
+		"externalLoad": {
+			"musicbrainz-unavailable": "MusicBrainz ist gerade nicht erreichbar, und Discogs hat auch nichts gefunden. Versuche es später noch einmal."
 		}
 	},
 	"admin": {

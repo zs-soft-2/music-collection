@@ -1889,7 +1889,9 @@
 			"the-loaded-data-matches": "The loaded data matches the form.",
 			"cancel2": "Cancel",
 			"apply-to-form": "Apply to form",
-			"filled-in-from": "Filled in from:"
+			"filled-in-from": "Filled in from:",
+			"load-failed": "Loading album data failed.",
+			"not-found": "No album found for \"{{artist}} – {{name}}\"."
 		},
 		"albumTracks": {
 			"load": "Load",
@@ -1917,7 +1919,10 @@
 			"remove": "Remove",
 			"removeHeading": "Remove the track",
 			"removeQuestion": "Remove “{{name}}” from the album?",
-			"removeNote": "The track's lyrics go with it. Loading the tracklist again brings the track back, but not the lyrics."
+			"removeNote": "The track's lyrics go with it. Loading the tracklist again brings the track back, but not the lyrics.",
+			"load-failed": "Loading tracks failed.",
+			"not-found": "No tracks found for \"{{artist}} – {{name}}\".",
+			"save-failed": "Saving tracks failed."
 		},
 		"albumTable": {
 			"no-albums-found": "No albums found.",
@@ -2034,7 +2039,9 @@
 			"discogs": "Discogs",
 			"discogsArtistId": "Discogs ID",
 			"discogs-answers-when": "Used when MusicBrainz does not know the artist.",
-			"filled-in-from": "Filled in from:"
+			"filled-in-from": "Filled in from:",
+			"load-failed": "Loading artist data failed.",
+			"not-found": "No artist found for \"{{name}}\"."
 		},
 		"artistAlbums": {
 			"load": "Load",
@@ -2054,7 +2061,9 @@
 			"every-album-found-is": "Every album found is already in the catalog.",
 			"cancel": "Cancel",
 			"heading": "Albums ({{count}})",
-			"note": "Studio albums and EPs of MusicBrainz not in the catalog yet. The selected ones are created."
+			"note": "Studio albums and EPs of MusicBrainz not in the catalog yet. The selected ones are created.",
+			"load-failed": "Loading albums failed.",
+			"not-found": "No albums found for \"{{name}}\"."
 		},
 		"artistTable": {
 			"no-artists-found": "No artists found.",
@@ -3205,6 +3214,9 @@
 			"save": "Save the override",
 			"clear": "Remove the override",
 			"refresh": "Work it out again now"
+		},
+		"externalLoad": {
+			"musicbrainz-unavailable": "MusicBrainz cannot be reached right now, and Discogs found nothing either. Try again later."
 		}
 	},
 	"admin": {

@@ -24,6 +24,8 @@ import {
 	MembershipEntity,
 	DiscogsLookupClient,
 	MusicBrainzClient,
+	settleMusicBrainzFallback,
+	tryMusicBrainz,
 	MusicianDataService,
 	MusicianEntity,
 } from '@music-collection/api';
@@ -244,14 +246,33 @@ export class MembershipEffect {
 		lookup: Pick<LineupLookup, 'musicBrainzId' | 'discogsArtistId'>
 	): Observable<LineupCandidate[]> {
 		const musicBrainz$ = lookup.musicBrainzId
-			? this.fetchMusicBrainzMembers$(lookup.musicBrainzId)
-			: of([]);
+			? tryMusicBrainz(
+					this.fetchMusicBrainzMembers$(lookup.musicBrainzId),
+					[] as LineupCandidate[]
+				)
+			: of({ value: [] as LineupCandidate[], failed: false });
 
+		// A MusicBrainz that cannot be reached lists nobody: Discogs answers
+		// in its place, and the load fails only when it has no one either.
 		return musicBrainz$.pipe(
-			switchMap((members) =>
-				members.length || !lookup.discogsArtistId
-					? of(members)
-					: this.fetchDiscogsMembers$(lookup.discogsArtistId)
+			switchMap((answer) =>
+				answer.value.length || !lookup.discogsArtistId
+					? of(
+							settleMusicBrainzFallback(
+								answer,
+								answer.value,
+								(result) => !result.length
+							)
+						)
+					: this.fetchDiscogsMembers$(lookup.discogsArtistId).pipe(
+							map((discogs) =>
+								settleMusicBrainzFallback(
+									answer,
+									discogs,
+									(result) => !result.length
+								)
+							)
+						)
 			)
 		);
 	}

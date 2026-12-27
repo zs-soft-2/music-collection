@@ -13,6 +13,8 @@ import {
 	MUSICBRAINZ_ARTIST_URL,
 	discogsArtistUrl,
 	toMusicBrainzId,
+	ExternalLoadMessage,
+	externalLoadFailure,
 } from '@music-collection/api';
 
 import {
@@ -59,7 +61,7 @@ export class ArtistAlbumsService {
 	>(null);
 	/** The artist page the albums on screen came from, to check them by. */
 	public readonly externalSourceUrl = signal<string | null>(null);
-	public readonly externalError = signal<string | null>(null);
+	public readonly externalError = signal<ExternalLoadMessage | null>(null);
 	public readonly externalLoading = signal(false);
 
 	public init$(artistId: string): Observable<ArtistAlbumsParams> {
@@ -240,7 +242,10 @@ export class ArtistAlbumsService {
 			.map((album) => ({ album, selected: true }));
 
 		if (!found.length) {
-			this.externalError.set(`No albums found for "${name}".`);
+			this.externalError.set({
+				key: 'ui.artistAlbums.not-found',
+				params: { name },
+			});
 		} else {
 			this.externalAlbums.set(rows);
 		}
@@ -254,7 +259,9 @@ export class ArtistAlbumsService {
 			await step();
 		} catch (error) {
 			console.error(error);
-			this.externalError.set('Loading albums failed.');
+			this.externalError.set(
+				externalLoadFailure(error, 'ui.artistAlbums.load-failed')
+			);
 		} finally {
 			this.externalLoading.set(false);
 		}

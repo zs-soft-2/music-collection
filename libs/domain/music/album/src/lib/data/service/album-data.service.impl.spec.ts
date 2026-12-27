@@ -1,12 +1,13 @@
 import { firstValueFrom, of, throwError } from 'rxjs';
 
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { Firestore } from '@angular/fire/firestore';
 import {
 	DiscogsLookupClient,
 	FirestoreSyncService,
 	MusicBrainzClient,
+	MusicBrainzUnavailableError,
 	SpotifyAlbumClient,
 } from '@music-collection/api';
 import { GenreEffect } from '@music-collection/domain/genre';
@@ -104,5 +105,124 @@ describe('AlbumDataServiceImpl, Spotify ids (AC-5)', () => {
 			firstValueFrom(service.applySpotifyTrackIds$(request))
 		).rejects.toBe(failure);
 		expect(readFromServer).not.toHaveBeenCalled();
+	});
+});
+
+/**
+ * #136: a MusicBrainz that cannot be reached is an album it does not have.
+ * Discogs answers in its place; only when it has nothing either does the load
+ * fail — and then with MusicBrainzUnavailableError, never as "not found".
+ */
+describe('AlbumDataServiceImpl, Discogs-visszaesés elérhetetlen MusicBrainznál (#136)', () => {
+	const unreachable = new HttpErrorResponse({ status: 0 });
+	const master = {
+		masterId: 122862,
+		name: 'Orchid',
+		artistName: 'Opeth',
+		year: 1995,
+		styles: [],
+		coverUrl: 'https://i.discogs.com/orchid.jpg',
+		tracks: [
+			{
+				name: 'In Mist She Was Standing',
+				position: '1',
+				duration: '14:09',
+			},
+		],
+	};
+	const get$ = jest.fn();
+	const lookupOrNull$ = jest.fn();
+
+	function setup(discogs: 'hit' | 'miss') {
+		// The failed MusicBrainz request is logged on purpose.
+		jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+		get$.mockReset();
+		lookupOrNull$
+			.mockReset()
+			.mockImplementation((request: { kind: string }) =>
+				of(
+					discogs === 'miss'
+						? null
+						: request.kind === 'master-search'
+							? {
+									candidates: [
+										{
+											masterId: master.masterId,
+											name: master.name,
+											artistName: master.artistName,
+											year: master.year,
+											thumbUrl: null,
+										},
+									],
+								}
+							: { profile: master }
+				)
+			);
+		TestBed.resetTestingModule();
+		TestBed.configureTestingModule({
+			providers: [
+				AlbumDataServiceImpl,
+				{ provide: Firestore, useValue: {} },
+				{ provide: FirestoreSyncService, useValue: {} },
+				{ provide: SpotifyAlbumClient, useValue: {} },
+				{ provide: DiscogsLookupClient, useValue: { lookupOrNull$ } },
+				{ provide: MusicBrainzClient, useValue: { get$ } },
+				{ provide: HttpClient, useValue: {} },
+				{ provide: GenreEffect, useValue: { styles$: of([]) } },
+			],
+		});
+
+		return TestBed.inject(AlbumDataServiceImpl);
+	}
+
+	it('AC-1: ha a MusicBrainz nem érhető el, a profilt a Discogs adja', async () => {
+		const service = setup('hit');
+		get$.mockReturnValue(throwError(() => unreachable));
+
+		const profile = await firstValueFrom(
+			service.fetchExternalProfile$('Opeth', 'Orchid')
+		);
+
+		expect(profile).toMatchObject({
+			name: 'Orchid',
+			source: 'discogs',
+			sourceUrl: 'https://www.discogs.com/master/122862',
+			coverImageUrl: master.coverUrl,
+		});
+	});
+
+	it('AC-1: ha a MusicBrainz nem érhető el, a számlistát a Discogs adja', async () => {
+		const service = setup('hit');
+		get$.mockReturnValue(throwError(() => unreachable));
+
+		const tracks = await firstValueFrom(
+			service.fetchExternalTracks$('Opeth', 'Orchid')
+		);
+
+		expect(tracks?.source).toBe('discogs');
+		expect(tracks?.tracks).toEqual([
+			expect.objectContaining({ name: 'In Mist She Was Standing' }),
+		]);
+	});
+
+	it('AC-2: ha a Discogs sem talál semmit, MusicBrainzUnavailableError a vége, nem üres válasz', async () => {
+		const service = setup('miss');
+		get$.mockReturnValue(throwError(() => unreachable));
+
+		await expect(
+			firstValueFrom(service.fetchExternalProfile$('Opeth', 'Orchid'))
+		).rejects.toBeInstanceOf(MusicBrainzUnavailableError);
+		await expect(
+			firstValueFrom(service.fetchExternalTracks$('Opeth', 'Orchid'))
+		).rejects.toBeInstanceOf(MusicBrainzUnavailableError);
+	});
+
+	it('ha a MusicBrainz válaszolt, de nincs ilyen album, és a Discogs sem talál, a válasz null marad', async () => {
+		const service = setup('miss');
+		get$.mockReturnValue(of({ 'release-groups': [] }));
+
+		await expect(
+			firstValueFrom(service.fetchExternalProfile$('Opeth', 'Orchid'))
+		).resolves.toBeNull();
 	});
 });

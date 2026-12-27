@@ -3,7 +3,7 @@ import {
 	provideGenreTesting,
 } from '@music-collection/domain/genre/testing';
 import { provideI18nTesting } from '@music-collection/core/i18n/testing';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
 
 import { TestBed } from '@angular/core/testing';
 import { FormControl, FormGroup } from '@angular/forms';
@@ -17,6 +17,8 @@ import {
 	ArtistUtilService,
 	DocumentStateService,
 	GenreEntity,
+	MUSICBRAINZ_UNAVAILABLE_KEY,
+	MusicBrainzUnavailableError,
 } from '@music-collection/api';
 
 import { ArtistFormService } from './artist-form.service';
@@ -282,9 +284,40 @@ describe('ArtistFormService', () => {
 
 			await service.loadExternal();
 
-			expect(service.externalError()).toBe(
-				'No artist found for "Pariah".'
+			expect(service.externalError()).toEqual({
+				key: 'ui.artistForm.not-found',
+				params: { name: 'Pariah' },
+			});
+		});
+
+		it('says MusicBrainz is out of reach rather than "failed" (#136)', async () => {
+			const service = setup([edited], edited);
+			jest.spyOn(console, 'error').mockImplementation(() => undefined);
+			searchExternalArtists$.mockReturnValue(
+				throwError(() => new MusicBrainzUnavailableError())
 			);
+			start(service);
+
+			await service.loadExternal();
+
+			expect(service.externalError()).toEqual({
+				key: MUSICBRAINZ_UNAVAILABLE_KEY,
+			});
+		});
+
+		it('reports any other failure as the form\'s own "failed" (#136)', async () => {
+			const service = setup([edited], edited);
+			jest.spyOn(console, 'error').mockImplementation(() => undefined);
+			searchExternalArtists$.mockReturnValue(
+				throwError(() => new Error('boom'))
+			);
+			start(service);
+
+			await service.loadExternal();
+
+			expect(service.externalError()).toEqual({
+				key: 'ui.artistForm.load-failed',
+			});
 		});
 	});
 	describe('the styles a genre offers', () => {
