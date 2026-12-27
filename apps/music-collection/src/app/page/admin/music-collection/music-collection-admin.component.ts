@@ -420,7 +420,10 @@ import {
 
 		.confirm {
 			position: sticky;
-			bottom: 1rem;
+			/* Telefonon a fülsáv fölött, nem mögötte. */
+			bottom: calc(
+				1rem + var(--mc-tab-bar-height) + var(--mc-tab-bar-inset)
+			);
 			display: flex;
 			flex-wrap: wrap;
 			align-items: center;

@@ -273,6 +273,17 @@ a {
 	}
 }
 
+// A `main` saját rétegkörnyezet (z-index: 1, hogy a hangulati háttér fölött
+// legyen), így a lapon belül nyíló párbeszédablak a maszkjával együtt a felső
+// sáv (100) és a telefonos fülsáv (900) alá szorult: a fülsáv eltakarta a
+// párbeszédablak alján a gombokat. Amíg modális maszk van nyitva, a `main`
+// mindkettő fölé emelkedik. Globális szabály, mert a komponens-stílus a
+// `:has()` belsejét is a saját attribútumára szűkítené, a maszk pedig a
+// PrimeNG-é.
+body main:has(.p-overlay-mask) {
+	z-index: 1000;
+}
+
 /* ── PrimeNG finomhangolás ─────────────────────────────────────────────── */
 
 .p-component {
@@ -507,9 +518,11 @@ body .p-chip.archived {
 	}
 }
 
+// Telefonon a rögzített fülsáv fölé tapad, nem mögé: különben a Mentés gomb
+// pont a fülsáv alá kerül. Asztalon a fülsáv magassága 0, ott nem változik.
 .mc-form-actions {
 	position: sticky;
-	bottom: 0;
+	bottom: calc(var(--mc-tab-bar-height) + var(--mc-tab-bar-inset));
 	z-index: 5;
 	display: flex;
 	justify-content: flex-end;
