@@ -1,0 +1,137 @@
+# YouTube-integráció
+
+**Azonosító-előtag:** YT
+
+## Felhasználói leírás
+
+Az app ma is tud YouTube-on lejátszani. Az album tárolja a YouTube Music-albumot, vagyis a hozzá tartozó lejátszási
+listát (`youtubePlaylistId`, például `OLAK5uy_…`), és a nyilvános videóit (`youtubeVideoIds`). A szám a saját
+videóját tárolja (`youtubeVideoId`). Az albumlap lejátszója ezeket játssza a beágyazott YouTube-lejátszóban. Mindhárom
+mezőt csak kézzel lehet kitölteni: az admin megkeresi a YouTube-on, kimásolja a linket, és beilleszti. Az előadónak
+nincs videós mezője.
+
+A Spotify-párosítás mintájára az admin egy gombbal megkeresheti az album YouTube Music-albumát, párosíthatja a számokat
+a saját videójukkal, és nyilvános videókat (klipet, élő felvételt, interjút) kereshet az albumhoz, a számhoz és az
+előadóhoz. A lejátszó pedig figyelembe veszi, kinek van YouTube Music-előfizetése: aki előfizet, a YouTube Music
+albumot kapja, mindenki más azt, ami előfizetés nélkül is szól.
+
+## Követelmények
+
+### REQ-YT-001: Az album YouTube Music-albumának betöltése az űrlapra
+
+Az admin az album szerkesztő űrlapján egy gombbal elindíthatja a YouTube Music-keresést az adott albumra. Egyértelmű
+találat esetén a „YouTube Music link” mező kitöltődik az album lejátszási listájával. Az űrlap a mentésig nem ír semmit
+az adatbázisba. Egyértelmű az a találat, amelyik ugyanaz a cím ugyanattól az előadótól, a Spotify-párosítás
+szabályával (REQ-SPOT-002).
+
+**Felület:** web
+**UX:** [album űrlap](../ux/web/youtube.md#album-űrlap)
+**Technikai:** [a callable](../technikai/architektura/youtube.md#a-callable)
+
+### REQ-YT-002: Közelítő találat: jelöltek listája
+
+Ha nincs egyértelmű találat, de van közelítő, a gomb ablakban kilistázza a jelölteket (legfeljebb 5). Mindegyiknél
+„Megnyitás a YouTube Musicban” link és „Ezt használom” gomb áll. A választott lista kerül a mezőbe. Választás nélkül
+semmi nem töltődik be.
+
+**Felület:** web
+**UX:** [jelöltek ablaka](../ux/web/youtube.md#jelöltek-ablaka)
+
+### REQ-YT-003: A számok párosítása megerősítéssel
+
+Ha az album már mentett, a gomb a számokat is párosítja a YouTube Music-album lejátszási listájának elemeivel. Az
+eredményt ablakban mutatja: a szám, mellette a hozzá talált videó. Minden jelölhető sor alapból be van jelölve. A
+„YouTube-azonosítók mentése (n)” gomb csak a jelölt sorokat írja a számok `youtubeVideoId` mezőjébe. Kitöltött
+azonosítójú vagy pár nélküli sor nem jelölhető, és a rendszer a kitöltöttet nem írja felül. Csak a saját, kiadás
+nélküli számok szerepelnek. A megerősítés az album mentésétől független.
+
+**Felület:** web
+**UX:** [számok összevetése](../ux/web/youtube.md#számok-összevetése)
+**Technikai:** [az írás](../technikai/architektura/youtube.md#az-írás)
+
+### REQ-YT-004: Nyilvános videók keresése az albumhoz
+
+Az album szerkesztő űrlapján a „YouTube-videók” mező mellett egy gomb nyilvános videókat keres az albumhoz (előadó és
+cím). A találatok ablakban jelennek meg bélyegképpel, címmel, csatornával és hosszal, és több is kijelölhető. A
+„Hozzáadás (n)” gomb a kijelölteket a mező végére teszi. A mezőben már szereplő videó nem kerül be még egyszer. Az
+űrlap a mentésig nem ír semmit.
+
+**Felület:** web
+**UX:** [videókeresés](../ux/web/youtube.md#videókeresés)
+**Technikai:** [a callable](../technikai/architektura/youtube.md#a-callable)
+
+### REQ-YT-005: Nyilvános videó keresése a számhoz
+
+A szám oldalán, szerkesztés közben, a YouTube-link mező mellett egy gomb a szám videóját keresi (előadó, szám, album).
+A találatok ugyanabban az ablakban jelennek meg, mint az albumnál, de egyet lehet választani. A választott videó a
+mezőbe kerül. Ha a mező már ki van töltve, a gomb nem cseréli ki, csak felajánlja a találatokat.
+
+**Felület:** web
+**UX:** [videókeresés](../ux/web/youtube.md#videókeresés)
+
+### REQ-YT-006: Videók az előadónál
+
+Az előadó szerkesztő űrlapja új „YouTube-videók” mezőt kap, kézi beillesztéssel és a REQ-YT-004 szerinti kereséssel
+(az előadó nevére). Az előadó oldalán a videók egy „Videók” szakaszban jelennek meg, és a lapon belül lejátszhatók. A rádió is beszúr belőlük (REQ-YT-010).
+
+**Felület:** web
+**UX:** [előadó lap](../ux/web/youtube.md#előadó-lap)
+**Technikai:** [adatmodell](../technikai/architektura/youtube.md#adatmodell)
+
+### REQ-YT-007: Lejátszás előfizetés nélkül
+
+Aki jelezte a profiljában, hogy van YouTube Music-előfizetése, annak az albumlap lejátszója a YouTube Music-albumot
+adja, és mellette egy „Megnyitás a YouTube Musicban” linket. Mindenki más a beágyazott lejátszóban hallgathatja azt, ami
+előfizetés nélkül is szól. Ha az album lejátszási listája beágyazva nem játszható, mert a kiadó letiltotta vagy a
+lejátszó hibát ad, a lejátszó magától a nyilvános videókra vált, és ezt ki is írja. Ha nincs nyilvános videó, a lejátszó
+megmondja, hogy ez az album csak a YouTube Musicban szól.
+
+**Felület:** web
+**UX:** [lejátszó](../ux/web/youtube.md#lejátszó-előfizetés-nélkül)
+**Technikai:** [lejátszás](../technikai/architektura/youtube.md#lejátszás)
+
+### REQ-YT-008: Csak az admin keres
+
+A keresőgombok és a mögöttük álló szerveroldali művelet csak a megfelelő permissionnel érhetők el. Ez az album és a szám
+esetén az `updateAlbumEntity`, az előadó esetén az `updateArtistEntity`. A szerver is ellenőriz, nem csak a felület.
+
+**Felület:** web
+**Technikai:** [jogosultság](../technikai/architektura/youtube.md#jogosultság)
+
+### REQ-YT-009: A napi keret kímélése
+
+Keresés csak gombnyomásra fut, oldalbetöltésre vagy gépelésre soha. Ha a YouTube napi kerete elfogyott, az űrlap ezt
+mondja („A YouTube napi keresési kerete elfogyott, holnap újra próbálhatod.”), és a kézi beillesztés továbbra is
+működik.
+
+**Felület:** web
+**Technikai:** [kvóta](../technikai/architektura/youtube.md#kvóta)
+
+### REQ-YT-010: Az előadó videói a rádióban
+
+A rádió minden ötödik helyre egy videót tesz két lemez közé, ha az előző lemez előadójának van videója (REQ-YT-006). Egy
+állomáson ugyanaz a videó egyszer szól. A videó csak akkor kerül sorra, ha a lejátszó a YouTube-forrást használja; a
+Spotify-forrás mellett a rádió lemezekből áll, mint eddig. A sor listájában a videó a címével és egy „videó” jelzéssel
+látszik, és ugyanúgy átugorható, mint egy lemez. A lejátszás a beágyazott lejátszón fut, ezért a napi keresési keretből
+nem fogy (REQ-YT-009).
+
+**Felület:** web
+**UX:** [rádió](../ux/web/youtube.md#rádió)
+**Technikai:** [rádió](../technikai/architektura/youtube.md#rádió)
+
+## Nem része
+
+- A teljes katalógus tömeges párosítása az appból. Ha kell, a Spotifyhoz hasonló szkript dolga lesz, külön ticketben.
+- A YouTube Music-lejátszás vezérlése a lapról: a YouTube Music-alkalmazást az app nem vezérli, csak megnyitja.
+- A gyűjtők javaslattevő folyamata (`propose`) ezekre a mezőkre.
+
+## Döntések
+
+- **Q-YT-001 → a):** a YouTube Data API v3, szerveroldali API-kulccsal. Lásd az
+  [ADR-006](../technikai/adr/ADR-006-youtube-data-api-szerveroldali-kulccsal.md)-ot.
+- **Q-YT-002 → a):** lejátszási lista keresése, csak az `OLAK5uy_` kezdetű listák jelöltek. A b) (a Topic-csatorna
+  listái) csak akkor jön, ha a mérés szerint sok album marad találat nélkül.
+- **Q-YT-003 → a):** „Van YouTube Music-előfizetésem” kapcsoló a lejátszó beállításaiban, alapértelmezésként kikapcsolva
+  (REQ-YT-007).
+- **Q-YT-004 → b):** az előadó videói az előadó oldalán szólnak, és a rádió is beszúr belőlük két lemez közé
+  (REQ-YT-010).

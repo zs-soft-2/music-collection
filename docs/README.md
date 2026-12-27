@@ -24,6 +24,7 @@ szabályai: [`.specify/project/docs.md`](../.specify/project/docs.md).
 | Vendég-élmény (GUEST) | [vendeg-elmeny](felhasznaloi/vendeg-elmeny.md) | [vendeg-elmeny](technikai/architektura/vendeg-elmeny.md) | [vendeg-elmeny](ux/web/vendeg-elmeny.md) |
 | Spotify-párosítás (SPOT) | [spotify-parositas](felhasznaloi/spotify-parositas.md) | [spotify-parositas](technikai/architektura/spotify-parositas.md) | [spotify-parositas](ux/web/spotify-parositas.md) |
 | Collection-pontozás (SCORE) | [gyujtemeny-pontozas](felhasznaloi/gyujtemeny-pontozas.md) | [gyujtemeny-pontozas](technikai/architektura/gyujtemeny-pontozas.md) | [gyujtemeny-pontozas](ux/web/gyujtemeny-pontozas.md) |
+| YouTube-integráció (YT) | [youtube](felhasznaloi/youtube.md) | [youtube](technikai/architektura/youtube.md) | [youtube](ux/web/youtube.md) |
 
 ## Döntési rekordok
 
@@ -34,6 +35,7 @@ szabályai: [`.specify/project/docs.md`](../.specify/project/docs.md).
 | [ADR-003](technikai/adr/ADR-003-nativ-vonalkod-olvaso.md) | Natív vonalkód-olvasó plugin a mobilon | javasolt |
 | [ADR-004](technikai/adr/ADR-004-push-fcm-mindket-platformon.md) | Push értesítések FCM-en át, mindkét platformon | javasolt |
 | [ADR-005](technikai/adr/ADR-005-kiadas-ritkasaga-discogs-have-alapjan.md) | A kiadás ritkasága a Discogs „have” számából és a példányszámból | javasolt |
+| [ADR-006](technikai/adr/ADR-006-youtube-data-api-szerveroldali-kulccsal.md) | YouTube-keresés a Data API v3-mal, szerveroldali kulccsal | elfogadott |
 
 ## Mobil app: feature-ök és ticketek
 
