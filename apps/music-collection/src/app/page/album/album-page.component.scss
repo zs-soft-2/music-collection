@@ -75,6 +75,19 @@ ul {
 	align-items: flex-end;
 }
 
+/*
+ * Beside a column this narrow the title wraps into many lines, and the
+ * column ends up three times the height of the cover: held to its foot,
+ * the cover left a block of empty hero above it (400px at 768px). Below
+ * the width where the side rail comes in it stands at the top instead,
+ * level with the title it belongs to.
+ */
+@media (max-width: 1099px) {
+	.profile {
+		align-items: flex-start;
+	}
+}
+
 .cover {
 	width: clamp(200px, 26vw, 340px);
 	aspect-ratio: 1;
