@@ -118,6 +118,29 @@ import { Crumb, parentCrumb } from './crumb';
 			color: var(--mc-text-muted);
 			opacity: 0.6;
 		}
+
+		/*
+		 * On a phone the Back control is an arrow (mc-page-back), and the row
+		 * no longer wraps around it: the arrow keeps the front, and the trail
+		 * wraps beside it instead of under it.
+		 */
+		@media (max-width: 720px) {
+			.row {
+				flex-wrap: nowrap;
+				align-items: flex-start;
+			}
+
+			nav {
+				flex: 1;
+				min-width: 0;
+				/* Its first line level with the middle of the arrow. */
+				padding-top: calc((var(--mc-circle-xs) - 1.25rem) / 2);
+			}
+
+			ol {
+				line-height: 1.25rem;
+			}
+		}
 	`,
 })
 export class PageBreadcrumbComponent {

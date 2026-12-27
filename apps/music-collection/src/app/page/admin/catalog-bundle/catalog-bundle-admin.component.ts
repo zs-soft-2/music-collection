@@ -38,6 +38,8 @@ import { CatalogBundleAdminStore } from './catalog-bundle-admin.store';
 				<p>{{ 'admin.bundles.intro' | transloco }}</p>
 			</div>
 			<p-button
+				class="mc-phone-icon"
+				[attr.title]="'admin.bundles.recount' | transloco"
 				[label]="'admin.bundles.recount' | transloco"
 				icon="pi pi-refresh"
 				severity="secondary"

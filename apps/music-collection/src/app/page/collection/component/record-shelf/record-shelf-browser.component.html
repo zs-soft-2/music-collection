@@ -143,7 +143,10 @@
 						<div class="stage-arrange">
 							<button
 								type="button"
-								class="arrange-button"
+								class="arrange-button mc-phone-icon"
+								[title]="
+									'ui.recordShelf.browse-move-up' | transloco
+								"
 								[disabled]="
 									at() === 0 && record.side === 'left'
 								"
@@ -159,7 +162,11 @@
 							</button>
 							<button
 								type="button"
-								class="arrange-button"
+								class="arrange-button mc-phone-icon"
+								[title]="
+									'ui.recordShelf.browse-move-down'
+										| transloco
+								"
 								[disabled]="
 									at() === compartment.records.length - 1 &&
 									record.side === 'right'

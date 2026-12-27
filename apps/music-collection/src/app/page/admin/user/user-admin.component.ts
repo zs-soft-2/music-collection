@@ -55,6 +55,8 @@ import { UserAdminStore, WOULD_LOCK_OUT } from './user-admin.store';
 			</div>
 			<div class="mc-page-actions">
 				<p-button
+					class="mc-phone-icon"
+					[attr.title]="'admin.user.resync' | transloco"
 					[label]="'admin.user.resync' | transloco"
 					icon="pi pi-refresh"
 					severity="secondary"

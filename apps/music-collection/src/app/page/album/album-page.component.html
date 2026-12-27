@@ -654,7 +654,13 @@
 								@if (store.canPlaceCopies()) {
 									<button
 										type="button"
-										class="copy-place"
+										class="copy-place mc-phone-icon"
+										[title]="
+											(copy.placement
+												? 'page.album.move-copy'
+												: 'page.album.place-copy'
+											) | transloco
+										"
 										[attr.data-place-copy]="copy.id"
 										[disabled]="store.placing()"
 										(click)="store.openPlacement(copy.id)"
@@ -663,7 +669,12 @@
 											class="pi pi-bookmark"
 											aria-hidden="true"
 										></i>
-										{{ copy.placement ? 'Move' : 'Place' }}
+										{{
+											(copy.placement
+												? 'page.album.move-copy'
+												: 'page.album.place-copy'
+											) | transloco
+										}}
 										<span class="visually-hidden">{{
 											'page.album.on-the-shelf'
 												| transloco
@@ -673,7 +684,10 @@
 								@if (store.canManageCopies()) {
 									<button
 										type="button"
-										class="copy-remove"
+										class="copy-remove mc-phone-icon"
+										[title]="
+											'page.album.remove' | transloco
+										"
 										[attr.data-remove-copy]="copy.id"
 										[disabled]="store.disposing()"
 										(click)="store.openRemoval(copy.id)"
@@ -753,7 +767,10 @@
 								<span class="copy-actions">
 									<button
 										type="button"
-										class="copy-remove"
+										class="copy-remove mc-phone-icon"
+										[title]="
+											'page.album.take-back' | transloco
+										"
 										[disabled]="store.disposing()"
 										(click)="store.restoreCopy(copy.id)"
 									>

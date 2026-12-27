@@ -125,7 +125,8 @@
 				@if (store.scanned() && !store.scanning()) {
 					<button
 						type="button"
-						class="secondary"
+						class="secondary mc-phone-icon"
+						[title]="'page.shelf-scan.start-over' | transloco"
 						(click)="store.reset()"
 					>
 						<i class="pi pi-refresh" aria-hidden="true"></i>

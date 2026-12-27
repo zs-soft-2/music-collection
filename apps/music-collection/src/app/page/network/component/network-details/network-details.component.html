@@ -54,7 +54,12 @@
 			</a>
 		}
 		@if (node.id !== focusId()) {
-			<button type="button" class="btn" (click)="nodeFocus.emit(node.id)">
+			<button
+				type="button"
+				class="btn mc-phone-icon"
+				[title]="'ui.networkDetails.focus-here' | transloco"
+				(click)="nodeFocus.emit(node.id)"
+			>
 				<i class="pi pi-bullseye" aria-hidden="true"></i>
 				{{ 'ui.networkDetails.focus-here' | transloco }}
 			</button>
