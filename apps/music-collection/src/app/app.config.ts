@@ -35,7 +35,7 @@ import {
 } from '@angular/fire/functions';
 import { provideStorage } from '@angular/fire/storage';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
-import { provideRouter } from '@angular/router';
+import { provideRouter, withNavigationErrorHandler } from '@angular/router';
 import { ReCaptchaEnterpriseProvider } from 'firebase/app-check';
 import { connectStorageEmulator, getStorage } from 'firebase/storage';
 import { CoreAuthenticationModule } from '@music-collection/core/authentication';
@@ -64,6 +64,7 @@ import {
 
 import { environment } from '../environments/environment';
 import { routes } from './app-routing';
+import { recoverFromStaleChunk } from './router/stale-chunk-recovery';
 import { FirebaseAnalyticsService } from './data/analytics';
 // Straight from the file: the page's barrel would pull the lazily loaded
 // collection page into the first bundle.
@@ -117,7 +118,12 @@ export const appConfig: ApplicationConfig = {
 		provideZonelessChangeDetection(),
 		// Az album Spotify-párosítása a profilbeli Spotify-kapcsolattal keres.
 		provideSpotifyAccessToken(),
-		provideRouter(routes),
+		// A tab left open across a release asks for page code that is gone:
+		// that page is loaded afresh instead of the tap doing nothing.
+		provideRouter(
+			routes,
+			withNavigationErrorHandler(recoverFromStaleChunk)
+		),
 		// Hungarian, English and German. The dictionary is fetched before
 		// the first screen, so nothing is ever drawn in the wrong language.
 		provideI18n({
