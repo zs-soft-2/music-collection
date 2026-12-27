@@ -1889,7 +1889,9 @@
 			"the-loaded-data-matches": "A betöltött adatok megegyeznek az űrlappal.",
 			"cancel2": "Mégse",
 			"apply-to-form": "Alkalmazás az űrlapra",
-			"filled-in-from": "Kiegészítve innen:"
+			"filled-in-from": "Kiegészítve innen:",
+			"load-failed": "Az albumadatok betöltése nem sikerült.",
+			"not-found": "Nem található album: „{{artist}} – {{name}}”."
 		},
 		"albumTracks": {
 			"load": "Betöltés",
@@ -1917,7 +1919,10 @@
 			"remove": "Törlés",
 			"removeHeading": "Szám törlése",
 			"removeQuestion": "Törlöd a(z) „{{name}}” számot az albumról?",
-			"removeNote": "A szám dalszövege is törlődik. A számlistát újratöltve a szám visszakerül, a dalszöveg nem."
+			"removeNote": "A szám dalszövege is törlődik. A számlistát újratöltve a szám visszakerül, a dalszöveg nem.",
+			"load-failed": "A számlista betöltése nem sikerült.",
+			"not-found": "Nem található számlista: „{{artist}} – {{name}}”.",
+			"save-failed": "A számlista mentése nem sikerült."
 		},
 		"albumTable": {
 			"no-albums-found": "Nincs találat.",
@@ -2034,7 +2039,9 @@
 			"discogs": "Discogs",
 			"discogsArtistId": "Discogs-azonosító",
 			"discogs-answers-when": "Akkor jön szóba, ha a MusicBrainz nem ismeri az előadót.",
-			"filled-in-from": "Kiegészítve innen:"
+			"filled-in-from": "Kiegészítve innen:",
+			"load-failed": "Az előadó adatainak betöltése nem sikerült.",
+			"not-found": "Nem található előadó: „{{name}}”."
 		},
 		"artistAlbums": {
 			"load": "Betöltés",
@@ -2054,7 +2061,9 @@
 			"every-album-found-is": "Minden talált album már a katalógusban van.",
 			"cancel": "Mégse",
 			"heading": "Albumok ({{count}})",
-			"note": "A MusicBrainz stúdióalbumai és EP-i, amik még nincsenek a katalógusban. A kijelöltek létrejönnek."
+			"note": "A MusicBrainz stúdióalbumai és EP-i, amik még nincsenek a katalógusban. A kijelöltek létrejönnek.",
+			"load-failed": "Az albumok betöltése nem sikerült.",
+			"not-found": "Nem találhatók albumok: „{{name}}”."
 		},
 		"artistTable": {
 			"no-artists-found": "Nincs találat.",
@@ -3205,6 +3214,9 @@
 			"save": "Felülbírálás mentése",
 			"clear": "Felülbírálás törlése",
 			"refresh": "Újraszámolás most"
+		},
+		"externalLoad": {
+			"musicbrainz-unavailable": "A MusicBrainz most nem érhető el, és a Discogs sem talált semmit. Próbáld újra később."
 		}
 	},
 	"admin": {

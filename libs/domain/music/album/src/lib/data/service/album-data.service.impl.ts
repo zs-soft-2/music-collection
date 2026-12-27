@@ -39,6 +39,8 @@ import {
 	ExternalSource,
 	MusicBrainzClient,
 	SpotifyAlbumClient,
+	settleMusicBrainzFallback,
+	tryMusicBrainz,
 	SpotifyApplyRequest,
 	SpotifyApplyResponse,
 	SpotifyMatchRequest,
@@ -110,23 +112,36 @@ export class AlbumDataServiceImpl extends AlbumDataService {
 	 * end the load with "the loaded data matches the form" and an empty cover
 	 * field. What MusicBrainz does know is never overwritten; Discogs only
 	 * fills the holes.
+	 *
+	 * A MusicBrainz that cannot be reached is a profile it does not have:
+	 * Discogs answers in its place, and only when it has nothing either does
+	 * the load end with `MusicBrainzUnavailableError`.
 	 */
 	public fetchExternalProfile$(
 		artistName: string,
 		name: string
 	): Observable<AlbumExternalProfile | null> {
-		return this.fetchMusicBrainzProfile$(artistName, name).pipe(
-			switchMap((profile) =>
-				profile && !hasAlbumGaps(profile)
+		return tryMusicBrainz(
+			this.fetchMusicBrainzProfile$(artistName, name),
+			null
+		).pipe(
+			switchMap((answer) => {
+				const profile = answer.value;
+
+				return profile && !hasAlbumGaps(profile)
 					? of(profile)
 					: this.fetchDiscogsProfile$(artistName, name).pipe(
 							map((discogs) =>
-								profile && discogs
-									? fillAlbumGaps(profile, discogs)
-									: (profile ?? discogs)
+								settleMusicBrainzFallback(
+									answer,
+									profile && discogs
+										? fillAlbumGaps(profile, discogs)
+										: (profile ?? discogs),
+									(result) => !result
+								)
 							)
-						)
-			)
+						);
+			})
 		);
 	}
 
@@ -212,17 +227,29 @@ export class AlbumDataServiceImpl extends AlbumDataService {
 	 * MusicBrainz answers first, from the earliest official release. An empty
 	 * answer hands the question to the Discogs master, whose tracklist is the
 	 * album's own — and which is often the only one there is, as a release on
-	 * MusicBrainz can carry no recordings at all.
+	 * MusicBrainz can carry no recordings at all. A MusicBrainz that cannot
+	 * be reached hands the question over the same way.
 	 */
 	public fetchExternalTracks$(
 		artistName: string,
 		name: string
 	): Observable<AlbumExternalTracks | null> {
-		return this.fetchMusicBrainzTracks$(artistName, name).pipe(
-			switchMap((tracks) =>
-				tracks?.tracks.length
-					? of(tracks)
-					: this.fetchDiscogsTracks$(artistName, name)
+		return tryMusicBrainz(
+			this.fetchMusicBrainzTracks$(artistName, name),
+			null
+		).pipe(
+			switchMap((answer) =>
+				answer.value?.tracks.length
+					? of(answer.value)
+					: this.fetchDiscogsTracks$(artistName, name).pipe(
+							map((discogs) =>
+								settleMusicBrainzFallback(
+									answer,
+									discogs,
+									(result) => !result?.tracks.length
+								)
+							)
+						)
 			)
 		);
 	}

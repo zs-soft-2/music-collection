@@ -23,8 +23,10 @@
 				(onClick)="loadExternal()"
 			></p-button>
 		</div>
-		@if (externalError()) {
-			<small class="artist-albums-error">{{ externalError() }}</small>
+		@if (externalError(); as error) {
+			<small class="artist-albums-error">{{
+				error.key | transloco: error.params
+			}}</small>
 		}
 		@if (params.albums.length) {
 			<div class="artist-albums-table">

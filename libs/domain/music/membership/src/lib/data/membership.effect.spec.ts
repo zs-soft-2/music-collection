@@ -1,11 +1,13 @@
-import { firstValueFrom, of } from 'rxjs';
+import { firstValueFrom, of, throwError } from 'rxjs';
 
+import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import {
 	ArtistStateService,
 	DiscogsLookupClient,
 	MembershipEntity,
 	MusicBrainzClient,
+	MusicBrainzUnavailableError,
 	MusicianDataService,
 	MusicianEntity,
 } from '@music-collection/api';
@@ -366,6 +368,48 @@ describe('MembershipEffect.fetchExternalMembers$', () => {
 
 		expect(musicBrainz.get$).not.toHaveBeenCalled();
 		expect(members).toHaveLength(1);
+	});
+
+	it('asks Discogs when MusicBrainz cannot be reached (#136)', async () => {
+		const { effect, musicBrainz, discogs } = setUp();
+		jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+
+		musicBrainz.get$.mockReturnValue(
+			throwError(() => new HttpErrorResponse({ status: 0 }))
+		);
+		discogs.lookupOrNull$.mockReturnValue(of(discogsProfile));
+
+		const members = await firstValueFrom(
+			effect.fetchExternalMembers$({
+				musicBrainzId: 'mb-band',
+				discogsArtistId: 152122,
+			})
+		);
+
+		expect(members).toEqual([
+			expect.objectContaining({
+				musicianName: 'Jeff Walker',
+				source: 'discogs',
+			}),
+		]);
+	});
+
+	it('fails as unavailable when MusicBrainz is down and Discogs has nobody (#136)', async () => {
+		const { effect, musicBrainz } = setUp();
+		jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+
+		musicBrainz.get$.mockReturnValue(
+			throwError(() => new HttpErrorResponse({ status: 0 }))
+		);
+
+		await expect(
+			firstValueFrom(
+				effect.fetchExternalMembers$({
+					musicBrainzId: 'mb-band',
+					discogsArtistId: 152122,
+				})
+			)
+		).rejects.toBeInstanceOf(MusicBrainzUnavailableError);
 	});
 
 	it('is empty when neither source names the band', async () => {

@@ -21,6 +21,8 @@ import {
 	DiscogsLookupClient,
 	MUSICBRAINZ_ARTIST_URL,
 	MusicBrainzClient,
+	settleMusicBrainzFallback,
+	tryMusicBrainz,
 	RELEASE_FEATURE_KEY,
 	ReleaseModel,
 	ReleaseModelAdd,
@@ -99,18 +101,26 @@ export class ArtistDataServiceImpl extends ArtistDataService {
 			return this.fetchDiscogsProfile$(query.discogsArtistId);
 		}
 
-		return this.fetchMusicBrainzProfile$(query).pipe(
-			switchMap((profile) =>
-				profile && !hasArtistGaps(profile)
+		// A MusicBrainz that cannot be reached is an artist it does not
+		// have: Discogs answers in its place.
+		return tryMusicBrainz(this.fetchMusicBrainzProfile$(query), null).pipe(
+			switchMap((answer) => {
+				const profile = answer.value;
+
+				return profile && !hasArtistGaps(profile)
 					? of(profile)
 					: this.searchDiscogsProfile$(query).pipe(
 							map((discogs) =>
-								profile && discogs
-									? fillArtistGaps(profile, discogs)
-									: (profile ?? discogs)
+								settleMusicBrainzFallback(
+									answer,
+									profile && discogs
+										? fillArtistGaps(profile, discogs)
+										: (profile ?? discogs),
+									(result) => !result
+								)
 							)
-						)
-			)
+						);
+			})
 		);
 	}
 
@@ -141,9 +151,7 @@ export class ArtistDataServiceImpl extends ArtistDataService {
 					: of(null)
 			),
 			switchMap((artist) =>
-				this.knownStyles$().pipe(
-					map((known) => ({ artist, known }))
-				)
+				this.knownStyles$().pipe(map((known) => ({ artist, known })))
 			),
 			switchMap(({ artist, known }) =>
 				artist
@@ -166,10 +174,7 @@ export class ArtistDataServiceImpl extends ArtistDataService {
 									name: artist.name,
 									source: 'musicbrainz',
 									sourceUrl: `${MUSICBRAINZ_ARTIST_URL}/${artist.id}`,
-									styles: toStyles(
-										artist.genres,
-										known
-									),
+									styles: toStyles(artist.genres, known),
 								})
 							)
 						)
@@ -195,9 +200,22 @@ export class ArtistDataServiceImpl extends ArtistDataService {
 			return this.fetchDiscogsAlbums$(query.discogsArtistId);
 		}
 
-		return this.fetchMusicBrainzAlbums$(query).pipe(
-			switchMap((albums) =>
-				albums.length ? of(albums) : this.searchDiscogsAlbums$(query)
+		return tryMusicBrainz(
+			this.fetchMusicBrainzAlbums$(query),
+			[] as ArtistExternalAlbum[]
+		).pipe(
+			switchMap((answer) =>
+				answer.value.length
+					? of(answer.value)
+					: this.searchDiscogsAlbums$(query).pipe(
+							map((discogs) =>
+								settleMusicBrainzFallback(
+									answer,
+									discogs,
+									(result) => !result.length
+								)
+							)
+						)
 			)
 		);
 	}
@@ -390,18 +408,29 @@ export class ArtistDataServiceImpl extends ArtistDataService {
 	): Observable<ArtistExternalCandidate[]> {
 		return this.knownStyles$().pipe(
 			switchMap((known) =>
-				this.searchMusicBrainzArtists$(query).pipe(
-					map((artists) =>
-						artists.map((artist) =>
-							toExternalCandidate(artist, known)
+				tryMusicBrainz(
+					this.searchMusicBrainzArtists$(query).pipe(
+						map((artists) =>
+							artists.map((artist) =>
+								toExternalCandidate(artist, known)
+							)
 						)
-					)
+					),
+					[] as ArtistExternalCandidate[]
 				)
 			),
-			switchMap((candidates) =>
-				candidates.length
-					? of(candidates)
-					: this.searchDiscogsArtists$(query.name)
+			switchMap((answer) =>
+				answer.value.length
+					? of(answer.value)
+					: this.searchDiscogsArtists$(query.name).pipe(
+							map((discogs) =>
+								settleMusicBrainzFallback(
+									answer,
+									discogs,
+									(result) => !result.length
+								)
+							)
+						)
 			)
 		);
 	}
