@@ -532,6 +532,21 @@ body .p-chip.archived {
 	border-top: 1px solid var(--mc-border);
 }
 
+// Telefonon az űrlap kerete nem eszi meg a mezőket: a lap, a fül-panel és a
+// kártya paddingja egymásba ágyazva oldalanként 53px-et vitt el, és egy
+// gombos mezőnek (Spotify-link + keresés) alig maradt hely. A fül-panel
+// oldalt nem paddingol, a kártya egy fokkal kisebbet.
+@media (max-width: 720px) {
+	// A `body` előtag a PrimeNG saját, később betöltött szabálya miatt kell.
+	body .p-tabpanels {
+		padding-inline: 0;
+	}
+
+	.mc-form-section {
+		padding: 1rem;
+	}
+}
+
 // Kézzel írt táblázat, ami keskeny képernyőn kártyákra bomlik: a fejléc
 // eltűnik, és minden cella a saját címkéjét viseli (`data-label`). Címke
 // nélküli cella (jelölőnégyzet, sorvégi gombok) a kártya sarkába kerül.

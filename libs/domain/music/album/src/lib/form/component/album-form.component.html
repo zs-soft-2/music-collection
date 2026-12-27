@@ -159,7 +159,12 @@
 							/>
 							@if (canMatchSpotify()) {
 								<p-button
+									class="mc-phone-icon"
 									styleClass="album-form-spotify-search"
+									[attr.title]="
+										'ui.albumForm.spotify-search'
+											| transloco
+									"
 									[label]="
 										'ui.albumForm.spotify-search'
 											| transloco
