@@ -253,10 +253,23 @@
 											}}</label
 										>
 									</th>
-									<td class="is-current">
+									<td
+										class="is-current"
+										[attr.data-label]="
+											'ui.musicianForm.current'
+												| transloco
+										"
+									>
 										{{ row.current || '—' }}
 									</td>
-									<td class="is-loaded">{{ row.loaded }}</td>
+									<td
+										class="is-loaded"
+										[attr.data-label]="
+											'ui.musicianForm.loaded' | transloco
+										"
+									>
+										{{ row.loaded }}
+									</td>
 								</tr>
 							}
 						</tbody>
