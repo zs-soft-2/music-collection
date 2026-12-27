@@ -171,7 +171,9 @@ export class TabBarComponent {
 						routerLink: ['/home'],
 					},
 					{
-						labelKey: 'nav.collection',
+						// "Gyűjteményem" does not fit a fifth of a phone: the
+						// tab says it shorter, the menus keep the full name.
+						labelKey: 'nav.tabCollection',
 						icon: 'pi-th-large',
 						routerLink: ['/collection'],
 					},
