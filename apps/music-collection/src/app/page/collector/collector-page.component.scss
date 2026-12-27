@@ -517,6 +517,17 @@ ul {
 	margin: auto 0;
 }
 
+/*
+ * On a phone the page is a column read from the top: centred in the screen's
+ * height, the card left some 285px of nothing above it. It starts where any
+ * page's content starts.
+ */
+@media (max-width: 720px) {
+	.empty {
+		margin: 0;
+	}
+}
+
 .call {
 	display: inline-flex;
 	align-items: center;
