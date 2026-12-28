@@ -11,12 +11,19 @@ import {
 	ArtistStateService,
 	ArtistUtilService,
 	DocumentStateService,
+	AuthorizationService,
 } from '@music-collection/api';
 
 import { Select } from 'primeng/select';
 
 import { ArtistUtilServiceImpl } from '../../util/service/artist-util.service.impl';
 import { ArtistFormComponent } from './artist-form.component';
+
+/** Nobody may search YouTube here unless a test says so (#138). */
+const authorization = {
+	hasPermission: jest.fn(() => false),
+	hasRole: jest.fn(() => false),
+};
 
 describe('ArtistFormComponent', () => {
 	let component: ArtistFormComponent;
@@ -38,6 +45,7 @@ describe('ArtistFormComponent', () => {
 					},
 				},
 				{ provide: ArtistUtilService, useClass: ArtistUtilServiceImpl },
+				{ provide: AuthorizationService, useValue: authorization },
 				{
 					provide: DocumentStateService,
 					useValue: { selectSearchResult$: jest.fn(() => of([])) },
@@ -138,6 +146,7 @@ describe('ArtistFormComponent: editing an artist that has attachments', () => {
 					},
 				},
 				{ provide: ArtistUtilService, useClass: ArtistUtilServiceImpl },
+				{ provide: AuthorizationService, useValue: authorization },
 				{
 					provide: DocumentStateService,
 					useValue: { selectSearchResult$: jest.fn(() => of([])) },
@@ -244,6 +253,7 @@ describe('ArtistFormComponent: the photo address preview', () => {
 					},
 				},
 				{ provide: ArtistUtilService, useClass: ArtistUtilServiceImpl },
+				{ provide: AuthorizationService, useValue: authorization },
 				{
 					provide: DocumentStateService,
 					useValue: { selectSearchResult$: jest.fn(() => of([])) },

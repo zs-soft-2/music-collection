@@ -6,6 +6,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import {
 	ArtistStateService,
+	AuthorizationService,
 	DocumentStateService,
 } from '@music-collection/api';
 import { ArtistUtilModule } from '@music-collection/domain/artist';
@@ -31,6 +32,13 @@ describe('ArtistEditComponent', () => {
 						selectEntities$: jest.fn(() => of([])),
 						dispatchListEntitiesAction: jest.fn(),
 						selectEntityById$: jest.fn(() => of(undefined)),
+					},
+				},
+				{
+					provide: AuthorizationService,
+					useValue: {
+						hasPermission: jest.fn(() => false),
+						hasRole: jest.fn(() => false),
 					},
 				},
 				{

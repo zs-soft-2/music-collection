@@ -14,6 +14,8 @@ import {
 	ArtistExternalQuery,
 	ArtistStateService,
 	SearchParams,
+	type YoutubeVideoSearchRequest,
+	type YoutubeVideoSearchResponse,
 } from '@music-collection/api';
 import { select, Store } from '@ngrx/store';
 
@@ -98,6 +100,12 @@ export class ArtistStateServiceImpl extends ArtistStateService {
 		query: ArtistExternalQuery
 	): Observable<ArtistExternalCandidate[]> {
 		return this.artistDataService.searchExternalArtists$(query);
+	}
+
+	public searchYoutubeVideos$(
+		request: Omit<YoutubeVideoSearchRequest, 'kind' | 'target'>
+	): Observable<YoutubeVideoSearchResponse> {
+		return this.artistDataService.searchYoutubeVideos$(request);
 	}
 
 	public isLoading$(): Observable<boolean> {

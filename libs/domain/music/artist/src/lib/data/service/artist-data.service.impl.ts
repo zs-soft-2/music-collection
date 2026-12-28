@@ -31,6 +31,9 @@ import {
 	StyleName,
 	toMusicBrainzId,
 	withLocalUpdatedAt,
+	YoutubeLookupClient,
+	type YoutubeVideoSearchRequest,
+	type YoutubeVideoSearchResponse,
 } from '@music-collection/api';
 import { GenreEffect } from '@music-collection/domain/genre';
 
@@ -66,6 +69,7 @@ const SEARCH_LIMIT = 25;
 @Injectable()
 export class ArtistDataServiceImpl extends ArtistDataService {
 	private discogs = inject(DiscogsLookupClient);
+	private youtube = inject(YoutubeLookupClient);
 	private genre = inject(GenreEffect);
 	private http = inject(HttpClient);
 	private musicBrainz = inject(MusicBrainzClient);
@@ -403,6 +407,13 @@ export class ArtistDataServiceImpl extends ArtistDataService {
 	 * hits carry no country, year or note, so they are harder to tell apart —
 	 * which is why this is the fallback and not the first question.
 	 */
+	/** Public YouTube videos of the artist, through the server; never writes. */
+	public searchYoutubeVideos$(
+		request: Omit<YoutubeVideoSearchRequest, 'kind' | 'target'>
+	): Observable<YoutubeVideoSearchResponse> {
+		return this.youtube.searchVideos$({ ...request, target: 'artist' });
+	}
+
 	public searchExternalArtists$(
 		query: ArtistExternalQuery
 	): Observable<ArtistExternalCandidate[]> {

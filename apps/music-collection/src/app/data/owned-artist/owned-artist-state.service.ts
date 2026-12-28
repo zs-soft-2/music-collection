@@ -13,6 +13,8 @@ import {
 	ArtistExternalQuery,
 	ArtistStateService,
 	ArtistUtilService,
+	type YoutubeVideoSearchRequest,
+	type YoutubeVideoSearchResponse,
 } from '@music-collection/api';
 
 import { OwnedArtistEffect } from './owned-artist.effect';
@@ -166,6 +168,12 @@ export class OwnedArtistStateService extends ArtistStateService {
 		query: ArtistExternalQuery
 	): Observable<ArtistExternalCandidate[]> {
 		return this.artistDataService.searchExternalArtists$(query);
+	}
+
+	public searchYoutubeVideos$(
+		request: Omit<YoutubeVideoSearchRequest, 'kind' | 'target'>
+	): Observable<YoutubeVideoSearchResponse> {
+		return this.artistDataService.searchYoutubeVideos$(request);
 	}
 
 	// ── Not served: a collector's band has nothing under it yet ─────────────
