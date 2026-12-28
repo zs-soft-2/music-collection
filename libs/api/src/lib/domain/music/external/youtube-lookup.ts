@@ -1,0 +1,122 @@
+/**
+ * The `youtubeLookup` callable (#138): the YouTube search of the album, track
+ * and artist forms.
+ *
+ * One callable answers three kinds of request (`album-match`, `album-apply`,
+ * `video-search`) — every new function eats 0.5 vCPU of the region's 20 vCPU
+ * quota. The shapes here are the same ones `apps/functions/src/youtube-lookup.ts`
+ * uses; the functions app is a separate npm project and cannot import from
+ * `libs`, so the two must be kept together.
+ */
+
+/** Callable name of the YouTube search. */
+export const YOUTUBE_LOOKUP_FUNCTION = 'youtubeLookup';
+
+/** Which form the video search is for; it decides the permission asked. */
+export type YoutubeLookupTarget = 'album' | 'track' | 'artist';
+
+/** One song pairing to write: the song and the video of the playlist. */
+export interface YoutubeSongWrite {
+	trackUid: string;
+	youtubeVideoId: string;
+}
+
+/** Looks for the YouTube Music album of the given artist and title. */
+export interface YoutubeAlbumMatchRequest {
+	kind: 'album-match';
+	artist: string;
+	name: string;
+	year?: number | null;
+	/** The saved album, if there is one — its songs are compared as well. */
+	albumUid?: string | null;
+	/** A playlist the admin already chose from the candidates. */
+	playlistId?: string | null;
+}
+
+/** Writes the confirmed song pairings. */
+export interface YoutubeAlbumApplyRequest {
+	kind: 'album-apply';
+	albumUid: string;
+	playlistId: string;
+	pairs: YoutubeSongWrite[];
+}
+
+/** Searches public videos; the query is `artist [album] [track]`. */
+export interface YoutubeVideoSearchRequest {
+	kind: 'video-search';
+	target: YoutubeLookupTarget;
+	artist: string;
+	album?: string | null;
+	track?: string | null;
+}
+
+/** Request of the callable, told apart by `kind`. */
+export type YoutubeLookupRequest =
+	| YoutubeAlbumMatchRequest
+	| YoutubeAlbumApplyRequest
+	| YoutubeVideoSearchRequest;
+
+/** One YouTube Music album the chooser offers. */
+export interface YoutubeAlbumSuggestion {
+	playlistId: string;
+	title: string;
+	channel: string;
+	thumbnailUrl: string | null;
+	itemCount: number | null;
+	url: string;
+	/** How well it fits the searched artist and title. */
+	score: number;
+}
+
+/** One song of the album and the video of the playlist paired with it. */
+export interface YoutubeSongPair {
+	trackUid: string;
+	index: number;
+	name: string;
+	/** The video id the song already has, if any. */
+	existingId: string | null;
+	video: { id: string; title: string } | null;
+	/** Whether the pairing may be written (and so ticked in the list). */
+	selectable: boolean;
+}
+
+/** How sure the album match is. */
+export type YoutubeMatchStatus = 'matched' | 'unsure' | 'none';
+
+/** Answer of an `album-match` request. */
+export interface YoutubeAlbumMatchResponse {
+	status: YoutubeMatchStatus;
+	playlistId: string | null;
+	/** At most 5, best first; empty on a sure match. */
+	candidates: YoutubeAlbumSuggestion[];
+	/** `null` while there is no saved album or no playlist. */
+	songs: YoutubeSongPair[] | null;
+}
+
+/** Answer of an `album-apply` request. */
+export interface YoutubeAlbumApplyResponse {
+	written: number;
+	skipped: number;
+}
+
+/** One public video of a video search. */
+export interface YoutubeVideoResult {
+	id: string;
+	title: string;
+	channel: string;
+	thumbnailUrl: string | null;
+	durationSec: number | null;
+	year: number | null;
+}
+
+/** Answer of a `video-search` request. */
+export interface YoutubeVideoSearchResponse {
+	videos: YoutubeVideoResult[];
+}
+
+/** Maps the kind of a request to its response, as `YoutubeLookupResponse[K]`. */
+export interface YoutubeLookupResponse {
+	'album-match': YoutubeAlbumMatchResponse;
+	'album-apply': YoutubeAlbumApplyResponse;
+	'video-search': YoutubeVideoSearchResponse;
+}

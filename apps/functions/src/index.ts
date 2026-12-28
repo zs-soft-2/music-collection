@@ -37,6 +37,7 @@ export {
 	discogsMasterVersions,
 } from './discogs.functions';
 export { spotifyAlbum } from './spotify.functions';
+export { youtubeLookup } from './youtube.functions';
 export {
 	identifyRecordFromPhoto,
 	identifyShelfFromPhotos,

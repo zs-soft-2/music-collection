@@ -1,4 +1,10 @@
-import { parseYoutubePlaylistId, parseYoutubeVideoId } from './youtube-link';
+import {
+	formatYoutubeVideoList,
+	invalidYoutubeVideoLines,
+	parseYoutubePlaylistId,
+	parseYoutubeVideoId,
+	parseYoutubeVideoIdList,
+} from './youtube-link';
 
 describe('parseYoutubeVideoId', () => {
 	it.each([
@@ -42,5 +48,36 @@ describe('parseYoutubePlaylistId', () => {
 		['https://example.com/playlist?list=' + id],
 	])('rejects %s', (link) => {
 		expect(parseYoutubePlaylistId(link)).toBeNull();
+	});
+});
+
+describe('the video list field', () => {
+	const text = [
+		'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+		'',
+		'  youtu.be/aaaaaaaaaaa ',
+		'nem link',
+		'dQw4w9WgXcQ',
+	].join('\n');
+
+	it('parseYoutubeVideoIdList keeps valid ids once, in order', () => {
+		expect(parseYoutubeVideoIdList(text)).toEqual([
+			'dQw4w9WgXcQ',
+			'aaaaaaaaaaa',
+		]);
+		expect(parseYoutubeVideoIdList(null)).toEqual([]);
+	});
+
+	it('invalidYoutubeVideoLines lists the lines that are no video', () => {
+		expect(invalidYoutubeVideoLines(text)).toEqual(['nem link']);
+		expect(invalidYoutubeVideoLines('\n \n')).toEqual([]);
+	});
+
+	it('formatYoutubeVideoList writes one watch link per line', () => {
+		expect(formatYoutubeVideoList(['dQw4w9WgXcQ', 'aaaaaaaaaaa'])).toBe(
+			'https://www.youtube.com/watch?v=dQw4w9WgXcQ\nhttps://www.youtube.com/watch?v=aaaaaaaaaaa'
+		);
+		expect(formatYoutubeVideoList([])).toBeNull();
+		expect(formatYoutubeVideoList(null)).toBeNull();
 	});
 });

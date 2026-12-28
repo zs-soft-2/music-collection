@@ -26,9 +26,11 @@ import {
 	QueryConstraintTypeEnum,
 	QueryOperatorEnum,
 	SearchParams,
+	formatYoutubeVideoList,
+	invalidYoutubeVideoLines,
 	parseSpotifyAlbumId,
 	parseYoutubePlaylistId,
-	parseYoutubeVideoId,
+	parseYoutubeVideoIdList,
 } from '@music-collection/api';
 
 /** The Spotify field accepts an album share link, URI or id, or nothing. */
@@ -49,32 +51,13 @@ function youtubePlaylistValidator(
 		: null;
 }
 
-/** Non-empty lines of the video field. */
-function videoLines(value: string | null | undefined): string[] {
-	return (value ?? '')
-		.split(/\r?\n/)
-		.map((line) => line.trim())
-		.filter(Boolean);
-}
-
 /** The video field takes one YouTube video link or id per line. */
 function youtubeVideosValidator(
 	control: AbstractControl
 ): ValidationErrors | null {
-	return videoLines(control.value).some((line) => !parseYoutubeVideoId(line))
+	return invalidYoutubeVideoLines(control.value).length
 		? { youtubeVideos: true }
 		: null;
-}
-
-/** Video ids of the video field, without duplicates. */
-function parseYoutubeVideoIds(value: string | null | undefined): string[] {
-	return [
-		...new Set(
-			videoLines(value)
-				.map(parseYoutubeVideoId)
-				.filter((id): id is string => !!id)
-		),
-	];
 }
 
 @Injectable()
@@ -206,7 +189,7 @@ export class AlbumUtilServiceImpl extends AlbumUtilService {
 			youtubePlaylistId: parseYoutubePlaylistId(
 				formGroup.value['youtubeMusic']
 			),
-			youtubeVideoIds: parseYoutubeVideoIds(
+			youtubeVideoIds: parseYoutubeVideoIdList(
 				formGroup.value['youtubeVideos']
 			),
 			year: formGroup.value['year'],
@@ -236,13 +219,7 @@ export class AlbumUtilServiceImpl extends AlbumUtilService {
 				[youtubePlaylistValidator],
 			],
 			youtubeVideos: [
-				album?.youtubeVideoIds?.length
-					? album.youtubeVideoIds
-							.map(
-								(id) => `https://www.youtube.com/watch?v=${id}`
-							)
-							.join('\n')
-					: null,
+				formatYoutubeVideoList(album?.youtubeVideoIds),
 				[youtubeVideosValidator],
 			],
 			uid: [album?.uid],
@@ -282,7 +259,7 @@ export class AlbumUtilServiceImpl extends AlbumUtilService {
 			youtubePlaylistId: parseYoutubePlaylistId(
 				formGroup.value['youtubeMusic']
 			),
-			youtubeVideoIds: parseYoutubeVideoIds(
+			youtubeVideoIds: parseYoutubeVideoIdList(
 				formGroup.value['youtubeVideos']
 			),
 			styles: formGroup.value['styles'],
