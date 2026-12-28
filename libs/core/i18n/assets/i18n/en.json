@@ -577,7 +577,12 @@
 			"lyrics-not-found": "No lyrics found on LRCLIB.",
 			"lyrics-service-busy": "LRCLIB is busy right now — try again in a moment.",
 			"lyrics-load-failed": "Loading the lyrics failed.",
-			"pictures": "Pictures"
+			"pictures": "Pictures",
+			"youtube-search": "Search video",
+			"youtube-already-filled": "The YouTube link is already filled in, I only offer the results.",
+			"youtube-quota": "YouTube's daily search quota is used up, try again tomorrow.",
+			"youtube-error": "The YouTube search failed. Try again.",
+			"youtube-not-found": "No results on YouTube."
 		},
 		"label": {
 			"looking-for-this-label": "Looking for this label…",
@@ -1867,6 +1872,26 @@
 			"spotify-songs-saved": "The song ids were saved.",
 			"spotify-not-connected": "Connect your Spotify account in your profile to search.",
 			"spotify-session-rejected": "Spotify did not accept the sign-in. Sign in to Spotify again in your profile.",
+			"youtube-music-search": "Search on YouTube Music",
+			"youtube-searching": "Searching on YouTube…",
+			"youtube-music-not-found": "YouTube Music has no such album.",
+			"youtube-music-already-filled": "The YouTube Music link is already filled in.",
+			"youtube-candidates-title": "Close matches on YouTube Music",
+			"youtube-candidates-hint": "No exact match. Choose the right album, or close this.",
+			"youtube-use-candidate": "Use this",
+			"youtube-open": "Open on YouTube Music",
+			"youtube-candidate-items": "{{count}} songs",
+			"youtube-songs-title": "Pair the songs with YouTube Music",
+			"youtube-songs-confirm": "Save the YouTube ids ({{count}})",
+			"youtube-song-has-id": "Already has an id",
+			"youtube-song-no-pair": "No pair found",
+			"youtube-songs-saved": "The YouTube ids were saved.",
+			"youtube-songs-partly": "{{written}} saved, {{skipped}} skipped (filled in meanwhile).",
+			"youtube-songs-save-failed": "Saving failed.",
+			"youtube-videos-search": "Search videos",
+			"youtube-videos-not-found": "No results on YouTube.",
+			"youtube-quota": "YouTube's daily search quota is used up, try again tomorrow.",
+			"youtube-error": "The YouTube search failed. Try again.",
 			"youtube-music-link": "YouTube Music link",
 			"youtube-videos": "YouTube videos",
 			"cover": "Cover",
@@ -1893,6 +1918,15 @@
 			"filled-in-from": "Filled in from:",
 			"load-failed": "Loading album data failed.",
 			"not-found": "No album found for \"{{artist}} – {{name}}\"."
+		},
+		"youtubeVideoPicker": {
+			"title": "Videos: {{query}}",
+			"none": "No results on YouTube.",
+			"already-in": "already in the list",
+			"add": "Add ({{count}})",
+			"use": "Use this",
+			"cancel": "Cancel",
+			"open": "Open on YouTube"
 		},
 		"albumTracks": {
 			"load": "Load",
@@ -2042,7 +2076,14 @@
 			"discogs-answers-when": "Used when MusicBrainz does not know the artist.",
 			"filled-in-from": "Filled in from:",
 			"load-failed": "Loading artist data failed.",
-			"not-found": "No artist found for \"{{name}}\"."
+			"not-found": "No artist found for \"{{name}}\".",
+			"youtube-videos": "YouTube videos",
+			"youtube-videos-help": "One YouTube link per line.",
+			"youtube-videos-invalid": "Not a YouTube video: {{line}}",
+			"youtube-videos-search": "Search videos",
+			"youtube-quota": "YouTube's daily search quota is used up, try again tomorrow.",
+			"youtube-error": "The YouTube search failed. Try again.",
+			"youtube-not-found": "No results on YouTube."
 		},
 		"artistAlbums": {
 			"load": "Load",
