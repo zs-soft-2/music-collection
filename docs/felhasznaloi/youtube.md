@@ -74,6 +74,8 @@ mezőbe kerül. Ha a mező már ki van töltve, a gomb nem cseréli ki, csak fel
 Az előadó szerkesztő űrlapja új „YouTube-videók” mezőt kap, kézi beillesztéssel és a REQ-YT-004 szerinti kereséssel
 (az előadó nevére). Az előadó oldalán a videók egy „Videók” szakaszban jelennek meg, és a lapon belül lejátszhatók. A rádió is beszúr belőlük (REQ-YT-010).
 
+Az előadó oldalának „Videók” szakasza és a lejátszás a #139-ben készül; a #138 a mezőt és a keresést hozza.
+
 **Felület:** web
 **UX:** [előadó lap](../ux/web/youtube.md#előadó-lap)
 **Technikai:** [adatmodell](../technikai/architektura/youtube.md#adatmodell)

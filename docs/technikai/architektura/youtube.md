@@ -33,8 +33,10 @@ mert minden új function 0,5 vCPU-t eszik a régió 20 vCPU-s kvótájából (eu
 | `video-search` | a keresett kifejezés részei (előadó, cím, szám), és a fajta (`album` / `track` / `artist`)   | legfeljebb 10 videó: azonosító, cím, csatorna, bélyegkép, hossz                               | 100 + 1                      |
 
 - **A döntés:** az album egyezése a Spotify-párosítás normalizáló és rangsoroló függvényeivel (`spotify-match.ts`)
-  történik. Ezeket egy közös, forrás-független modulba kell kiemelni, a `functions` saját fájljai közé,
-  mert a functions saját `tsc`-vel fordul, és nem lát a `libs` alá. A számok párosítása a `pairSongs` logikájával megy: pozíció, majd normalizált cím.
+  történik. Az új `youtube-match.ts` importálja a `spotify-match.ts`-ből a pontozást és a számpárosítást
+  (`matchAlbum`, `scoreAlbumCandidate`, `UNSURE_SCORE`, `matchTracks`), és a YouTube-lejátszási listát meg az elemeit
+  a Spotify jelölt- és számalakjára illeszti. A `spotify-match.ts` import nélkül marad, mert a
+  `tools/sync/backfill-spotify-ids.mjs` fordítás nélkül tölti be. A számok párosítása a `matchTracks` logikájával megy: pozíció, majd normalizált cím.
 - **A hossz:** a `search.list` nem adja vissza a hosszt, ezért a `video-search` utána egy `videos.list` hívást is tesz
   (`contentDetails`, 1 egység legfeljebb 50 videóra).
 - **A kulcs:** `defineSecret('YOUTUBE_API_KEY')`. A secretnek a tofuban is léteznie kell értékkel, különben az **egész**
@@ -55,11 +57,11 @@ mert minden új function 0,5 vCPU-t eszik a régió 20 vCPU-s kvótájából (eu
   → `YoutubeLookupClient` (`libs/api`, `httpsCallable`). Új képességek: `matchYoutube$`, `applyYoutubeTrackIds$`,
   `searchYoutubeVideos$`. Mindegyik minden rétegben megjelenik: absztrakt osztály a `libs/api`-ban, implementáció a
   state és a data service-ben, aztán az űrlap service-e, végül a komponens.
-- **Szám:** a számlap store-ja (`track-page.store.ts`) a meglévő effect → repository láncon át, a `searchYoutubeVideos$`
-  ugyanazzal a klienssel.
+- **Szám:** `track-page.store.ts` → `TrackDetailsEffect` → `TrackDetailsRepository` → `YoutubeLookupClient`;
+  a `searchYoutubeVideos$` ugyanazzal a klienssel megy.
 - **Előadó:** `ArtistFormService` → `ArtistStateService` → `ArtistDataService` → `YoutubeLookupClient`.
-- **A közös ablak:** a videókeresés ablaka egyetlen megosztott komponens (`libs/ui` vagy a `shared/youtube` alatt),
-  egy- és többválasztós módban. A döntés (mit választott, mi duplikátum) a hívó service-ében van.
+- **A közös ablak:** a videókeresés ablaka egyetlen megosztott komponens, az `mc-youtube-video-picker` a
+  `libs/ui`-ban (az űrlapok könyvtárak, és nem importálhatnak az `apps/` alól), egy- és többválasztós módban. A döntés (mit választott, mi duplikátum) a hívó service-ében van.
 
 ## Adatmodell
 
@@ -114,8 +116,10 @@ mert minden új function 0,5 vCPU-t eszik a régió 20 vCPU-s kvótájából (eu
 
 ## Jogosultság
 
-- Az `album-match`, az `album-apply` és a `video-search` (`album`, `track`) fajták a
-  `requireCaller(request, 'updateAlbumEntity')`-t hívják. A `video-search` (`artist`) fajta az `updateArtistEntity`-t.
+- Az `album-match`, az `album-apply` és a `video-search` (`album`) fajták a
+  `requireCaller(request, 'updateAlbumEntity')`-t hívják. A `video-search` (`track`) fajta az `updateTrackEntity`-t kéri
+  (ezzel szerkeszt a számlap is), a `video-search` (`artist`) fajta az `updateArtistEntity`-t.
+  A jogosultságot a nyers `kind`/`target` alapján választja a callable, még a kérés értelmezése előtt.
   Az `ADMIN` mindent átenged.
 - A gombok ugyanezt kérik a felületen. Rules-változás nem kell: az előadó új mezőjét a meglévő katalógus-írás viszi.
 
