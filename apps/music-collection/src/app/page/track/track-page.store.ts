@@ -32,7 +32,9 @@ import {
 	TrackLyrics,
 	isSpotifyTrackId,
 	isYoutubeVideoId,
+	parseYoutubeVideoId,
 } from '@music-collection/api';
+import type { YoutubeVideoPickerRow } from '@music-collection/ui/youtube-video-picker';
 import { tapResponse } from '@ngrx/operators';
 import {
 	patchState,
@@ -103,6 +105,14 @@ interface TrackPageState {
 	/** The models the gateway would let this tenant draw with. */
 	imageModels: TrackImageModel[];
 	loadingModels: boolean;
+	/** A YouTube video search is running; a second press waits for it. */
+	youtubeSearching: boolean;
+	/** The picker's rows; the open picker shows them. */
+	youtubeRows: YoutubeVideoPickerRow[];
+	youtubeQuery: string;
+	youtubePickerOpen: boolean;
+	/** Translation key of what the last video search has to say. */
+	youtubeMessage: string | null;
 }
 
 const initialState: TrackPageState = {
@@ -129,7 +139,16 @@ const initialState: TrackPageState = {
 	clipRemainingToday: null,
 	imageModels: [],
 	loadingModels: false,
+	youtubeSearching: false,
+	youtubeRows: [],
+	youtubeQuery: '',
+	youtubePickerOpen: false,
+	youtubeMessage: null,
 };
+
+/** The watch link the track page's YouTube field holds. */
+const youtubeWatchLink = (id: string): string =>
+	`https://www.youtube.com/watch?v=${id}`;
 
 export const TrackPageStore = signalStore(
 	withState(initialState),
@@ -698,6 +717,98 @@ export const TrackPageStore = signalStore(
 
 			openPlayer(): void {
 				player.openStage();
+			},
+
+			/**
+			 * Searches public videos of the song (#138) and opens the picker.
+			 * The link being edited is passed in: a filled one is never
+			 * replaced, its video is marked as already in, and the results are
+			 * only offered.
+			 */
+			async searchYoutubeVideos(currentLink: string): Promise<void> {
+				const track = store.track();
+				const album = store.album();
+				const artist = album?.artistName?.trim();
+
+				if (
+					!track ||
+					!artist ||
+					!store.canEdit() ||
+					store.youtubeSearching()
+				) {
+					return;
+				}
+
+				const currentId = parseYoutubeVideoId(currentLink);
+				const filled = !!currentLink.trim();
+
+				patchState(store, {
+					youtubeSearching: true,
+					youtubeMessage: null,
+				});
+
+				try {
+					const { videos } = await firstValueFrom(
+						trackDetailsEffect.searchYoutubeVideos$({
+							artist,
+							album: album?.title ?? null,
+							track: track.name,
+						})
+					);
+
+					patchState(
+						store,
+						videos.length
+							? {
+									youtubeRows: videos.map((video) => ({
+										...video,
+										alreadyIn: video.id === currentId,
+									})),
+									youtubeQuery: `${artist} ${track.name}`,
+									youtubePickerOpen: true,
+									youtubeMessage: filled
+										? 'page.track.youtube-already-filled'
+										: null,
+								}
+							: { youtubeMessage: 'page.track.youtube-not-found' }
+					);
+				} catch (error) {
+					console.error(error);
+					patchState(store, {
+						youtubeMessage:
+							(error as { code?: string })?.code ===
+							'functions/resource-exhausted'
+								? 'page.track.youtube-quota'
+								: 'page.track.youtube-error',
+					});
+				} finally {
+					patchState(store, { youtubeSearching: false });
+				}
+			},
+
+			/**
+			 * The link to put into the field for the chosen video, or null
+			 * when the field is already filled: then nothing is replaced.
+			 * Nothing is saved either way.
+			 */
+			chooseYoutubeVideo(id: string, currentLink: string): string | null {
+				patchState(store, { youtubePickerOpen: false, youtubeRows: [] });
+
+				if (currentLink.trim()) {
+					patchState(store, {
+						youtubeMessage: 'page.track.youtube-already-filled',
+					});
+
+					return null;
+				}
+
+				patchState(store, { youtubeMessage: null });
+
+				return youtubeWatchLink(id);
+			},
+
+			closeYoutubePicker(): void {
+				patchState(store, { youtubePickerOpen: false, youtubeRows: [] });
 			},
 
 			/** Resolves true when saved. */

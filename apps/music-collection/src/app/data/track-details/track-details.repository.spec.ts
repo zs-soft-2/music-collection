@@ -14,6 +14,7 @@ import { DocumentData, Firestore, docData } from '@angular/fire/firestore';
 import {
 	AuthenticatedUserService,
 	FirestoreSyncService,
+	YoutubeLookupClient,
 } from '@music-collection/api';
 
 import {
@@ -33,6 +34,7 @@ describe('TrackDetailsRepository', () => {
 	let closed: number;
 	let user$: BehaviorSubject<{ uid: string } | null>;
 	const http = { get: jest.fn() };
+	const youtube = { searchVideos$: jest.fn() };
 
 	const document$ = new Observable<DocumentData | undefined>((subscriber) => {
 		opened++;
@@ -64,7 +66,28 @@ describe('TrackDetailsRepository', () => {
 				},
 				{ provide: FirestoreSyncService, useValue: {} },
 				{ provide: HttpClient, useValue: http },
+				{ provide: YoutubeLookupClient, useValue: youtube },
 			],
+		});
+	});
+
+	it('searches the track\'s videos with the track target (#138, AC-5, AC-7)', async () => {
+		youtube.searchVideos$.mockReturnValue(of({ videos: [] }));
+
+		await expect(
+			firstValueFrom(
+				repository().searchYoutubeVideos$({
+					artist: 'Opeth',
+					album: 'Orchid',
+					track: 'Forest of October',
+				})
+			)
+		).resolves.toEqual({ videos: [] });
+		expect(youtube.searchVideos$).toHaveBeenCalledWith({
+			target: 'track',
+			artist: 'Opeth',
+			album: 'Orchid',
+			track: 'Forest of October',
 		});
 	});
 

@@ -1,7 +1,11 @@
 import { Observable } from 'rxjs';
 
 import { Injectable, inject } from '@angular/core';
-import { TrackLyrics } from '@music-collection/api';
+import {
+	TrackLyrics,
+	type YoutubeVideoSearchRequest,
+	type YoutubeVideoSearchResponse,
+} from '@music-collection/api';
 
 import {
 	LyricsQuery,
@@ -27,6 +31,13 @@ export class TrackDetailsEffect {
 		query: LyricsQuery
 	): Observable<TrackLyrics | null> {
 		return this.repository.fetchExternalLyrics$(query);
+	}
+
+	/** Finds public videos of the track on YouTube; nothing is saved. */
+	public searchYoutubeVideos$(
+		request: Omit<YoutubeVideoSearchRequest, 'kind' | 'target'>
+	): Observable<YoutubeVideoSearchResponse> {
+		return this.repository.searchYoutubeVideos$(request);
 	}
 
 	/** Writes the lyrics only when they changed. */
