@@ -579,7 +579,7 @@
 			"lyrics-load-failed": "Der Songtext konnte nicht geladen werden.",
 			"pictures": "Bilder",
 			"youtube-search": "Video suchen",
-			"youtube-already-filled": "Der YouTube-Link ist bereits ausgefüllt, ich biete die Treffer nur an.",
+			"youtube-already-filled": "Der YouTube-Link ist bereits ausgefüllt; die Treffer werden nur angeboten.",
 			"youtube-quota": "Das tägliche YouTube-Suchkontingent ist aufgebraucht, versuche es morgen noch einmal.",
 			"youtube-error": "Die YouTube-Suche ist fehlgeschlagen. Versuche es noch einmal.",
 			"youtube-not-found": "Keine Treffer auf YouTube."

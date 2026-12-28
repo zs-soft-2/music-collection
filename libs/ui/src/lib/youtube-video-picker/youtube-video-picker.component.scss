@@ -1,0 +1,57 @@
+.youtube-video-picker-list {
+	display: grid;
+	gap: 0.75rem;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+
+	li {
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
+
+		&.is-disabled {
+			opacity: 0.55;
+		}
+	}
+
+	img {
+		flex: none;
+		width: 7.5rem;
+		height: auto;
+		aspect-ratio: 16 / 9;
+		object-fit: cover;
+		border-radius: 0.25rem;
+	}
+}
+
+.youtube-video-picker-skeleton > div {
+	display: grid;
+	flex: 1;
+	gap: 0.4rem;
+}
+
+.youtube-video-picker-text {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	min-width: 0;
+
+	label {
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+		cursor: pointer;
+	}
+}
+
+.youtube-video-picker-open {
+	flex: none;
+	padding: 0.25rem;
+}
+
+@media (max-width: 720px) {
+	.youtube-video-picker-list img {
+		width: 5rem;
+	}
+}

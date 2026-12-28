@@ -579,7 +579,7 @@
 			"lyrics-load-failed": "Loading the lyrics failed.",
 			"pictures": "Pictures",
 			"youtube-search": "Search video",
-			"youtube-already-filled": "The YouTube link is already filled in, I only offer the results.",
+			"youtube-already-filled": "The YouTube link is already filled in; the results are only offered, not put in.",
 			"youtube-quota": "YouTube's daily search quota is used up, try again tomorrow.",
 			"youtube-error": "The YouTube search failed. Try again.",
 			"youtube-not-found": "No results on YouTube."

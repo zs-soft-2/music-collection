@@ -15,6 +15,12 @@ import {
 	SpotifyApplyResponse,
 	SpotifyMatchRequest,
 	SpotifyMatchResponse,
+	YoutubeAlbumApplyRequest,
+	YoutubeAlbumApplyResponse,
+	YoutubeAlbumMatchRequest,
+	YoutubeAlbumMatchResponse,
+	YoutubeVideoSearchRequest,
+	YoutubeVideoSearchResponse,
 	AlbumTrackAdd,
 	AlbumTrackDraft,
 	ReleaseTrackDraft,
@@ -104,6 +110,24 @@ export class AlbumStateServiceImpl extends AlbumStateService {
 		request: Omit<SpotifyApplyRequest, 'kind'>
 	): Observable<SpotifyApplyResponse> {
 		return this.albumDataService.applySpotifyTrackIds$(request);
+	}
+
+	public matchYoutube$(
+		request: Omit<YoutubeAlbumMatchRequest, 'kind'>
+	): Observable<YoutubeAlbumMatchResponse> {
+		return this.albumDataService.matchYoutube$(request);
+	}
+
+	public applyYoutubeTrackIds$(
+		request: Omit<YoutubeAlbumApplyRequest, 'kind'>
+	): Observable<YoutubeAlbumApplyResponse> {
+		return this.albumDataService.applyYoutubeTrackIds$(request);
+	}
+
+	public searchYoutubeVideos$(
+		request: Omit<YoutubeVideoSearchRequest, 'kind' | 'target'>
+	): Observable<YoutubeVideoSearchResponse> {
+		return this.albumDataService.searchYoutubeVideos$(request);
 	}
 
 	public listTracks$(albumUid: string): Observable<TrackEntity[]> {

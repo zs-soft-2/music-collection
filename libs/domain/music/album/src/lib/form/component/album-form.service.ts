@@ -529,6 +529,25 @@ export class AlbumFormService {
 		);
 	}
 
+	/** The form being edited; undefined until the route has given the album. */
+	public currentFormGroup(): FormGroup | undefined {
+		return this.params?.formGroup;
+	}
+
+	/** The uid of the saved album; null while the album is new. */
+	public savedAlbumUid(): string | null {
+		return this.album?.uid ?? null;
+	}
+
+	/**
+	 * Marks the form changed after a value was put into it from outside (the
+	 * YouTube search), so the view and the save button follow.
+	 */
+	public markFormChanged(): void {
+		this.params.formGroup.markAsDirty();
+		this.params$$.next(this.params);
+	}
+
 	/** Closes the list of near matches; the field stays as it was. */
 	public closeSpotifyCandidates(): void {
 		this.spotifyCandidates.set([]);

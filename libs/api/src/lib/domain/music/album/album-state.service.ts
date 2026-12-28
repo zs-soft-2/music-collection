@@ -8,6 +8,12 @@ import {
 	SpotifyApplyResponse,
 	SpotifyMatchRequest,
 	SpotifyMatchResponse,
+	YoutubeAlbumApplyRequest,
+	YoutubeAlbumApplyResponse,
+	YoutubeAlbumMatchRequest,
+	YoutubeAlbumMatchResponse,
+	YoutubeVideoSearchRequest,
+	YoutubeVideoSearchResponse,
 } from '../external';
 import {
 	AlbumTrackAdd,
@@ -50,6 +56,21 @@ export abstract class AlbumStateService extends EntityStateService<
 	public abstract applySpotifyTrackIds$(
 		request: Omit<SpotifyApplyRequest, 'kind'>
 	): Observable<SpotifyApplyResponse>;
+	/**
+	 * Looks the album up on YouTube Music by title and artist; never writes.
+	 * The saved album's songs are compared with the playlist as well.
+	 */
+	public abstract matchYoutube$(
+		request: Omit<YoutubeAlbumMatchRequest, 'kind'>
+	): Observable<YoutubeAlbumMatchResponse>;
+	/** Writes the confirmed YouTube video ids of the album's songs. */
+	public abstract applyYoutubeTrackIds$(
+		request: Omit<YoutubeAlbumApplyRequest, 'kind'>
+	): Observable<YoutubeAlbumApplyResponse>;
+	/** Public YouTube videos of the album; never writes. */
+	public abstract searchYoutubeVideos$(
+		request: Omit<YoutubeVideoSearchRequest, 'kind' | 'target'>
+	): Observable<YoutubeVideoSearchResponse>;
 	/**
 	 * Looks the name up in the catalog on the server — as an album title and
 	 * as a band's name — and keeps whatever comes back, so that the rest of
