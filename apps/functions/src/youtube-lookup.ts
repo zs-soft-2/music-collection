@@ -19,6 +19,11 @@
  */
 
 import { YoutubeRequestError } from './youtube-client';
+import {
+	matchYoutubeAlbum,
+	pairYoutubeSongs,
+	rankYoutubeCandidates,
+} from './youtube-match';
 import type {
 	YoutubePlaylist,
 	YoutubePlaylistItem,
@@ -391,23 +396,125 @@ export async function handleYoutubeLookup(
 	}
 }
 
-async function matchYoutubeAlbumRequest(
-	_request: YoutubeAlbumMatchRequest,
-	_deps: YoutubeLookupDeps
-): Promise<YoutubeAlbumMatchResponse> {
-	throw new Error('not implemented');
+/** A videókeresés legfeljebb ennyi találatot ad. */
+const MAX_VIDEOS = 10;
+
+async function songsOf(
+	albumUid: string | null,
+	playlistId: string,
+	deps: YoutubeLookupDeps
+): Promise<YoutubeSongPair[] | null> {
+	if (!albumUid) return null;
+
+	const [tracks, items] = await Promise.all([
+		deps.tracks.ofAlbum(albumUid),
+		deps.youtube.playlistItems(playlistId),
+	]);
+
+	return pairYoutubeSongs(tracks, items);
 }
 
+async function matchYoutubeAlbumRequest(
+	request: YoutubeAlbumMatchRequest,
+	deps: YoutubeLookupDeps
+): Promise<YoutubeAlbumMatchResponse> {
+	// A kérésben hozott listát az ember már kiválasztotta: nincs keresés.
+	if (request.playlistId) {
+		return {
+			status: 'matched',
+			playlistId: request.playlistId,
+			candidates: [],
+			songs: await songsOf(request.albumUid, request.playlistId, deps),
+		};
+	}
+
+	const playlists = await deps.youtube.searchPlaylists(
+		`${request.artist} ${request.name}`
+	);
+	const album = {
+		name: request.name,
+		artist: request.artist,
+		year: request.year,
+		trackCount: null,
+	};
+	const match = matchYoutubeAlbum(album, playlists);
+
+	if (match.status === 'matched' && match.playlistId) {
+		return {
+			status: 'matched',
+			playlistId: match.playlistId,
+			candidates: [],
+			songs: await songsOf(request.albumUid, match.playlistId, deps),
+		};
+	}
+
+	const candidates = rankYoutubeCandidates(album, playlists);
+
+	return {
+		status: candidates.length > 0 ? 'unsure' : 'none',
+		playlistId: null,
+		candidates,
+		songs: null,
+	};
+}
+
+/**
+ * A megerősített párok írása. Csak az a pár megy át, amelyiknek a száma ehhez
+ * az albumhoz tartozik, nem kiadáshoz kötött, még nincs videója, és a videó
+ * tényleg eleme a listának; a többi kihagyott. A tranzakcióban közben
+ * kitöltött szám is kihagyottnak számít.
+ */
 async function applyYoutubeTrackIds(
-	_request: YoutubeAlbumApplyRequest,
-	_deps: YoutubeLookupDeps
+	request: YoutubeAlbumApplyRequest,
+	deps: YoutubeLookupDeps
 ): Promise<YoutubeAlbumApplyResponse> {
-	throw new Error('not implemented');
+	const [tracks, items] = await Promise.all([
+		deps.tracks.ofAlbum(request.albumUid),
+		deps.youtube.playlistItems(request.playlistId),
+	]);
+
+	if (items.length === 0) {
+		throw new YoutubePlaylistNotFound('A YouTube-lista üres vagy eltűnt.');
+	}
+
+	if (tracks.length === 0) {
+		throw new YoutubePlaylistNotFound('Az albumnak nincsenek számai.');
+	}
+
+	const own = new Map(
+		tracks
+			.filter((track) => track.albumUid === request.albumUid)
+			.map((track) => [track.uid, track])
+	);
+	const inPlaylist = new Set(items.map((item) => item.videoId));
+	const seen = new Set<string>();
+	const accepted = request.pairs.filter((pair) => {
+		const track = own.get(pair.trackUid);
+		const fresh = !seen.has(pair.trackUid);
+
+		seen.add(pair.trackUid);
+
+		return (
+			fresh &&
+			!!track &&
+			!track.releaseUid &&
+			!track.youtubeVideoId &&
+			inPlaylist.has(pair.youtubeVideoId)
+		);
+	});
+	const written = accepted.length > 0 ? await deps.writer.write(accepted) : 0;
+
+	return { written, skipped: request.pairs.length - written };
 }
 
 async function searchYoutubeVideos(
-	_request: YoutubeVideoSearchRequest,
-	_deps: YoutubeLookupDeps
+	request: YoutubeVideoSearchRequest,
+	deps: YoutubeLookupDeps
 ): Promise<YoutubeVideoSearchResponse> {
-	throw new Error('not implemented');
+	const query = [request.artist, request.album, request.track]
+		.filter(Boolean)
+		.join(' ');
+	const videos = await deps.youtube.searchVideos(query);
+
+	return { videos: videos.slice(0, MAX_VIDEOS) };
 }

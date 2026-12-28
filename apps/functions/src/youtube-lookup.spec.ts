@@ -230,3 +230,270 @@ describe('mapYoutubeError (AC-8)', () => {
 		);
 	});
 });
+
+const ORCHID = {
+	id: PLAYLIST,
+	title: 'Album - Orchid',
+	channel: 'Opeth - Topic',
+	thumbnailUrl: null,
+	itemCount: 2,
+};
+const ITEMS = [
+	{ videoId: 'aaaaaaaaaaa', position: 0, title: 'In Mist She Was Standing', durationMs: null },
+	{ videoId: 'bbbbbbbbbbb', position: 1, title: 'Under the Weeping Moon', durationMs: null },
+];
+const track = (uid: string, index: number, name: string, extra = {}) => ({
+	uid,
+	albumUid: 'album-1',
+	releaseUid: null,
+	index,
+	name,
+	durationSec: null,
+	youtubeVideoId: null,
+	...extra,
+});
+const TRACKS = [
+	track('t1', 1, 'In Mist She Was Standing'),
+	track('t2', 2, 'Under the Weeping Moon'),
+];
+
+describe('handleYoutubeLookup, album-match (AC-1, AC-2, AC-3)', () => {
+	const MATCH = { kind: 'album-match', artist: 'Opeth', name: 'Orchid', year: 1995 };
+
+	it('egyértelmű találatnál a listát adja, mentetlen albumnál számok nélkül, és nem ír', async () => {
+		const { deps, searchPlaylists, playlistItems, write } = fakes();
+
+		searchPlaylists.mockResolvedValue([ORCHID]);
+
+		await expect(handleYoutubeLookup(MATCH, deps)).resolves.toEqual({
+			status: 'matched',
+			playlistId: PLAYLIST,
+			candidates: [],
+			songs: null,
+		});
+		expect(searchPlaylists).toHaveBeenCalledWith('Opeth Orchid');
+		expect(playlistItems).not.toHaveBeenCalled();
+		expect(write).not.toHaveBeenCalled();
+	});
+
+	it('mentett albumnál a számokat is összeveti', async () => {
+		const { deps, searchPlaylists, playlistItems, ofAlbum } = fakes();
+
+		searchPlaylists.mockResolvedValue([ORCHID]);
+		playlistItems.mockResolvedValue(ITEMS);
+		ofAlbum.mockResolvedValue(TRACKS);
+
+		const response = await handleYoutubeLookup(
+			{ ...MATCH, albumUid: 'album-1' },
+			deps
+		);
+
+		expect(ofAlbum).toHaveBeenCalledWith('album-1');
+		expect(playlistItems).toHaveBeenCalledWith(PLAYLIST);
+		expect(response).toMatchObject({
+			status: 'matched',
+			songs: [
+				{ trackUid: 't1', video: { id: 'aaaaaaaaaaa' }, selectable: true },
+				{ trackUid: 't2', video: { id: 'bbbbbbbbbbb' }, selectable: true },
+			],
+		});
+	});
+
+	it('a választott jelöltnél nem keres újra', async () => {
+		const { deps, searchPlaylists } = fakes();
+
+		await expect(
+			handleYoutubeLookup({ ...MATCH, playlistId: PLAYLIST }, deps)
+		).resolves.toEqual({
+			status: 'matched',
+			playlistId: PLAYLIST,
+			candidates: [],
+			songs: null,
+		});
+		expect(searchPlaylists).not.toHaveBeenCalled();
+	});
+
+	it('közelítő találatnál jelölteket ad, számok nélkül', async () => {
+		const { deps, searchPlaylists } = fakes();
+
+		searchPlaylists.mockResolvedValue([
+			{ ...ORCHID, channel: 'Opeth & Friends' },
+		]);
+
+		const response = await handleYoutubeLookup(
+			{ ...MATCH, albumUid: 'album-1' },
+			deps
+		);
+
+		expect(response).toMatchObject({
+			status: 'unsure',
+			playlistId: null,
+			songs: null,
+			candidates: [{ playlistId: PLAYLIST }],
+		});
+	});
+
+	it('találat nélkül none', async () => {
+		const { deps } = fakes();
+
+		await expect(handleYoutubeLookup(MATCH, deps)).resolves.toEqual({
+			status: 'none',
+			playlistId: null,
+			candidates: [],
+			songs: null,
+		});
+	});
+});
+
+describe('handleYoutubeLookup, album-apply (AC-3)', () => {
+	const APPLY = {
+		kind: 'album-apply',
+		albumUid: 'album-1',
+		playlistId: PLAYLIST,
+	};
+
+	it('csak a saját, üres, listában szereplő párokat írja; a többi kihagyott', async () => {
+		const { deps, playlistItems, ofAlbum, write } = fakes();
+
+		playlistItems.mockResolvedValue(ITEMS);
+		ofAlbum.mockResolvedValue([
+			...TRACKS,
+			track('t3', 3, 'Van már', { youtubeVideoId: 'ccccccccccc' }),
+			track('bonus', 4, 'Ráadás', { releaseUid: 'release-1' }),
+			track('idegen', 5, 'Másik album', { albumUid: 'album-2' }),
+		]);
+		write.mockResolvedValue(1);
+
+		const response = await handleYoutubeLookup(
+			{
+				...APPLY,
+				pairs: [
+					{ trackUid: 't1', youtubeVideoId: 'aaaaaaaaaaa' },
+					{ trackUid: 't2', youtubeVideoId: 'zzzzzzzzzzz' },
+					{ trackUid: 't3', youtubeVideoId: 'bbbbbbbbbbb' },
+					{ trackUid: 'bonus', youtubeVideoId: 'bbbbbbbbbbb' },
+					{ trackUid: 'idegen', youtubeVideoId: 'bbbbbbbbbbb' },
+					{ trackUid: 'nincs', youtubeVideoId: 'bbbbbbbbbbb' },
+				],
+			},
+			deps
+		);
+
+		expect(write).toHaveBeenCalledWith([
+			{ trackUid: 't1', youtubeVideoId: 'aaaaaaaaaaa' },
+		]);
+		// Az író egyet írt; a tranzakcióban közben kitöltött szám is kihagyottnak számít.
+		expect(response).toEqual({ written: 1, skipped: 5 });
+	});
+
+	it('a tranzakcióban közben kitöltött számot is kihagyottnak számolja', async () => {
+		const { deps, playlistItems, ofAlbum, write } = fakes();
+
+		playlistItems.mockResolvedValue(ITEMS);
+		ofAlbum.mockResolvedValue(TRACKS);
+		write.mockResolvedValue(1);
+
+		await expect(
+			handleYoutubeLookup(
+				{
+					...APPLY,
+					pairs: [
+						{ trackUid: 't1', youtubeVideoId: 'aaaaaaaaaaa' },
+						{ trackUid: 't2', youtubeVideoId: 'bbbbbbbbbbb' },
+					],
+				},
+				deps
+			)
+		).resolves.toEqual({ written: 1, skipped: 1 });
+	});
+
+	it('elfogadható pár nélkül nem hívja az írót', async () => {
+		const { deps, playlistItems, ofAlbum, write } = fakes();
+
+		playlistItems.mockResolvedValue(ITEMS);
+		ofAlbum.mockResolvedValue(TRACKS);
+
+		await expect(
+			handleYoutubeLookup(
+				{ ...APPLY, pairs: [{ trackUid: 't1', youtubeVideoId: 'zzzzzzzzzzz' }] },
+				deps
+			)
+		).resolves.toEqual({ written: 0, skipped: 1 });
+		expect(write).not.toHaveBeenCalled();
+	});
+
+	it('eltűnt vagy üres listánál, és szám nélküli albumnál not-found', async () => {
+		const pairs = [{ trackUid: 't1', youtubeVideoId: 'aaaaaaaaaaa' }];
+		const empty = fakes();
+
+		empty.ofAlbum.mockResolvedValue(TRACKS);
+		await expect(
+			handleYoutubeLookup({ ...APPLY, pairs }, empty.deps)
+		).rejects.toBeInstanceOf(YoutubePlaylistNotFound);
+
+		const noTracks = fakes();
+
+		noTracks.playlistItems.mockResolvedValue(ITEMS);
+		await expect(
+			handleYoutubeLookup({ ...APPLY, pairs }, noTracks.deps)
+		).rejects.toBeInstanceOf(YoutubePlaylistNotFound);
+		expect(empty.write).not.toHaveBeenCalled();
+		expect(noTracks.write).not.toHaveBeenCalled();
+	});
+});
+
+describe('handleYoutubeLookup, video-search (AC-4, AC-5, AC-6, AC-7)', () => {
+	const VIDEO_RESULT = {
+		id: 'vvvvvvvvvvv',
+		title: 'Clip',
+		channel: 'Opeth',
+		thumbnailUrl: null,
+		durationSec: 180,
+		year: 2001,
+	};
+
+	it.each([
+		['album', { album: 'Orchid' }, 'Opeth Orchid', 'updateAlbumEntity'],
+		[
+			'track',
+			{ album: 'Orchid', track: 'Forest of October' },
+			'Opeth Orchid Forest of October',
+			'updateTrackEntity',
+		],
+		['artist', {}, 'Opeth', 'updateArtistEntity'],
+	])(
+		'%s: a kifejezés „előadó [album] [szám]”, és a cél jogosultságát kéri',
+		async (target, parts, query, permission) => {
+			const { deps, requireCaller, searchVideos } = fakes();
+
+			searchVideos.mockResolvedValue([VIDEO_RESULT]);
+
+			await expect(
+				handleYoutubeLookup(
+					{ kind: 'video-search', target, artist: 'Opeth', ...parts },
+					deps
+				)
+			).resolves.toEqual({ videos: [VIDEO_RESULT] });
+			expect(requireCaller).toHaveBeenCalledWith(permission);
+			expect(searchVideos).toHaveBeenCalledWith(query);
+		}
+	);
+
+	it('legfeljebb 10 videót ad vissza', async () => {
+		const { deps, searchVideos } = fakes();
+
+		searchVideos.mockResolvedValue(
+			Array.from({ length: 12 }, (_, at) => ({
+				...VIDEO_RESULT,
+				id: `vvvvvvvvv${String(at).padStart(2, '0')}`,
+			}))
+		);
+
+		const response = await handleYoutubeLookup(
+			{ kind: 'video-search', target: 'artist', artist: 'Opeth' },
+			deps
+		);
+
+		expect('videos' in response && response.videos).toHaveLength(10);
+	});
+});
