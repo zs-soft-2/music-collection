@@ -10,17 +10,17 @@ when a button is pressed, and a filled field is never overwritten.
 ## What changed
 
 - **One callable, `youtubeLookup`** (`apps/functions/src/youtube*.ts`), with three kinds:
-  - `album-match` searches `OLAK5uy_` playlists and ranks up to 5 candidates. A chosen `playlistId` skips
-    the search. The song pairing reuses `matchTracks` from `spotify-match.ts`, so YouTube and Spotify pair
-    songs the same way.
-  - `album-apply` reads the playlist again on the server. It writes `youtubeVideoId` only to the album's
-    own tracks, only where the field is empty, and only for ids found in that playlist. It returns the
-    written and skipped counts.
-  - `video-search` returns at most 10 videos.
-  - The permission depends on the target: `updateAlbumEntity`, `updateTrackEntity` or
-    `updateArtistEntity`. The permission is checked before the request is parsed.
-  - YouTube errors map to fixed messages that never contain the API key. An exhausted quota maps to
-    `resource-exhausted`.
+    - `album-match` searches `OLAK5uy_` playlists and ranks up to 5 candidates. A chosen `playlistId` skips
+      the search. The song pairing reuses `matchTracks` from `spotify-match.ts`, so YouTube and Spotify pair
+      songs the same way.
+    - `album-apply` reads the playlist again on the server. It writes `youtubeVideoId` only to the album's
+      own tracks, only where the field is empty, and only for ids found in that playlist. It returns the
+      written and skipped counts.
+    - `video-search` returns at most 10 videos.
+    - The permission depends on the target: `updateAlbumEntity`, `updateTrackEntity` or
+      `updateArtistEntity`. The permission is checked before the request is parsed.
+    - YouTube errors map to fixed messages that never contain the API key. An exhausted quota maps to
+      `resource-exhausted`.
 - **Secret and API**: `YOUTUBE_API_KEY` (`defineSecret`) and `youtube.googleapis.com` in the tofu config of
   both projects. The runtime service account can read the secret value; the deployer can see the secret
   but not its value.
@@ -49,21 +49,23 @@ when a button is pressed, and a filled field is never overwritten.
 
 ## Acceptance criteria → tests
 
-| AC | Proven by |
-|---|---|
-| AC-1 — an unambiguous YouTube Music match fills the empty field, with no write before saving | `youtube-match.spec.ts`, `album-youtube.service.spec.ts`, `album-form.component.spec.ts` |
-| AC-2 — up to 5 candidates; only the chosen one is used | `youtube-match.spec.ts`, `album-youtube.service.spec.ts`, `album-form.component.spec.ts` |
-| AC-3 — song pairing is written only after confirmation, never over a filled id; skipped songs are counted | `youtube-match.spec.ts`, `youtube-track-writer.spec.ts`, `youtube-lookup.spec.ts` |
-| AC-4 — album video search is multi-select and appends without duplicates | `album-youtube.service.spec.ts`, `youtube-video-picker.component.spec.ts` |
-| AC-5 — track video search is single-select and keeps a filled id | `track-page.store.spec.ts` |
-| AC-6 — artist "YouTube videos" field: validated, `null` on older artists, carried by the bundle | `artist-util.service.impl.spec.ts`, `artist-youtube.service.spec.ts`, `artist.mapper.spec.ts`, `request-schema.spec.ts` |
-| AC-7 — the permission for each target, with the buttons hidden for anyone who lacks it | `youtube-lookup.spec.ts`, `album-youtube.service.spec.ts`, `track-page.store.spec.ts`, `artist-youtube.service.spec.ts` |
-| AC-8 — searches run on button press only; quota, no-match and error messages; the button works again afterwards | `youtube-lookup.spec.ts`, `youtube-client.spec.ts`, `album-youtube.service.spec.ts` |
-| AC-9 — tofu adds the secret and the API; the deploy order is below | `tofu plan` in dev, see `verification-notes.md` |
+| AC                                                                                                              | Proven by                                                                                                               |
+| --------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| AC-1 — an unambiguous YouTube Music match fills the empty field, with no write before saving                    | `youtube-match.spec.ts`, `album-youtube.service.spec.ts`, `album-form.component.spec.ts`                                |
+| AC-2 — up to 5 candidates; only the chosen one is used                                                          | `youtube-match.spec.ts`, `album-youtube.service.spec.ts`, `album-form.component.spec.ts`                                |
+| AC-3 — song pairing is written only after confirmation, never over a filled id; skipped songs are counted       | `youtube-match.spec.ts`, `youtube-track-writer.spec.ts`, `youtube-lookup.spec.ts`                                       |
+| AC-4 — album video search is multi-select and appends without duplicates                                        | `album-youtube.service.spec.ts`, `youtube-video-picker.component.spec.ts`                                               |
+| AC-5 — track video search is single-select and keeps a filled id                                                | `track-page.store.spec.ts`                                                                                              |
+| AC-6 — artist "YouTube videos" field: validated, `null` on older artists, carried by the bundle                 | `artist-util.service.impl.spec.ts`, `artist-youtube.service.spec.ts`, `artist.mapper.spec.ts`, `request-schema.spec.ts` |
+| AC-7 — the permission for each target, with the buttons hidden for anyone who lacks it                          | `youtube-lookup.spec.ts`, `album-youtube.service.spec.ts`, `track-page.store.spec.ts`, `artist-youtube.service.spec.ts` |
+| AC-8 — searches run on button press only; quota, no-match and error messages; the button works again afterwards | `youtube-lookup.spec.ts`, `youtube-client.spec.ts`, `album-youtube.service.spec.ts`                                     |
+| AC-9 — tofu adds the secret and the API; the deploy order is below                                              | `tofu apply` in dev (4 added, then "No changes"), see `verification-notes.md`                                           |
 
 Command results are in [verification-notes.md](./verification-notes.md).
 
 ## Deploy order (each step needs the maintainer)
+
+Done in dev on 2026-12-29, in this order. Prod is not deployed yet.
 
 1. **`tofu apply`** in dev (prod later): enables the API and creates the `YOUTUBE_API_KEY` secret and its
    two IAM members.
@@ -96,6 +98,7 @@ The review rounds of `/speckit-issue-verify` found these, each fixed with a test
 ## Not in this PR
 
 - The "Videos" section on the artist page, which reads `youtubeVideoIds`, is tracked in #139.
-- Screen captures, which wait for the dev deploy (T038).
+- Screen captures (T038): the maintainer closed the verification without them.
+- The video as a source of the same player, and the album's YouTube panel only with a YouTube Music list: a follow-up issue.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
