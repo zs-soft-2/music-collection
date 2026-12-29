@@ -75,6 +75,24 @@ Command results are in [verification-notes.md](./verification-notes.md).
 
 Until step 3, the buttons in the web app give the error message, because the callable does not exist yet.
 
+## Fixes after the verification rounds
+
+The review rounds of `/speckit-issue-verify` found these, each fixed with a test first (Phases 7–13 of `tasks.md`):
+
+- The pairing also works with a YouTube Music list that is already in the field.
+- On the track page, the search state no longer carries over to the next track, and a late answer is dropped.
+- The video search offers only videos that can be embedded (`videoEmbeddable`).
+- Deleted and private playlist entries stay in place as not playable. The positional pairing still sees the album's true length, and `album-apply` writes only playable ids.
+- A failed song read after a sure match keeps the match (`songs: null`). The form asks for a retry, and it says so when there are no songs of the album's own.
+- The id-based `videos.list` and `playlists.list` requests no longer send `maxResults`.
+- The YouTube Music field is read-only while a search runs. The answer is checked against the current form, so a filled field is never replaced.
+- A failed read-back after a successful write still reports success.
+
+## Known limitations
+
+- Two narrow timing cases while a search of about one second runs: moving to another album's edit page, and a form rebuild during the pairing that follows a candidate choice. The Spotify search has the same pattern. See the "Known limitations" section of `verification.md`; together they fit one follow-up ticket.
+- `album-apply` writes track documents under `updateAlbumEntity`, like the Spotify pairing (approved AC-7).
+
 ## Not in this PR
 
 - The "Videos" section on the artist page, which reads `youtubeVideoIds`, is tracked in #139.
