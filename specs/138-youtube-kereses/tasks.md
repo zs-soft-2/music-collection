@@ -196,3 +196,16 @@ Phase 9 order: T045 first (docs first), then T046 and T047 in parallel (differen
 ## Phase 11: Convergence
 
 - [X] T049 [US1] [opus] [AC-1] In `libs/domain/music/album/src/lib/form/component/youtube/album-youtube.service.ts` `findOnYoutubeMusic`, after `matchYoutube$` answers (line ~138–145), read the `youtubeMusic` control again: if it is no longer empty (the admin typed or pasted a link while the search ran), do not call `fillPlaylist`, do not open the songs comparison and show no candidates; set `ui.albumForm.youtube-music-already-filled` instead. The empty-field path is otherwise unchanged. Tests first in `album-youtube.service.spec.ts`: a pending `matchYoutube$` (a `Subject`), the field is set to another link before the answer arrives, the answer is `matched` with songs → the field keeps the pasted link, `form.markFormChanged` is not called, no songs, the already-filled message; and the same with an `unsure` answer → no candidates. Done when `npx jest -c libs/domain/music/album/jest.config.ts` passes, per FR-002 (contradicts)
+
+---
+
+## Phase 12: Convergence
+
+Design: the field cannot change while a YouTube Music call runs, so no answer can land on a different list. The
+candidates and songs dialogs are already modal (`album-form.component.html:697,760`), which closes the rest of the
+window. `readonly`, not `disabled`: a disabled control drops out of `formGroup.value`.
+
+- [X] T050 [sonnet] [AC-1] [AC-3] Docs first. In `docs/ux/web/youtube.md`, album form state table, row "keresés" (today: "a gomb töltésjelzővel, újabb kattintás addig nem indít keresést"), add that the YouTube Music field cannot be edited until the answer arrives (Hungarian, same style, e.g. "…, a YouTube Music-mező addig nem szerkeszthető"). Run `npx prettier --write docs/ux/web/youtube.md` and check that only that table changed. Done when `grep -n "nem szerkeszthető" docs/ux/web/youtube.md` shows the row, per FR-002 (partial)
+- [X] T051 [US1] [opus] [AC-1] [AC-3] In `libs/domain/music/album/src/lib/form/component/album-form.component.html`, give the `#youtube-music` input `[readonly]="youtube.loading()"` (and `[attr.aria-busy]="youtube.loading()"`); do not disable the control. Tests first in `album-form.component.spec.ts`, `describe('AlbumFormComponent: YouTube search (#138)')`: with the stubbed service's `loading` signal true the input has the `readonly` property and the form value still contains `youtubeMusic`; with `loading` false it is editable. Done when `npx jest -c libs/domain/music/album/jest.config.ts` and `npx nx lint domain-album` pass, per FR-002 / FR-004 (contradicts)
+
+Phase 12 order: T050 first (docs first), then T051.

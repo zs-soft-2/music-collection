@@ -20,6 +20,7 @@ import {
 
 import { AlbumUtilServiceImpl } from '../../util/service/album-util.service.impl';
 import { AlbumFormComponent } from './album-form.component';
+import { AlbumFormService } from './album-form.service';
 import { AlbumYoutubeService } from './youtube/album-youtube.service';
 
 describe('AlbumFormComponent', () => {
@@ -502,6 +503,33 @@ describe('AlbumFormComponent: YouTube search (#138)', () => {
 		button(fixture, '.album-form-youtube-search')?.click();
 
 		expect(youtube.findOnYoutubeMusic).toHaveBeenCalled();
+	});
+
+	it('locks the YouTube Music field while a search runs, without dropping it from the form (AC-1, AC-3)', () => {
+		const youtube = stub();
+		const fixture = render(youtube);
+		const input = () =>
+			fixture.nativeElement.querySelector('#youtube-music') as HTMLInputElement;
+
+		expect(input().readOnly).toBe(false);
+
+		youtube.loading.set(true);
+		fixture.detectChanges();
+
+		expect(input().readOnly).toBe(true);
+		expect(input().getAttribute('aria-busy')).toBe('true');
+		expect(input().disabled).toBe(false);
+		expect(
+			fixture.debugElement.injector
+				.get(AlbumFormService)
+				.currentFormGroup()
+				?.get('youtubeMusic')?.enabled
+		).toBe(true);
+
+		youtube.loading.set(false);
+		fixture.detectChanges();
+
+		expect(input().readOnly).toBe(false);
 	});
 
 	it('shows the message of the last search (AC-8)', () => {

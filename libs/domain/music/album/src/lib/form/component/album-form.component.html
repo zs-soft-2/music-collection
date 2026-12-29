@@ -225,6 +225,8 @@
 								pInputText
 								formControlName="youtubeMusic"
 								aria-describedby="youtube-music-help"
+								[readonly]="youtube.loading()"
+								[attr.aria-busy]="youtube.loading()"
 								[attr.aria-invalid]="
 									params.formGroup.controls['youtubeMusic']
 										.invalid
