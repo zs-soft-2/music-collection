@@ -279,6 +279,48 @@ describe('AlbumYoutubeService, a számok párosítása (AC-3)', () => {
 		expect(service.songs()).toEqual([]);
 	});
 
+	it('kitöltött YouTube Music-listánál mentett albumon keresés nélkül azzal párosít', async () => {
+		const { service, formGroup, form, state } = setup({ youtubeMusic: LINK });
+
+		state.matchYoutube$.mockReturnValue(
+			of(answer({ status: 'matched', playlistId: PLAYLIST, songs: SONGS }))
+		);
+		await service.findOnYoutubeMusic();
+
+		expect(state.matchYoutube$).toHaveBeenCalledWith(
+			expect.objectContaining({ albumUid: 'album-1', playlistId: PLAYLIST })
+		);
+		expect(service.songs()).toEqual(SONGS);
+		expect(formGroup.value.youtubeMusic).toBe(LINK);
+		expect(form.markFormChanged).not.toHaveBeenCalled();
+		expect(service.message()).toBeNull();
+		expect(service.loading()).toBe(false);
+	});
+
+	it('kitöltött listánál mentetlen albumon csak jelez, nem hív', async () => {
+		const { service, state } = setup({ youtubeMusic: LINK, saved: null });
+
+		await service.findOnYoutubeMusic();
+
+		expect(state.matchYoutube$).not.toHaveBeenCalled();
+		expect(service.message()?.key).toBe(
+			'ui.albumForm.youtube-music-already-filled'
+		);
+	});
+
+	it('nem YouTube Music-albumlistánál (PL…) mentett albumon is csak jelez', async () => {
+		const { service, state } = setup({
+			youtubeMusic: 'https://www.youtube.com/playlist?list=PLabcdefghijklmnop',
+		});
+
+		await service.findOnYoutubeMusic();
+
+		expect(state.matchYoutube$).not.toHaveBeenCalled();
+		expect(service.message()?.key).toBe(
+			'ui.albumForm.youtube-music-already-filled'
+		);
+	});
+
 	it('a választott jelöltnél mentett albumra lekéri az összevetést', async () => {
 		const { service, state } = setup();
 

@@ -225,6 +225,8 @@ describe('searchVideos', () => {
 		const [search, list] = calls();
 
 		expect(search.searchParams.get('type')).toBe('video');
+		// A lejátszó beágyazva játszik: a nem beágyazható videót nem ajánljuk fel (#138, T041).
+		expect(search.searchParams.get('videoEmbeddable')).toBe('true');
 		expect(search.searchParams.get('maxResults')).toBe('10');
 		expect(list.searchParams.get('part')).toBe('snippet,contentDetails');
 	});

@@ -147,6 +147,15 @@ const initialState: TrackPageState = {
 };
 
 /** The watch link the track page's YouTube field holds. */
+/** The YouTube search state of a freshly opened track. */
+const youtubeSearchReset = {
+	youtubeSearching: false,
+	youtubeRows: [] as YoutubeVideoPickerRow[],
+	youtubeQuery: '',
+	youtubePickerOpen: false,
+	youtubeMessage: null as string | null,
+};
+
 const youtubeWatchLink = (id: string): string =>
 	`https://www.youtube.com/watch?v=${id}`;
 
@@ -325,6 +334,11 @@ export const TrackPageStore = signalStore(
 							loading: store.albumId() !== albumId,
 							failed: false,
 							saveError: null,
+							// Another track: the previous one's search does not
+							// carry over (its late answer is dropped too).
+							...(store.trackId() !== trackId
+								? youtubeSearchReset
+								: {}),
 						})
 					),
 					map(({ albumId }) => albumId),
@@ -741,6 +755,10 @@ export const TrackPageStore = signalStore(
 
 				const currentId = parseYoutubeVideoId(currentLink);
 				const filled = !!currentLink.trim();
+				const trackId = store.trackId();
+				// The page moved to another track while the search ran: the
+				// answer belongs to the previous one and is dropped.
+				const moved = (): boolean => store.trackId() !== trackId;
 
 				patchState(store, {
 					youtubeSearching: true,
@@ -755,6 +773,10 @@ export const TrackPageStore = signalStore(
 							track: track.name,
 						})
 					);
+
+					if (moved()) {
+						return;
+					}
 
 					patchState(
 						store,
@@ -774,6 +796,11 @@ export const TrackPageStore = signalStore(
 					);
 				} catch (error) {
 					console.error(error);
+
+					if (moved()) {
+						return;
+					}
+
 					patchState(store, {
 						youtubeMessage:
 							(error as { code?: string })?.code ===
@@ -782,7 +809,9 @@ export const TrackPageStore = signalStore(
 								: 'page.track.youtube-error',
 					});
 				} finally {
-					patchState(store, { youtubeSearching: false });
+					if (!moved()) {
+						patchState(store, { youtubeSearching: false });
+					}
 				}
 			},
 

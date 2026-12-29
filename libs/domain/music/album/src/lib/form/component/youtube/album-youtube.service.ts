@@ -12,6 +12,7 @@ import {
 	YoutubeSongPair,
 	YoutubeVideoResult,
 	formatYoutubeVideoList,
+	parseYoutubePlaylistId,
 	parseYoutubeVideoIdList,
 } from '@music-collection/api';
 
@@ -32,6 +33,20 @@ export interface AlbumYoutubeVideoRow extends YoutubeVideoResult {
 
 const youtubeMusicLink = (playlistId: string): string =>
 	`https://music.youtube.com/playlist?list=${playlistId}`;
+
+/** What the album is looked up by on YouTube. */
+interface AlbumSearchTerms {
+	artist: string;
+	name: string;
+	year: number | null;
+}
+
+/** The YouTube Music album list (`OLAK5uy_…`) in a field value, or null. */
+function albumPlaylistId(value: unknown): string | null {
+	const id = parseYoutubePlaylistId(String(value ?? ''));
+
+	return id?.startsWith('OLAK5uy_') ? id : null;
+}
 
 /** The translation key of a failed YouTube call. */
 function failureKey(error: unknown): string {
@@ -101,7 +116,16 @@ export class AlbumYoutubeService {
 		this.message.set(null);
 
 		if (String(control.value ?? '').trim()) {
-			this.message.set({ key: 'ui.albumForm.youtube-music-already-filled' });
+			const filled = albumPlaylistId(control.value);
+			const albumUid = this.form.savedAlbumUid();
+
+			if (filled && albumUid) {
+				// The field already holds the album's YouTube Music list: no new
+				// search, the field stays, only the songs are paired with it.
+				await this.pairSongsWith(filled, albumUid, search);
+			} else {
+				this.message.set({ key: 'ui.albumForm.youtube-music-already-filled' });
+			}
 
 			return;
 		}
@@ -155,6 +179,16 @@ export class AlbumYoutubeService {
 			return;
 		}
 
+		await this.pairSongsWith(candidate.playlistId, albumUid, search);
+	}
+
+	/** Asks for the song comparison of a known playlist and opens it. */
+	private async pairSongsWith(
+		playlistId: string,
+		albumUid: string,
+		search: AlbumSearchTerms
+	): Promise<void> {
+		this.clearSongs();
 		this.loading.set(true);
 
 		try {
@@ -162,11 +196,11 @@ export class AlbumYoutubeService {
 				this.albumStateService.matchYoutube$({
 					...search,
 					albumUid,
-					playlistId: candidate.playlistId,
+					playlistId,
 				})
 			);
 
-			this.showSongs(candidate.playlistId, answer.songs);
+			this.showSongs(playlistId, answer.songs);
 		} catch (error) {
 			console.error(error);
 			this.message.set({ key: failureKey(error) });
@@ -333,11 +367,7 @@ export class AlbumYoutubeService {
 	}
 
 	/** The artist and the title in the form; null while one of them is empty. */
-	private searchTerms(): {
-		artist: string;
-		name: string;
-		year: number | null;
-	} | null {
+	private searchTerms(): AlbumSearchTerms | null {
 		const value = this.form.currentFormGroup()?.value;
 		const name = (value?.['name'] as string | null)?.trim();
 		const artist = (value?.['artist'] as ArtistEntity | null)?.name?.trim();

@@ -302,6 +302,8 @@ export function createYoutubeClient(options: YoutubeClientOptions) {
 			}>('search', {
 				part: 'snippet',
 				type: 'video',
+				// A lejátszó beágyazva játszik: csak beágyazható videót ajánlunk fel.
+				videoEmbeddable: 'true',
 				maxResults: SEARCH_LIMIT,
 				q: query,
 			});

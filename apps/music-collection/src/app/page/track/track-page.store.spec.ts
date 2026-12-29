@@ -52,12 +52,22 @@ const video = (id: string): YoutubeVideoResult => ({
 
 const EXISTING = 'dQw4w9WgXcQ';
 
+const NEXT_TRACK = {
+	...TRACK,
+	uid: 't2',
+	name: 'Under the Weeping Moon',
+	index: 3,
+} as unknown as TrackEntity;
+
 function setup(permission: string | null = 'updateTrackEntity') {
 	const searchYoutubeVideos$ = jest.fn(() =>
 		of({ videos: [] as YoutubeVideoResult[] })
 	);
 	const permissions = new BehaviorSubject<Record<string, unknown>>(
 		permission ? { [permission]: {} } : {}
+	);
+	const params = new BehaviorSubject(
+		convertToParamMap({ albumId: 'al1', trackId: 't1' })
 	);
 
 	TestBed.resetTestingModule();
@@ -68,9 +78,7 @@ function setup(permission: string | null = 'updateTrackEntity') {
 			{
 				provide: ActivatedRoute,
 				useValue: {
-					paramMap: of(
-						convertToParamMap({ albumId: 'al1', trackId: 't1' })
-					),
+					paramMap: params,
 					queryParamMap: of(convertToParamMap({})),
 				},
 			},
@@ -88,7 +96,8 @@ function setup(permission: string | null = 'updateTrackEntity') {
 			{
 				provide: AlbumDetailsEffect,
 				useValue: {
-					load$: () => of({ tracks: [TRACK], contributions: [] }),
+					load$: () =>
+						of({ tracks: [TRACK, NEXT_TRACK], contributions: [] }),
 				},
 			},
 			{
@@ -116,7 +125,12 @@ function setup(permission: string | null = 'updateTrackEntity') {
 
 	TestBed.tick();
 
-	return { store, searchYoutubeVideos$ };
+	const goToTrack = (trackId: string): void => {
+		params.next(convertToParamMap({ albumId: 'al1', trackId }));
+		TestBed.tick();
+	};
+
+	return { store, searchYoutubeVideos$, goToTrack };
 }
 
 beforeEach(() => {
@@ -212,6 +226,44 @@ describe('TrackPageStore, YouTube video search (#138)', () => {
 		pending.next({ videos: [] });
 		pending.complete();
 		await first;
+	});
+
+	it('clears the search state when the page moves to another track', async () => {
+		const { store, searchYoutubeVideos$, goToTrack } = setup();
+
+		searchYoutubeVideos$.mockReturnValue(
+			of({ videos: [video('aaaaaaaaaaa')] })
+		);
+		await store.searchYoutubeVideos(EXISTING);
+		expect(store.youtubePickerOpen()).toBe(true);
+
+		goToTrack('t2');
+
+		expect(store.track()?.uid).toBe('t2');
+		expect(store.youtubePickerOpen()).toBe(false);
+		expect(store.youtubeRows()).toEqual([]);
+		expect(store.youtubeQuery()).toBe('');
+		expect(store.youtubeMessage()).toBeNull();
+		expect(store.youtubeSearching()).toBe(false);
+	});
+
+	it("drops a late answer for the previous track (AC-5)", async () => {
+		const { store, searchYoutubeVideos$, goToTrack } = setup();
+		const pending = new Subject<{ videos: YoutubeVideoResult[] }>();
+
+		searchYoutubeVideos$.mockReturnValue(pending as never);
+
+		const search = store.searchYoutubeVideos('');
+
+		goToTrack('t2');
+		pending.next({ videos: [video('aaaaaaaaaaa')] });
+		pending.complete();
+		await search;
+
+		expect(store.youtubePickerOpen()).toBe(false);
+		expect(store.youtubeRows()).toEqual([]);
+		expect(store.youtubeMessage()).toBeNull();
+		expect(store.youtubeSearching()).toBe(false);
 	});
 
 	it.each([
