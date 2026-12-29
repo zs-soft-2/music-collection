@@ -161,8 +161,7 @@ Forrás:  ( ) Automatikus  ( ) Spotify  (•) YouTube
 
 ## Zeneszám lejátszója
 
-- **Belépés:** a zeneszám lapja, ha a számnak van videója (REQ-YT-011). A Q-YT-005 és a Q-YT-006 javasolt válaszával
-  vázolva.
+- **Belépés:** a zeneszám lapja, ha a számnak van videója (REQ-YT-011).
 
 ```
 [borító]  A1 · FOR WHOSE ADVANTAGE? · XENTRIX
@@ -195,8 +194,12 @@ mini-lejátszó jele pirosra vált, a cím marad „Questions” → a hero gomb
 
 - **Belépés:** az albumlap lejátszója (REQ-YT-012).
 
-| Az album YouTube-adatai                      | YouTube-keret                                      | Albumkártya Play gombja (Q-YT-008 a) |
-| -------------------------------------------- | -------------------------------------------------- | ------------------------------------ |
-| YouTube Music-lista, videókkal vagy nélkülük | megjelenik, a választóban a lista és a videók      | piros, ha a forrás YouTube           |
-| csak videók                                  | nincs; a videók a „Videók” szakaszban (Q-YT-007 a) | nincs piros gomb; Spotify-jal zöld   |
-| semmi                                        | nincs                                              | csak Spotify, ha van                 |
+| Az album YouTube-adatai                      | YouTube-keret                                 | Albumkártya Play gombja            |
+| -------------------------------------------- | --------------------------------------------- | ---------------------------------- |
+| YouTube Music-lista, videókkal vagy nélkülük | megjelenik, a választóban a lista és a videók | piros, ha a forrás YouTube         |
+| csak videók                                  | nincs; a videók a „Videók” szakaszban         | nincs piros gomb; Spotify-jal zöld |
+| semmi                                        | nincs                                         | csak Spotify, ha van               |
+
+A „Videók” szakasz az albumlapon ugyanaz, mint az [előadó lapján](#előadó-lap): bélyegkép-kártyák egy sorban, telefonon
+vízszintesen görgetve. Csak akkor látszik, ha az albumnak van videója és nincs YouTube Music-listája; listával a videók
+a keret választójában vannak, ahogy eddig.

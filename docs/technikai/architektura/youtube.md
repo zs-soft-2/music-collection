@@ -125,8 +125,7 @@ a listát, `songs: null` értékkel.
 
 ## Egy lejátszó
 
-A REQ-YT-011 és a REQ-YT-012 a lejátszót érinti, a callable és az adatmodell nem változik. A Q-YT-005–008 javasolt
-válaszával írva.
+A REQ-YT-011 és a REQ-YT-012 a lejátszót érinti, a callable és az adatmodell nem változik (döntések: Q-YT-005–008).
 
 **Ma:**
 

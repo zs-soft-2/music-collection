@@ -132,6 +132,9 @@ forrás jelét (Spotify zöld, YouTube piros). Egyszerre egy forrás szól: ha a
 fordítva. A „Video 1” felirat megszűnik: a szám videójánál a szám címe áll, az album többi videójánál a videó saját
 címe.
 
+A hero Play gomb a forrás-beállítás szerint indít, ahogy eddig: Spotify-forrásnál a Spotifyt. A videókeret közben is a
+fejléc alatt marad, és ha a hallgató ott elindítja a videót, a lejátszó YouTube-ra vált.
+
 **Felület:** web
 **UX:** [zeneszám lejátszója](../ux/web/youtube.md#zeneszám-lejátszója)
 **Technikai:** [egy lejátszó](../technikai/architektura/youtube.md#egy-lejátszó)
@@ -141,6 +144,10 @@ címe.
 Az albumlapon a YouTube-keret (a videó és alatta a választó) csak akkor jelenik meg, ha az albumnak van YouTube
 Music-listája. Az album videói egyedül nem hozzák elő. Ahol a keret megjelenik, ott is a lap egyetlen lejátszójához
 tartozik: a fejléc és a hero Play gomb azt mutatja, ami a keretben szól (REQ-YT-011).
+
+Az album saját videói (klip, élő felvétel, interjú) lista nélkül az albumlap „Videók” szakaszában látszanak,
+bélyegképekkel, ahogy az előadónál (REQ-YT-006), és kattintásra a lap lejátszója játssza őket. Az albumkártya piros Play
+gombja is csak YouTube Music-listával jelenik meg: csak videóval az album YouTube-on nem indítható a kártyáról.
 
 **Felület:** web
 **UX:** [albumlap lejátszója](../ux/web/youtube.md#albumlap-lejátszója)
@@ -154,24 +161,6 @@ tartozik: a fejléc és a hero Play gomb azt mutatja, ami a keretben szól (REQ-
 - A teljes képernyős színpadon a videó a látvány helyén, és a számok videói sorban egymás után: a 2026-12-29-i döntés
   szerint egyik sem kell (REQ-YT-011).
 
-## Nyitott kérdések
-
-- **Q-YT-005: Mit indít a hero Play a szám lapján, ha a forrás Spotify, de a számnak van videója?**
-    - a) A forrás-beállítás dönt, ahogy ma: a Play a Spotifyt indítja. A videó a keretben marad, és ha a hallgató ott
-      elindítja, a lejátszó átvált YouTube-ra (a Spotify megáll). **Javaslat.**
-    - b) A szám lapján a videó mindig elsőbbséget kap: a Play a videót indítja.
-- **Q-YT-006: Látszik-e a videókeret a szám lapján, amíg a Spotify szól?**
-    - a) Igen, a fejléc alatt marad, hogy egy kattintással át lehessen váltani. **Javaslat.**
-    - b) Csak YouTube-forrásnál látszik; Spotify mellett a fogaskerék-menüben lehet forrást váltani.
-- **Q-YT-007: Hol szólnak az album saját videói (`youtubeVideoIds`: klip, élő felvétel, interjú), ha nincs YouTube
-  Music-lista?**
-    - a) Az albumlap „Videók” szakaszában, bélyegképekkel, ahogy az előadónál (REQ-YT-006). Kattintásra a lap
-      lejátszója játssza. **Javaslat.**
-    - b) Az albumlapon sehol, csak a szerkesztőben és a rádióban.
-- **Q-YT-008: Mi legyen az albumkártya piros Play gombjával, ha az albumnak csak videói vannak?**
-    - a) Eltűnik: a kártya YouTube-on csak YouTube Music-listával indít, összhangban a REQ-YT-012-vel. **Javaslat.**
-    - b) Marad, és a videókat játssza egymás után.
-
 ## Döntések
 
 - **Q-YT-001 → a):** a YouTube Data API v3, szerveroldali API-kulccsal. Lásd az
@@ -182,3 +171,8 @@ tartozik: a fejléc és a hero Play gomb azt mutatja, ami a keretben szól (REQ-
   (REQ-YT-007).
 - **Q-YT-004 → b):** az előadó videói az előadó oldalán szólnak, és a rádió is beszúr belőlük két lemez közé
   (REQ-YT-010).
+- **Q-YT-005 → a):** a hero Play a forrás-beállítás szerint indít; a keretben indított videó átváltja a lejátszót
+  YouTube-ra (REQ-YT-011).
+- **Q-YT-006 → a):** a videókeret Spotify-forrás mellett is látszik a szám lapján (REQ-YT-011).
+- **Q-YT-007 → a):** az album videói lista nélkül az albumlap „Videók” szakaszában szólnak (REQ-YT-012).
+- **Q-YT-008 → a):** az albumkártya piros Play gombja csak YouTube Music-listával jelenik meg (REQ-YT-012).
