@@ -36,7 +36,10 @@ mert minden új function 0,5 vCPU-t eszik a régió 20 vCPU-s kvótájából (eu
   történik. Az új `youtube-match.ts` importálja a `spotify-match.ts`-ből a pontozást és a számpárosítást
   (`matchAlbum`, `scoreAlbumCandidate`, `UNSURE_SCORE`, `matchTracks`), és a YouTube-lejátszási listát meg az elemeit
   a Spotify jelölt- és számalakjára illeszti. A `spotify-match.ts` import nélkül marad, mert a
-  `tools/sync/backfill-spotify-ids.mjs` fordítás nélkül tölti be. A számok párosítása a `matchTracks` logikájával megy: pozíció, majd normalizált cím.
+  `tools/sync/backfill-spotify-ids.mjs` fordítás nélkül tölti be. A számok párosítása a `matchTracks` logikájával megy:
+  pozíció, majd normalizált cím. A lista elemei közül csak azok maradnak, amelyeket a `videos.list` visszaad: a törölt
+  vagy privát videó („Deleted video”, „Private video”) kiesik, a maradék 0-tól újra sorszámot kap a lista sorrendjében,
+  így a `matchTracks` pozíció szerinti párosítása csak lejátszható videót lát.
 - **A fajták:** a `video-search` a `search.list` hívást `videoEmbeddable=true` szűrővel kérdezi, így csak a beágyazott
   lejátszóban lejátszható videó kerül a találatok közé. Az `album-match` megadott `playlistId` mellett nem keres: a
   megadott listát olvassa, és azzal párosítja a számokat.
