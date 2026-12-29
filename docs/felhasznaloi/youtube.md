@@ -124,11 +124,53 @@ nem fogy (REQ-YT-009).
 **UX:** [rádió](../ux/web/youtube.md#rádió)
 **Technikai:** [rádió](../technikai/architektura/youtube.md#rádió)
 
+### REQ-YT-011: A szám videója a lejátszó egyik forrása
+
+A zeneszám lapján a szám videója nem külön lejátszó, hanem a lap lejátszójának YouTube-forrása. Bármelyik forrás szól,
+a lejátszó fejléce, a hero Play gomb és a felső mini-lejátszó ugyanazt mutatja: a szám címét, az előadót és a szóló
+forrás jelét (Spotify zöld, YouTube piros). Egyszerre egy forrás szól: ha a videó elindul, a Spotify megáll, és
+fordítva. A „Video 1” felirat megszűnik: a szám videójánál a szám címe áll, az album többi videójánál a videó saját
+címe.
+
+**Felület:** web
+**UX:** [zeneszám lejátszója](../ux/web/youtube.md#zeneszám-lejátszója)
+**Technikai:** [egy lejátszó](../technikai/architektura/youtube.md#egy-lejátszó)
+
+### REQ-YT-012: Az album YouTube-kerete csak YouTube Music-listával
+
+Az albumlapon a YouTube-keret (a videó és alatta a választó) csak akkor jelenik meg, ha az albumnak van YouTube
+Music-listája. Az album videói egyedül nem hozzák elő. Ahol a keret megjelenik, ott is a lap egyetlen lejátszójához
+tartozik: a fejléc és a hero Play gomb azt mutatja, ami a keretben szól (REQ-YT-011).
+
+**Felület:** web
+**UX:** [albumlap lejátszója](../ux/web/youtube.md#albumlap-lejátszója)
+**Technikai:** [egy lejátszó](../technikai/architektura/youtube.md#egy-lejátszó)
+
 ## Nem része
 
 - A teljes katalógus tömeges párosítása az appból. Ha kell, a Spotifyhoz hasonló szkript dolga lesz, külön ticketben.
 - A YouTube Music-lejátszás vezérlése a lapról: a YouTube Music-alkalmazást az app nem vezérli, csak megnyitja.
 - A gyűjtők javaslattevő folyamata (`propose`) ezekre a mezőkre.
+- A teljes képernyős színpadon a videó a látvány helyén, és a számok videói sorban egymás után: a 2026-12-29-i döntés
+  szerint egyik sem kell (REQ-YT-011).
+
+## Nyitott kérdések
+
+- **Q-YT-005: Mit indít a hero Play a szám lapján, ha a forrás Spotify, de a számnak van videója?**
+    - a) A forrás-beállítás dönt, ahogy ma: a Play a Spotifyt indítja. A videó a keretben marad, és ha a hallgató ott
+      elindítja, a lejátszó átvált YouTube-ra (a Spotify megáll). **Javaslat.**
+    - b) A szám lapján a videó mindig elsőbbséget kap: a Play a videót indítja.
+- **Q-YT-006: Látszik-e a videókeret a szám lapján, amíg a Spotify szól?**
+    - a) Igen, a fejléc alatt marad, hogy egy kattintással át lehessen váltani. **Javaslat.**
+    - b) Csak YouTube-forrásnál látszik; Spotify mellett a fogaskerék-menüben lehet forrást váltani.
+- **Q-YT-007: Hol szólnak az album saját videói (`youtubeVideoIds`: klip, élő felvétel, interjú), ha nincs YouTube
+  Music-lista?**
+    - a) Az albumlap „Videók” szakaszában, bélyegképekkel, ahogy az előadónál (REQ-YT-006). Kattintásra a lap
+      lejátszója játssza. **Javaslat.**
+    - b) Az albumlapon sehol, csak a szerkesztőben és a rádióban.
+- **Q-YT-008: Mi legyen az albumkártya piros Play gombjával, ha az albumnak csak videói vannak?**
+    - a) Eltűnik: a kártya YouTube-on csak YouTube Music-listával indít, összhangban a REQ-YT-012-vel. **Javaslat.**
+    - b) Marad, és a videókat játssza egymás után.
 
 ## Döntések
 
