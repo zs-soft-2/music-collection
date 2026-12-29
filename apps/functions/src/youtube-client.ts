@@ -42,11 +42,18 @@ export interface YoutubePlaylist {
 }
 
 export interface YoutubePlaylistItem {
-	videoId: string;
+	/** `null` egy azonosító nélküli (törölt) elemnél. */
+	videoId: string | null;
 	title: string;
 	/** 0-tól számolt helye a listában. */
 	position: number;
 	durationMs: number | null;
+	/**
+	 * Hamis a törölt vagy privát elemnél: annak is lehet videoId-ja, de a
+	 * `videos.list` nem adja vissza. A helyén marad, hogy a pozíciók igazak
+	 * legyenek.
+	 */
+	playable: boolean;
 }
 
 export interface YoutubeVideo {
@@ -239,9 +246,12 @@ export function createYoutubeClient(options: YoutubeClientOptions) {
 			}));
 		},
 
-		/** A lista összes eleme lapozva, a videók hosszával; a törölt/privát elemek nélkül. */
+		/**
+		 * A lista összes eleme lapozva, a videók hosszával. A törölt/privát elem
+		 * is a helyén marad, `playable: false`-szal.
+		 */
 		async playlistItems(playlistId: string): Promise<YoutubePlaylistItem[]> {
-			const items: Omit<YoutubePlaylistItem, 'durationMs'>[] = [];
+			const items: Omit<YoutubePlaylistItem, 'durationMs' | 'playable'>[] = [];
 			let pageToken: string | null = null;
 
 			for (let page = 0; page < MAX_PAGES; page++) {
@@ -262,15 +272,11 @@ export function createYoutubeClient(options: YoutubeClientOptions) {
 				});
 
 				for (const item of result.items ?? []) {
-					const videoId = item.snippet?.resourceId?.videoId;
-
-					if (videoId) {
-						items.push({
-							videoId,
-							title: item.snippet?.title ?? '',
-							position: item.snippet?.position ?? items.length,
-						});
-					}
+					items.push({
+						videoId: item.snippet?.resourceId?.videoId || null,
+						title: item.snippet?.title ?? '',
+						position: item.snippet?.position ?? items.length,
+					});
 				}
 
 				pageToken = result.nextPageToken ?? null;
@@ -281,24 +287,25 @@ export function createYoutubeClient(options: YoutubeClientOptions) {
 			}
 
 			const details = await videoDetails(
-				items.map((item) => item.videoId),
+				items
+					.map((item) => item.videoId)
+					.filter((id): id is string => !!id),
 				'contentDetails'
 			);
 
-			// A törölt vagy privát elemnek is van videoId-ja, de a videos.list
-			// nem adja vissza: ezek kiesnek, a maradék a lista sorrendjében
-			// 0-tól újra sorszámot kap, hogy a pozíció szerinti párosítás ne
-			// csússzon el.
-			return items
-				.filter((item) => details.has(item.videoId))
+			// A törölt vagy privát elemnek is lehet videoId-ja, de a videos.list
+			// nem adja vissza: nem játszható, de a helyén marad, hogy a pozíció
+			// szerinti párosítás a lista valódi hosszát lássa.
+			return [...items]
 				.sort((a, b) => a.position - b.position)
-				.map((item, position) => {
-					const seconds = details.get(item.videoId)?.durationSec ?? null;
+				.map((item) => {
+					const detail = item.videoId ? details.get(item.videoId) : undefined;
+					const seconds = detail?.durationSec ?? null;
 
 					return {
 						...item,
-						position,
 						durationMs: seconds === null ? null : seconds * 1000,
+						playable: !!detail,
 					};
 				});
 		},

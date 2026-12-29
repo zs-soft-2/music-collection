@@ -141,7 +141,7 @@ export class AlbumYoutubeService {
 
 			if (answer.status === 'matched' && answer.playlistId) {
 				this.fillPlaylist(answer.playlistId);
-				this.showSongs(answer.playlistId, albumUid ? answer.songs : null);
+				this.showSongs(answer.playlistId, albumUid ? answer.songs : null, !!albumUid);
 			} else if (answer.status === 'unsure' && answer.candidates.length) {
 				this.candidates.set(answer.candidates.slice(0, 5));
 			} else {
@@ -200,7 +200,7 @@ export class AlbumYoutubeService {
 				})
 			);
 
-			this.showSongs(playlistId, answer.songs);
+			this.showSongs(playlistId, answer.songs, true);
 		} catch (error) {
 			console.error(error);
 			this.message.set({ key: failureKey(error) });
@@ -391,8 +391,22 @@ export class AlbumYoutubeService {
 		this.form.markFormChanged();
 	}
 
-	/** Opens the comparison with every selectable song ticked. */
-	private showSongs(playlistId: string, songs: YoutubeSongPair[] | null): void {
+	/**
+	 * Opens the comparison with every selectable song ticked. For a saved
+	 * album it also says why there is nothing to compare: no own songs, or the
+	 * server could not read them (pressing again pairs with the filled list).
+	 */
+	private showSongs(
+		playlistId: string,
+		songs: YoutubeSongPair[] | null,
+		saved: boolean
+	): void {
+		if (saved && songs === null) {
+			this.message.set({ key: 'ui.albumForm.youtube-songs-retry' });
+		} else if (saved && songs?.length === 0) {
+			this.message.set({ key: 'ui.albumForm.youtube-songs-none' });
+		}
+
 		this.playlistId = playlistId;
 		this.songs.set(songs ?? []);
 		this.ticked.set(

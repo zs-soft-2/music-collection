@@ -1882,6 +1882,8 @@
 			"youtube-open": "Open on YouTube Music",
 			"youtube-candidate-items": "{{count}} songs",
 			"youtube-songs-title": "Pair the songs with YouTube Music",
+			"youtube-songs-none": "This album has no songs of its own to pair.",
+			"youtube-songs-retry": "The list is in, but the songs could not be read. Press again to pair them.",
 			"youtube-songs-confirm": "Save the YouTube ids ({{count}})",
 			"youtube-song-has-id": "Already has an id",
 			"youtube-song-no-pair": "No pair found",

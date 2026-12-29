@@ -144,12 +144,22 @@ describe('playlistItems', () => {
 				title: 'In Mist She Was Standing',
 				position: 0,
 				durationMs: 849_000,
+				playable: true,
 			},
 			{
 				videoId: 'bbbbbbbbbbb',
 				title: 'Under the Weeping Moon',
 				position: 1,
 				durationMs: 253_000,
+				playable: true,
+			},
+			// Az azonosító nélküli elem a helyén marad, nem játszhatóként.
+			{
+				videoId: null,
+				title: 'Deleted video',
+				position: 2,
+				durationMs: null,
+				playable: false,
 			},
 		]);
 
@@ -162,18 +172,19 @@ describe('playlistItems', () => {
 		expect(videos.searchParams.get('id')).toBe('aaaaaaaaaaa,bbbbbbbbbbb');
 	});
 
-	it('a privát és törölt videót kihagyja, és a maradékot újraszámozza (AC-3)', async () => {
-		const item = (videoId: string, position: number, title: string) => ({
-			snippet: { title, position, resourceId: { videoId } },
+	it('a privát és törölt elemet a helyén hagyja, nem játszhatóként (AC-3)', async () => {
+		const item = (videoId: string | undefined, position: number, title: string) => ({
+			snippet: { title, position, resourceId: videoId ? { videoId } : {} },
 		});
 		// A privát elemnek is van videoId-ja, de a videos.list nem adja vissza.
-		const { client } = setup({
+		const { client, calls } = setup({
 			playlistItems: [
 				response(200, {
 					items: [
 						item('aaaaaaaaaaa', 0, 'In Mist She Was Standing'),
 						item('ppppppppppp', 1, 'Private video'),
-						item('bbbbbbbbbbb', 2, 'Under the Weeping Moon'),
+						item(undefined, 2, 'Deleted video'),
+						item('bbbbbbbbbbb', 3, 'Under the Weeping Moon'),
 					],
 				}),
 			],
@@ -189,10 +200,17 @@ describe('playlistItems', () => {
 
 		const items = await client.playlistItems(ORCHID);
 
-		expect(items.map(({ videoId, position }) => [videoId, position])).toEqual([
-			['aaaaaaaaaaa', 0],
-			['bbbbbbbbbbb', 1],
+		expect(
+			items.map(({ videoId, position, playable }) => [videoId, position, playable])
+		).toEqual([
+			['aaaaaaaaaaa', 0, true],
+			['ppppppppppp', 1, false],
+			[null, 2, false],
+			['bbbbbbbbbbb', 3, true],
 		]);
+		expect(calls()[1].searchParams.get('id')).toBe(
+			'aaaaaaaaaaa,ppppppppppp,bbbbbbbbbbb'
+		);
 	});
 });
 

@@ -94,13 +94,22 @@ export function rankYoutubeCandidates(
 
 /** Egy listaelem a Spotify-számpárosítás számának alakjában. */
 function toTrack(item: YoutubePlaylistItem): SpotifyTrack {
-	return {
-		id: item.videoId,
-		name: item.title,
-		discNumber: 1,
-		trackNumber: item.position + 1,
-		durationMs: item.durationMs,
-	};
+	// A nem játszható elem helyőrző: kitölti a helyét, de nem párosítható.
+	return item.playable && item.videoId
+		? {
+				id: item.videoId,
+				name: item.title,
+				discNumber: 1,
+				trackNumber: item.position + 1,
+				durationMs: item.durationMs,
+			}
+		: {
+				id: `unplayable:${item.position}`,
+				name: '',
+				discNumber: 1,
+				trackNumber: item.position + 1,
+				durationMs: null,
+			};
 }
 
 /**
@@ -126,7 +135,12 @@ export function pairYoutubeSongs(
 		})),
 		items.map(toTrack)
 	);
-	const byId = new Map(items.map((item) => [item.videoId, item]));
+	// Csak a játszható elemre mutató pár számít: a helyőrzőre esőt eldobjuk.
+	const byId = new Map(
+		items
+			.filter((item) => item.playable && item.videoId)
+			.map((item) => [item.videoId as string, item])
+	);
 
 	return own.map((track) => {
 		const paired = matches[track.uid]
@@ -138,7 +152,7 @@ export function pairYoutubeSongs(
 			index: track.index,
 			name: track.name,
 			existingId: track.youtubeVideoId,
-			video: paired ? { id: paired.videoId, title: paired.title } : null,
+			video: paired ? { id: paired.videoId as string, title: paired.title } : null,
 			selectable: !track.youtubeVideoId && !!paired,
 		};
 	});

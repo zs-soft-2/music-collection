@@ -123,8 +123,67 @@ describe('pairYoutubeSongs (AC-3)', () => {
 	const item = (
 		videoId: string,
 		position: number,
-		title: string
-	): YoutubePlaylistItem => ({ videoId, position, title, durationMs: null });
+		title: string,
+		overrides: Partial<YoutubePlaylistItem> = {}
+	): YoutubePlaylistItem => ({
+		videoId,
+		position,
+		title,
+		durationMs: null,
+		playable: true,
+		...overrides,
+	});
+
+	it('a nem játszható elem a helyén marad: a pozíciós párosítás nem csúszik el, a helyére eső szám pár nélkül marad', () => {
+		const names = Array.from({ length: 10 }, (_, at) => `Song ${at + 1}`);
+		const tracks = names.map((name, at) =>
+			track(`t${at + 1}`, at + 1, name, { durationSec: 200 + at })
+		);
+		const items = names.map((name, at) =>
+			at === 6
+				? item('ppppppppppp', at, 'Private video', { playable: false })
+				: item(`v${at + 1}`.padEnd(11, 'x'), at, name, {
+						durationMs: (200 + at) * 1000,
+					})
+		);
+		// A 3. szám címe a YouTube-on kicsit más: csak pozíció és hossz alapján párosítható.
+		items[2] = item('v3'.padEnd(11, 'x'), 2, 'Totally Different (2008 Remaster)', {
+			durationMs: 202_000,
+		});
+
+		const pairs = pairYoutubeSongs(tracks, items);
+
+		expect(pairs[2]).toMatchObject({
+			trackUid: 't3',
+			video: { id: 'v3'.padEnd(11, 'x') },
+			selectable: true,
+		});
+		expect(pairs[6]).toMatchObject({
+			trackUid: 't7',
+			video: null,
+			selectable: false,
+		});
+		expect(pairs.filter((pair) => pair.selectable)).toHaveLength(9);
+	});
+
+	it('azonosító nélküli elem (videoId: null) sem kap párt, és nem csúsztat', () => {
+		const pairs = pairYoutubeSongs(
+			[track('t1', 1, 'Egy'), track('t2', 2, 'Kettő', { durationSec: 300 })],
+			[
+				item(null as unknown as string, 0, 'Deleted video', {
+					videoId: null,
+					playable: false,
+				}),
+				item('bbbbbbbbbbb', 1, 'Two', { durationMs: 300_000 }),
+			]
+		);
+
+		expect(pairs[0]).toMatchObject({ video: null, selectable: false });
+		expect(pairs[1]).toMatchObject({
+			video: { id: 'bbbbbbbbbbb' },
+			selectable: true,
+		});
+	});
 
 	it('a saját számokat sorrendben párosítja; a meglévő azonosítójú és a pár nélküli nem választható', () => {
 		const pairs = pairYoutubeSongs(
@@ -186,7 +245,7 @@ describe('pairYoutubeSongs (AC-3)', () => {
 	it('egyforma hosszú listán a sorrend és a hossz is párt ad', () => {
 		const pairs = pairYoutubeSongs(
 			[track('t1', 1, 'Advent', { durationSec: 300 })],
-			[{ videoId: 'aaaaaaaaaaa', position: 0, title: 'Advent (Live)', durationMs: 302_000 }]
+			[{ videoId: 'aaaaaaaaaaa', position: 0, title: 'Advent (Live)', durationMs: 302_000, playable: true }]
 		);
 
 		expect(pairs[0].video?.id).toBe('aaaaaaaaaaa');

@@ -239,9 +239,11 @@ const ORCHID = {
 	itemCount: 2,
 };
 const ITEMS = [
-	{ videoId: 'aaaaaaaaaaa', position: 0, title: 'In Mist She Was Standing', durationMs: null },
-	{ videoId: 'bbbbbbbbbbb', position: 1, title: 'Under the Weeping Moon', durationMs: null },
+	{ videoId: 'aaaaaaaaaaa', position: 0, title: 'In Mist She Was Standing', durationMs: null, playable: true },
+	{ videoId: 'bbbbbbbbbbb', position: 1, title: 'Under the Weeping Moon', durationMs: null, playable: true },
 ];
+// Törölt vagy privát elem: a helyén marad, de nem játszható (#138, T046).
+const PRIVATE = { videoId: 'ppppppppppp', position: 2, title: 'Private video', durationMs: null, playable: false };
 const track = (uid: string, index: number, name: string, extra = {}) => ({
 	uid,
 	albumUid: 'album-1',
@@ -297,6 +299,37 @@ describe('handleYoutubeLookup, album-match (AC-1, AC-2, AC-3)', () => {
 				{ trackUid: 't2', video: { id: 'bbbbbbbbbbb' }, selectable: true },
 			],
 		});
+	});
+
+	it('ha a biztos találat számait nem sikerül beolvasni, a listát akkor is visszaadja, számok nélkül', async () => {
+		const { deps, searchPlaylists, playlistItems, ofAlbum } = fakes();
+
+		searchPlaylists.mockResolvedValue([ORCHID]);
+		ofAlbum.mockResolvedValue(TRACKS);
+		playlistItems.mockRejectedValue(new Error('quotaExceeded'));
+
+		await expect(
+			handleYoutubeLookup({ ...MATCH, albumUid: 'album-1' }, deps)
+		).resolves.toEqual({
+			status: 'matched',
+			playlistId: PLAYLIST,
+			candidates: [],
+			songs: null,
+		});
+	});
+
+	it('a kérésben hozott listánál a számok olvasásának hibája hiba marad', async () => {
+		const { deps, playlistItems, ofAlbum } = fakes();
+
+		ofAlbum.mockResolvedValue(TRACKS);
+		playlistItems.mockRejectedValue(new Error('unavailable'));
+
+		await expect(
+			handleYoutubeLookup(
+				{ ...MATCH, albumUid: 'album-1', playlistId: PLAYLIST },
+				deps
+			)
+		).rejects.toThrow();
 	});
 
 	it('a választott jelöltnél nem keres újra', async () => {
@@ -384,6 +417,48 @@ describe('handleYoutubeLookup, album-apply (AC-3)', () => {
 		]);
 		// Az író egyet írt; a tranzakcióban közben kitöltött szám is kihagyottnak számít.
 		expect(response).toEqual({ written: 1, skipped: 5 });
+	});
+
+	it('nem játszható elemre mutató párt nem ír', async () => {
+		const { deps, playlistItems, ofAlbum, write } = fakes();
+
+		playlistItems.mockResolvedValue([...ITEMS, PRIVATE]);
+		ofAlbum.mockResolvedValue([...TRACKS, track('t3', 3, 'Harmadik')]);
+		write.mockResolvedValue(1);
+
+		const response = await handleYoutubeLookup(
+			{
+				...APPLY,
+				pairs: [
+					{ trackUid: 't1', youtubeVideoId: 'aaaaaaaaaaa' },
+					{ trackUid: 't3', youtubeVideoId: 'ppppppppppp' },
+				],
+			},
+			deps
+		);
+
+		expect(write).toHaveBeenCalledWith([
+			{ trackUid: 't1', youtubeVideoId: 'aaaaaaaaaaa' },
+		]);
+		expect(response).toEqual({ written: 1, skipped: 1 });
+	});
+
+	it('csupa nem játszható elemű lista not-found', async () => {
+		const { deps, playlistItems, ofAlbum, write } = fakes();
+
+		playlistItems.mockResolvedValue([PRIVATE]);
+		ofAlbum.mockResolvedValue(TRACKS);
+
+		await expect(
+			handleYoutubeLookup(
+				{
+					...APPLY,
+					pairs: [{ trackUid: 't1', youtubeVideoId: 'ppppppppppp' }],
+				},
+				deps
+			)
+		).rejects.toBeInstanceOf(YoutubePlaylistNotFound);
+		expect(write).not.toHaveBeenCalled();
 	});
 
 	it('a tranzakcióban közben kitöltött számot is kihagyottnak számolja', async () => {

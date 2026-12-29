@@ -1882,6 +1882,8 @@
 			"youtube-open": "Auf YouTube Music öffnen",
 			"youtube-candidate-items": "{{count}} Titel",
 			"youtube-songs-title": "Titel mit YouTube Music abgleichen",
+			"youtube-songs-none": "Dieses Album hat keine eigenen Titel zum Abgleichen.",
+			"youtube-songs-retry": "Die Liste ist eingetragen, aber die Titel konnten nicht gelesen werden. Drücke erneut, um sie abzugleichen.",
 			"youtube-songs-confirm": "YouTube-IDs speichern ({{count}})",
 			"youtube-song-has-id": "Hat bereits eine ID",
 			"youtube-song-no-pair": "Kein Treffer",

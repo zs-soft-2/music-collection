@@ -321,6 +321,55 @@ describe('AlbumYoutubeService, a számok párosítása (AC-3)', () => {
 		);
 	});
 
+	it('mentett albumnál saját szám nélkül jelez, és nem nyit ablakot', async () => {
+		const { service, state, formGroup } = setup();
+
+		state.matchYoutube$.mockReturnValue(
+			of(answer({ status: 'matched', playlistId: PLAYLIST, songs: [] }))
+		);
+		await service.findOnYoutubeMusic();
+
+		expect(formGroup.value.youtubeMusic).toBe(LINK);
+		expect(service.songs()).toEqual([]);
+		expect(service.message()?.key).toBe('ui.albumForm.youtube-songs-none');
+	});
+
+	it('kitöltött listával párosítva is jelez, ha nincs saját szám', async () => {
+		const { service, state } = setup({ youtubeMusic: LINK });
+
+		state.matchYoutube$.mockReturnValue(
+			of(answer({ status: 'matched', playlistId: PLAYLIST, songs: [] }))
+		);
+		await service.findOnYoutubeMusic();
+
+		expect(service.message()?.key).toBe('ui.albumForm.youtube-songs-none');
+	});
+
+	it('mentett albumnál, ha a számokat nem sikerült beolvasni, a lista bekerül és újrapróbálásra kér', async () => {
+		const { service, state, formGroup } = setup();
+
+		state.matchYoutube$.mockReturnValue(
+			of(answer({ status: 'matched', playlistId: PLAYLIST, songs: null }))
+		);
+		await service.findOnYoutubeMusic();
+
+		expect(formGroup.value.youtubeMusic).toBe(LINK);
+		expect(service.songs()).toEqual([]);
+		expect(service.message()?.key).toBe('ui.albumForm.youtube-songs-retry');
+	});
+
+	it('mentetlen albumnál a számok nélküli találat nem kér újrapróbálást', async () => {
+		const { service, state, formGroup } = setup({ saved: null });
+
+		state.matchYoutube$.mockReturnValue(
+			of(answer({ status: 'matched', playlistId: PLAYLIST, songs: null }))
+		);
+		await service.findOnYoutubeMusic();
+
+		expect(formGroup.value.youtubeMusic).toBe(LINK);
+		expect(service.message()).toBeNull();
+	});
+
 	it('a választott jelöltnél mentett albumra lekéri az összevetést', async () => {
 		const { service, state } = setup();
 

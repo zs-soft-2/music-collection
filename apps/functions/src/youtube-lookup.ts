@@ -440,11 +440,22 @@ async function matchYoutubeAlbumRequest(
 	const match = matchYoutubeAlbum(album, playlists);
 
 	if (match.status === 'matched' && match.playlistId) {
+		let songs: YoutubeSongPair[] | null = null;
+
+		try {
+			songs = await songsOf(request.albumUid, match.playlistId, deps);
+		} catch {
+			// A keresés (100 egység) már megtalálta a listát: a számok olvasásának
+			// hibája ezt nem veszi el. A számok a kitöltött listával később is
+			// párosíthatók.
+			songs = null;
+		}
+
 		return {
 			status: 'matched',
 			playlistId: match.playlistId,
 			candidates: [],
-			songs: await songsOf(request.albumUid, match.playlistId, deps),
+			songs,
 		};
 	}
 
@@ -473,7 +484,14 @@ async function applyYoutubeTrackIds(
 		deps.youtube.playlistItems(request.playlistId),
 	]);
 
-	if (items.length === 0) {
+	// Csak a játszható videó írható: a törölt/privát elem nem számít.
+	const inPlaylist = new Set(
+		items
+			.filter((item) => item.playable && item.videoId)
+			.map((item) => item.videoId as string)
+	);
+
+	if (inPlaylist.size === 0) {
 		throw new YoutubePlaylistNotFound('A YouTube-lista üres vagy eltűnt.');
 	}
 
@@ -486,7 +504,6 @@ async function applyYoutubeTrackIds(
 			.filter((track) => track.albumUid === request.albumUid)
 			.map((track) => [track.uid, track])
 	);
-	const inPlaylist = new Set(items.map((item) => item.videoId));
 	const seen = new Set<string>();
 	const accepted = request.pairs.filter((pair) => {
 		const track = own.get(pair.trackUid);

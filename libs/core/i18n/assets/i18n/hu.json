@@ -1882,6 +1882,8 @@
 			"youtube-open": "Megnyitás a YouTube Musicban",
 			"youtube-candidate-items": "{{count}} szám",
 			"youtube-songs-title": "Zeneszámok párosítása a YouTube Musiccal",
+			"youtube-songs-none": "Az albumnak nincs saját száma, amit párosítani lehetne.",
+			"youtube-songs-retry": "A lista bekerült, de a számokat nem sikerült beolvasni. Nyomd meg újra a párosításhoz.",
 			"youtube-songs-confirm": "YouTube-azonosítók mentése ({{count}})",
 			"youtube-song-has-id": "Már van azonosítója",
 			"youtube-song-no-pair": "Nincs pár",
