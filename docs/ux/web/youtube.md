@@ -26,7 +26,7 @@ YouTube-videók
 
 | Állapot                                                      | Mit lát az admin                                                                                              |
 | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------- |
-| keresés                                                      | a gomb töltésjelzővel, újabb kattintás addig nem indít keresést                                               |
+| keresés                                                      | a gomb töltésjelzővel, újabb kattintás addig nem indít keresést, a YouTube Music-mező addig nem szerkeszthető |
 | egyértelmű találat                                           | a mező kitöltődik az album linkjével, mentésig nincs írás. Mentett albumnál megnyílik a számok ablaka         |
 | közelítő találat                                             | a jelöltek ablaka (REQ-YT-002), választás után kerül a mezőbe                                                 |
 | nincs találat                                                | „A YouTube Musicban nincs ilyen album.”                                                                       |
