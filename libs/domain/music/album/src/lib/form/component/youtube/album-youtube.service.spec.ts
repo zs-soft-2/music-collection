@@ -239,6 +239,54 @@ describe('AlbumYoutubeService, a YouTube Music-link (AC-1, AC-2, AC-8)', () => {
 		}
 	);
 
+	const rebuilt = (youtubeMusic: string) =>
+		new FormGroup({
+			artist: new FormControl({ name: 'Opeth', uid: 'artist-1' }),
+			name: new FormControl('Orchid'),
+			year: new FormControl<number | null>(1995),
+			youtubeMusic: new FormControl(youtubeMusic),
+			youtubeVideos: new FormControl<string | null>(null),
+		});
+
+	it('ha keresés közben a form újraépült egy kitöltött linkkel, a találat nem írja felül', async () => {
+		const { service, form, state } = setup();
+		const pending = new Subject<YoutubeAlbumMatchResponse>();
+		const next = rebuilt('https://music.youtube.com/playlist?list=OLAK5uy_savedSavedSavedSavedSavedSaved');
+
+		state.matchYoutube$.mockReturnValue(pending as never);
+
+		const search = service.findOnYoutubeMusic();
+
+		form.currentFormGroup.mockReturnValue(next);
+		pending.next(answer({ status: 'matched', playlistId: PLAYLIST, songs: [] }));
+		pending.complete();
+		await search;
+
+		expect(next.value.youtubeMusic).toContain('OLAK5uy_saved');
+		expect(form.markFormChanged).not.toHaveBeenCalled();
+		expect(service.message()?.key).toBe(
+			'ui.albumForm.youtube-music-already-filled'
+		);
+	});
+
+	it('ha keresés közben a form üresen épült újra, a találat az új formba kerül', async () => {
+		const { service, form, state, formGroup } = setup({ saved: null });
+		const pending = new Subject<YoutubeAlbumMatchResponse>();
+		const next = rebuilt('');
+
+		state.matchYoutube$.mockReturnValue(pending as never);
+
+		const search = service.findOnYoutubeMusic();
+
+		form.currentFormGroup.mockReturnValue(next);
+		pending.next(answer({ status: 'matched', playlistId: PLAYLIST }));
+		pending.complete();
+		await search;
+
+		expect(next.value.youtubeMusic).toBe(LINK);
+		expect(formGroup.value.youtubeMusic).toBe('');
+	});
+
 	it('futó keresés alatt a második nyomás nem indít új keresést (FR-011)', async () => {
 		const { service, state } = setup();
 		const pending = new Subject<YoutubeAlbumMatchResponse>();

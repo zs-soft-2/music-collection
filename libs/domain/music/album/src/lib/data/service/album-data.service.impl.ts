@@ -207,6 +207,13 @@ export class AlbumDataServiceImpl extends AlbumDataService {
 			switchMap((response) =>
 				response.written > 0
 					? from(this.refreshTracks(request.pairs)).pipe(
+							// The server has written the ids: a failed read-back
+							// only leaves the cache stale, the save still worked.
+							catchError((error) => {
+								console.error(error);
+
+								return of(undefined);
+							}),
 							map(() => response)
 						)
 					: of(response)

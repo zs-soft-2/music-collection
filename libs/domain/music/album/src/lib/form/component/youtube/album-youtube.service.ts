@@ -139,9 +139,16 @@ export class AlbumYoutubeService {
 				this.albumStateService.matchYoutube$({ ...search, albumUid })
 			);
 
-			// The admin may have typed a link while the search ran: a filled
-			// field is never replaced, whatever the answer.
-			if (String(control.value ?? '').trim()) {
+			// The admin may have typed a link while the search ran, or the form
+			// may have been rebuilt meanwhile: look the field up again, and
+			// never replace a filled one, whatever the answer.
+			const current = this.control('youtubeMusic');
+
+			if (!current) {
+				return;
+			}
+
+			if (String(current.value ?? '').trim()) {
 				this.message.set({ key: 'ui.albumForm.youtube-music-already-filled' });
 			} else if (answer.status === 'matched' && answer.playlistId) {
 				this.fillPlaylist(answer.playlistId);

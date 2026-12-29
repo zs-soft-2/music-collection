@@ -171,6 +171,18 @@ describe('AlbumDataServiceImpl, YouTube (#138, AC-1, AC-3, AC-4)', () => {
 		expect(readFromServer).not.toHaveBeenCalled();
 	});
 
+	it('ha az írás után a visszaolvasás bukik, az írás akkor is sikeresnek számít', async () => {
+		const service = setup();
+
+		jest.spyOn(console, 'error').mockImplementation(() => undefined);
+		youtube.apply$.mockReturnValue(of({ written: 2, skipped: 0 }));
+		readFromServer.mockRejectedValueOnce(new Error('offline'));
+
+		await expect(
+			firstValueFrom(service.applyYoutubeTrackIds$(request))
+		).resolves.toEqual({ written: 2, skipped: 0 });
+	});
+
 	it('a searchYoutubeVideos$ az album céllal keres', async () => {
 		const service = setup();
 
