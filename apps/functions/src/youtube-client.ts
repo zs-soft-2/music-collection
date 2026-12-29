@@ -285,14 +285,22 @@ export function createYoutubeClient(options: YoutubeClientOptions) {
 				'contentDetails'
 			);
 
-			return items.map((item) => {
-				const seconds = details.get(item.videoId)?.durationSec ?? null;
+			// A törölt vagy privát elemnek is van videoId-ja, de a videos.list
+			// nem adja vissza: ezek kiesnek, a maradék a lista sorrendjében
+			// 0-tól újra sorszámot kap, hogy a pozíció szerinti párosítás ne
+			// csússzon el.
+			return items
+				.filter((item) => details.has(item.videoId))
+				.sort((a, b) => a.position - b.position)
+				.map((item, position) => {
+					const seconds = details.get(item.videoId)?.durationSec ?? null;
 
-				return {
-					...item,
-					durationMs: seconds === null ? null : seconds * 1000,
-				};
-			});
+					return {
+						...item,
+						position,
+						durationMs: seconds === null ? null : seconds * 1000,
+					};
+				});
 		},
 
 		/** Nyilvános videók a keresés sorrendjében, hosszal és évvel. */

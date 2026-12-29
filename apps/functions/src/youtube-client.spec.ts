@@ -161,6 +161,39 @@ describe('playlistItems', () => {
 		expect(second.searchParams.get('pageToken')).toBe('P2');
 		expect(videos.searchParams.get('id')).toBe('aaaaaaaaaaa,bbbbbbbbbbb');
 	});
+
+	it('a privát és törölt videót kihagyja, és a maradékot újraszámozza (AC-3)', async () => {
+		const item = (videoId: string, position: number, title: string) => ({
+			snippet: { title, position, resourceId: { videoId } },
+		});
+		// A privát elemnek is van videoId-ja, de a videos.list nem adja vissza.
+		const { client } = setup({
+			playlistItems: [
+				response(200, {
+					items: [
+						item('aaaaaaaaaaa', 0, 'In Mist She Was Standing'),
+						item('ppppppppppp', 1, 'Private video'),
+						item('bbbbbbbbbbb', 2, 'Under the Weeping Moon'),
+					],
+				}),
+			],
+			videos: [
+				response(200, {
+					items: [
+						{ id: 'aaaaaaaaaaa', contentDetails: { duration: 'PT14M9S' } },
+						{ id: 'bbbbbbbbbbb', contentDetails: { duration: 'PT4M13S' } },
+					],
+				}),
+			],
+		});
+
+		const items = await client.playlistItems(ORCHID);
+
+		expect(items.map(({ videoId, position }) => [videoId, position])).toEqual([
+			['aaaaaaaaaaa', 0],
+			['bbbbbbbbbbb', 1],
+		]);
+	});
 });
 
 describe('searchVideos', () => {
