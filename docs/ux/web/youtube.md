@@ -24,15 +24,16 @@ YouTube-videók
 └────────────────────────────────────────┘
 ```
 
-| Állapot                | Mit lát az admin                                                                                              |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------- |
-| keresés                | a gomb töltésjelzővel, újabb kattintás addig nem indít keresést                                               |
-| egyértelmű találat     | a mező kitöltődik az album linkjével, mentésig nincs írás. Mentett albumnál megnyílik a számok ablaka         |
-| közelítő találat       | a jelöltek ablaka (REQ-YT-002), választás után kerül a mezőbe                                                 |
-| nincs találat          | „A YouTube Musicban nincs ilyen album.”                                                                       |
-| elfogyott a napi keret | „A YouTube napi keresési kerete elfogyott, holnap újra próbálhatod.”, a kézi beillesztés működik (REQ-YT-009) |
-| hiba                   | „A YouTube-keresés nem sikerült. Próbáld újra.”, a gomb újra használható                                      |
-| a mező már kitöltött   | „A YouTube Music link már ki van töltve.”: a gomb nem cserél, nem is keres                                    |
+| Állapot                                                      | Mit lát az admin                                                                                              |
+| ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------- |
+| keresés                                                      | a gomb töltésjelzővel, újabb kattintás addig nem indít keresést                                               |
+| egyértelmű találat                                           | a mező kitöltődik az album linkjével, mentésig nincs írás. Mentett albumnál megnyílik a számok ablaka         |
+| közelítő találat                                             | a jelöltek ablaka (REQ-YT-002), választás után kerül a mezőbe                                                 |
+| nincs találat                                                | „A YouTube Musicban nincs ilyen album.”                                                                       |
+| elfogyott a napi keret                                       | „A YouTube napi keresési kerete elfogyott, holnap újra próbálhatod.”, a kézi beillesztés működik (REQ-YT-009) |
+| hiba                                                         | „A YouTube-keresés nem sikerült. Próbáld újra.”, a gomb újra használható                                      |
+| kitöltött, mentett album, érvényes YouTube Music-lista       | a gomb nem keres és nem cserél: megnyitja a számok összevetését a mezőben lévő listával                       |
+| kitöltött, de nem mentett album vagy nem YouTube Music-lista | „A YouTube Music link már ki van töltve.”: a gomb nem cserél, nem is keres                                    |
 
 ## Jelöltek ablaka
 

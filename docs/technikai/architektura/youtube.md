@@ -37,6 +37,9 @@ mert minden új function 0,5 vCPU-t eszik a régió 20 vCPU-s kvótájából (eu
   (`matchAlbum`, `scoreAlbumCandidate`, `UNSURE_SCORE`, `matchTracks`), és a YouTube-lejátszási listát meg az elemeit
   a Spotify jelölt- és számalakjára illeszti. A `spotify-match.ts` import nélkül marad, mert a
   `tools/sync/backfill-spotify-ids.mjs` fordítás nélkül tölti be. A számok párosítása a `matchTracks` logikájával megy: pozíció, majd normalizált cím.
+- **A fajták:** a `video-search` a `search.list` hívást `videoEmbeddable=true` szűrővel kérdezi, így csak a beágyazott
+  lejátszóban lejátszható videó kerül a találatok közé. Az `album-match` megadott `playlistId` mellett nem keres: a
+  megadott listát olvassa, és azzal párosítja a számokat.
 - **A hossz:** a `search.list` nem adja vissza a hosszt, ezért a `video-search` utána egy `videos.list` hívást is tesz
   (`contentDetails`, 1 egység legfeljebb 50 videóra).
 - **A kulcs:** `defineSecret('YOUTUBE_API_KEY')`. A secretnek a tofuban is léteznie kell értékkel, különben az **egész**
