@@ -89,7 +89,7 @@ export interface YoutubeAlbumMatchResponse {
 	playlistId: string | null;
 	/** At most 5, best first; empty on a sure match. */
 	candidates: YoutubeAlbumSuggestion[];
-	/** `null` while there is no saved album or no playlist. */
+	/** `null` while there is no saved album or no playlist, or when the songs of a sure match could not be read. */
 	songs: YoutubeSongPair[] | null;
 }
 

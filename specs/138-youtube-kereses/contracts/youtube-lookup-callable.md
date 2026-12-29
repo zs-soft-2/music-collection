@@ -23,7 +23,7 @@ playlistId: string | null }` — `playlistId` set when the admin already chose a
 
 Response: `{ status: 'matched' | 'unsure' | 'none', playlistId: string | null,
 candidates: YoutubeAlbumSuggestion[] /* ≤ 5, best first; empty when matched */,
-songs: YoutubeSongPair[] | null /* null without albumUid or playlistId */ }`
+songs: YoutubeSongPair[] | null /* null without albumUid or playlistId, or when the songs of a sure search match could not be read (the playlist is still returned) */ }`
 
 ## `album-apply`
 

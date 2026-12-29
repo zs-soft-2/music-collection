@@ -34,6 +34,8 @@ YouTube-videók
 | hiba                                                         | „A YouTube-keresés nem sikerült. Próbáld újra.”, a gomb újra használható                                      |
 | kitöltött, mentett album, érvényes YouTube Music-lista       | a gomb nem keres és nem cserél: megnyitja a számok összevetését a mezőben lévő listával                       |
 | kitöltött, de nem mentett album vagy nem YouTube Music-lista | „A YouTube Music link már ki van töltve.”: a gomb nem cserél, nem is keres                                    |
+| mentett album, nincs saját szám                              | „Az albumnak nincs saját száma, amit párosítani lehetne.” (a lista ettől még kitöltődik)                      |
+| a lista bekerült, a számok olvasása nem sikerült             | „A lista bekerült, de a számokat nem sikerült beolvasni. Nyomd meg újra a párosításhoz.”                      |
 
 ## Jelöltek ablaka
 

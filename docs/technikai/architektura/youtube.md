@@ -32,14 +32,17 @@ mert minden új function 0,5 vCPU-t eszik a régió 20 vCPU-s kvótájából (eu
 | `album-apply`  | az album uid-ja, a lista azonosítója, `{ trackUid, youtubeVideoId }` párok                   | `written`, `skipped`                                                                          | 0                            |
 | `video-search` | a keresett kifejezés részei (előadó, cím, szám), és a fajta (`album` / `track` / `artist`)   | legfeljebb 10 videó: azonosító, cím, csatorna, bélyegkép, hossz                               | 100 + 1                      |
 
+Az `album-match` biztos egyezés után a számok olvasásának hibája nem veszíti el az egyezést: a válasz tartalmazza
+a listát, `songs: null` értékkel.
+
 - **A döntés:** az album egyezése a Spotify-párosítás normalizáló és rangsoroló függvényeivel (`spotify-match.ts`)
   történik. Az új `youtube-match.ts` importálja a `spotify-match.ts`-ből a pontozást és a számpárosítást
   (`matchAlbum`, `scoreAlbumCandidate`, `UNSURE_SCORE`, `matchTracks`), és a YouTube-lejátszási listát meg az elemeit
   a Spotify jelölt- és számalakjára illeszti. A `spotify-match.ts` import nélkül marad, mert a
   `tools/sync/backfill-spotify-ids.mjs` fordítás nélkül tölti be. A számok párosítása a `matchTracks` logikájával megy:
-  pozíció, majd normalizált cím. A lista elemei közül csak azok maradnak, amelyeket a `videos.list` visszaad: a törölt
-  vagy privát videó („Deleted video”, „Private video”) kiesik, a maradék 0-tól újra sorszámot kap a lista sorrendjében,
-  így a `matchTracks` pozíció szerinti párosítása csak lejátszható videót lát.
+  pozíció, majd normalizált cím. A lista minden elemét megtartja: a törölt vagy privát videó („Deleted video”,
+  „Private video”) a helyén marad, nem lejátszhatóként, így a `matchTracks` az album valódi hosszát és pozícióit látja.
+  Az ilyen elemmel párosuló szám nem kap párt, az `album-apply` pedig csak lejátszható videót fogad el.
 - **A fajták:** a `video-search` a `search.list` hívást `videoEmbeddable=true` szűrővel kérdezi, így csak a beágyazott
   lejátszóban lejátszható videó kerül a találatok közé. Az `album-match` megadott `playlistId` mellett nem keres: a
   megadott listát olvassa, és azzal párosítja a számokat.
