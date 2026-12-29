@@ -96,6 +96,8 @@ describe('searchPlaylists', () => {
 		expect(search.searchParams.get('q')).toBe('Opeth Orchid');
 		expect(playlists.searchParams.get('id')).toBe(ORCHID);
 		expect(playlists.searchParams.get('part')).toBe('contentDetails');
+		// Az id-alapú kérés nem kap maxResults-ot: a YouTube ezt nem támogatja (#138, T048).
+		expect(playlists.searchParams.has('maxResults')).toBe(false);
 	});
 
 	it('albumlista nélkül nem kérdez tovább', async () => {
@@ -170,6 +172,7 @@ describe('playlistItems', () => {
 		expect(first.searchParams.get('pageToken')).toBeNull();
 		expect(second.searchParams.get('pageToken')).toBe('P2');
 		expect(videos.searchParams.get('id')).toBe('aaaaaaaaaaa,bbbbbbbbbbb');
+		expect(videos.searchParams.has('maxResults')).toBe(false);
 	});
 
 	it('a privát és törölt elemet a helyén hagyja, nem játszhatóként (AC-3)', async () => {
@@ -280,6 +283,7 @@ describe('searchVideos', () => {
 		expect(search.searchParams.get('videoEmbeddable')).toBe('true');
 		expect(search.searchParams.get('maxResults')).toBe('10');
 		expect(list.searchParams.get('part')).toBe('snippet,contentDetails');
+		expect(list.searchParams.has('maxResults')).toBe(false);
 	});
 });
 

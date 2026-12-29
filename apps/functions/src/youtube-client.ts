@@ -166,7 +166,11 @@ export function createYoutubeClient(options: YoutubeClientOptions) {
 		throw new YoutubeRequestError(response.status, reason);
 	}
 
-	/** A videók hossza másodpercben (és a `snippet`, ha kérik), legfeljebb 50-esével. */
+	/**
+	 * A videók hossza másodpercben (és a `snippet`, ha kérik), legfeljebb
+	 * 50-esével. Az `id` mellé nem megy `maxResults`: a YouTube nem támogatja,
+	 * a méretet a csomagolás adja.
+	 */
 	async function videoDetails(
 		ids: string[],
 		part: string
@@ -185,7 +189,7 @@ export function createYoutubeClient(options: YoutubeClientOptions) {
 					snippet?: Snippet;
 					contentDetails?: { duration?: string };
 				}[];
-			}>('videos', { part, id: batch.join(','), maxResults: PAGE_SIZE });
+			}>('videos', { part, id: batch.join(',') });
 
 			for (const video of result.items ?? []) {
 				details.set(video.id, {
@@ -231,7 +235,6 @@ export function createYoutubeClient(options: YoutubeClientOptions) {
 			}>('playlists', {
 				part: 'contentDetails',
 				id: playlists.map((playlist) => playlist.id).join(','),
-				maxResults: PAGE_SIZE,
 			});
 			const countOf = new Map(
 				(counts.items ?? []).map((item) => [
