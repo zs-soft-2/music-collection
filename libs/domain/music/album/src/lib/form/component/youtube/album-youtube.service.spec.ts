@@ -209,6 +209,36 @@ describe('AlbumYoutubeService, a YouTube Music-link (AC-1, AC-2, AC-8)', () => {
 		expect(service.loading()).toBe(false);
 	});
 
+	it.each([
+		['matched', answer({ status: 'matched', playlistId: 'OLAK5uy_otherOtherOtherOtherOtherOtherO', songs: [] })],
+		['unsure', answer({ status: 'unsure', candidates: [candidate(PLAYLIST)] })],
+		['none', answer({})],
+	])(
+		'ha keresés közben kitöltötték a mezőt, a(z) %s válasz nem írja felül (FR-002)',
+		async (_kind, reply) => {
+			const { service, formGroup, form, state } = setup();
+			const pending = new Subject<YoutubeAlbumMatchResponse>();
+
+			state.matchYoutube$.mockReturnValue(pending as never);
+
+			const search = service.findOnYoutubeMusic();
+
+			formGroup.controls.youtubeMusic.setValue(LINK);
+			pending.next(reply);
+			pending.complete();
+			await search;
+
+			expect(formGroup.value.youtubeMusic).toBe(LINK);
+			expect(form.markFormChanged).not.toHaveBeenCalled();
+			expect(service.songs()).toEqual([]);
+			expect(service.candidates()).toEqual([]);
+			expect(service.message()?.key).toBe(
+				'ui.albumForm.youtube-music-already-filled'
+			);
+			expect(service.loading()).toBe(false);
+		}
+	);
+
 	it('futó keresés alatt a második nyomás nem indít új keresést (FR-011)', async () => {
 		const { service, state } = setup();
 		const pending = new Subject<YoutubeAlbumMatchResponse>();
