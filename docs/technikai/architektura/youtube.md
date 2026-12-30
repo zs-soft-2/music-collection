@@ -123,6 +123,44 @@ a listát, `songs: null` értékkel.
 - **A videó címe:** a keresés (REQ-YT-006) a választáskor csak az azonosítót menti. A címet a lejátszó az IFrame API
   `getVideoData().title`-jéből veszi, amikor a videó szól; a sor listájában addig „<Előadó> – videó” áll.
 
+## Egy lejátszó
+
+A REQ-YT-011 és a REQ-YT-012 a lejátszót érinti, a callable és az adatmodell nem változik (döntések: Q-YT-005–008).
+
+**Ma:**
+
+- A lap kérése (`PlayRequest`, `player-request.ts`) a szám lapján hordozza a szám videóját (`youtubeVideoId`), az album
+  listáját és az album videóit. A `youtubeAlbumOf` ebből rakja össze a YouTube-store elemeit, a szám videójával elöl.
+- A `player-panel.component.ts` `youtubeAlbum` computedje akkor mutatja a keretet, ha a lap forrása YouTube, **vagy**
+  ha van legalább egy videó. Ezért jelenik meg albumon a keret YouTube Music-lista nélkül is.
+- A `youtube-playback.store.ts` `nowPlayingTitle`-je videónál `Video <n>`-t ad. Ezt veszi át a `player.store.ts`
+  `youtubeNow`-ja, és így a mini-lejátszó és a dokk is ezt mutatja, pedig a `youtubeNow` a `trackId`-t már megtalálja,
+  ha a videó a lap számáé.
+- A keretben indított videó nem megy át a `togglePage`-en, ezért nem lesz belőle session (`session`,
+  `sessionSource`). A `pageSource` ilyenkor a `pickNow`-ból jön, és a Spotify-keret mellett Spotifyt mutathat, miközben
+  a videó szól. A másik forrást semmi nem állítja meg.
+- A `player-sources.ts` `playableSourcesOf`-ja egy videóval is YouTube-on játszhatónak számolja az albumot, ezért a
+  kártyán piros Play gomb áll.
+
+**Változás:**
+
+- **A cím:** a `nowPlayingTitle` a lap számának videójánál a szám nevét adja, a többi videónál az IFrame API
+  `getVideoData().title`-jét, amíg az nincs meg, az album címét. Ugyanez kell a rádió videóinak címéhez is
+  ([rádió](#rádió)).
+- **A keretből indított lejátszás is session:** ha a YouTube-store `playing` lesz egy olyan albumon, amelyik a lap
+  kérése, a `player.store` sessionnek veszi (`session` = a lap kérése, `sessionSource: 'youtube'`). Így a `pageActive`,
+  a `pageSource` és a hero gomb a videót követi.
+- **Egyszerre egy forrás:** a YouTube indulása megállítja a Spotifyt (saját app: `spotify` pause; a lap Spotify-kerete:
+  az embed controller `togglePlay`-je, ha szól), a Spotify indulása pedig a YouTube-ot. A váltás egy `effect`-ben él a
+  `player.store`-ban, mert mindkét forrás jele ott fut össze.
+- **A keret feltétele** (`player-panel` `youtubeAlbum`): a szám lapján a szám videója vagy az album listája hozza elő,
+  az albumlapon csak a lista (`youtubePlaylistId`). Az album videói lista nélkül nem.
+- **Az album videói lista nélkül:** az albumlap „Videók” szakasza, az előadóéval (REQ-YT-006) közös komponenssel.
+  Kattintásra a lap lejátszója egy videóval kezd (`youtubeAlbumOf` a kiválasztott videóval elöl).
+- **A kártya:** a `playableSourcesOf` YouTube-ra csak a listát nézi.
+- **Teszt:** unit a `nowPlayingTitle`-re, a `playableSourcesOf`-ra, a panel feltételére és a forrásváltó `effect`-re
+  (YouTube indul → Spotify megáll, és fordítva). A keret és az IFrame API valódi viselkedése `manual`.
+
 ## Jogosultság
 
 - Az `album-match`, az `album-apply` és a `video-search` (`album`) fajták a

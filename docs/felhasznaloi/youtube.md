@@ -124,11 +124,44 @@ nem fogy (REQ-YT-009).
 **UX:** [rádió](../ux/web/youtube.md#rádió)
 **Technikai:** [rádió](../technikai/architektura/youtube.md#rádió)
 
+### REQ-YT-011: A szám videója a lejátszó egyik forrása
+
+A zeneszám lapján a szám videója nem külön lejátszó, hanem a lap lejátszójának YouTube-forrása. Bármelyik forrás szól,
+a lejátszó fejléce, a hero Play gomb és a felső mini-lejátszó ugyanazt mutatja: a szám címét, az előadót és a szóló
+forrás jelét (Spotify zöld, YouTube piros). Egyszerre egy forrás szól: ha a videó elindul, a Spotify megáll, és
+fordítva. A „Video 1” felirat megszűnik: a szám videójánál a szám címe áll, az album többi videójánál a videó saját
+címe.
+
+A hero Play gomb a forrás-beállítás szerint indít, ahogy eddig: Spotify-forrásnál a Spotifyt. A videókeret közben is a
+fejléc alatt marad, és ha a hallgató ott elindítja a videót, a lejátszó YouTube-ra vált.
+
+**Felület:** web
+**UX:** [zeneszám lejátszója](../ux/web/youtube.md#zeneszám-lejátszója)
+**Technikai:** [egy lejátszó](../technikai/architektura/youtube.md#egy-lejátszó)
+**Ticket:** #143
+
+### REQ-YT-012: Az album YouTube-kerete csak YouTube Music-listával
+
+Az albumlapon a YouTube-keret (a videó és alatta a választó) csak akkor jelenik meg, ha az albumnak van YouTube
+Music-listája. Az album videói egyedül nem hozzák elő. Ahol a keret megjelenik, ott is a lap egyetlen lejátszójához
+tartozik: a fejléc és a hero Play gomb azt mutatja, ami a keretben szól (REQ-YT-011).
+
+Az album saját videói (klip, élő felvétel, interjú) lista nélkül az albumlap „Videók” szakaszában látszanak,
+bélyegképekkel, ahogy az előadónál (REQ-YT-006), és kattintásra a lap lejátszója játssza őket. Az albumkártya piros Play
+gombja is csak YouTube Music-listával jelenik meg: csak videóval az album YouTube-on nem indítható a kártyáról.
+
+**Felület:** web
+**UX:** [albumlap lejátszója](../ux/web/youtube.md#albumlap-lejátszója)
+**Technikai:** [egy lejátszó](../technikai/architektura/youtube.md#egy-lejátszó)
+**Ticket:** #143
+
 ## Nem része
 
 - A teljes katalógus tömeges párosítása az appból. Ha kell, a Spotifyhoz hasonló szkript dolga lesz, külön ticketben.
 - A YouTube Music-lejátszás vezérlése a lapról: a YouTube Music-alkalmazást az app nem vezérli, csak megnyitja.
 - A gyűjtők javaslattevő folyamata (`propose`) ezekre a mezőkre.
+- A teljes képernyős színpadon a videó a látvány helyén, és a számok videói sorban egymás után: a 2026-12-29-i döntés
+  szerint egyik sem kell (REQ-YT-011).
 
 ## Döntések
 
@@ -140,3 +173,8 @@ nem fogy (REQ-YT-009).
   (REQ-YT-007).
 - **Q-YT-004 → b):** az előadó videói az előadó oldalán szólnak, és a rádió is beszúr belőlük két lemez közé
   (REQ-YT-010).
+- **Q-YT-005 → a):** a hero Play a forrás-beállítás szerint indít; a keretben indított videó átváltja a lejátszót
+  YouTube-ra (REQ-YT-011).
+- **Q-YT-006 → a):** a videókeret Spotify-forrás mellett is látszik a szám lapján (REQ-YT-011).
+- **Q-YT-007 → a):** az album videói lista nélkül az albumlap „Videók” szakaszában szólnak (REQ-YT-012).
+- **Q-YT-008 → a):** az albumkártya piros Play gombja csak YouTube Music-listával jelenik meg (REQ-YT-012).

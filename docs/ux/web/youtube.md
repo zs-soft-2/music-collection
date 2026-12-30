@@ -158,3 +158,48 @@ Következik
 Forrás:  ( ) Automatikus  ( ) Spotify  (•) YouTube
 [ ] Van YouTube Music-előfizetésem
 ```
+
+## Zeneszám lejátszója
+
+- **Belépés:** a zeneszám lapja, ha a számnak van videója (REQ-YT-011).
+
+```
+[borító]  A1 · FOR WHOSE ADVANTAGE? · XENTRIX
+          QUESTIONS                          [▶ Play (zöld/piros)] [Teljes képernyő] [Szerkesztés]
+
+┌ lejátszó ──────────────────────────────────────────────────────────┐
+│ [borító] Questions                                  [⤢] [⚙]        │
+│          ● Xentrix        ← a szóló forrás jele: zöld vagy piros   │
+│ ┌ videókeret ──────────────┐                                       │
+│ │        ▶                 │                                       │
+│ └──────────────────────────┘                                       │
+└────────────────────────────────────────────────────────────────────┘
+mini-lejátszó:  [borító] Questions · Xentrix  [⏸]
+```
+
+| Állapot                        | Fejléc és mini-lejátszó         | Hero Play gomb           | Videókeret                           |
+| ------------------------------ | ------------------------------- | ------------------------ | ------------------------------------ |
+| semmi nem szól, forrás Spotify | „Questions”, Spotify-jel        | zöld, a Spotifyt indítja | látszik, áll                         |
+| a Spotify szól                 | „Questions”, Spotify-jel        | zöld, szünet             | látszik, áll                         |
+| a keretben elindul a videó     | „Questions”, YouTube-jel        | piros, szünet            | szól; a Spotify megáll               |
+| a videó szól, Play megnyomva   | „Questions”, YouTube-jel        | piros, folytatás         | szünetel                             |
+| az album egy másik videója     | a videó saját címe, YouTube-jel | piros                    | szól                                 |
+| forrás YouTube                 | „Questions”, YouTube-jel        | piros, a videót indítja  | látszik                              |
+| a számnak nincs videója        | ahogy ma                        | ahogy ma                 | nincs (ha az albumnak nincs listája) |
+
+**Folyamat:** Play (Spotify szól) → a hallgató a keretben elindítja a videót → a Spotify megáll, a fejléc és a
+mini-lejátszó jele pirosra vált, a cím marad „Questions” → a hero gomb most a videót állítja meg.
+
+## Albumlap lejátszója
+
+- **Belépés:** az albumlap lejátszója (REQ-YT-012).
+
+| Az album YouTube-adatai                      | YouTube-keret                                 | Albumkártya Play gombja            |
+| -------------------------------------------- | --------------------------------------------- | ---------------------------------- |
+| YouTube Music-lista, videókkal vagy nélkülük | megjelenik, a választóban a lista és a videók | piros, ha a forrás YouTube         |
+| csak videók                                  | nincs; a videók a „Videók” szakaszban         | nincs piros gomb; Spotify-jal zöld |
+| semmi                                        | nincs                                         | csak Spotify, ha van               |
+
+A „Videók” szakasz az albumlapon ugyanaz, mint az [előadó lapján](#előadó-lap): bélyegkép-kártyák egy sorban, telefonon
+vízszintesen görgetve. Csak akkor látszik, ha az albumnak van videója és nincs YouTube Music-listája; listával a videók
+a keret választójában vannak, ahogy eddig.
