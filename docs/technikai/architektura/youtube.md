@@ -167,8 +167,11 @@ A REQ-YT-011 és a REQ-YT-012 a lejátszót érinti, a callable és az adatmodel
 - **A keret feltétele** (`player-panel` `youtubeAlbum`): csak előfizetőnek és csak YouTube Music-listával
   ([lejátszás](#lejátszás)). Az album videói sosem hozzák elő.
 - **A „Videók” szakasz (REQ-YT-013):** egy közös komponens (`shared/youtube/`), bemenete a videó-azonosítók listája. Az
-  előadó lapja az előadó `youtubeVideoIds`-át, az albumlap az albumét, a zeneszám lapja a szám `youtubeVideoId`-ját adja
-  neki. Mindenkinek látszik, üres listánál nem jelenik meg. Kattintásra az app YouTube-lejátszója a kiválasztott videót
+  albumlap az album `youtubeVideoIds`-át, a zeneszám lapja a szám `youtubeVideoId`-ját adja neki. Az előadó lapja a
+  zenekar összes videóját adja, egy listában, ismétlés nélkül: az előadó `youtubeVideoIds`-a, majd az albumai (amelyeket
+  a lap már betölt) diszkográfia-sorrendben, albumonként az album `youtubeVideoIds`-a és a számai `youtubeVideoId`-ja a
+  számok sorrendjében. A számokat a lap ma nem tölti be: honnan jönnek (a track-katalógus vagy az albumonkénti
+  lekérdezés), azt a #139 terve dönti el, a katalógus olvasási költségével együtt. Mindenkinek látszik, üres listánál nem jelenik meg. Kattintásra az app YouTube-lejátszója a kiválasztott videót
   játssza, a lap egyetlen lejátszóján át.
 - **A kártya:** a `playableSourcesOf` YouTube-ra csak előfizetőnek és csak a listát nézi.
 - **Teszt:** unit a `nowPlayingTitle`-re, a `playableSourcesOf`-ra, a panel feltételére és a forrásváltó `effect`-re
