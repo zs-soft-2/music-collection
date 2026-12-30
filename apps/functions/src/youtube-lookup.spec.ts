@@ -650,6 +650,54 @@ describe('handleYoutubeLookup, a Topic-útvonal (#146, AC-2, AC-4)', () => {
 		});
 	});
 
+	it('a Topic-találathoz a YouTube Music keresőjéből a listát is visszaadja', async () => {
+		const { deps } = xentrix();
+		const albumPlaylist = jest
+			.fn()
+			.mockResolvedValue('OLAK5uy_mxL2p-bGYYvf8qMQGPi2kOWNP5JoTcp3I');
+
+		const response = await handleYoutubeLookup(MATCH, {
+			...deps,
+			youtubeMusic: { albumPlaylist },
+		});
+
+		expect(albumPlaylist).toHaveBeenCalledWith('Xentrix', ALLIED);
+		expect(response).toMatchObject({
+			status: 'matched',
+			playlistId: 'OLAK5uy_mxL2p-bGYYvf8qMQGPi2kOWNP5JoTcp3I',
+		});
+	});
+
+	it('megadott Topic-forrásnál is visszaadja a listát', async () => {
+		const { deps } = xentrix();
+		const source = { kind: 'topic', channelId: XENTRIX, album: ALLIED };
+		const albumPlaylist = jest
+			.fn()
+			.mockResolvedValue('OLAK5uy_mxL2p-bGYYvf8qMQGPi2kOWNP5JoTcp3I');
+
+		const response = await handleYoutubeLookup(
+			{ ...MATCH, source },
+			{ ...deps, youtubeMusic: { albumPlaylist } }
+		);
+
+		expect(response).toMatchObject({
+			status: 'matched',
+			playlistId: 'OLAK5uy_mxL2p-bGYYvf8qMQGPi2kOWNP5JoTcp3I',
+		});
+	});
+
+	it('ha a YouTube Music keresője hibázik, a találat lista nélkül megmarad', async () => {
+		const { deps } = xentrix();
+		const albumPlaylist = jest.fn().mockRejectedValue(new Error('down'));
+
+		const response = await handleYoutubeLookup(MATCH, {
+			...deps,
+			youtubeMusic: { albumPlaylist },
+		});
+
+		expect(response).toMatchObject({ status: 'matched', playlistId: null });
+	});
+
 	it('megadott Topic-forrásnál, ha az album sora eltűnt, not-found', async () => {
 		const { deps, trackDetails } = xentrix();
 

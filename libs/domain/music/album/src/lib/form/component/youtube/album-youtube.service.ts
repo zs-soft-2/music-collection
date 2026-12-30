@@ -61,8 +61,9 @@ function failureKey(error: unknown): string {
  * song pairing of a saved album, and the album's public videos.
  *
  * Since #146 (ADR-007) the search finds the album's tracks in the artist's
- * Topic channel, not a list: such a match opens the song pairing of a saved
- * album and leaves the YouTube Music field as it is.
+ * Topic channel: such a match opens the song pairing of a saved album, and
+ * the album's list, which the server reads from YouTube Music's own search,
+ * goes into an empty YouTube Music field.
  *
  * Form-scoped (provided by `AlbumFormComponent`), beside `AlbumFormService`:
  * it reads the form and the saved album from there and calls the album store
@@ -168,6 +169,7 @@ export class AlbumYoutubeService {
 				answer.status === 'matched' &&
 				answer.source?.kind === 'topic'
 			) {
+				this.fillTopicPlaylist(answer.playlistId);
 				this.showTopicMatch(answer.source, answer.songs, albumUid);
 			} else if (answer.status === 'matched' && answer.playlistId) {
 				const source: YoutubeAlbumSource = {
@@ -264,6 +266,7 @@ export class AlbumYoutubeService {
 			);
 
 			if (source.kind === 'topic') {
+				this.fillTopicPlaylist(answer.playlistId);
 				this.showTopicMatch(source, answer.songs, albumUid);
 			} else {
 				this.showSongs(source, answer.songs, true);
@@ -464,13 +467,25 @@ export class AlbumYoutubeService {
 	}
 
 	/**
+	 * A Topic-album listája, ha a szerver a YouTube Music keresőjéből
+	 * megtalálta: üres mezőbe kerül, a kitöltöttet nem cseréli.
+	 */
+	private fillTopicPlaylist(playlistId: string | null | undefined): void {
+		const id = albumPlaylistId(playlistId);
+
+		if (id && !String(this.control('youtubeMusic')?.value ?? '').trim()) {
+			this.fillPlaylist(id);
+		}
+	}
+
+	/**
 	 * Opens the comparison with every selectable song ticked. For a saved
 	 * album it also says why there is nothing to compare: no own songs, or the
 	 * server could not read them (pressing again pairs with the filled list).
 	 */
 	/**
-	 * A sure match in the Topic channel: the field is not touched. A saved
-	 * album opens the comparison; an unsaved one is asked to be saved first.
+	 * A sure match in the Topic channel. A saved album opens the comparison;
+	 * an unsaved one is asked to be saved first.
 	 */
 	private showTopicMatch(
 		source: YoutubeAlbumSource,

@@ -229,6 +229,13 @@ export interface YoutubeLookupDeps {
 	tracks: { ofAlbum(albumUid: string): Promise<YoutubeTrackRecord[]> };
 	/** Az azonosítókat írja; visszaadja, hányat írt tényleg. */
 	writer: { write(writes: YoutubeSongWrite[]): Promise<number> };
+	/**
+	 * Az album YouTube Music-listája (`OLAK5uy_…`) a YouTube Music saját
+	 * keresőjéből; `null`, ha nincs egyértelmű. Nélküle a lista üres marad.
+	 */
+	youtubeMusic?: {
+		albumPlaylist(artist: string, name: string): Promise<string | null>;
+	};
 }
 
 /** A kérés alakja hibás: a hívónak `invalid-argument`. */
@@ -566,6 +573,20 @@ async function readTopicPage(
 	};
 }
 
+/**
+ * A Topic-album listája a YouTube Music keresőjéből. A hibája nem rontja el a
+ * találatot: lista nélkül a számok párosítása ugyanúgy megy.
+ */
+async function albumPlaylistOf(
+	deps: YoutubeLookupDeps,
+	artist: string,
+	album: string
+): Promise<string | null> {
+	if (!deps.youtubeMusic) return null;
+
+	return deps.youtubeMusic.albumPlaylist(artist, album).catch(() => null);
+}
+
 const sameAlbumLine = (a: string, b: string) =>
 	normalizeTitle(a) === normalizeTitle(b);
 
@@ -624,7 +645,11 @@ async function matchYoutubeAlbumRequest(
 				channelId: chosen.channelId,
 				album: chosen.album,
 			},
-			playlistId: null,
+			playlistId: await albumPlaylistOf(
+				deps,
+				request.artist,
+				chosen.album
+			),
 			candidates: [],
 			songs: songsFor(chosen),
 		};
@@ -676,7 +701,11 @@ async function matchYoutubeAlbumRequest(
 					channelId: match.album.channelId,
 					album: match.album.album,
 				},
-				playlistId: null,
+				playlistId: await albumPlaylistOf(
+					deps,
+					request.artist,
+					match.album.album
+				),
 				candidates: [],
 				songs: songsFor(match.album),
 			};
