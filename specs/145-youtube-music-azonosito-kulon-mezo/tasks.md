@@ -311,7 +311,7 @@ R7.
 
 ## Phase 7: Deploy and dev verification (each step on the maintainer's go-ahead)
 
-- [ ] T018 [opus] Ask, and on go-ahead run in this order:
+- [x] T018 [opus] Ask, and on go-ahead run in this order:
     1. `firebase deploy --only functions:security:youtubeLookup --project music-collection-16676` (with
        `export PATH="$HOME/.nvm/versions/node/v24.16.0/bin:$PATH"`);
     2. right after it, `npm run deploy:dev`.
