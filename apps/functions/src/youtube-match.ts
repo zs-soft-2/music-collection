@@ -418,13 +418,20 @@ export function youtubeMusicMoves(
 
 		if (!parsed) return [stay('not-a-music-track')];
 
-		if (normalizeTitle(parsed.album) !== normalizeTitle(album.name)) {
+		// A nem latin betűs vagy üres név üresre normalizálódik, és két üres
+		// név nem egyezés: az ilyen szám marad.
+		const albumName = normalizeTitle(album.name);
+
+		if (!albumName || normalizeTitle(parsed.album) !== albumName) {
 			return [stay('other-album')];
 		}
 
 		const artist = normalizeTitle(album.artist);
 
-		if (!parsed.artists.some((name) => normalizeTitle(name) === artist)) {
+		if (
+			!artist ||
+			!parsed.artists.some((name) => normalizeTitle(name) === artist)
+		) {
 			return [stay('other-artist')];
 		}
 

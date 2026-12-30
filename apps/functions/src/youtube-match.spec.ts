@@ -653,6 +653,41 @@ describe('youtubeMusicMoves (#145, AC-5)', () => {
 		).toEqual([]);
 	});
 
+	it('az üresre normalizálódó név nem egyezés: a nem latin betűs album és előadó marad', () => {
+		const moves = youtubeMusicMoves(
+			[
+				input('kanji-album', 'iiiiiiiiiii', { albumUid: 'album-jp' }),
+				input('kanji-artist', 'jjjjjjjjjjj', { albumUid: 'album-jp2' }),
+			],
+			[
+				{ uid: 'album-jp', name: '人間椅子', artist: 'XENTRIX' },
+				{
+					uid: 'album-jp2',
+					name: 'Allied With The Enemy!',
+					artist: '人間椅子',
+				},
+			],
+			[
+				detail('iiiiiiiiiii', topic('曲', 'Xentrix', '黒い太陽')),
+				detail(
+					'jjjjjjjjjjj',
+					topic(
+						'Allied with the Enemy',
+						'筋肉少女帯',
+						'Allied with the Enemy'
+					)
+				),
+			]
+		);
+
+		expect(moves.map(({ trackUid, reason }) => [trackUid, reason])).toEqual(
+			[
+				['kanji-album', 'other-album'],
+				['kanji-artist', 'other-artist'],
+			]
+		);
+	});
+
 	it('a több előadós kreditben is megtalálja az album előadóját', () => {
 		expect(
 			youtubeMusicMoves(

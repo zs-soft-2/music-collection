@@ -370,7 +370,7 @@ R7.
 
 ## Phase 8: Convergence
 
-- [ ] T023 [opus] [US3] [AC-5] Make `youtubeMusicMoves` in `apps/functions/src/youtube-match.ts` return a stay when the
+- [x] T023 [opus] [US3] [AC-5] Make `youtubeMusicMoves` in `apps/functions/src/youtube-match.ts` return a stay when the
   track's album name or the album artist normalizes to an empty string with `normalizeTitle` (a non-Latin or blank
   name). Today `'' === ''` lets such a track move on any description whose album line also normalizes to empty. Reuse
   the existing reasons (decided at analyze, 2026-12-30): an empty album name gives `other-album`, an empty artist gives
