@@ -53,6 +53,7 @@ gomb új keresés nélkül ezzel a listával párosítja a számokat.
 **Felület:** web
 **UX:** [számok összevetése](../ux/web/youtube.md#számok-összevetése)
 **Technikai:** [az írás](../technikai/architektura/youtube.md#az-írás)
+**Eltérés:** a párosítás ma a `youtubeVideoId`-ba ír, nem a `youtubeMusicVideoId`-ba — #145
 
 ### REQ-YT-004: Nyilvános videók keresése az albumhoz
 
@@ -103,6 +104,7 @@ függetlenül.
 **Felület:** web
 **UX:** [lejátszó](../ux/web/youtube.md#youtube-music-előfizetőnek)
 **Technikai:** [lejátszás](../technikai/architektura/youtube.md#lejátszás)
+**Ticket:** #139
 
 ### REQ-YT-008: Csak az admin keres
 
@@ -132,6 +134,7 @@ mint egy lemez. A lejátszás a beágyazott lejátszón fut, ezért a napi keres
 **Felület:** web
 **UX:** [rádió](../ux/web/youtube.md#rádió)
 **Technikai:** [rádió](../technikai/architektura/youtube.md#rádió)
+**Ticket:** #139
 
 ### REQ-YT-011: A szám videója a lejátszó egyik forrása
 
@@ -174,6 +177,7 @@ lejátszója játssza a videót (REQ-YT-011). A három lap ugyanazt a szakaszt h
 **Felület:** web
 **UX:** [videók szakasz](../ux/web/youtube.md#videók-szakasz)
 **Technikai:** [egy lejátszó](../technikai/architektura/youtube.md#egy-lejátszó)
+**Ticket:** #139, #143
 
 ## Nem része
 
