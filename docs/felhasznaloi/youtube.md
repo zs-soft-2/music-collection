@@ -100,6 +100,12 @@ Music-azonosítóját játssza (REQ-YT-003). Azokon az albumokon, amelyeknek van
 játssza, mellette pedig egy „Megnyitás a YouTube Musicban” link áll. Ha a lista beágyazva nem játszható, a lejátszó ezt
 kiírja, és a linket kínálja.
 
+A YouTube Music-nak nincs olyan lejátszó-felülete, amelyen az app a hallgató fiókjával játszhatna, ahogy a Spotifynál.
+A hallgatónak ezért nem kell kulcsot vagy fiókot megadnia: a beágyazott lejátszó attól tudja, hogy előfizető, hogy a
+hallgató ugyanabban a böngészőben be van jelentkezve a YouTube-ra (Google-fiókkal). Ilyenkor reklám nélkül szól. Ha nincs
+bejelentkezve, a lista akkor is szól, csak reklámmal. A „Megnyitás a YouTube Musicban” link mindig ott van: a YouTube
+Music saját appjában vagy oldalán a hallgató mindig be van jelentkezve, telefonon ez a kényelmes út.
+
 Aki nem jelzett előfizetést, annak a YouTube Music sehol nem jelenik meg: se forrásként, se a kártya Play gombjaként, se
 linkként. Az album nyilvános videói neki is szólnak (REQ-YT-012), de nem a YouTube Music helyett, hanem attól
 függetlenül.

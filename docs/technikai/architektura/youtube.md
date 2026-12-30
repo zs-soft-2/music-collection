@@ -132,6 +132,16 @@ a listát, `songs: null` értékkel.
 - **Előfizetőnél** a lista szól a beágyazott lejátszóban, mellette a „Megnyitás a YouTube Musicban” link
   (`https://music.youtube.com/playlist?list=<id>`). Ha az IFrame API `onError` 101/150-es kódot ad (a beágyazás
   tiltott), a lejátszó kiírja, hogy itt nem játszható, és a linket kínálja. Videókra nem vált.
+- **A beágyazás domainje:** a dokk ma a `www.youtube-nocookie.com/embed/…` címet tölti be (`youtube-dock.component.ts`).
+  Ez a domain nem használja a YouTube-bejelentkezést, ezért rajta az előfizetés (reklámmentesség) sosem érvényesül. A
+  YouTube Music-forrás a `www.youtube.com/embed/…` címet tölti be; a nyilvános videók maradhatnak a `nocookie`
+  domainen. A CSP `frame-src` mindkettőt engedi, új bejegyzés nem kell. A külső lejátszó hozzájárulása
+  (`ExternalPlayerConsentService`) mindkettőre vonatkozik.
+- **A bejelentkezés a böngészőé:** az app nem kér Google-bejelentkezést, és nem tudja megkérdezni, hogy a hallgató be
+  van-e lépve. Az OAuth (YouTube Data API) a fiók adataihoz ad hozzáférést, a beágyazott lejátszóra nem viszi át az
+  előfizetést, ezért nem része. A külső sütiket tiltó böngészőben (például a Safari) a beágyazott lejátszó a
+  bejelentkezést nem feltétlenül látja; ott a lista reklámmal szól, a link pedig a YouTube Music saját felületére visz.
+  Ezt élesben ellenőrizni kell (`manual`).
 - A beágyazás-tiltás albumonként nem tárolódik: minden lejátszáskor újra kiderül. Tárolni csak akkor érdemes, ha a mérés
   szerint gyakori.
 
