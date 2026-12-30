@@ -249,7 +249,7 @@ embeddable }[]`; the title comes from `videos.list`, so the `&#39;` of the searc
       `npx jest -c libs/api/jest.config.ts`; `npx jest -c libs/domain/music/album/jest.config.ts`;
       `npx nx test core-i18n`; `npx nx lint domain-album`; `npx nx build music-collection` then `npm run verify:csp`.
       Do not fix anything; report failures. Done when every command has passed or its failure is reported.
-- [ ] T021 [opus] [AC-2] Deploy, each step only on the maintainer's go-ahead, in this order (version skew, plan.md):
+- [x] T021 [opus] [AC-2] Deploy, each step only on the maintainer's go-ahead, in this order (version skew, plan.md):
       (1) `firebase deploy --only functions:security:youtubeLookup --project music-collection-16676` with
       `export PATH="$HOME/.nvm/versions/node/v24.16.0/bin:$PATH"`; (2) `npm run deploy:dev` (hosting). Then on dev
       open Xentrix – Allied with the Enemy, press "Keresés a YouTube Musicban" and check that the songs dialog opens
