@@ -330,7 +330,7 @@ R7.
     - run the dry run again and expect 0 to move;
     - read one moved track from dev Firestore (read only) and show its `youtubeMusicVideoId` set and its
       `youtubeVideoId` empty.
-- [ ] T021 [opus] [AC-2] On go-ahead, rebuild the catalog bundle (the admin Bundle page, or `tools/sync/build-bundles.mjs`
+- [x] T021 [opus] [AC-2] On go-ahead, rebuild the catalog bundle (the admin Bundle page, or `tools/sync/build-bundles.mjs`
       per its usage). Confirm that a moved track in the new `track` bundle carries `youtubeMusicVideoId`: read the
       bundle with `tools/sync/bundle-reader.mjs`, read only.
 - [ ] T022 [opus] [AC-1] [AC-3] [AC-4] [AC-6] Ask the maintainer to check quickstart step 6 in the app on dev:
