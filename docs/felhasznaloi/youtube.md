@@ -22,10 +22,12 @@ függetlenek: mindenki látja és lejátszhatja őket, előfizetéstől függetl
 
 ### REQ-YT-001: Az album YouTube Music-albumának betöltése az űrlapra
 
-Az admin az album szerkesztő űrlapján egy gombbal elindíthatja a YouTube Music-keresést az adott albumra. Egyértelmű
-találat esetén a „YouTube Music link” mező kitöltődik az album lejátszási listájával. Az űrlap a mentésig nem ír semmit
-az adatbázisba. Egyértelmű az a találat, amelyik ugyanaz a cím ugyanattól az előadótól, a Spotify-párosítás
-szabályával (REQ-SPOT-002).
+Az admin az album szerkesztő űrlapján egy gombbal elindíthatja a YouTube Music-keresést az adott albumra. A keresés az
+előadó YouTube Music-csatornáján (Topic-csatorna) keresi meg az album számait (ADR-007). Egyértelmű találatnál, mentett
+albumon, a számok összevetése nyílik meg (REQ-YT-003). Mentetlen albumon az űrlap azt kéri, hogy előbb mentsék az
+albumot. Egyértelmű az a találat, amelyik ugyanaz a cím ugyanattól az előadótól, a Spotify-párosítás szabályával
+(REQ-SPOT-002). A „YouTube Music link” mező opcionális: ha az admin beilleszt egy albumlistát, az elsőbbséget kap, de a
+keresés nem tölti, mert a YouTube hivatalos felülete az albumlistát nem adja meg.
 
 **Felület:** web
 **UX:** [album űrlap](../ux/web/youtube.md#album-űrlap)
@@ -33,9 +35,10 @@ szabályával (REQ-SPOT-002).
 
 ### REQ-YT-002: Közelítő találat: jelöltek listája
 
-Ha nincs egyértelmű találat, de van közelítő, a gomb ablakban kilistázza a jelölteket (legfeljebb 5). Mindegyiknél
-„Megnyitás a YouTube Musicban” link és „Ezt használom” gomb áll. A választott lista kerül a mezőbe. Választás nélkül
-semmi nem töltődik be.
+Ha nincs egyértelmű találat, de az előadó csatornáján van hasonló nevű album (például deluxe vagy remastered kiadás), a
+gomb ablakban kilistázza a jelölteket (legfeljebb 5), a számuk darabszámával. Mindegyiknél „Megnyitás a YouTube
+Musicban” link (az album első száma) és „Ezt használom” gomb áll. A választott album számai kerülnek az összevetésbe.
+Választás nélkül semmi nem történik.
 
 **Felület:** web
 **UX:** [jelöltek ablaka](../ux/web/youtube.md#jelöltek-ablaka)
@@ -191,8 +194,9 @@ lejátszója játssza a videót (REQ-YT-011). A három lap ugyanazt a szakaszt h
 
 - **Q-YT-001 → a):** a YouTube Data API v3, szerveroldali API-kulccsal. Lásd az
   [ADR-006](../technikai/adr/ADR-006-youtube-data-api-szerveroldali-kulccsal.md)-ot.
-- **Q-YT-002 → a):** lejátszási lista keresése, csak az `OLAK5uy_` kezdetű listák jelöltek. A b) (a Topic-csatorna
-  listái) csak akkor jön, ha a mérés szerint sok album marad találat nélkül.
+- **Q-YT-002 → a), 2026-12-30-án leváltva:** a lejátszási lista keresése a mérés szerint soha nem ad albumlistát, és a
+  Topic-csatorna listái is üresek (#146). Helyette az előadó Topic-csatornájának számai adják az albumot
+  ([ADR-007](../technikai/adr/ADR-007-youtube-music-album-a-topic-csatornabol.md), REQ-YT-001).
 - **Q-YT-003 → a):** „Van YouTube Music-előfizetésem” kapcsoló, alapértelmezésként kikapcsolva (REQ-YT-007). A helyét
   a Q-YT-009 leváltotta.
 - **Q-YT-004 → b):** az előadó videói az előadó oldalán szólnak, és a rádió is beszúr belőlük két lemez közé
