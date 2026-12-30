@@ -333,7 +333,7 @@ R7.
 - [x] T021 [opus] [AC-2] On go-ahead, rebuild the catalog bundle (the admin Bundle page, or `tools/sync/build-bundles.mjs`
       per its usage). Confirm that a moved track in the new `track` bundle carries `youtubeMusicVideoId`: read the
       bundle with `tools/sync/bundle-reader.mjs`, read only.
-- [ ] T022 [opus] [AC-1] [AC-3] [AC-4] [AC-6] Ask the maintainer to check quickstart step 6 in the app on dev:
+- [x] T022 [opus] [AC-1] [AC-3] [AC-4] [AC-6] Ask the maintainer to check quickstart step 6 in the app on dev:
     - the songs dialog shows filled rows as not selectable;
     - the track-page search fills only the public video;
     - the admin dashboard shows the two counts.

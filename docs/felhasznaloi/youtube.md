@@ -56,7 +56,6 @@ gomb új keresés nélkül ezzel a listával párosítja a számokat.
 **Felület:** web
 **UX:** [számok összevetése](../ux/web/youtube.md#számok-összevetése)
 **Technikai:** [az írás](../technikai/architektura/youtube.md#az-írás)
-**Eltérés:** a párosítás ma a `youtubeVideoId`-ba ír, nem a `youtubeMusicVideoId`-ba — #145
 
 ### REQ-YT-004: Nyilvános videók keresése az albumhoz
 
