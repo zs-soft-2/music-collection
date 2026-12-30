@@ -47,7 +47,7 @@ of every AC. Tests come first and must fail for the right reason before the code
 
 ## Phase 0: Docs first
 
-- [ ] T001 [opus] [AC-1] [AC-4] [AC-5] [AC-6] Bring `docs/technikai/architektura/youtube.md` to the target state of
+- [x] T001 [opus] [AC-1] [AC-4] [AC-5] [AC-6] Bring `docs/technikai/architektura/youtube.md` to the target state of
       plan.md before any code. Sections to change:
     - „Ami ma megvan”, line 12: the track has two fields, `youtubeVideoId` (public video, everyone) and
       `youtubeMusicVideoId` (YouTube Music, subscribers).
