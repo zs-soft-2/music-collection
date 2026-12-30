@@ -172,7 +172,7 @@ apps/functions/src`). After this, the only remaining hits are the TRACK schema l
 
 **Independent test**: `npx jest -c apps/music-collection/jest.config.ts track-page`.
 
-- [ ] T008 [P] [US2] [sonnet] [AC-3] In `apps/music-collection/src/app/page/track/track-page.store.spec.ts`, add one
+- [x] T008 [P] [US2] [sonnet] [AC-3] In `apps/music-collection/src/app/page/track/track-page.store.spec.ts`, add one
       test named `a mentés csak a nyilvános videót viszi, a YouTube Music-azonosítóhoz nem nyúl (AC-3)`. It follows the
       existing save tests in that file (find them with `grep -n "save(" …spec.ts`). It is a pin test: `store.save`
       passes the payload through as it is, so it does not have to fail first:
@@ -185,7 +185,7 @@ apps/functions/src`). After this, the only remaining hits are the TRACK schema l
     without changing their bodies. Do not change `track-page.store.ts` or `track-page.component.ts`. Done when
     `npx jest -c apps/music-collection/jest.config.ts track-page` is green. Do not commit (T009 does).
 
-- [ ] T009 [US2] [opus] Review T008's diff, run its proof command, commit `track-page.store.spec.ts`:
+- [x] T009 [US2] [opus] Review T008's diff, run its proof command, commit `track-page.store.spec.ts`:
       `test(track): a számlap mentése csak a nyilvános videót írja (#145)`.
 
 ---
