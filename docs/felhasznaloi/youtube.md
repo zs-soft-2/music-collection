@@ -138,6 +138,7 @@ fejléc alatt marad, és ha a hallgató ott elindítja a videót, a lejátszó Y
 **Felület:** web
 **UX:** [zeneszám lejátszója](../ux/web/youtube.md#zeneszám-lejátszója)
 **Technikai:** [egy lejátszó](../technikai/architektura/youtube.md#egy-lejátszó)
+**Ticket:** #143
 
 ### REQ-YT-012: Az album YouTube-kerete csak YouTube Music-listával
 
@@ -152,6 +153,7 @@ gombja is csak YouTube Music-listával jelenik meg: csak videóval az album YouT
 **Felület:** web
 **UX:** [albumlap lejátszója](../ux/web/youtube.md#albumlap-lejátszója)
 **Technikai:** [egy lejátszó](../technikai/architektura/youtube.md#egy-lejátszó)
+**Ticket:** #143
 
 ## Nem része
 
