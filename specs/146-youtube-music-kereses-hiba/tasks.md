@@ -50,10 +50,10 @@ record.
 
 ## Phase 1: Setup (the measured fixtures)
 
-- [ ] T002 [opus] [AC-2] Record the measured answers as test fixtures. Re-run probes C, F and F2 of research R1 for
+- [x] T002 [opus] [AC-2] Record the measured answers as test fixtures. Re-run probes C, F and F2 of research R1 for
       Xentrix – Allied with the Enemy (dev key, covered by the maintainer's approval of 2026-12-30, about 201 units):
       `search type=channel q="Xentrix - Topic" maxResults=5`; `search type=video channelId=UCNyfN_GOddzaxl50rXt14Yw
-  q="Allied with the Enemy" maxResults=50`; `videos.list part=snippet,contentDetails,status` of every id found.
+q="Allied with the Enemy" maxResults=50`; `videos.list part=snippet,contentDetails,status` of every id found.
       Base the script on `/private/tmp/claude-501/s/654957220557/scratchpad/yt/probe2.py` (key from stdin, no URL in
       the output); save the raw JSON in the scratchpad, not in the repo. From it write
       `apps/functions/src/youtube-topic.fixture.ts` with three exported constants, shaped exactly as the API answers
@@ -64,25 +64,25 @@ record.
       Write the units spent to `specs/146-youtube-music-kereses-hiba/verification-notes.md` (new file, section
       "Kvóta"). Done when `grep -c "AIza" apps/functions/src/youtube-topic.fixture.ts` prints 0, the album's tracks
       are in it with their `<album>` line, and `npx tsc -p apps/functions/tsconfig.app.json --noEmit` passes.
-- [ ] T003 [opus] Commit T002: `git add apps/functions/src/youtube-topic.fixture.ts apps/functions/tsconfig.app.json
-  specs/146-youtube-music-kereses-hiba/verification-notes.md`, message
+- [x] T003 [opus] Commit T002: `git add apps/functions/src/youtube-topic.fixture.ts apps/functions/tsconfig.app.json
+specs/146-youtube-music-kereses-hiba/verification-notes.md`, message
       `test(functions): a Xentrix Topic-csatorna mért válaszai fixture-ként (#146)` + trailer.
 
 ---
 
 ## Phase 2: Foundational (shared by every story)
 
-- [ ] T004 [opus] [AC-2] Tests first in `apps/functions/src/spotify-match.spec.ts`, `describe('matchTracks')`:
+- [x] T004 [opus] [AC-2] Tests first in `apps/functions/src/spotify-match.spec.ts`, `describe('matchTracks')`:
       `matchTracks(tracks, spotifyTracks, { positional: false })` with two lists of equal length, where one track's
       title differs and the other titles match → the differing track has no pair (the positional pass did not run);
       the same call without the third argument → that track is paired by position, as today; a tie of two equal
       titles is still broken by the nearest index. Fail first (the third argument is ignored today).
-- [ ] T005 [opus] [AC-2] In `apps/functions/src/spotify-match.ts` `matchTracks` (line ~357): add
+- [x] T005 [opus] [AC-2] In `apps/functions/src/spotify-match.ts` `matchTracks` (line ~357): add
       `options: { positional?: boolean } = {}`; when `options.positional === false`, return after the name pass. The
       default (`true`) keeps today's behaviour, so `spotify-album.ts`, line ~604 of the same file and
       `youtube-match.ts` need no change. Update the doc comment (Hungarian). No import added. Done when
       `npx jest -c apps/functions/jest.config.ts spotify-match youtube spotify-album` and the tsc pass.
-- [ ] T006 [opus] [AC-2] Tests first in `apps/functions/src/youtube-client.spec.ts`, a new
+- [x] T006 [opus] [AC-2] Tests first in `apps/functions/src/youtube-client.spec.ts`, a new
       `describe('Topic route (#146)')`, with a fake `fetch` that answers from `youtube-topic.fixture.ts`:
     - `topicChannels('Xentrix')` asks `search` with `type=channel`, `q=Xentrix - Topic`, `maxResults=5`, and returns
       `{ id, title }[]` for the results whose title, normalized with `normalizeTitle` of `spotify-match.ts`, equals the
@@ -94,12 +94,12 @@ record.
 embeddable }[]`; the title comes from `videos.list`, so the `&#39;` of the search snippet never reaches it;
     - a 403 `quotaExceeded` in any of them throws `YoutubeRequestError` as the existing calls do, and the key is not in
       the message. Fail first.
-- [ ] T007 [opus] [AC-2] Implement the three calls of T006 in `apps/functions/src/youtube-client.ts`, beside
+- [x] T007 [opus] [AC-2] Implement the three calls of T006 in `apps/functions/src/youtube-client.ts`, beside
       `searchPlaylists`, reusing `get` and `chunks`; export the `TopicChannel` and `TopicVideoDetails` types
       (data-model.md). Add them to `YoutubeSearch` in `apps/functions/src/youtube-lookup.ts`, and give the fakes of
       `youtube-lookup.spec.ts` stubs that throw `new Error('not used')`. Done when
       `npx jest -c apps/functions/jest.config.ts youtube` and the tsc pass.
-- [ ] T008 [P] [opus] [AC-2] Type mirror, contract `contracts/youtube-lookup-album.md`: in
+- [x] T008 [P] [opus] [AC-2] Type mirror, contract `contracts/youtube-lookup-album.md`: in
       `libs/api/src/lib/domain/music/external/youtube-lookup.ts` add `YoutubeAlbumSource`
       (`{ kind: 'topic'; channelId: string; album: string } | { kind: 'playlist'; playlistId: string }`); the
       album-match request gets `source?: YoutubeAlbumSource | null` (the optional `playlistId` stays for the playlist
@@ -108,7 +108,8 @@ embeddable }[]`; the title comes from `videos.list`, so the `&#39;` of the searc
       `source?: YoutubeAlbumSource` beside the optional `playlistId`. The album state and data layers only pass these
       objects through: check that they compile unchanged. Done when `npx jest -c libs/api/jest.config.ts youtube` and
       `npx jest -c libs/domain/music/album/jest.config.ts` pass (the album service is adapted in T014).
-- [ ] T009 [opus] Commit T004–T008 with their files by name, message
+- [x] T009 [opus] Commit T004–T007 (`ce6643d9`; T008's `libs/api` mirror goes with T016, because it breaks the album
+      service's types until T014) with their files by name, message
       `feat(youtube): Topic-csatorna hívások és párosítás sorrend nélkül (#146)` + trailer.
 
 **Checkpoint**: the client can find the Topic channel, its tracks and their details; the types carry the source.
@@ -123,7 +124,7 @@ embeddable }[]`; the title comes from `videos.list`, so the `&#39;` of the searc
 **Independent Test**: the fixture of T002 gives `matched` with the album's tracks paired by title
 (`youtube-lookup.spec.ts`); on dev the songs dialog opens (T020).
 
-- [ ] T010 [US1] [opus] [AC-2] Tests first in `apps/functions/src/youtube-match.spec.ts`, a new
+- [x] T010 [US1] [opus] [AC-2] Tests first in `apps/functions/src/youtube-match.spec.ts`, a new
       `describe('Topic album (#146)')`, from the fixture:
     - `albumOfDescription(description)`: the blocks of plan.md "Album line" (`Provided to YouTube by <label>`, blank,
       `<track> · <artist>[ · <artist>…]`, blank, `<album>`, then `℗ …`) give `{ title, artists, album }`; a description
@@ -144,14 +145,14 @@ embeddable }[]`; the title comes from `videos.list`, so the `&#39;` of the searc
       `normalizeTitle`, with a `spotify-match.spec.ts` case);
     - `pairTopicSongs(ownTracks, album)`: `matchTracks(…, { positional: false })`; an own track whose title is not in
       the album line's tracks gets `video: null`, even when the two lists have the same length. Fail first.
-- [ ] T011 [US1] [opus] [AC-2] Implement T010 in `apps/functions/src/youtube-match.ts` (adapt the Topic shapes to the
+- [x] T011 [US1] [opus] [AC-2] Implement T010 in `apps/functions/src/youtube-match.ts` (adapt the Topic shapes to the
       candidate and track shapes of `spotify-match.ts`, as `toAlbumCandidate` and `pairYoutubeSongs` do; the
       suggestion of a Topic album has `source: { kind: 'topic', channelId, album }`, `playlistId: null`,
       `title: album`, `channel`, the first track's `thumbnailUrl`, `itemCount: tracks.length` and
       `url: https://music.youtube.com/watch?v=<first track>`; the candidate handed to `matchAlbum` has
       `id = "<channelId>|<album>"`, so its tie-break stays deterministic). Done when
       `npx jest -c apps/functions/jest.config.ts youtube-match` and the tsc pass.
-- [ ] T012 [US1] [opus] [AC-2] [AC-4] Tests first in `apps/functions/src/youtube-lookup.spec.ts`, a new
+- [x] T012 [US1] [opus] [AC-2] [AC-4] Tests first in `apps/functions/src/youtube-lookup.spec.ts`, a new
       `describe('album-match / album-apply on the Topic route (#146)')`:
     - parsing, contract §"The source": `source.kind 'topic'` needs `channelId` matching `/^UC[A-Za-z0-9_-]{22}$/` and
       `album` of 1–200 characters after trim, else `InvalidYoutubeRequest`; an old request with only `playlistId` is
@@ -175,12 +176,12 @@ embeddable }[]`; the title comes from `videos.list`, so the `&#39;` of the searc
       the video's `channelId` is the source's channel, its album line matches `source.album`, the track belongs to the
       album, has no `releaseUid` and an empty `youtubeVideoId`; everything else counts in `skipped`. The writer gets
       `youtubeVideoId` (the target until #145). The playlist source keeps today's check. Fail first.
-- [ ] T013 [US1] [opus] [AC-2] Implement T012 in `apps/functions/src/youtube-lookup.ts` (`parseYoutubeLookupRequest`,
+- [x] T013 [US1] [opus] [AC-2] Implement T012 in `apps/functions/src/youtube-lookup.ts` (`parseYoutubeLookupRequest`,
       `matchYoutubeAlbumRequest`, the `album-apply` branch) and mirror the new request and response fields of
       contract `contracts/youtube-lookup-album.md` in its types. `apps/functions/src/youtube.functions.ts` keeps its
       wiring: the client object already satisfies the extended `YoutubeSearch`. Done when
       `npx jest -c apps/functions/jest.config.ts youtube spotify` and the tsc pass.
-- [ ] T014 [US1] [opus] [AC-2] Client, tests first in
+- [x] T014 [US1] [opus] [AC-2] Client, tests first in
       `libs/domain/music/album/src/lib/form/component/youtube/album-youtube.service.spec.ts`, then the code in
       `album-youtube.service.ts`:
     - `matched` with `source.kind === 'topic'` on a saved album → the songs dialog opens with `answer.songs`; the
@@ -196,13 +197,13 @@ embeddable }[]`; the title comes from `videos.list`, so the `&#39;` of the searc
       candidate `@for` tracks a key built from the source (`channelId + album`, or the `playlistId`) and the button
       calls `youtube.chooseYoutubeCandidate(candidate)`; adapt `album-form.component.spec.ts` if it calls the old
       signature. Done when `npx jest -c libs/domain/music/album/jest.config.ts` and `npx nx lint domain-album` pass.
-- [ ] T015 [P] [US1] [sonnet] [AC-2] Add the key `youtube-music-save-first` to the `ui.albumForm` block of
+- [x] T015 [P] [US1] [sonnet] [AC-2] Add the key `youtube-music-save-first` to the `ui.albumForm` block of
       `libs/core/i18n/assets/i18n/hu.json`, `en.json` and `de.json`, next to `youtube-music-not-found` (hu.json line
       ~1877): the text of the `docs/ux/web/youtube.md` state table (row "egyértelmű találat, nem mentett album", line ~31):
       hu "Az album YouTube Musicban megvan. A számok párosításához előbb mentsd az albumot.", en "The album is on
       YouTube Music. Save the album first to pair its songs.", de "Das Album ist auf YouTube Music. Speichere zuerst
       das Album, um seine Titel zuzuordnen.". Done when `npx nx test core-i18n` passes (dictionary parity).
-- [ ] T016 [US1] [opus] Commit T010–T015 with their files by name, message
+- [x] T016 [US1] [opus] Commit T010–T015 with their files by name, message
       `fix(youtube): az album a Topic-csatornából, nem lejátszási listából (#146)` + trailer.
 
 **Checkpoint**: the Topic route works through every layer; the fixture proves AC-2.

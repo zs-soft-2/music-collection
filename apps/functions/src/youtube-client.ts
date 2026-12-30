@@ -1,7 +1,8 @@
 /**
- * A YouTube Data API v3-ból az, ami a YouTube-kereséshez kell (#138):
- * YouTube Music-albumok (`OLAK5uy_…` lejátszási listák) keresése, egy lista
- * elemei a hosszukkal, és nyilvános videók keresése.
+ * A YouTube Data API v3-ból az, ami a YouTube-kereséshez kell (#138): egy
+ * YouTube Music-lista (`OLAK5uy_…`) elemei a hosszukkal, és nyilvános videók
+ * keresése. A `type=playlist` keresés YouTube Music-albumot nem ad vissza
+ * (#146), ezért az albumot nem így keressük.
  *
  * Az album YouTube Music-számai az előadó Topic-csatornájából jönnek
  * (ADR-007, #146): a csatorna keresése, a csatornán belül az album címe, és a
@@ -26,8 +27,6 @@ const MAX_PAGES = 50;
 const CHANNEL_SEARCH_LIMIT = 5;
 /** Ennyi azonos nevű Topic-csatornát olvasunk (egy előadónak lehet kettő is, research R4). */
 const MAX_TOPIC_CHANNELS = 2;
-/** A YouTube Music-albumok listáinak előtagja. */
-const ALBUM_PLAYLIST_PREFIX = 'OLAK5uy_';
 
 /** A `fetch` válaszából amennyit használunk. */
 export interface YoutubeResponse {
@@ -41,14 +40,6 @@ export type YoutubeFetch = (url: string) => Promise<YoutubeResponse>;
 export interface YoutubeClientOptions {
 	apiKey: string;
 	fetch: YoutubeFetch;
-}
-
-export interface YoutubePlaylist {
-	id: string;
-	title: string;
-	channel: string;
-	thumbnailUrl: string | null;
-	itemCount: number | null;
 }
 
 export interface YoutubePlaylistItem {
@@ -242,55 +233,6 @@ export function createYoutubeClient(options: YoutubeClientOptions) {
 	}
 
 	return {
-		/** YouTube Music-albumok (csak `OLAK5uy_…` listák), az elemszámukkal. */
-		async searchPlaylists(query: string): Promise<YoutubePlaylist[]> {
-			const result = await get<{
-				items?: { id?: { playlistId?: string }; snippet?: Snippet }[];
-			}>('search', {
-				part: 'snippet',
-				type: 'playlist',
-				maxResults: SEARCH_LIMIT,
-				q: query,
-			});
-
-			const playlists = (result.items ?? [])
-				.filter((item) =>
-					item.id?.playlistId?.startsWith(ALBUM_PLAYLIST_PREFIX)
-				)
-				.map((item) => ({
-					id: item.id?.playlistId as string,
-					title: item.snippet?.title ?? '',
-					channel: item.snippet?.channelTitle ?? '',
-					thumbnailUrl: thumbnailOf(item.snippet?.thumbnails),
-					itemCount: null as number | null,
-				}));
-
-			if (!playlists.length) {
-				return [];
-			}
-
-			const counts = await get<{
-				items?: {
-					id: string;
-					contentDetails?: { itemCount?: number };
-				}[];
-			}>('playlists', {
-				part: 'contentDetails',
-				id: playlists.map((playlist) => playlist.id).join(','),
-			});
-			const countOf = new Map(
-				(counts.items ?? []).map((item) => [
-					item.id,
-					item.contentDetails?.itemCount ?? null,
-				])
-			);
-
-			return playlists.map((playlist) => ({
-				...playlist,
-				itemCount: countOf.get(playlist.id) ?? null,
-			}));
-		},
-
 		/**
 		 * A lista összes eleme lapozva, a videók hosszával. A törölt/privát elem
 		 * is a helyén marad, `playable: false`-szal.

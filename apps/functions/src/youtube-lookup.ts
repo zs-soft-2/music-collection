@@ -7,10 +7,11 @@
  *
  * Három fajta kérés egy callable-ben, mert minden új function 0,5 vCPU-t eszik
  * a régió 20 vCPU-s kvótájából:
- * - `album-match`: YouTube Music-album (`OLAK5uy_…` lista) keresése, mentett
- *   albumnál a számok összevetésével. Soha nem ír.
+ * - `album-match`: az album YouTube Musicja az előadó Topic-csatornájából
+ *   (ADR-007, #146), vagy egy megadott `OLAK5uy_…` listából; mentett albumnál
+ *   a számok összevetésével. Soha nem ír.
  * - `album-apply`: a megerősített számpárok videóazonosítóját írja a `track`
- *   dokumentumokba, de csak azt, ami a listában tényleg ott van.
+ *   dokumentumokba, de csak azt, ami a forrásban tényleg ott van.
  * - `video-search`: nyilvános videók az albumhoz, a számhoz vagy az előadóhoz.
  *
  * A kliens (`libs/api`, `external/youtube-lookup.ts`) ugyanezeket az alakokat
@@ -18,17 +19,21 @@
  * a két másolatot együtt kell tartani.
  */
 
+import { normalizeTitle } from './spotify-match';
 import { YoutubeRequestError } from './youtube-client';
 import {
-	matchYoutubeAlbum,
+	MAX_SUGGESTIONS,
+	TopicAlbum,
+	groupTopicAlbums,
+	matchTopicAlbum,
+	pairTopicSongs,
 	pairYoutubeSongs,
-	rankYoutubeCandidates,
+	topicTracksOf,
 } from './youtube-match';
 import type {
 	TopicChannel,
 	TopicTrackPage,
 	TopicVideoDetails,
-	YoutubePlaylist,
 	YoutubePlaylistItem,
 	YoutubeVideo,
 } from './youtube-client';
@@ -44,6 +49,10 @@ const ALBUM_PLAYLIST_ID = /^OLAK5uy_[A-Za-z0-9_-]{20,60}$/;
 const CHOSEN_PLAYLIST_ID = /^[A-Za-z0-9_-]{10,80}$/;
 /** Egy YouTube-videó azonosítója. */
 const VIDEO_ID = /^[A-Za-z0-9_-]{11}$/;
+/** Egy YouTube-csatorna azonosítója. */
+const CHANNEL_ID = /^UC[A-Za-z0-9_-]{22}$/;
+/** Egy album-keresés legfeljebb ennyi `search.list`-et kér (100 egység darabja). */
+const MAX_ALBUM_SEARCHES = 3;
 
 export type YoutubeLookupTarget = 'album' | 'track' | 'artist';
 
@@ -68,14 +77,18 @@ export interface YoutubeAlbumMatchRequest {
 	year: number | null;
 	/** Megvan, ha az album már el van mentve: ekkor a számok is összevetődnek. */
 	albumUid: string | null;
-	/** Megvan, ha az admin már választott egy jelöltet: a keresés kimarad. */
-	playlistId: string | null;
+	/**
+	 * Megvan, ha az admin már választott (jelölt, vagy a kitöltött lista): a
+	 * keresés kimarad. A régi kliens `playlistId`-ja lista-forrásnak számít.
+	 */
+	source: YoutubeAlbumSource | null;
 }
 
 export interface YoutubeAlbumApplyRequest {
 	kind: 'album-apply';
 	albumUid: string;
-	playlistId: string;
+	/** A forrás, amivel a számokat párosították (a régi `playlistId` lista-forrás). */
+	source: YoutubeAlbumSource;
 	pairs: YoutubeSongWrite[];
 }
 
@@ -92,9 +105,19 @@ export type YoutubeLookupRequest =
 	| YoutubeAlbumApplyRequest
 	| YoutubeVideoSearchRequest;
 
+/**
+ * Honnan jön az album YouTube Musicja (#146, ADR-007): az előadó
+ * Topic-csatornájának egy album sora, vagy egy bemásolt `OLAK5uy_…` lista.
+ */
+export type YoutubeAlbumSource =
+	| { kind: 'topic'; channelId: string; album: string }
+	| { kind: 'playlist'; playlistId: string };
+
 /** Egy YouTube Music-album jelölt az űrlap listájához. */
 export interface YoutubeAlbumSuggestion {
-	playlistId: string;
+	source: YoutubeAlbumSource;
+	/** A lista a `playlist` forrásnál; Topic-albumnál `null` (a régi kliens ezt olvassa). */
+	playlistId: string | null;
 	title: string;
 	channel: string;
 	thumbnailUrl: string | null;
@@ -118,6 +141,9 @@ export type YoutubeMatchStatus = 'matched' | 'unsure' | 'none';
 
 export interface YoutubeAlbumMatchResponse {
 	status: YoutubeMatchStatus;
+	/** A találat forrása; jelölteknél és találat nélkül `null`. */
+	source: YoutubeAlbumSource | null;
+	/** Csak a lista-forrásnál (a régi kliens ezt olvassa). */
 	playlistId: string | null;
 	/** Közelítő jelöltek, a legjobb elöl, legfeljebb 5; egyértelmű találatnál üres. */
 	candidates: YoutubeAlbumSuggestion[];
@@ -155,7 +181,6 @@ export interface YoutubeTrackRecord {
 
 /** A YouTube kliensből amennyit használunk. */
 export interface YoutubeSearch {
-	searchPlaylists(query: string): Promise<YoutubePlaylist[]>;
 	playlistItems(playlistId: string): Promise<YoutubePlaylistItem[]>;
 	searchVideos(query: string): Promise<YoutubeVideo[]>;
 	topicChannels(artist: string): Promise<TopicChannel[]>;
@@ -300,6 +325,65 @@ function matching(
 	return id;
 }
 
+/**
+ * Az album forrása: a `source` objektum, vagy a régi `playlistId` mint
+ * lista-forrás. `playlistPattern` a lista azonosítójának mintája.
+ */
+function albumSource(
+	value: unknown,
+	legacyPlaylistId: unknown,
+	playlistPattern: RegExp
+): YoutubeAlbumSource | null {
+	if (value === null || value === undefined) {
+		const playlistId = matching(
+			legacyPlaylistId,
+			playlistPattern,
+			'playlistId'
+		);
+
+		return playlistId ? { kind: 'playlist', playlistId } : null;
+	}
+
+	const source = (typeof value === 'object' ? value : {}) as Record<
+		string,
+		unknown
+	>;
+
+	if (source['kind'] === 'topic') {
+		const channelId = matching(
+			source['channelId'],
+			CHANNEL_ID,
+			'channelId'
+		);
+
+		if (!channelId) {
+			throw new InvalidYoutubeRequest('A Topic-csatorna kötelező.');
+		}
+
+		return {
+			kind: 'topic',
+			channelId,
+			album: text(source['album'], 'album sora', true),
+		};
+	}
+
+	if (source['kind'] === 'playlist') {
+		const playlistId = matching(
+			source['playlistId'],
+			playlistPattern,
+			'playlistId'
+		);
+
+		if (!playlistId) {
+			throw new InvalidYoutubeRequest('A lista azonosítója kötelező.');
+		}
+
+		return { kind: 'playlist', playlistId };
+	}
+
+	throw new InvalidYoutubeRequest('Ismeretlen YouTube Music-forrás.');
+}
+
 /** A nyers kérés → típusos kérés, vagy `InvalidYoutubeRequest`. */
 export function parseYoutubeLookupRequest(data: unknown): YoutubeLookupRequest {
 	const input = (
@@ -315,24 +399,24 @@ export function parseYoutubeLookupRequest(data: unknown): YoutubeLookupRequest {
 			name: text(input['name'], 'album címe', true),
 			year: Number.isFinite(year) && year > 0 ? Math.trunc(year) : null,
 			albumUid: text(input['albumUid'], 'album azonosítója', false),
-			playlistId: matching(
+			source: albumSource(
+				input['source'],
 				input['playlistId'],
-				CHOSEN_PLAYLIST_ID,
-				'playlistId'
+				CHOSEN_PLAYLIST_ID
 			),
 		};
 	}
 
 	if (input['kind'] === 'album-apply') {
 		const albumUid = text(input['albumUid'], 'album azonosítója', true);
-		const playlistId = matching(
+		const source = albumSource(
+			input['source'],
 			input['playlistId'],
-			ALBUM_PLAYLIST_ID,
-			'playlistId'
+			ALBUM_PLAYLIST_ID
 		);
 		const rawPairs = Array.isArray(input['pairs']) ? input['pairs'] : [];
 
-		if (!playlistId) {
+		if (!source) {
 			throw new InvalidYoutubeRequest('A YouTube Music-album kötelező.');
 		}
 
@@ -360,7 +444,7 @@ export function parseYoutubeLookupRequest(data: unknown): YoutubeLookupRequest {
 			return { trackUid, youtubeVideoId };
 		});
 
-		return { kind: 'album-apply', albumUid, playlistId, pairs };
+		return { kind: 'album-apply', albumUid, source, pairs };
 	}
 
 	if (input['kind'] === 'video-search') {
@@ -425,57 +509,161 @@ async function songsOf(
 	return pairYoutubeSongs(tracks, items);
 }
 
+/** A csatorna egy keresési lapjának Topic-albumai, az eddigi számokkal együtt. */
+async function readTopicPage(
+	channel: { id: string; title: string },
+	album: string,
+	pageToken: string | null,
+	known: TopicAlbum[],
+	deps: YoutubeLookupDeps
+): Promise<{ albums: TopicAlbum[]; nextPageToken: string | null }> {
+	const page = await deps.youtube.searchTopicTracks(
+		channel.id,
+		album,
+		pageToken
+	);
+	const details = page.ids.length
+		? await deps.youtube.trackDetails(page.ids)
+		: [];
+	const tracks = [
+		...known.flatMap((topic) => topic.tracks),
+		...topicTracksOf(details, channel.id),
+	];
+
+	return {
+		albums: groupTopicAlbums(channel, tracks),
+		nextPageToken: page.nextPageToken,
+	};
+}
+
+const sameAlbumLine = (a: string, b: string) =>
+	normalizeTitle(a) === normalizeTitle(b);
+
+const ownSongs = (tracks: YoutubeTrackRecord[]) =>
+	tracks.filter((track) => !track.releaseUid);
+
 async function matchYoutubeAlbumRequest(
 	request: YoutubeAlbumMatchRequest,
 	deps: YoutubeLookupDeps
 ): Promise<YoutubeAlbumMatchResponse> {
+	const source = request.source;
+
 	// A kérésben hozott listát az ember már kiválasztotta: nincs keresés.
-	if (request.playlistId) {
+	if (source?.kind === 'playlist') {
 		return {
 			status: 'matched',
-			playlistId: request.playlistId,
+			source,
+			playlistId: source.playlistId,
 			candidates: [],
-			songs: await songsOf(request.albumUid, request.playlistId, deps),
+			songs: await songsOf(request.albumUid, source.playlistId, deps),
 		};
 	}
 
-	const playlists = await deps.youtube.searchPlaylists(
-		`${request.artist} ${request.name}`
-	);
-	const album = {
-		name: request.name,
-		artist: request.artist,
-		year: request.year,
-		trackCount: null,
-	};
-	const match = matchYoutubeAlbum(album, playlists);
+	// A saját számok a pontozáshoz (darabszám) és a párosításhoz kellenek; ha
+	// nem olvashatók, a találat attól még találat, csak számok nélkül.
+	const tracks: YoutubeTrackRecord[] | null | undefined = request.albumUid
+		? await deps.tracks.ofAlbum(request.albumUid).catch(() => undefined)
+		: null;
+	const songsFor = (album: TopicAlbum) =>
+		tracks ? pairTopicSongs(tracks, album) : null;
 
-	if (match.status === 'matched' && match.playlistId) {
-		let songs: YoutubeSongPair[] | null = null;
+	// A választott Topic-album: csak az album sorát olvassuk újra.
+	if (source?.kind === 'topic') {
+		const channel = { id: source.channelId, title: '' };
+		const { albums } = await readTopicPage(
+			channel,
+			source.album,
+			null,
+			[],
+			deps
+		);
+		const chosen = albums.find((topic) =>
+			sameAlbumLine(topic.album, source.album)
+		);
 
-		try {
-			songs = await songsOf(request.albumUid, match.playlistId, deps);
-		} catch {
-			// A keresés (100 egység) már megtalálta a listát: a számok olvasásának
-			// hibája ezt nem veszi el. A számok a kitöltött listával később is
-			// párosíthatók.
-			songs = null;
+		if (!chosen) {
+			throw new YoutubePlaylistNotFound(
+				'Az album sora eltűnt a csatornáról.'
+			);
 		}
 
 		return {
 			status: 'matched',
-			playlistId: match.playlistId,
+			source: {
+				kind: 'topic',
+				channelId: chosen.channelId,
+				album: chosen.album,
+			},
+			playlistId: null,
 			candidates: [],
-			songs,
+			songs: songsFor(chosen),
 		};
 	}
 
-	const candidates = rankYoutubeCandidates(album, playlists);
+	const ownCount = tracks ? ownSongs(tracks).length : null;
+	const album = {
+		name: request.name,
+		artist: request.artist,
+		year: request.year,
+		trackCount: ownCount || null,
+	};
+	const channels = await deps.youtube.topicChannels(request.artist);
+	let searches = 1;
+	const candidates: YoutubeAlbumMatchResponse['candidates'] = [];
+
+	for (const channel of channels) {
+		if (searches >= MAX_ALBUM_SEARCHES) break;
+
+		let page = await readTopicPage(channel, request.name, null, [], deps);
+		searches++;
+		let match = matchTopicAlbum(album, page.albums);
+
+		// Egy lap 50 videó; ha a talált album rövidebb a mienknél, és van még
+		// lap, egyet még olvasunk (mentetlen albumnál nincs mihez mérni).
+		if (
+			match.album &&
+			ownCount &&
+			match.album.tracks.length < ownCount &&
+			page.nextPageToken &&
+			searches < MAX_ALBUM_SEARCHES
+		) {
+			page = await readTopicPage(
+				channel,
+				request.name,
+				page.nextPageToken,
+				page.albums,
+				deps
+			);
+			searches++;
+			match = matchTopicAlbum(album, page.albums);
+		}
+
+		if (match.status === 'matched' && match.album) {
+			return {
+				status: 'matched',
+				source: {
+					kind: 'topic',
+					channelId: match.album.channelId,
+					album: match.album.album,
+				},
+				playlistId: null,
+				candidates: [],
+				songs: songsFor(match.album),
+			};
+		}
+
+		candidates.push(...match.candidates);
+	}
+
+	const ranked = candidates
+		.sort((a, b) => b.score - a.score)
+		.slice(0, MAX_SUGGESTIONS);
 
 	return {
-		status: candidates.length > 0 ? 'unsure' : 'none',
+		status: ranked.length > 0 ? 'unsure' : 'none',
+		source: null,
 		playlistId: null,
-		candidates,
+		candidates: ranked,
 		songs: null,
 	};
 }
@@ -490,21 +678,13 @@ async function applyYoutubeTrackIds(
 	request: YoutubeAlbumApplyRequest,
 	deps: YoutubeLookupDeps
 ): Promise<YoutubeAlbumApplyResponse> {
-	const [tracks, items] = await Promise.all([
+	const source = request.source;
+	const [tracks, inSource] = await Promise.all([
 		deps.tracks.ofAlbum(request.albumUid),
-		deps.youtube.playlistItems(request.playlistId),
+		source.kind === 'playlist'
+			? playableOfPlaylist(source.playlistId, deps)
+			: videosOfTopicAlbum(source, request.pairs, deps),
 	]);
-
-	// Csak a játszható videó írható: a törölt/privát elem nem számít.
-	const inPlaylist = new Set(
-		items
-			.filter((item) => item.playable && item.videoId)
-			.map((item) => item.videoId as string)
-	);
-
-	if (inPlaylist.size === 0) {
-		throw new YoutubePlaylistNotFound('A YouTube-lista üres vagy eltűnt.');
-	}
 
 	if (tracks.length === 0) {
 		throw new YoutubePlaylistNotFound('Az albumnak nincsenek számai.');
@@ -527,12 +707,51 @@ async function applyYoutubeTrackIds(
 			!!track &&
 			!track.releaseUid &&
 			!track.youtubeVideoId &&
-			inPlaylist.has(pair.youtubeVideoId)
+			inSource.has(pair.youtubeVideoId)
 		);
 	});
 	const written = accepted.length > 0 ? await deps.writer.write(accepted) : 0;
 
 	return { written, skipped: request.pairs.length - written };
+}
+
+/** A lista játszható videói; üres vagy eltűnt lista `not-found`. */
+async function playableOfPlaylist(
+	playlistId: string,
+	deps: YoutubeLookupDeps
+): Promise<Set<string>> {
+	const items = await deps.youtube.playlistItems(playlistId);
+	// Csak a játszható videó írható: a törölt/privát elem nem számít.
+	const playable = new Set(
+		items
+			.filter((item) => item.playable && item.videoId)
+			.map((item) => item.videoId as string)
+	);
+
+	if (playable.size === 0) {
+		throw new YoutubePlaylistNotFound('A YouTube-lista üres vagy eltűnt.');
+	}
+
+	return playable;
+}
+
+/**
+ * A párok videói közül azok, amelyek a csatorna ezen album sorához tartoznak
+ * (`videos.list`, 1 egység 50 azonosítónként).
+ */
+async function videosOfTopicAlbum(
+	source: { channelId: string; album: string },
+	pairs: YoutubeSongWrite[],
+	deps: YoutubeLookupDeps
+): Promise<Set<string>> {
+	const ids = [...new Set(pairs.map((pair) => pair.youtubeVideoId))];
+	const details = await deps.youtube.trackDetails(ids);
+
+	return new Set(
+		topicTracksOf(details, source.channelId)
+			.filter((track) => sameAlbumLine(track.album, source.album))
+			.map((track) => track.videoId)
+	);
 }
 
 async function searchYoutubeVideos(

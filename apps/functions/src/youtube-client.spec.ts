@@ -49,81 +49,6 @@ const thumbs = (id: string) => ({
 
 const ORCHID = 'OLAK5uy_kOrchidOrchidOrchidOrchidOrch';
 
-describe('searchPlaylists', () => {
-	it('a kulccsal keres, és csak a YouTube Music-albumokat tartja meg', async () => {
-		const { client, calls } = setup({
-			search: [
-				response(200, {
-					items: [
-						{
-							id: {
-								kind: 'youtube#playlist',
-								playlistId: ORCHID,
-							},
-							snippet: {
-								title: 'Album - Orchid',
-								channelTitle: 'Opeth - Topic',
-								thumbnails: thumbs('a'),
-							},
-						},
-						{
-							id: {
-								kind: 'youtube#playlist',
-								playlistId: 'PLfanmade123',
-							},
-							snippet: {
-								title: 'Orchid full album',
-								channelTitle: 'fan',
-							},
-						},
-					],
-				}),
-			],
-			playlists: [
-				response(200, {
-					items: [{ id: ORCHID, contentDetails: { itemCount: 7 } }],
-				}),
-			],
-		});
-
-		const result = await client.searchPlaylists('Opeth Orchid');
-
-		expect(result).toEqual([
-			{
-				id: ORCHID,
-				title: 'Album - Orchid',
-				channel: 'Opeth - Topic',
-				thumbnailUrl: 'https://i.ytimg.com/vi/a/mqdefault.jpg',
-				itemCount: 7,
-			},
-		]);
-
-		const [search, playlists] = calls();
-
-		expect(search.origin + search.pathname).toBe(
-			'https://www.googleapis.com/youtube/v3/search'
-		);
-		expect(search.searchParams.get('key')).toBe(KEY);
-		expect(search.searchParams.get('type')).toBe('playlist');
-		expect(search.searchParams.get('part')).toBe('snippet');
-		expect(search.searchParams.get('maxResults')).toBe('10');
-		expect(search.searchParams.get('q')).toBe('Opeth Orchid');
-		expect(playlists.searchParams.get('id')).toBe(ORCHID);
-		expect(playlists.searchParams.get('part')).toBe('contentDetails');
-		// Az id-alapú kérés nem kap maxResults-ot: a YouTube ezt nem támogatja (#138, T048).
-		expect(playlists.searchParams.has('maxResults')).toBe(false);
-	});
-
-	it('albumlista nélkül nem kérdez tovább', async () => {
-		const { client, fetch } = setup({
-			search: [response(200, { items: [] })],
-		});
-
-		await expect(client.searchPlaylists('x')).resolves.toEqual([]);
-		expect(fetch).toHaveBeenCalledTimes(1);
-	});
-});
-
 describe('playlistItems', () => {
 	it('végiglapozza a listát, és a videók hosszát is kitölti', async () => {
 		const item = (videoId: string, position: number, title: string) => ({
@@ -533,7 +458,7 @@ describe('a hibák', () => {
 			],
 		});
 
-		const error = await client.searchPlaylists('x').catch((e) => e);
+		const error = await client.topicChannels('x').catch((e) => e);
 
 		expect(error).toBeInstanceOf(YoutubeRequestError);
 		expect(error.status).toBe(500);

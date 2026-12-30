@@ -265,7 +265,9 @@
 						) {
 							<small
 								data-youtube-message
-								[class.album-form-error]="!youtubeMessage.success"
+								[class.album-form-error]="
+									!youtubeMessage.success
+								"
 								[class.album-form-success]="
 									youtubeMessage.success
 								"
@@ -706,7 +708,7 @@
 		<ul class="album-youtube-candidates">
 			@for (
 				candidate of youtube.candidates();
-				track candidate.playlistId
+				track youtube.candidateKey(candidate)
 			) {
 				<li data-youtube-candidate>
 					@if (candidate.thumbnailUrl) {
@@ -740,9 +742,7 @@
 							'ui.albumForm.youtube-use-candidate' | transloco
 						"
 						size="small"
-						(onClick)="
-							youtube.chooseYoutubeCandidate(candidate.playlistId)
-						"
+						(onClick)="youtube.chooseYoutubeCandidate(candidate)"
 					></p-button>
 				</li>
 			}

@@ -21,6 +21,14 @@ export interface YoutubeSongWrite {
 	youtubeVideoId: string;
 }
 
+/**
+ * Where an album's YouTube Music comes from (#146, ADR-007): the album line of
+ * the artist's Topic channel, or a pasted `OLAK5uy_…` playlist.
+ */
+export type YoutubeAlbumSource =
+	| { kind: 'topic'; channelId: string; album: string }
+	| { kind: 'playlist'; playlistId: string };
+
 /** Looks for the YouTube Music album of the given artist and title. */
 export interface YoutubeAlbumMatchRequest {
 	kind: 'album-match';
@@ -29,7 +37,9 @@ export interface YoutubeAlbumMatchRequest {
 	year?: number | null;
 	/** The saved album, if there is one — its songs are compared as well. */
 	albumUid?: string | null;
-	/** A playlist the admin already chose from the candidates. */
+	/** The source the admin already chose (a candidate, or the filled playlist); the search is skipped. */
+	source?: YoutubeAlbumSource | null;
+	/** A playlist the admin already chose; read as a playlist source (older form). */
 	playlistId?: string | null;
 }
 
@@ -37,7 +47,10 @@ export interface YoutubeAlbumMatchRequest {
 export interface YoutubeAlbumApplyRequest {
 	kind: 'album-apply';
 	albumUid: string;
-	playlistId: string;
+	/** The source the songs were paired with. */
+	source?: YoutubeAlbumSource;
+	/** Older form of a playlist source. */
+	playlistId?: string;
 	pairs: YoutubeSongWrite[];
 }
 
@@ -58,7 +71,9 @@ export type YoutubeLookupRequest =
 
 /** One YouTube Music album the chooser offers. */
 export interface YoutubeAlbumSuggestion {
-	playlistId: string;
+	source: YoutubeAlbumSource;
+	/** The list of a playlist source; `null` for a Topic album line. */
+	playlistId: string | null;
 	title: string;
 	channel: string;
 	thumbnailUrl: string | null;
@@ -86,6 +101,9 @@ export type YoutubeMatchStatus = 'matched' | 'unsure' | 'none';
 /** Answer of an `album-match` request. */
 export interface YoutubeAlbumMatchResponse {
 	status: YoutubeMatchStatus;
+	/** Set on a sure match (and when a source was given). */
+	source: YoutubeAlbumSource | null;
+	/** Set only for a playlist source (older clients read this). */
 	playlistId: string | null;
 	/** At most 5, best first; empty on a sure match. */
 	candidates: YoutubeAlbumSuggestion[];
