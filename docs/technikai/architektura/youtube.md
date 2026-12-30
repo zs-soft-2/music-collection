@@ -8,7 +8,7 @@
 - **Adatmodell** (`libs/api`):
     - `album.youtubePlaylistId`: a YouTube Music-album lejátszási listája;
     - `album.youtubeVideoIds`: a nyilvános videók;
-    - `track.youtubeVideoId`: a szám videója.
+    - `track.youtubeVideoId`: a szám videója (ma ide ír a párosítás is; a Q-YT-010 szerint ez kettéválik).
     - A linkekből a `youtube-link.ts` bontja ki az azonosítót (`parseYoutubePlaylistId`, `parseYoutubeVideoId`), és
       ugyanez validálja a mezőket.
 - **Lejátszás:** a `youtube-playback.store.ts` és a `youtube-dock.component.ts` a beágyazott YouTube IFrame-lejátszót
@@ -74,17 +74,25 @@ a listát, `songs: null` értékkel.
 
 ## Adatmodell
 
-| Útvonal                                         | Mező                     | Új?      | Megjegyzés                                                                  |
-| ----------------------------------------------- | ------------------------ | -------- | --------------------------------------------------------------------------- |
-| `artist/{uid}/album/{uid}`                      | `youtubePlaylistId`      | nem      | a keresés tölti az űrlapon                                                  |
-| `artist/{uid}/album/{uid}`                      | `youtubeVideoIds`        | nem      | a keresés hozzáfűz az űrlapon                                               |
-| `track/{uid}`                                   | `youtubeVideoId`         | nem      | az `album-apply` írja, a számlapon a keresés tölti                          |
-| `artist/{uid}`                                  | `youtubeVideoIds`        | **igen** | `string[] \| null`, a `parseYoutubeVideoId`-dal validálva                   |
-| a fiók beállítása (REQ-YT-007, helye: Q-YT-009) | `youtubeMusicSubscriber` | **igen** | `boolean`, alapértelmezésként `false`, fiókszintű, nem lap-kontextusonkénti |
+| Útvonal                                         | Mező                  | Új?      | Megjegyzés                                                                  |
+| ----------------------------------------------- | --------------------- | -------- | --------------------------------------------------------------------------- |
+| `artist/{uid}/album/{uid}`                      | `youtubePlaylistId`   | nem      | a keresés tölti az űrlapon                                                  |
+| `artist/{uid}/album/{uid}`                      | `youtubeVideoIds`     | nem      | a keresés hozzáfűz az űrlapon                                               |
+| `track/{uid}`                                   | `youtubeVideoId`      | nem      | a szám nyilvános videója: a számlapon a keresés tölti, mindenkinek szól     |
+| `track/{uid}`                                   | `youtubeMusicVideoId` | **igen** | a szám YouTube Music-azonosítója: az `album-apply` írja, csak előfizetőnek  |
+| `artist/{uid}`                                  | `youtubeVideoIds`     | **igen** | `string[] \| null`, a `parseYoutubeVideoId`-dal validálva                   |
+| `user/{uid}/setting/youtube-music` (REQ-YT-007) | `subscriber`          | **igen** | `boolean`, alapértelmezésként `false`, fiókszintű, nem lap-kontextusonkénti |
 
 - Az előadó új mezője a katalógusba kerül, ezért a bundle újraépül (`touchCatalog`). A régi előadóknál a mező hiányzik,
   és `null`-ként olvasandó. Visszatöltés nem kell.
 - A példányok release-pillanatfelvételét nem érinti, mert az csak a release mezőit másolja.
+- **A szám két mezője (Q-YT-010):** az `album-apply` a `youtubeMusicVideoId`-t írja, és csak oda nézi, hogy üres-e. A
+  `youtubeVideoId`-hoz a párosítás nem nyúl. A #138 óta a párosítás a `youtubeVideoId`-ba írt: egy visszatöltő script
+  áthelyezi azokat az értékeket, amelyek az album YouTube Music-listájában szerepelnek (dry run, utána `--confirm`). A
+  `track` új mezője a katalógusba kerül, ezért a bundle újraépül.
+- **Az előfizetés** a Spotify-fiókhoz hasonlóan a gyűjtő saját beállítása (`user/{uid}/setting/youtube-music`,
+  `UserSetting` a `UserSettingsRepository`-n át), fiókszintű, nem lap-kontextusonkénti. A rules
+  (`setting/{settingId}`: `isSelf`) már engedi, rules-változás nem kell.
 
 ## Az írás
 

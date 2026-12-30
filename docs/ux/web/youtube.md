@@ -151,14 +151,23 @@ Következik
 | Spotify-forrás          | nincs videó a sorban, a lista csak lemezekből áll                           |
 | a videó nem beágyazható | a lejátszó magától a következő elemre lép                                   |
 
-## Lejátszó-beállítás
+## Profil: YouTube Music
 
-- **Belépés:** a lejátszó fogaskerék-menüje, a forrás-választás alatt (REQ-YT-007).
+- **Belépés:** a profil lejátszás-beállításai, a „Spotify” szakasz mellett (REQ-YT-007, Q-YT-009).
 
 ```
-Forrás:  ( ) Automatikus  ( ) Spotify  (•) YouTube
-[ ] Van YouTube Music-előfizetésem
+Spotify
+  …a saját app és a bejelentkezés, ahogy ma…
+
+YouTube Music
+  [ ] Van YouTube Music-előfizetésem
+      Bekapcsolva a lejátszó a YouTube Music-albumokat is kínálja, a Spotify mellett.
 ```
+
+| Állapot     | Mit lát a hallgató                                                                           |
+| ----------- | -------------------------------------------------------------------------------------------- |
+| kikapcsolva | a lejátszó forrásai között nincs YouTube Music; a fogaskerék-menü csak a Spotifyt kínálja    |
+| bekapcsolva | a fogaskerék-menüben: ( ) Automatikus ( ) Spotify ( ) YouTube Music; a választás a mai módon |
 
 ## Zeneszám lejátszója
 
