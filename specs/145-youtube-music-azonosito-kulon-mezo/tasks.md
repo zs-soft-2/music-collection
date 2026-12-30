@@ -367,3 +367,30 @@ R7.
 3. US3 moves the old values. It is needed before #139 reads the new field.
 4. US4 is the statistics.
 5. Deploy and verify on dev in the T018–T022 order. Prod gets its own dry run later, outside this issue.
+
+## Phase 8: Convergence
+
+- [ ] T023 [opus] [US3] [AC-5] Make `youtubeMusicMoves` in `apps/functions/src/youtube-match.ts` return a stay when the
+  track's album name or the album artist normalizes to an empty string with `normalizeTitle` (a non-Latin or blank
+  name). Today `'' === ''` lets such a track move on any description whose album line also normalizes to empty. Reuse
+  `other-album` / `other-artist`, or add a reason and document it in `data-model.md` and
+  `contracts/backfill-youtube-music-ids.md` first. Write the failing test first in `apps/functions/src/youtube-match.spec.ts`
+  (`(#145, AC-5)`). Proof: `npx jest -c apps/functions/jest.config.ts youtube-match` and the functions tsc
+  per FR-006 / AC-5 (contradicts)
+- [ ] T024 [opus] [US3] [AC-5] Move the `--confirm` writes of `tools/sync/backfill-youtube-music-ids.mjs` (the batch loop
+  around line 307) into one transaction per chunk. Re-read each document and write only if `youtubeVideoId` still
+  equals `move.videoId` and `youtubeMusicVideoId` is still empty. Count and print the tracks skipped on the re-check,
+  and put them in the report. Update the contract's write section first. Proof: `node tools/sync/backfill-youtube-music-ids.mjs --help`
+  and a syntax check (`node --check`); a dev run only on the maintainer's go-ahead
+  per FR-007 / Constitution XVII (partial)
+- [ ] T025 [opus] [US3] [AC-5] Keep release-bound tracks (with a `releaseUid`) in place, with their own stay reason
+  `release-track` (maintainer decision 2026-12-30, the same scope as album-apply). Docs first: `data-model.md`,
+  `contracts/backfill-youtube-music-ids.md` and the backfill bullet in `docs/technikai/architektura/youtube.md`. Then
+  add `releaseUid` to `YoutubeMusicMoveInput` and decide it in `youtubeMusicMoves` before the video is read, with a
+  test in `youtube-match.spec.ts`. The script passes `releaseUid` from the track document
+  per FR-006 / maintainer decision 2026-12-30 (partial)
+- [ ] T026 [sonnet] Record in `specs/145-youtube-music-azonosito-kulon-mezo/research.md` (a short note under the
+  backfill-rule decision) that the rule stays description-only: no embeddable or channel check, decided by the
+  maintainer on 2026-12-30, because a non-embeddable art track is still a YouTube Music track and error 150 is
+  accepted. Done when the note is there and nothing else in the file changed
+  per FR-006 / maintainer decision 2026-12-30 (partial)
