@@ -73,7 +73,7 @@ of every AC. Tests come first and must fail for the right reason before the code
 
 ## Phase 1: Foundational
 
-- [ ] T002 [sonnet] [AC-2] In `libs/api/src/lib/domain/music/track/track.ts`:
+- [x] T002 [sonnet] [AC-2] In `libs/api/src/lib/domain/music/track/track.ts`:
     - next to `youtubeVideoId?: string | null` (line ~47), add
       `youtubeMusicVideoId?: string | null` with the doc comment
       `/** YouTube Music id of the track (an art track of the album), written by the album form's pairing; for subscribers only (#145). */`;
@@ -142,7 +142,7 @@ apps/functions/src`). After this, the only remaining hits are the TRACK schema l
 - [x] T005 [opus] [US1] Commit T003–T004 by name (`apps/functions/src/request-schema.ts`, `youtube-lookup.ts`,
       `youtube.functions.ts`, `youtube-match.ts`, `youtube-track-writer.ts` and their changed `*.spec.ts` /
       `*.fixture.ts`): `feat(youtube): a párosítás a youtubeMusicVideoId mezőt írja (#145)`.
-- [ ] T006 [opus] [US1] [AC-4] Tests first in the album lib. They must fail before T007:
+- [x] T006 [opus] [US1] [AC-4] Tests first in the album lib. They must fail before T007:
     - `libs/domain/music/album/src/lib/form/component/youtube/album-youtube.service.spec.ts`: `confirmYoutubeSongs`
       sends `pairs: [{ trackUid, youtubeMusicVideoId }]` for the ticked selectable rows, for both a playlist and a Topic
       source (`(AC-4)` in the test names).
@@ -151,7 +151,7 @@ apps/functions/src`). After this, the only remaining hits are the TRACK schema l
 
     Run `npx jest -c libs/domain/music/album/jest.config.ts youtube album-data`.
 
-- [ ] T007 [opus] [US1] [AC-4] Implement the client:
+- [x] T007 [opus] [US1] [AC-4] Implement the client:
     - `libs/api/src/lib/domain/music/external/youtube-lookup.ts`: `YoutubeSongWrite.youtubeMusicVideoId` replaces
       `youtubeVideoId`; the doc comment of `existingId` says „the track's YouTube Music id”.
     - `libs/domain/music/album/src/lib/form/component/youtube/album-youtube.service.ts` `confirmYoutubeSongs` (line

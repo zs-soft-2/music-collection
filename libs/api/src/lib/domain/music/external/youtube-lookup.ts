@@ -15,10 +15,13 @@ export const YOUTUBE_LOOKUP_FUNCTION = 'youtubeLookup';
 /** Which form the video search is for; it decides the permission asked. */
 export type YoutubeLookupTarget = 'album' | 'track' | 'artist';
 
-/** One song pairing to write: the song and the video of the playlist. */
+/**
+ * One song pairing to write: the song and its YouTube Music id (#145). The
+ * track's public video (`youtubeVideoId`) is a separate field.
+ */
 export interface YoutubeSongWrite {
 	trackUid: string;
-	youtubeVideoId: string;
+	youtubeMusicVideoId: string;
 }
 
 /**
@@ -88,7 +91,7 @@ export interface YoutubeSongPair {
 	trackUid: string;
 	index: number;
 	name: string;
-	/** The video id the song already has, if any. */
+	/** The track's YouTube Music id, if it already has one (#145). */
 	existingId: string | null;
 	video: { id: string; title: string } | null;
 	/** Whether the pairing may be written (and so ticked in the list). */

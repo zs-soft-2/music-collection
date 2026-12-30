@@ -43,8 +43,10 @@ export interface Track {
 	heading: string | null;
 	/** Spotify track id (22 base-62 characters), set by hand. */
 	spotifyTrackId?: string | null;
-	/** YouTube video id of the track, set by hand. */
+	/** Public YouTube video of the track, set on the track page; for everyone. */
 	youtubeVideoId?: string | null;
+	/** YouTube Music id of the track (an art track of the album), written by the album form's pairing; for subscribers only (#145). */
+	youtubeMusicVideoId?: string | null;
 	/** Songwriters added by hand, beyond the Discogs credits. */
 	writers?: string[] | null;
 	/**

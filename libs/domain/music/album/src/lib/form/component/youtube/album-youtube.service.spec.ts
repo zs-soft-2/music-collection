@@ -544,7 +544,7 @@ describe('AlbumYoutubeService, a számok párosítása (AC-3)', () => {
 		expect([...service.ticked()]).toEqual(['t2']);
 	});
 
-	it('csak a bejelölt párokat küldi, és bezár a sikeres mentés után', async () => {
+	it('csak a bejelölt párokat küldi, youtubeMusicVideoId néven, és bezár a sikeres mentés után (#145, AC-4)', async () => {
 		const { service, state } = await opened();
 
 		state.applyYoutubeTrackIds$.mockReturnValue(
@@ -556,7 +556,9 @@ describe('AlbumYoutubeService, a számok párosítása (AC-3)', () => {
 		expect(state.applyYoutubeTrackIds$).toHaveBeenCalledWith({
 			albumUid: 'album-1',
 			playlistId: PLAYLIST,
-			pairs: [{ trackUid: 't1', youtubeVideoId: SONGS[0].video?.id }],
+			pairs: [
+				{ trackUid: 't1', youtubeMusicVideoId: SONGS[0].video?.id },
+			],
 		});
 		expect(service.songs()).toEqual([]);
 		expect(service.message()).toEqual({
@@ -822,7 +824,7 @@ describe('AlbumYoutubeService, a Topic-csatorna albuma (#146, AC-2)', () => {
 		});
 	});
 
-	it('a mentés a forrást küldi, amivel a számok párosultak', async () => {
+	it('a mentés a forrást küldi, amivel a számok párosultak, a párokat youtubeMusicVideoId néven (#145, AC-4)', async () => {
 		const { service, state } = setup();
 
 		state.matchYoutube$.mockReturnValue(
@@ -839,8 +841,8 @@ describe('AlbumYoutubeService, a Topic-csatorna albuma (#146, AC-2)', () => {
 			albumUid: 'album-1',
 			source: TOPIC,
 			pairs: [
-				{ trackUid: 't1', youtubeVideoId: SONGS[0].video?.id },
-				{ trackUid: 't2', youtubeVideoId: SONGS[1].video?.id },
+				{ trackUid: 't1', youtubeMusicVideoId: SONGS[0].video?.id },
+				{ trackUid: 't2', youtubeMusicVideoId: SONGS[1].video?.id },
 			],
 		});
 	});
