@@ -1,7 +1,18 @@
-import { Observable, combineLatest, map, of } from 'rxjs';
+import {
+	Observable,
+	catchError,
+	combineLatest,
+	map,
+	of,
+	startWith,
+} from 'rxjs';
 
 import { Injectable, inject } from '@angular/core';
-import { ContributionEntity, TrackEntity } from '@music-collection/api';
+import {
+	ContributionEntity,
+	TrackEntity,
+	isYoutubeVideoId,
+} from '@music-collection/api';
 
 import { AlbumDetailsRepository } from './album-details.repository';
 
@@ -25,6 +36,39 @@ export class AlbumDetailsEffect {
 	 * album page would otherwise promise a bonus cut this record may not
 	 * have.
 	 */
+	/**
+	 * The public videos of the albums' own tracks, by album, in track order.
+	 * Each album is read on its own, from the same cached query the album
+	 * page uses, and starts empty: an album that is slow or fails to read
+	 * holds nobody else back.
+	 */
+	public trackVideoIdsOf$(
+		albumUids: readonly string[]
+	): Observable<Record<string, string[]>> {
+		if (!albumUids.length) {
+			return of({});
+		}
+
+		return combineLatest(
+			albumUids.map((albumUid) =>
+				this.repository.listTracks$(albumUid).pipe(
+					map((tracks) =>
+						sortByIndex(tracks.filter((track) => !track.releaseUid))
+							.map((track) => track.youtubeVideoId)
+							.filter(isYoutubeVideoId)
+					),
+					catchError((error) => {
+						console.error(error);
+
+						return of([] as string[]);
+					}),
+					startWith([] as string[]),
+					map((ids) => [albumUid, ids] as const)
+				)
+			)
+		).pipe(map((entries) => Object.fromEntries(entries)));
+	}
+
 	public load$(albumUid: string): Observable<AlbumDetails> {
 		return combineLatest({
 			tracks: this.repository.listTracks$(albumUid),

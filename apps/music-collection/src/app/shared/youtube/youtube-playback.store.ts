@@ -9,6 +9,7 @@ import {
 	withState,
 } from '@ngrx/signals';
 
+import { ExternalPlayerConsentService } from '../../data/external-player';
 import { YoutubePlaybackEffect, YtPlayer } from '../../data/youtube';
 
 export type YoutubeItem =
@@ -97,7 +98,12 @@ export const YoutubePlaybackStore = signalStore(
 		 */
 		slot: signal<{ albumUid: string; element: HTMLElement } | null>(null),
 	})),
-	withComputed((store) => ({
+	withComputed((store, consent = inject(ExternalPlayerConsentService)) => ({
+		/**
+		 * A video may be put on the page: the collector let the outside
+		 * players in. Without it a video is only linked to.
+		 */
+		embedAllowed: computed(() => consent.allowed()),
 		/** Name of what plays: the track of the playlist or the video. */
 		nowPlayingTitle: computed(() => {
 			const album = store.album();
@@ -336,6 +342,41 @@ export const YoutubePlaybackStore = signalStore(
 					selection: item,
 					autoplay: true,
 					startIndex,
+				});
+			},
+
+			/**
+			 * Plays one of a page's videos (the "Videók" section), the rest
+			 * of them standing by in the player. Replaces what is playing.
+			 */
+			playVideos(
+				videoIds: readonly string[],
+				index: number,
+				label: string
+			): void {
+				const items: YoutubeItem[] = videoIds.map((id) => ({
+					kind: 'video',
+					id,
+				}));
+				const item = items[index];
+
+				if (!item) {
+					return;
+				}
+				detach();
+				patchState(store, {
+					...initialState,
+					...kept(),
+					album: {
+						uid: `videos:${label}`,
+						title: label,
+						artistName: label,
+						coverUrl: null,
+						items,
+						trackNames: [],
+					},
+					selection: item,
+					autoplay: true,
 				});
 			},
 

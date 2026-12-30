@@ -304,6 +304,19 @@
 			}
 		</section>
 
+		<!-- Videos of the band (REQ-YT-013) -->
+		@if (store.videoIds().length) {
+			<section id="videos" class="section" aria-labelledby="videos-title">
+				<h2 id="videos-title" class="section-title">
+					{{ 'section.videos' | transloco }}
+				</h2>
+				<mc-videos-section
+					[videoIds]="store.videoIds()"
+					[label]="store.artist()?.name ?? ''"
+				/>
+			</section>
+		}
+
 		<!-- Collected releases -->
 		@if (store.ownReleases().length) {
 			<section

@@ -1,4 +1,13 @@
-import { Observable, filter, map, of, pipe, switchMap, tap } from 'rxjs';
+import {
+	Observable,
+	distinctUntilChanged,
+	filter,
+	map,
+	of,
+	pipe,
+	switchMap,
+	tap,
+} from 'rxjs';
 
 import { computed, inject } from '@angular/core';
 import { TextService } from '@music-collection/core/i18n';
@@ -9,6 +18,7 @@ import {
 	ArtistStateService,
 	CollectionItemStateService,
 	MembershipEntity,
+	isYoutubeVideoId,
 } from '@music-collection/api';
 import { tapResponse } from '@ngrx/operators';
 import {
@@ -21,6 +31,7 @@ import {
 } from '@ngrx/signals';
 import { rxMethod } from '@ngrx/signals/rxjs-interop';
 
+import { AlbumDetailsEffect } from '../../data/album-details';
 import { ArtistLineupEffect } from '../../data/artist-lineup';
 import { AlbumRating, RatingEffect } from '../../data/rating';
 import {
@@ -41,6 +52,7 @@ import {
 	toArtistProfile,
 	toLineup,
 } from './artist.mapper';
+import { bandVideoIds } from './artist-videos';
 
 interface ArtistPageState {
 	artistId: string | null;
@@ -58,6 +70,10 @@ interface ArtistPageState {
 	lineupLoading: boolean;
 	/** The collector's own verdicts, for the discography to wear. */
 	ratings: AlbumRating[];
+	/** The public videos of the catalog's albums, by album; only those with any. */
+	albumVideoIds: Record<string, string[]>;
+	/** The public videos of the discography's tracks, by album, in track order. */
+	trackVideoIds: Record<string, string[]>;
 }
 
 const initialState: ArtistPageState = {
@@ -73,6 +89,8 @@ const initialState: ArtistPageState = {
 	memberships: [],
 	lineupLoading: true,
 	ratings: [],
+	albumVideoIds: {},
+	trackVideoIds: {},
 };
 
 const SIMILAR_COUNT = 6;
@@ -143,6 +161,18 @@ export const ArtistPageStore = signalStore(
 			}),
 			ownReleases,
 			discography,
+			/**
+			 * Every video of the band (REQ-YT-013): the artist's own, then
+			 * album by album the album's and its tracks' videos, each once.
+			 */
+			videoIds: computed(() =>
+				bandVideoIds(
+					store.artist()?.youtubeVideoIds ?? [],
+					discography().map((album) => album.id),
+					store.albumVideoIds(),
+					store.trackVideoIds()
+				)
+			),
 			albumTypes: computed(() => albumTypeCounts(discography())),
 			filteredDiscography: computed(() => {
 				const type = store.albumType();
@@ -208,8 +238,28 @@ export const ArtistPageStore = signalStore(
 			artistStateService = inject(ArtistStateService),
 			albumStateService = inject(AlbumStateService),
 			collectionItemStateService = inject(CollectionItemStateService),
-			ratingEffect = inject(RatingEffect)
+			ratingEffect = inject(RatingEffect),
+			albumDetailsEffect = inject(AlbumDetailsEffect)
 		) => ({
+			/** The track videos of the albums named; follows the list. */
+			loadTrackVideos: rxMethod<readonly string[]>(
+				pipe(
+					map((albumIds) => [...albumIds].sort().join('|')),
+					distinctUntilChanged(),
+					tap(() => patchState(store, { trackVideoIds: {} })),
+					switchMap((key) =>
+						albumDetailsEffect
+							.trackVideoIdsOf$(key ? key.split('|') : [])
+							.pipe(
+								tapResponse({
+									next: (trackVideoIds) =>
+										patchState(store, { trackVideoIds }),
+									error: (error) => console.error(error),
+								})
+							)
+					)
+				)
+			),
 			/** The collector's own verdicts; follows sign-in. */
 			loadRatings: rxMethod<void>(
 				pipe(
@@ -276,6 +326,22 @@ export const ArtistPageStore = signalStore(
 											...toAlbumView(album),
 											artistId: album.artist?.uid ?? '',
 										})),
+										albumVideoIds: Object.fromEntries(
+											albums
+												.map(
+													(album) =>
+														[
+															album.uid,
+															(
+																album.youtubeVideoIds ??
+																[]
+															).filter(
+																isYoutubeVideoId
+															),
+														] as const
+												)
+												.filter(([, ids]) => ids.length)
+										),
 										albumsLoading: false,
 									}),
 								error: (error) => {
@@ -367,6 +433,9 @@ export const ArtistPageStore = signalStore(
 			store.loadAlbums(of(undefined));
 			store.loadReleases(of(undefined));
 			store.loadArtists(of(undefined));
+			store.loadTrackVideos(
+				computed(() => store.discography().map((album) => album.id))
+			);
 		},
 	})
 );
