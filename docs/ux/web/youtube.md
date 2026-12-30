@@ -109,7 +109,8 @@ A bélyegkép a YouTube-é (`i.ytimg.com`), a sorra kattintva a videó új lapon
 
 ## Előadó lap
 
-- **Belépés:** az előadó oldala, ha van legalább egy videója. Videó nélkül a szakasz nem jelenik meg.
+- **Belépés:** az előadó oldala, ha a zenekarnak van legalább egy videója: az előadónak, valamelyik albumának vagy
+  valamelyik albuma számának. Videó nélkül a szakasz nem jelenik meg.
 
 ```
 Videók
@@ -223,9 +224,13 @@ Music-lista és a videók nem keverednek egy keretben.
 
 | Lap            | Mit mutat                                   | Ha nincs videó |
 | -------------- | ------------------------------------------- | -------------- |
-| előadó lapja   | az előadó videói (`youtubeVideoIds`)        | nincs szakasz  |
+| előadó lapja   | a zenekar összes videója (lásd lent)        | nincs szakasz  |
 | albumlap       | az album videói (`youtubeVideoIds`)         | nincs szakasz  |
 | zeneszám lapja | a szám nyilvános videója (`youtubeVideoId`) | nincs szakasz  |
+
+Az előadó lapján a sorrend: az előadó saját videói, aztán az albumok a diszkográfia sorrendjében, albumonként előbb az
+album videói, utána a számai videói a számok sorrendjében. Ami többször szerepel (ugyanaz a klip az albumon és a
+számon), az egyszer látszik, az első helyén.
 
 A szakasz mindhárom lapon ugyanaz, mint az [előadó lapján](#előadó-lap): bélyegkép-kártyák egy sorban, telefonon
 vízszintesen görgetve. A kártyára kattintva a lap lejátszója játssza a videót ([zeneszám lejátszója](#zeneszám-lejátszója)).

@@ -82,7 +82,8 @@ Music-azonosítójától (REQ-YT-003). Ha a mező már ki van töltve, a gomb ne
 ### REQ-YT-006: Videók az előadónál
 
 Az előadó szerkesztő űrlapja új „YouTube-videók” mezőt kap, kézi beillesztéssel és a REQ-YT-004 szerinti kereséssel (az
-előadó nevére). Az előadó oldalán a videók egy „Videók” szakaszban jelennek meg, és a lapon belül lejátszhatók. A rádió
+előadó nevére). Az előadó oldalán a zenekar összes videója egy „Videók” szakaszban jelenik meg (REQ-YT-013), és a lapon belül
+lejátszható. A rádió
 is beszúr belőlük (REQ-YT-010).
 
 Az előadó oldalának „Videók” szakasza és a lejátszás a #139-ben készül; a #138 a mezőt és a keresést hozza.
@@ -172,8 +173,10 @@ meg: videókkal az album a kártyáról nem indul.
 
 ### REQ-YT-013: Minden videó ott látszik, ahová tartozik
 
-Amit az admin videóként belinkel, az a hallgató számára is elérhető. Az előadó videói az előadó lapján, az album videói
-az albumlapon, a szám videója a zeneszám lapján látszik, mindhárom helyen egy „Videók” szakaszban, bélyegképekkel. A
+Amit az admin videóként belinkel, az a hallgató számára is elérhető. Az előadó lapja a zenekar összes videóját
+mutatja: az előadó saját videóit, az albumai videóit és az albumai számainak videóit, mindegyiket egyszer. Az albumlap
+csak az album videóit, a zeneszám lapja csak a szám videóját mutatja. Mindhárom helyen egy „Videók” szakaszban,
+bélyegképekkel. A
 szakasz mindenkinek látszik, előfizetéstől függetlenül, és csak akkor jelenik meg, ha van mit mutatni. Kattintásra a lap
 lejátszója játssza a videót (REQ-YT-011). A három lap ugyanazt a szakaszt használja.
 
@@ -214,7 +217,8 @@ lejátszója játssza a videót (REQ-YT-011). A három lap ugyanazt a szakaszt h
   csak előfizetőnek szól), a számlap keresése a nyilvános videót (`youtubeVideoId`, mindenkinek) (REQ-YT-003,
   REQ-YT-005).
 - **Q-YT-011 → a):** a rádió mindenkinek sző videókat, a forrástól függetlenül (REQ-YT-010).
-- **2026-12-30, a felhasználó döntése:** minden belinkelt videó látszik ott, ahová tartozik: az előadó alatt az
-  előadóé, az album alatt az albumé, a szám alatt a számé (REQ-YT-013). Belinkelni csak azt érdemes, ami elérhető.
+- **2026-12-30, a felhasználó döntése:** minden belinkelt videó látszik ott, ahová tartozik: az album alatt az albumé,
+  a szám alatt a számé, az előadó alatt pedig a zenekar összes videója (az előadóé, az albumaié és a számaié), mert az
+  előadó lapján egyben kell látni a zenekar videóit (REQ-YT-013). Belinkelni csak azt érdemes, ami elérhető.
 - **2026-12-30, a felhasználó döntése:** a YouTube Music a Spotify alternatívája, csak előfizetőnek jelenik meg. A
   nyilvános videók külön, mindenkinek szólnak, és nem a YouTube Music pótlékai (REQ-YT-007, REQ-YT-012).
