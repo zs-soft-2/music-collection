@@ -96,7 +96,7 @@ a listát, `songs: null` értékkel.
 
 | Útvonal                                         | Mező                  | Új?      | Megjegyzés                                                                  |
 | ----------------------------------------------- | --------------------- | -------- | --------------------------------------------------------------------------- |
-| `artist/{uid}/album/{uid}`                      | `youtubePlaylistId`   | nem      | a keresés tölti az űrlapon                                                  |
+| `artist/{uid}/album/{uid}`                      | `youtubePlaylistId`   | nem      | a keresés tölti az űrlapon, a YouTube Music keresőjéből (ADR-007 módosítás) |
 | `artist/{uid}/album/{uid}`                      | `youtubeVideoIds`     | nem      | a keresés hozzáfűz az űrlapon                                               |
 | `track/{uid}`                                   | `youtubeVideoId`      | nem      | a szám nyilvános videója: a számlapon a keresés tölti, mindenkinek szól     |
 | `track/{uid}`                                   | `youtubeMusicVideoId` | **igen** | a szám YouTube Music-azonosítója: az `album-apply` írja, csak előfizetőnek  |
