@@ -126,13 +126,15 @@ egyszerre másfél kártya látszik.
 
 - **Belépés:** az albumlap lejátszója (REQ-YT-007).
 
-| Állapot                                          | Mit lát a hallgató                                                                                                          |
-| ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------- |
-| előfizető, az albumnak van YouTube Music-listája | a forrásválasztóban Spotify és YouTube Music; YouTube Musicnál a lista szól, mellette a „Megnyitás a YouTube Musicban” link |
-| előfizető, a lista beágyazva nem játszható       | „Az album itt nem játszható.” és a „Megnyitás a YouTube Musicban” link                                                      |
-| előfizető, az albumnak nincs listája             | csak a Spotify, ahogy ma                                                                                                    |
-| nem előfizető                                    | YouTube Music sehol: se forrás, se link, se piros kártya-gomb                                                               |
-| bárki, az albumnak vannak videói                 | a „Videók” szakasz, a lejátszótól függetlenül ([albumlap](#albumlap-lejátszója))                                            |
+| Állapot                                                        | Mit lát a hallgató                                                                                                          |
+| -------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| előfizető, az albumnak van YouTube Music-listája               | a forrásválasztóban Spotify és YouTube Music; YouTube Musicnál a lista szól, mellette a „Megnyitás a YouTube Musicban” link |
+| előfizető, be van jelentkezve a YouTube-ra ebben a böngészőben | a lista reklám nélkül szól (a YouTube Music-forrás a `youtube.com` beágyazást használja)                                    |
+| előfizető, de ebben a böngészőben nincs bejelentkezve          | a lista reklámmal szól; a „Megnyitás a YouTube Musicban” link a saját appjába visz                                          |
+| előfizető, a lista beágyazva nem játszható                     | „Az album itt nem játszható.” és a „Megnyitás a YouTube Musicban” link                                                      |
+| előfizető, az albumnak nincs listája                           | csak a Spotify, ahogy ma                                                                                                    |
+| nem előfizető                                                  | YouTube Music sehol: se forrás, se link, se piros kártya-gomb                                                               |
+| bárki, az albumnak vannak videói                               | a „Videók” szakasz, a lejátszótól függetlenül ([albumlap](#albumlap-lejátszója))                                            |
 
 ## Rádió
 
