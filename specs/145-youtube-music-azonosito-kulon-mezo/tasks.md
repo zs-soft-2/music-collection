@@ -218,7 +218,7 @@ R7.
       imported from `./spotify-match`). Export the input and output types named in data-model.md. Done when
       `npx jest -c apps/functions/jest.config.ts youtube-match` and the functions `tsc` are green. Commit:
       `feat(youtube): a visszatöltés döntése az albumsorból (#145)`.
-- [ ] T012 [opus] [US3] [AC-5] Create `tools/sync/functions-source.mjs` (research R1, plan „Resolve hook”):
+- [x] T012 [opus] [US3] [AC-5] Create `tools/sync/functions-source.mjs` (research R1, plan „Resolve hook”):
     - It registers a sync `resolve` hook with `registerHooks` from `node:module`. When a relative specifier without an
       extension fails with `ERR_MODULE_NOT_FOUND` from a `.ts` parent, the hook retries it with `.ts`.
     - It exports `loadFunctionsSource(file)`, which imports `apps/functions/src/<file>`.
@@ -229,7 +229,7 @@ R7.
     `node --input-type=module -e "const {loadFunctionsSource}=await import('./tools/sync/functions-source.mjs'); const m=await loadFunctionsSource('youtube-match.ts'); const c=await loadFunctionsSource('youtube-client.ts'); console.log(typeof m.youtubeMusicMoves, typeof c.createYoutubeClient)"`,
     which must print `function function`.
 
-- [ ] T013 [opus] [US3] [AC-5] Create `tools/sync/backfill-youtube-music-ids.mjs` from the structure of
+- [x] T013 [opus] [US3] [AC-5] Create `tools/sync/backfill-youtube-music-ids.mjs` from the structure of
       `tools/sync/backfill-spotify-ids.mjs`. Copy its parts:
     - the header comment with usage;
     - `parseArgs` with `--env` / `--artist` / `--album` / `--report` / `--read-all` / `--catch-up` / `--confirm`;
