@@ -292,7 +292,7 @@ R7.
 
 ## Phase 6: Polish and checks
 
-- [ ] T016 [sonnet] Run the full checks and collect the output:
+- [x] T016 [sonnet] Run the full checks and collect the output:
     - `npx jest -c apps/functions/jest.config.ts`;
     - `npx tsc -p apps/functions/tsconfig.app.json --noEmit`;
     - `npx nx run-many -t test --exclude=firestore-rules,functions`;
@@ -302,7 +302,7 @@ R7.
 
     Report each command with pass/fail counts and any failing test names. Do not fix anything, and do not commit.
 
-- [ ] T017 [opus] Review T016's output and fix what the change broke (pre-existing warnings stay). Then
+- [x] T017 [opus] Review T016's output and fix what the change broke (pre-existing warnings stay). Then
       `grep -rnw youtubeVideoId apps/functions/src libs/domain/music/album libs/api/src/lib/domain/music/external` should
       show only the public-video uses named in `research.md` R6 and the TRACK schema. Commit fixes, if any, by name with
       `(#145)`.
