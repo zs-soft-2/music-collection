@@ -57,7 +57,7 @@ of every AC. Tests come first and must fail for the right reason before the code
           and artist (ADR-007), not „ha az album listájában szerepel”;
         - it empties `youtubeVideoId`; dry run first, then `--confirm`;
         - it loads the functions' YouTube code through `tools/sync/functions-source.mjs` (research R1).
-    - „A callable” (if it lists the `album-apply` request): the pair is `{ trackUid, youtubeMusicVideoId }`.
+    - „A callable”, the `album-apply` row of the table (line ~33): the pair is `{ trackUid, youtubeMusicVideoId }`.
     - „Az írás”: the server accepts a pair only when the track is the album's own, has no `releaseUid`, has no
       `youtubeMusicVideoId` yet, and the id is in the source. The source is the playlist's playable items, or, for a
       Topic source, the channel's videos with this album line (#146). `youtubeVideoId` is never read or written on this
@@ -174,7 +174,8 @@ apps/functions/src`). After this, the only remaining hits are the TRACK schema l
 
 - [ ] T008 [P] [US2] [sonnet] [AC-3] In `apps/music-collection/src/app/page/track/track-page.store.spec.ts`, add one
       test named `a mentés csak a nyilvános videót viszi, a YouTube Music-azonosítóhoz nem nyúl (AC-3)`. It follows the
-      existing save tests in that file (find them with `grep -n "save(" …spec.ts`):
+      existing save tests in that file (find them with `grep -n "save(" …spec.ts`). It is a pin test: `store.save`
+      passes the payload through as it is, so it does not have to fail first:
     - call `store.save({ spotifyTrackId: null, youtubeVideoId: 'aaaaaaaaaaa', writers: [], lyrics: { text: '', synced: '' } })`,
       or the shape the existing tests use;
     - assert that the payload the store hands to its effect or repository contains `youtubeVideoId: 'aaaaaaaaaaa'` and
@@ -225,7 +226,7 @@ R7.
       of `backfill-spotify-ids.mjs:104-122`, and exits 1.
 
     Prove it with
-    `node -e "const {loadFunctionsSource}=await import('./tools/sync/functions-source.mjs'); const m=await loadFunctionsSource('youtube-match.ts'); const c=await loadFunctionsSource('youtube-client.ts'); console.log(typeof m.youtubeMusicMoves, typeof c.createYoutubeClient)" --input-type=module`,
+    `node --input-type=module -e "const {loadFunctionsSource}=await import('./tools/sync/functions-source.mjs'); const m=await loadFunctionsSource('youtube-match.ts'); const c=await loadFunctionsSource('youtube-client.ts'); console.log(typeof m.youtubeMusicMoves, typeof c.createYoutubeClient)"`,
     which must print `function function`.
 
 - [ ] T013 [opus] [US3] [AC-5] Create `tools/sync/backfill-youtube-music-ids.mjs` from the structure of
@@ -303,7 +304,7 @@ R7.
 
 - [ ] T017 [opus] Review T016's output and fix what the change broke (pre-existing warnings stay). Then
       `grep -rnw youtubeVideoId apps/functions/src libs/domain/music/album libs/api/src/lib/domain/music/external` should
-      show only the public-video uses named in plan.md R6 and the TRACK schema. Commit fixes, if any, by name with
+      show only the public-video uses named in `research.md` R6 and the TRACK schema. Commit fixes, if any, by name with
       `(#145)`.
 
 ---
