@@ -216,7 +216,7 @@ embeddable }[]`; the title comes from `videos.list`, so the `&#39;` of the searc
 
 **Independent Test**: `verification-notes.md` has the R1 table and the 10-album table; the issue comment is drafted.
 
-- [ ] T017 [US2] [opus] [AC-3] Measurement on 10 albums (approved on 2026-12-30, about 300 units an album). Choose 10
+- [x] T017 [US2] [opus] [AC-3] Measurement on 10 albums (approved on 2026-12-30, about 300 units an album). Choose 10
       albums of the dev catalog with a Spotify id, from 10 different artists, read only (Admin SDK read or the
       bundle; no write, no `--confirm`). Per album:
     - **before**: today's route, `search type=playlist q="<artist> <album>" maxResults=10`, found = an `OLAK5uy_` id
@@ -229,7 +229,7 @@ embeddable }[]`; the title comes from `videos.list`, so the `&#39;` of the searc
       `specs/146-youtube-music-kereses-hiba/verification-notes.md` section "Találati arány". Stop when the day's
       units pass 2,500 and go on the next day. Done when the table has 10 rows and SC-002 (after ≥ before, misses
       explained) can be read from it.
-- [ ] T018 [US2] [opus] [AC-1] [AC-3] In `verification-notes.md`, draft the issue comment (Hungarian): the root cause
+- [x] T018 [US2] [opus] [AC-1] [AC-3] In `verification-notes.md`, draft the issue comment (Hungarian): the root cause
       with the measurement table of research R1 (what `type=playlist` returned, that no `OLAK5uy_` came back, the
       Topic route that works) and the 10-album table of T017. Posting it with
       `gh issue comment 146 --body-file <file>` needs the maintainer's go-ahead. Commit `verification-notes.md` with
