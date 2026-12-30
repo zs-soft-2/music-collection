@@ -34,6 +34,7 @@ Response:
 
 interface YoutubeAlbumSuggestion {           // one album line of a Topic channel, or a list
   source: YoutubeAlbumSource;
+  playlistId: string | null;                  // the list for the playlist source, null for topic (old clients read it)
   title: string;                              // the album line (or the list title)
   channel: string;                            // e.g. "Xentrix - Topic"
   thumbnailUrl: string | null;                // of the first track

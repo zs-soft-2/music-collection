@@ -3,10 +3,10 @@
 ## Automated
 
 ```bash
-npx nx test functions --testFile=apps/functions/src/youtube-client.spec.ts
-npx nx test functions --testFile=apps/functions/src/youtube-match.spec.ts
-npx nx test functions --testFile=apps/functions/src/youtube-lookup.spec.ts
-npx nx test functions --testFile=apps/functions/src/spotify-match.spec.ts   # positional: false, default unchanged
+npx jest -c apps/functions/jest.config.ts youtube-client
+npx jest -c apps/functions/jest.config.ts youtube-match
+npx jest -c apps/functions/jest.config.ts youtube-lookup
+npx jest -c apps/functions/jest.config.ts spotify-match   # positional: false, default unchanged
 npx tsc -p apps/functions/tsconfig.app.json --noEmit
 npx jest -c libs/domain/music/album/jest.config.ts
 npx nx build music-collection && npm run verify:csp

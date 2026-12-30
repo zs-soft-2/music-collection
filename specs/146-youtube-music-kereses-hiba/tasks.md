@@ -43,7 +43,8 @@ record.
 - [x] T001 [opus] [AC-4] ADR-007 (`docs/technikai/adr/ADR-007-youtube-music-album-a-topic-csatornabol.md`), REQ-YT-001
       and REQ-YT-002 in `docs/felhasznaloi/youtube.md`, and the sections "A callable" and "Kvóta" of
       `docs/technikai/architektura/youtube.md` describe the Topic route, the title-only pairing and the cost of one
-      album search (≈ 201 units, at most ≈ 301). Done in `75d7b72e` and `1196ad11`, before the plan.
+      album search (≈ 201 units, at most ≈ 301). The Q-YT-002 decision (b route rejected, `docs/felhasznaloi/youtube.md` Döntések) is updated too. Done in
+      `75d7b72e` and `1196ad11`, before the plan.
 
 ---
 
@@ -52,7 +53,7 @@ record.
 - [ ] T002 [opus] [AC-2] Record the measured answers as test fixtures. Re-run probes C, F and F2 of research R1 for
       Xentrix – Allied with the Enemy (dev key, covered by the maintainer's approval of 2026-12-30, about 201 units):
       `search type=channel q="Xentrix - Topic" maxResults=5`; `search type=video channelId=UCNyfN_GOddzaxl50rXt14Yw
-    q="Allied with the Enemy" maxResults=50`; `videos.list part=snippet,contentDetails,status` of every id found.
+  q="Allied with the Enemy" maxResults=50`; `videos.list part=snippet,contentDetails,status` of every id found.
       Base the script on `/private/tmp/claude-501/s/654957220557/scratchpad/yt/probe2.py` (key from stdin, no URL in
       the output); save the raw JSON in the scratchpad, not in the repo. From it write
       `apps/functions/src/youtube-topic.fixture.ts` with three exported constants, shaped exactly as the API answers
@@ -64,7 +65,7 @@ record.
       "Kvóta"). Done when `grep -c "AIza" apps/functions/src/youtube-topic.fixture.ts` prints 0, the album's tracks
       are in it with their `<album>` line, and `npx tsc -p apps/functions/tsconfig.app.json --noEmit` passes.
 - [ ] T003 [opus] Commit T002: `git add apps/functions/src/youtube-topic.fixture.ts apps/functions/tsconfig.app.json
-    specs/146-youtube-music-kereses-hiba/verification-notes.md`, message
+  specs/146-youtube-music-kereses-hiba/verification-notes.md`, message
       `test(functions): a Xentrix Topic-csatorna mért válaszai fixture-ként (#146)` + trailer.
 
 ---
@@ -135,14 +136,20 @@ embeddable }[]`; the title comes from `videos.list`, so the `&#39;` of the searc
       `UNSURE_SCORE`, at most `MAX_SUGGESTIONS` (5), best first. Xentrix fixture → `matched`, album
       "Allied with the Enemy", only its tracks;
     - FR-003: albums of the channel that are not this one never become the match, and an artist whose name differs
-      gives `none`; a "(Deluxe Edition)" album line next to the plain one → `unsure` with both as candidates;
+      gives `none`; REQ-YT-002 (candidates only without a sure match): a "(Deluxe Edition)" album line next to the
+      plain one → `matched` to the plain one (as `matchAlbum` ranks fewer edition words first); only a "(Deluxe
+      Edition)" line in the channel → `unsure` with it as a candidate;
+    - spelling: an album line "Rock & Roll" against our "Rock and Roll" scores as the same title (use the
+      normalization of `spotify-match.ts`; if it does not equate them, the test shows it and the fix goes into
+      `normalizeTitle`, with a `spotify-match.spec.ts` case);
     - `pairTopicSongs(ownTracks, album)`: `matchTracks(…, { positional: false })`; an own track whose title is not in
       the album line's tracks gets `video: null`, even when the two lists have the same length. Fail first.
 - [ ] T011 [US1] [opus] [AC-2] Implement T010 in `apps/functions/src/youtube-match.ts` (adapt the Topic shapes to the
       candidate and track shapes of `spotify-match.ts`, as `toAlbumCandidate` and `pairYoutubeSongs` do; the
       suggestion of a Topic album has `source: { kind: 'topic', channelId, album }`, `playlistId: null`,
       `title: album`, `channel`, the first track's `thumbnailUrl`, `itemCount: tracks.length` and
-      `url: https://music.youtube.com/watch?v=<first track>`). Done when
+      `url: https://music.youtube.com/watch?v=<first track>`; the candidate handed to `matchAlbum` has
+      `id = "<channelId>|<album>"`, so its tie-break stays deterministic). Done when
       `npx jest -c apps/functions/jest.config.ts youtube-match` and the tsc pass.
 - [ ] T012 [US1] [opus] [AC-2] [AC-4] Tests first in `apps/functions/src/youtube-lookup.spec.ts`, a new
       `describe('album-match / album-apply on the Topic route (#146)')`:
@@ -150,13 +157,15 @@ embeddable }[]`; the title comes from `videos.list`, so the `&#39;` of the searc
       `album` of 1–200 characters after trim, else `InvalidYoutubeRequest`; an old request with only `playlistId` is
       read as `{ kind: 'playlist', playlistId }` (the existing playlist tests stay green);
     - `album-match` with no source runs the Topic route: `topicChannels` → per channel (at most 2, the first first)
-      `searchTopicTracks` page 1 → `trackDetails` → `matchTopicAlbum`; the first channel with a match wins. Xentrix
+      `searchTopicTracks` page 1 → `trackDetails` → `matchTopicAlbum`; the first channel with a match wins; when no
+      channel gives a sure match, the candidates of every channel read are merged, best first, at most 5. Xentrix
       fixture → `status 'matched'`, `source { kind: 'topic', channelId: 'UCNyfN_GOddzaxl50rXt14Yw', album:
 'Allied with the Enemy' }`, `playlistId: null`, `candidates: []`, and with an `albumUid` the songs paired by
       title. `searchPlaylists` is not called;
     - quota (AC-4): that call asks one channel search, one video search and one `videos.list` (201 units); a second
-      page is asked only when the best group has fewer tracks than the album's own songs and there is a
-      `nextPageToken`; never more than 3 searches;
+      page is asked only for a saved album (`albumUid` given), when the best group has fewer tracks than the album's
+      own songs and there is a `nextPageToken`; an unsaved album never reads a second page; never more than 3
+      searches;
     - no Topic channel, or no album line that matches → `none` (FR-003); a `quotaExceeded` at any step →
       `resource-exhausted`, as before; the songs failing after a sure match → `songs: null`, the match kept (T046 of
       #138);
@@ -189,10 +198,10 @@ embeddable }[]`; the title comes from `videos.list`, so the `&#39;` of the searc
       signature. Done when `npx jest -c libs/domain/music/album/jest.config.ts` and `npx nx lint domain-album` pass.
 - [ ] T015 [P] [US1] [sonnet] [AC-2] Add the key `youtube-music-save-first` to the `ui.albumForm` block of
       `libs/core/i18n/assets/i18n/hu.json`, `en.json` and `de.json`, next to `youtube-music-not-found` (hu.json line
-      ~1877): hu "A számok párosításához előbb mentsd el az albumot.", en "Save the album first to pair its songs.",
-      de "Speichere zuerst das Album, um seine Titel zuzuordnen.". The state table of `docs/ux/web/youtube.md`
-      ("Album űrlap", unsaved album row) already names this case; if its wording differs, use the doc's Hungarian
-      text. Done when `npx nx test core-i18n` passes (dictionary parity).
+      ~1877): the text of the `docs/ux/web/youtube.md` state table (row "egyértelmű találat, nem mentett album", line ~31):
+      hu "Az album YouTube Musicban megvan. A számok párosításához előbb mentsd az albumot.", en "The album is on
+      YouTube Music. Save the album first to pair its songs.", de "Das Album ist auf YouTube Music. Speichere zuerst
+      das Album, um seine Titel zuzuordnen.". Done when `npx nx test core-i18n` passes (dictionary parity).
 - [ ] T016 [US1] [opus] Commit T010–T015 with their files by name, message
       `fix(youtube): az album a Topic-csatornából, nem lejátszási listából (#146)` + trailer.
 
