@@ -11,6 +11,7 @@ import {
 	mapYoutubeError,
 	parseYoutubeLookupRequest,
 	youtubeLookupPermission,
+	youtubeTrackRecordOf,
 } from './youtube-lookup';
 
 const PLAYLIST = 'OLAK5uy_kOrchidOrchidOrchidOrchidOrch';
@@ -159,7 +160,7 @@ describe('parseYoutubeLookupRequest', () => {
 			kind: 'album-apply',
 			albumUid: 'album-1',
 			playlistId: PLAYLIST,
-			pairs: [{ trackUid: 'track-1', youtubeVideoId: VIDEO }],
+			pairs: [{ trackUid: 'track-1', youtubeMusicVideoId: VIDEO }],
 		};
 
 		expect(parseYoutubeLookupRequest(base)).toEqual({
@@ -172,14 +173,36 @@ describe('parseYoutubeLookupRequest', () => {
 		invalid({ ...base, playlistId: 'OLAK5uy_rovid' });
 		invalid({
 			...base,
-			pairs: [{ trackUid: 'track-1', youtubeVideoId: 'tizkarakte' }],
+			pairs: [{ trackUid: 'track-1', youtubeMusicVideoId: 'tizkarakte' }],
 		});
-		invalid({ ...base, pairs: [{ trackUid: '', youtubeVideoId: VIDEO }] });
+		invalid({
+			...base,
+			pairs: [{ trackUid: '', youtubeMusicVideoId: VIDEO }],
+		});
 		invalid({ ...base, albumUid: '' });
 	});
 
+	it('a pár a youtubeMusicVideoId nevet viszi; a régi youtubeVideoId érvénytelen (#145, AC-4)', () => {
+		const base = {
+			kind: 'album-apply',
+			albumUid: 'album-1',
+			playlistId: PLAYLIST,
+		};
+
+		expect(() =>
+			parseYoutubeLookupRequest({
+				...base,
+				pairs: [{ trackUid: 'track-1', youtubeMusicVideoId: VIDEO }],
+			})
+		).not.toThrow();
+		invalid({
+			...base,
+			pairs: [{ trackUid: 'track-1', youtubeVideoId: VIDEO }],
+		});
+	});
+
 	it('a párok száma 1 és 500 között', () => {
-		const pair = { trackUid: 'track-1', youtubeVideoId: VIDEO };
+		const pair = { trackUid: 'track-1', youtubeMusicVideoId: VIDEO };
 		const base = {
 			kind: 'album-apply',
 			albumUid: 'a',
@@ -302,7 +325,7 @@ const track = (uid: string, index: number, name: string, extra = {}) => ({
 	index,
 	name,
 	durationSec: null,
-	youtubeVideoId: null,
+	youtubeMusicVideoId: null,
 	...extra,
 });
 const TRACKS = [
@@ -704,7 +727,9 @@ describe('handleYoutubeLookup, a Topic-útvonal (#146, AC-2, AC-4)', () => {
 			ofAlbum.mockResolvedValue([
 				track('t1', 1, 'Allied with the Enemy'),
 				track('t2', 2, 'Dark Enemy'),
-				track('t3', 3, 'Rip Saw', { youtubeVideoId: 'already0001' }),
+				track('t3', 3, 'Rip Saw', {
+					youtubeMusicVideoId: 'already0001',
+				}),
 				track('t4', 4, 'Bonus', { releaseUid: 'release-1' }),
 				track('t5', 5, 'Other channel'),
 			]);
@@ -720,12 +745,12 @@ describe('handleYoutubeLookup, a Topic-útvonal (#146, AC-2, AC-4)', () => {
 				{
 					...APPLY,
 					pairs: [
-						{ trackUid: 't1', youtubeVideoId: '1DqYtjsVoUE' },
+						{ trackUid: 't1', youtubeMusicVideoId: '1DqYtjsVoUE' },
 						// A Shattered Existence albumé.
-						{ trackUid: 't2', youtubeVideoId: 'gH9-OUpRTS0' },
-						{ trackUid: 't3', youtubeVideoId: '2yYDdqO7A7k' },
-						{ trackUid: 't4', youtubeVideoId: '7MOkFL0Gnmc' },
-						{ trackUid: 't5', youtubeVideoId: 'otherchan01' },
+						{ trackUid: 't2', youtubeMusicVideoId: 'gH9-OUpRTS0' },
+						{ trackUid: 't3', youtubeMusicVideoId: '2yYDdqO7A7k' },
+						{ trackUid: 't4', youtubeMusicVideoId: '7MOkFL0Gnmc' },
+						{ trackUid: 't5', youtubeMusicVideoId: 'otherchan01' },
 					],
 				},
 				deps
@@ -733,7 +758,7 @@ describe('handleYoutubeLookup, a Topic-útvonal (#146, AC-2, AC-4)', () => {
 
 			expect(trackDetails).toHaveBeenCalledTimes(1);
 			expect(write).toHaveBeenCalledWith([
-				{ trackUid: 't1', youtubeVideoId: '1DqYtjsVoUE' },
+				{ trackUid: 't1', youtubeMusicVideoId: '1DqYtjsVoUE' },
 			]);
 			expect(result).toEqual({ written: 1, skipped: 4 });
 		});
@@ -753,7 +778,7 @@ describe('handleYoutubeLookup, album-apply (AC-3)', () => {
 		playlistItems.mockResolvedValue(ITEMS);
 		ofAlbum.mockResolvedValue([
 			...TRACKS,
-			track('t3', 3, 'Van már', { youtubeVideoId: 'ccccccccccc' }),
+			track('t3', 3, 'Van már', { youtubeMusicVideoId: 'ccccccccccc' }),
 			track('bonus', 4, 'Ráadás', { releaseUid: 'release-1' }),
 			track('idegen', 5, 'Másik album', { albumUid: 'album-2' }),
 		]);
@@ -763,22 +788,43 @@ describe('handleYoutubeLookup, album-apply (AC-3)', () => {
 			{
 				...APPLY,
 				pairs: [
-					{ trackUid: 't1', youtubeVideoId: 'aaaaaaaaaaa' },
-					{ trackUid: 't2', youtubeVideoId: 'zzzzzzzzzzz' },
-					{ trackUid: 't3', youtubeVideoId: 'bbbbbbbbbbb' },
-					{ trackUid: 'bonus', youtubeVideoId: 'bbbbbbbbbbb' },
-					{ trackUid: 'idegen', youtubeVideoId: 'bbbbbbbbbbb' },
-					{ trackUid: 'nincs', youtubeVideoId: 'bbbbbbbbbbb' },
+					{ trackUid: 't1', youtubeMusicVideoId: 'aaaaaaaaaaa' },
+					{ trackUid: 't2', youtubeMusicVideoId: 'zzzzzzzzzzz' },
+					{ trackUid: 't3', youtubeMusicVideoId: 'bbbbbbbbbbb' },
+					{ trackUid: 'bonus', youtubeMusicVideoId: 'bbbbbbbbbbb' },
+					{ trackUid: 'idegen', youtubeMusicVideoId: 'bbbbbbbbbbb' },
+					{ trackUid: 'nincs', youtubeMusicVideoId: 'bbbbbbbbbbb' },
 				],
 			},
 			deps
 		);
 
 		expect(write).toHaveBeenCalledWith([
-			{ trackUid: 't1', youtubeVideoId: 'aaaaaaaaaaa' },
+			{ trackUid: 't1', youtubeMusicVideoId: 'aaaaaaaaaaa' },
 		]);
 		// Az író egyet írt; a tranzakcióban közben kitöltött szám is kihagyottnak számít.
 		expect(response).toEqual({ written: 1, skipped: 5 });
+	});
+
+	it('a nyilvános videó nem akadály: csak a YouTube Music-azonosító számít (#145, AC-1)', async () => {
+		const { deps, playlistItems, ofAlbum, write } = fakes();
+
+		playlistItems.mockResolvedValue(ITEMS);
+		ofAlbum.mockResolvedValue([TRACKS[0]]);
+		write.mockResolvedValue(1);
+
+		const response = await handleYoutubeLookup(
+			{
+				...APPLY,
+				pairs: [{ trackUid: 't1', youtubeMusicVideoId: 'aaaaaaaaaaa' }],
+			},
+			deps
+		);
+
+		expect(write).toHaveBeenCalledWith([
+			{ trackUid: 't1', youtubeMusicVideoId: 'aaaaaaaaaaa' },
+		]);
+		expect(response).toEqual({ written: 1, skipped: 0 });
 	});
 
 	it('nem játszható elemre mutató párt nem ír', async () => {
@@ -792,15 +838,15 @@ describe('handleYoutubeLookup, album-apply (AC-3)', () => {
 			{
 				...APPLY,
 				pairs: [
-					{ trackUid: 't1', youtubeVideoId: 'aaaaaaaaaaa' },
-					{ trackUid: 't3', youtubeVideoId: 'ppppppppppp' },
+					{ trackUid: 't1', youtubeMusicVideoId: 'aaaaaaaaaaa' },
+					{ trackUid: 't3', youtubeMusicVideoId: 'ppppppppppp' },
 				],
 			},
 			deps
 		);
 
 		expect(write).toHaveBeenCalledWith([
-			{ trackUid: 't1', youtubeVideoId: 'aaaaaaaaaaa' },
+			{ trackUid: 't1', youtubeMusicVideoId: 'aaaaaaaaaaa' },
 		]);
 		expect(response).toEqual({ written: 1, skipped: 1 });
 	});
@@ -815,7 +861,9 @@ describe('handleYoutubeLookup, album-apply (AC-3)', () => {
 			handleYoutubeLookup(
 				{
 					...APPLY,
-					pairs: [{ trackUid: 't1', youtubeVideoId: 'ppppppppppp' }],
+					pairs: [
+						{ trackUid: 't1', youtubeMusicVideoId: 'ppppppppppp' },
+					],
 				},
 				deps
 			)
@@ -835,8 +883,8 @@ describe('handleYoutubeLookup, album-apply (AC-3)', () => {
 				{
 					...APPLY,
 					pairs: [
-						{ trackUid: 't1', youtubeVideoId: 'aaaaaaaaaaa' },
-						{ trackUid: 't2', youtubeVideoId: 'bbbbbbbbbbb' },
+						{ trackUid: 't1', youtubeMusicVideoId: 'aaaaaaaaaaa' },
+						{ trackUid: 't2', youtubeMusicVideoId: 'bbbbbbbbbbb' },
 					],
 				},
 				deps
@@ -854,7 +902,9 @@ describe('handleYoutubeLookup, album-apply (AC-3)', () => {
 			handleYoutubeLookup(
 				{
 					...APPLY,
-					pairs: [{ trackUid: 't1', youtubeVideoId: 'zzzzzzzzzzz' }],
+					pairs: [
+						{ trackUid: 't1', youtubeMusicVideoId: 'zzzzzzzzzzz' },
+					],
 				},
 				deps
 			)
@@ -863,7 +913,7 @@ describe('handleYoutubeLookup, album-apply (AC-3)', () => {
 	});
 
 	it('eltűnt vagy üres listánál, és szám nélküli albumnál not-found', async () => {
-		const pairs = [{ trackUid: 't1', youtubeVideoId: 'aaaaaaaaaaa' }];
+		const pairs = [{ trackUid: 't1', youtubeMusicVideoId: 'aaaaaaaaaaa' }];
 		const empty = fakes();
 
 		empty.ofAlbum.mockResolvedValue(TRACKS);
@@ -935,5 +985,44 @@ describe('handleYoutubeLookup, video-search (AC-4, AC-5, AC-6, AC-7)', () => {
 		);
 
 		expect('videos' in response && response.videos).toHaveLength(10);
+	});
+});
+
+describe('youtubeTrackRecordOf (#145, AC-2)', () => {
+	it('a régi számon a hiányzó youtubeMusicVideoId null', () => {
+		expect(
+			youtubeTrackRecordOf('t1', {
+				albumUid: 'album-1',
+				index: 3,
+				name: 'Bad Blood',
+				durationSec: 201,
+				youtubeVideoId: 'publicvideo',
+			})
+		).toEqual({
+			uid: 't1',
+			albumUid: 'album-1',
+			releaseUid: null,
+			index: 3,
+			name: 'Bad Blood',
+			durationSec: 201,
+			youtubeMusicVideoId: null,
+		});
+	});
+
+	it('az üres értéket null-nak, a kitöltöttet magának olvassa', () => {
+		expect(
+			youtubeTrackRecordOf('t1', { youtubeMusicVideoId: '  ' })
+				.youtubeMusicVideoId
+		).toBeNull();
+		expect(
+			youtubeTrackRecordOf('t1', { youtubeMusicVideoId: 'aaaaaaaaaaa' })
+				.youtubeMusicVideoId
+		).toBe('aaaaaaaaaaa');
+	});
+
+	it('a nyilvános videót nem olvassa', () => {
+		expect(
+			youtubeTrackRecordOf('t1', { youtubeVideoId: 'publicvideo' })
+		).not.toHaveProperty('youtubeVideoId');
 	});
 });

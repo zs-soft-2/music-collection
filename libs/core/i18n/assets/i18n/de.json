@@ -3345,7 +3345,8 @@
 			"lineUp": "Besetzung",
 			"tracks": "Titel",
 			"lyrics": "Songtext",
-			"youtubeVideo": "YouTube-Video"
+			"youtubeVideo": "YouTube-Video",
+			"youtubeMusicId": "YouTube-Music-ID"
 		},
 		"criterion": {
 			"anyOf": "eines von",

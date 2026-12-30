@@ -120,7 +120,7 @@ describe('AlbumDataServiceImpl, YouTube (#138, AC-1, AC-3, AC-4)', () => {
 	const request = {
 		albumUid: 'album-1',
 		playlistId: 'OLAK5uy_kOrchidOrchidOrchidOrchidOrch',
-		pairs: [{ trackUid: 't1', youtubeVideoId: 'aaaaaaaaaaa' }],
+		pairs: [{ trackUid: 't1', youtubeMusicVideoId: 'aaaaaaaaaaa' }],
 	};
 
 	function setup() {
@@ -145,14 +145,24 @@ describe('AlbumDataServiceImpl, YouTube (#138, AC-1, AC-3, AC-4)', () => {
 
 	it('a matchYoutube$ a kliens match$-ét hívja, és nem ír', async () => {
 		const service = setup();
-		const answer = { status: 'none', playlistId: null, candidates: [], songs: null };
+		const answer = {
+			status: 'none',
+			playlistId: null,
+			candidates: [],
+			songs: null,
+		};
 
 		youtube.match$.mockReturnValue(of(answer));
 
 		await expect(
-			firstValueFrom(service.matchYoutube$({ artist: 'Opeth', name: 'Orchid' }))
+			firstValueFrom(
+				service.matchYoutube$({ artist: 'Opeth', name: 'Orchid' })
+			)
 		).resolves.toBe(answer);
-		expect(youtube.match$).toHaveBeenCalledWith({ artist: 'Opeth', name: 'Orchid' });
+		expect(youtube.match$).toHaveBeenCalledWith({
+			artist: 'Opeth',
+			name: 'Orchid',
+		});
 		expect(readFromServer).not.toHaveBeenCalled();
 	});
 

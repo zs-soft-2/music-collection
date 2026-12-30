@@ -309,9 +309,9 @@ export class AlbumYoutubeService {
 			.filter((song) => song.selectable && ticked.has(song.trackUid))
 			.map((song) => ({
 				trackUid: song.trackUid,
-				youtubeVideoId: song.video?.id ?? '',
+				youtubeMusicVideoId: song.video?.id ?? '',
 			}))
-			.filter((pair) => pair.youtubeVideoId);
+			.filter((pair) => pair.youtubeMusicVideoId);
 
 		if (this.loading()) {
 			return;

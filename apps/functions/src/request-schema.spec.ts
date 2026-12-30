@@ -8,7 +8,7 @@ import { isValidValue, schemaOf } from './request-schema';
 describe('request-schema, the artist youtubeVideoIds (AC-6)', () => {
 	const rule = () => schemaOf('artist').fields['youtubeVideoIds'];
 
-	it('is a field of the artist, like the album\'s', () => {
+	it("is a field of the artist, like the album's", () => {
 		expect(rule()).toEqual(schemaOf('album').fields['youtubeVideoIds']);
 	});
 
@@ -22,5 +22,19 @@ describe('request-schema, the artist youtubeVideoIds (AC-6)', () => {
 		expect(isValidValue(rule(), [42])).toBe(false);
 		expect(isValidValue(rule(), ['x'.repeat(41)])).toBe(false);
 		expect(isValidValue(rule(), Array(51).fill('dQw4w9WgXcQ'))).toBe(false);
+	});
+});
+
+describe('request-schema, the track youtubeMusicVideoId (#145, AC-2)', () => {
+	const rule = () => schemaOf('track').fields['youtubeMusicVideoId'];
+
+	it('is a field of the track, validated like the public video', () => {
+		expect(rule()).toEqual(schemaOf('track').fields['youtubeVideoId']);
+		expect(isValidValue(rule(), 'aaaaaaaaaaa')).toBe(true);
+	});
+
+	it('refuses a too long value and a non-string', () => {
+		expect(isValidValue(rule(), 'x'.repeat(61))).toBe(false);
+		expect(isValidValue(rule(), 42)).toBe(false);
 	});
 });

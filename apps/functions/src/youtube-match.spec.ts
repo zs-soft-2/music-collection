@@ -10,6 +10,7 @@ import {
 	pairTopicSongs,
 	topicTracksOf,
 	pairYoutubeSongs,
+	youtubeMusicMoves,
 } from './youtube-match';
 import { xentrixAlliedVideos } from './youtube-topic.fixture';
 
@@ -26,7 +27,7 @@ describe('pairYoutubeSongs (AC-3)', () => {
 		index,
 		name,
 		durationSec: null,
-		youtubeVideoId: null,
+		youtubeMusicVideoId: null,
 		...overrides,
 	});
 	const item = (
@@ -108,7 +109,7 @@ describe('pairYoutubeSongs (AC-3)', () => {
 				track('t2', 2, 'Forest of October'),
 				track('t1', 1, 'In Mist She Was Standing'),
 				track('t3', 3, 'The Twilight Is My Robe', {
-					youtubeVideoId: 'ccccccccccc',
+					youtubeMusicVideoId: 'ccccccccccc',
 				}),
 				track('t4', 4, 'Nem létező szám'),
 				track('bonus', 5, 'Into the Frost of Winter', {
@@ -418,7 +419,7 @@ describe('a Topic-album (#146)', () => {
 			uid: string,
 			index: number,
 			name: string,
-			youtubeVideoId: string | null = null
+			youtubeMusicVideoId: string | null = null
 		): YoutubeTrackRecord => ({
 			uid,
 			albumUid: 'album-1',
@@ -426,7 +427,49 @@ describe('a Topic-album (#146)', () => {
 			index,
 			name,
 			durationSec: null,
-			youtubeVideoId,
+			youtubeMusicVideoId,
+		});
+
+		it('a kitöltött YouTube Music-azonosítójú sor nem választható, a nyilvános videó nem számít (#145, AC-4)', () => {
+			const album: TopicAlbum = {
+				channelId: XENTRIX.id,
+				channel: XENTRIX.title,
+				album: 'Allied with the Enemy',
+				tracks: [
+					topicTrack(
+						'1DqYtjsVoUE',
+						'Allied with the Enemy',
+						'Allied with the Enemy'
+					),
+					topicTrack(
+						'm0NZG4wWo2M',
+						'Bleeding Out',
+						'Allied with the Enemy'
+					),
+				],
+			};
+			const filled = own('t1', 1, 'Allied with the Enemy', 'ccccccccccc');
+			const publicOnly = {
+				...own('t2', 2, 'Bleeding Out'),
+				youtubeVideoId: 'publicvideo',
+			} as YoutubeTrackRecord;
+
+			const pairs = pairTopicSongs([filled, publicOnly], album);
+
+			expect(pairs[0]).toEqual(
+				expect.objectContaining({
+					trackUid: 't1',
+					existingId: 'ccccccccccc',
+					selectable: false,
+				})
+			);
+			expect(pairs[1]).toEqual(
+				expect.objectContaining({
+					trackUid: 't2',
+					existingId: null,
+					selectable: true,
+				})
+			);
 		});
 
 		it('csak cím szerint párosít, a Topic-számok sorrendje nem számít (AC-2)', () => {
@@ -487,5 +530,201 @@ describe('a Topic-album (#146)', () => {
 				selectable: false,
 			});
 		});
+	});
+});
+
+describe('youtubeMusicMoves (#145, AC-5)', () => {
+	const ALLIED = xentrixAlliedVideos.items[0];
+	const album = {
+		uid: 'album-1',
+		name: 'Allied With The Enemy!',
+		artist: 'XENTRIX',
+	};
+	const input = (
+		uid: string,
+		youtubeVideoId: string | null,
+		extra: Partial<{
+			albumUid: string;
+			releaseUid: string | null;
+			youtubeMusicVideoId: string | null;
+		}> = {}
+	) => ({
+		uid,
+		albumUid: 'album-1',
+		releaseUid: null,
+		youtubeVideoId,
+		youtubeMusicVideoId: null,
+		...extra,
+	});
+	const detail = (videoId: string, description: string) => ({
+		videoId,
+		description,
+	});
+	const topic = (title: string, artist: string, albumLine: string) =>
+		`Provided to YouTube by Label\n\n${title} · ${artist}\n\n${albumLine}\n\n℗ 2026`;
+
+	it('a saját album Topic-száma átkerül, kis- és nagybetűtől, írásjeltől függetlenül', () => {
+		expect(
+			youtubeMusicMoves(
+				[input('t1', ALLIED.id)],
+				[album],
+				[detail(ALLIED.id, ALLIED.snippet.description)]
+			)
+		).toEqual([
+			{
+				trackUid: 't1',
+				videoId: ALLIED.id,
+				decision: 'move',
+				reason: 'music-track',
+			},
+		]);
+	});
+
+	it('minden más marad, a saját okával', () => {
+		const moves = youtubeMusicMoves(
+			[
+				input('filled', 'aaaaaaaaaaa', {
+					youtubeMusicVideoId: 'bbbbbbbbbbb',
+				}),
+				input('gone', 'ccccccccccc'),
+				input('clip', 'ddddddddddd'),
+				input('single', 'eeeeeeeeeee'),
+				input('cover', 'fffffffffff'),
+				input('orphan', 'ggggggggggg', { albumUid: 'nincs-ilyen' }),
+			],
+			[album],
+			[
+				detail(
+					'aaaaaaaaaaa',
+					topic(
+						'Allied with the Enemy',
+						'Xentrix',
+						'Allied with the Enemy'
+					)
+				),
+				detail(
+					'ddddddddddd',
+					'Xentrix - Bleeding Out (Official Video)'
+				),
+				detail(
+					'eeeeeeeeeee',
+					topic('Nil by Mouth', 'Xentrix', 'Nil by Mouth')
+				),
+				detail(
+					'fffffffffff',
+					topic(
+						'Allied with the Enemy',
+						'Somebody Else',
+						'Allied with the Enemy'
+					)
+				),
+				detail(
+					'ggggggggggg',
+					topic(
+						'Allied with the Enemy',
+						'Xentrix',
+						'Allied with the Enemy'
+					)
+				),
+			]
+		);
+
+		expect(
+			moves.map(({ trackUid, decision, reason }) => [
+				trackUid,
+				decision,
+				reason,
+			])
+		).toEqual([
+			['filled', 'stay', 'music-id-filled'],
+			['gone', 'stay', 'video-unreadable'],
+			['clip', 'stay', 'not-a-music-track'],
+			['single', 'stay', 'other-album'],
+			['cover', 'stay', 'other-artist'],
+			['orphan', 'stay', 'album-unknown'],
+		]);
+	});
+
+	it('a nyilvános videó nélküli szám nem bemenet', () => {
+		expect(
+			youtubeMusicMoves(
+				[input('t1', null), input('t2', '  ')],
+				[album],
+				[]
+			)
+		).toEqual([]);
+	});
+
+	it('az üresre normalizálódó név nem egyezés: a nem latin betűs album és előadó marad', () => {
+		const moves = youtubeMusicMoves(
+			[
+				input('kanji-album', 'iiiiiiiiiii', { albumUid: 'album-jp' }),
+				input('kanji-artist', 'jjjjjjjjjjj', { albumUid: 'album-jp2' }),
+			],
+			[
+				{ uid: 'album-jp', name: '人間椅子', artist: 'XENTRIX' },
+				{
+					uid: 'album-jp2',
+					name: 'Allied With The Enemy!',
+					artist: '人間椅子',
+				},
+			],
+			[
+				detail('iiiiiiiiiii', topic('曲', 'Xentrix', '黒い太陽')),
+				detail(
+					'jjjjjjjjjjj',
+					topic(
+						'Allied with the Enemy',
+						'筋肉少女帯',
+						'Allied with the Enemy'
+					)
+				),
+			]
+		);
+
+		expect(moves.map(({ trackUid, reason }) => [trackUid, reason])).toEqual(
+			[
+				['kanji-album', 'other-album'],
+				['kanji-artist', 'other-artist'],
+			]
+		);
+	});
+
+	it('a kiadáshoz kötött szám marad, és a videóját nem kell olvasni', () => {
+		expect(
+			youtubeMusicMoves(
+				[
+					input('release', ALLIED.id, { releaseUid: 'release-1' }),
+					input('filled', ALLIED.id, {
+						releaseUid: 'release-1',
+						youtubeMusicVideoId: 'bbbbbbbbbbb',
+					}),
+				],
+				[album],
+				[]
+			).map(({ trackUid, reason }) => [trackUid, reason])
+		).toEqual([
+			['release', 'release-track'],
+			['filled', 'music-id-filled'],
+		]);
+	});
+
+	it('a több előadós kreditben is megtalálja az album előadóját', () => {
+		expect(
+			youtubeMusicMoves(
+				[input('t1', 'hhhhhhhhhhh')],
+				[album],
+				[
+					detail(
+						'hhhhhhhhhhh',
+						topic(
+							'Allied with the Enemy',
+							'Guest · Xentrix',
+							'Allied with the Enemy'
+						)
+					),
+				]
+			)[0].decision
+		).toBe('move');
 	});
 });

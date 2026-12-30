@@ -3345,7 +3345,8 @@
 			"lineUp": "Felállás",
 			"tracks": "Számok",
 			"lyrics": "Dalszöveg",
-			"youtubeVideo": "YouTube-videó"
+			"youtubeVideo": "YouTube-videó",
+			"youtubeMusicId": "YouTube Music-azonosító"
 		},
 		"criterion": {
 			"anyOf": "bármelyik",

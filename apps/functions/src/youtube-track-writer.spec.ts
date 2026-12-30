@@ -8,6 +8,7 @@ jest.mock('firebase-admin/firestore', () => ({
 
 interface Stored {
 	exists: boolean;
+	youtubeMusicVideoId?: string;
 	youtubeVideoId?: string;
 }
 
@@ -50,19 +51,25 @@ describe('writeYoutubeTrackIds (AC-3)', () => {
 		});
 
 		const written = await writeYoutubeTrackIds(database, [
-			{ trackUid: 't1', youtubeVideoId: 'aaaaaaaaaaa' },
-			{ trackUid: 't2', youtubeVideoId: 'bbbbbbbbbbb' },
+			{ trackUid: 't1', youtubeMusicVideoId: 'aaaaaaaaaaa' },
+			{ trackUid: 't2', youtubeMusicVideoId: 'bbbbbbbbbbb' },
 		]);
 
 		expect(written).toBe(2);
 		expect(updates).toEqual([
 			{
 				id: 't1',
-				data: { youtubeVideoId: 'aaaaaaaaaaa', updatedAt: 'SERVER_TIME' },
+				data: {
+					youtubeMusicVideoId: 'aaaaaaaaaaa',
+					updatedAt: 'SERVER_TIME',
+				},
 			},
 			{
 				id: 't2',
-				data: { youtubeVideoId: 'bbbbbbbbbbb', updatedAt: 'SERVER_TIME' },
+				data: {
+					youtubeMusicVideoId: 'bbbbbbbbbbb',
+					updatedAt: 'SERVER_TIME',
+				},
 			},
 		]);
 		expect(sets).toEqual([
@@ -75,18 +82,40 @@ describe('writeYoutubeTrackIds (AC-3)', () => {
 
 	it('a közben azonosítót kapott számot nem írja felül, és ha semmit nem írt, nem érint', async () => {
 		const { database, updates, sets } = fakeDatabase({
-			t1: { exists: true, youtubeVideoId: 'mar-van' },
+			t1: { exists: true, youtubeMusicVideoId: 'mar-van' },
 			t2: { exists: false },
 		});
 
 		const written = await writeYoutubeTrackIds(database, [
-			{ trackUid: 't1', youtubeVideoId: 'aaaaaaaaaaa' },
-			{ trackUid: 't2', youtubeVideoId: 'bbbbbbbbbbb' },
+			{ trackUid: 't1', youtubeMusicVideoId: 'aaaaaaaaaaa' },
+			{ trackUid: 't2', youtubeMusicVideoId: 'bbbbbbbbbbb' },
 		]);
 
 		expect(written).toBe(0);
 		expect(updates).toEqual([]);
 		expect(sets).toEqual([]);
+	});
+
+	it('a nyilvános videó nem akadály, és ahhoz nem nyúl (#145, AC-1)', async () => {
+		const { database, updates } = fakeDatabase({
+			t1: { exists: true, youtubeVideoId: 'publicvideo' },
+		});
+
+		const written = await writeYoutubeTrackIds(database, [
+			{ trackUid: 't1', youtubeMusicVideoId: 'aaaaaaaaaaa' },
+		]);
+
+		expect(written).toBe(1);
+		expect(updates).toEqual([
+			{
+				id: 't1',
+				data: {
+					youtubeMusicVideoId: 'aaaaaaaaaaa',
+					updatedAt: 'SERVER_TIME',
+				},
+			},
+		]);
+		expect(updates[0].data).not.toHaveProperty('youtubeVideoId');
 	});
 
 	it('üres listára nem nyit tranzakciót', async () => {

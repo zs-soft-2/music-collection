@@ -15,7 +15,10 @@ import { MusicCollectionEffect } from '@music-collection/domain/music-collection
 import { NgxPermissionsService } from 'ngx-permissions';
 
 import { AlbumDetailsEffect } from '../../data/album-details';
-import { TrackDetailsEffect } from '../../data/track-details';
+import {
+	TrackDetailsEffect,
+	type TrackDetailsUpdate,
+} from '../../data/track-details';
 import { TrackImageEffect } from '../../data/track-image';
 import { TrackMediaEffect } from '../../data/track-media';
 import { PlayerStore } from '../../shared/player';
@@ -63,6 +66,7 @@ function setup(permission: string | null = 'updateTrackEntity') {
 	const searchYoutubeVideos$ = jest.fn(() =>
 		of({ videos: [] as YoutubeVideoResult[] })
 	);
+	const save = jest.fn(() => Promise.resolve());
 	const permissions = new BehaviorSubject<Record<string, unknown>>(
 		permission ? { [permission]: {} } : {}
 	);
@@ -102,7 +106,11 @@ function setup(permission: string | null = 'updateTrackEntity') {
 			},
 			{
 				provide: TrackDetailsEffect,
-				useValue: { lyrics$: () => of(null), searchYoutubeVideos$ },
+				useValue: {
+					lyrics$: () => of(null),
+					searchYoutubeVideos$,
+					save,
+				},
 			},
 			{ provide: TrackImageEffect, useValue: {} },
 			{ provide: TrackMediaEffect, useValue: {} },
@@ -130,7 +138,7 @@ function setup(permission: string | null = 'updateTrackEntity') {
 		TestBed.tick();
 	};
 
-	return { store, searchYoutubeVideos$, goToTrack };
+	return { store, searchYoutubeVideos$, save, goToTrack };
 }
 
 beforeEach(() => {
@@ -161,7 +169,7 @@ describe('TrackPageStore, YouTube video search (#138)', () => {
 		expect(store.youtubeMessage()).toBeNull();
 	});
 
-	it('fills an empty link with the chosen video, and saves nothing', async () => {
+	it('fills an empty link with the chosen video, and saves nothing (AC-3)', async () => {
 		const { store, searchYoutubeVideos$ } = setup();
 
 		searchYoutubeVideos$.mockReturnValue(
@@ -176,7 +184,7 @@ describe('TrackPageStore, YouTube video search (#138)', () => {
 		expect(store.saving()).toBe(false);
 	});
 
-	it('offers the results for a filled link but never replaces it (AC-5)', async () => {
+	it('offers the results for a filled link but never replaces it (#138 AC-5, #145 AC-3)', async () => {
 		const { store, searchYoutubeVideos$ } = setup();
 		const link = `https://youtu.be/${EXISTING}`;
 
@@ -185,13 +193,37 @@ describe('TrackPageStore, YouTube video search (#138)', () => {
 		);
 		await store.searchYoutubeVideos(link);
 
-		expect(store.youtubeMessage()).toBe('page.track.youtube-already-filled');
+		expect(store.youtubeMessage()).toBe(
+			'page.track.youtube-already-filled'
+		);
 		expect(store.youtubeRows().map((row) => row.alreadyIn)).toEqual([
 			true,
 			false,
 		]);
 		expect(store.chooseYoutubeVideo('aaaaaaaaaaa', link)).toBeNull();
-		expect(store.youtubeMessage()).toBe('page.track.youtube-already-filled');
+		expect(store.youtubeMessage()).toBe(
+			'page.track.youtube-already-filled'
+		);
+	});
+
+	it('a mentés csak a nyilvános videót viszi, a YouTube Music-azonosítóhoz nem nyúl (AC-3)', async () => {
+		const { store, save } = setup();
+
+		const update: TrackDetailsUpdate = {
+			spotifyTrackId: null,
+			youtubeVideoId: 'aaaaaaaaaaa',
+			writers: [],
+			lyrics: { text: '', synced: null },
+		};
+
+		await store.save(update);
+
+		expect(save).toHaveBeenCalledTimes(1);
+		const sent = (save.mock.calls[0] as unknown[])[1];
+		expect(sent).toEqual(
+			expect.objectContaining({ youtubeVideoId: 'aaaaaaaaaaa' })
+		);
+		expect(sent).not.toHaveProperty('youtubeMusicVideoId');
 	});
 
 	it.each([
@@ -201,16 +233,19 @@ describe('TrackPageStore, YouTube video search (#138)', () => {
 			'page.track.youtube-quota',
 		],
 		[throwError(() => new Error('down')), 'page.track.youtube-error'],
-	])('tells what went wrong (%#), and the button works again (AC-8)', async (reply, key) => {
-		const { store, searchYoutubeVideos$ } = setup();
+	])(
+		'tells what went wrong (%#), and the button works again (AC-8)',
+		async (reply, key) => {
+			const { store, searchYoutubeVideos$ } = setup();
 
-		searchYoutubeVideos$.mockReturnValue(reply as never);
-		await store.searchYoutubeVideos('');
+			searchYoutubeVideos$.mockReturnValue(reply as never);
+			await store.searchYoutubeVideos('');
 
-		expect(store.youtubeMessage()).toBe(key);
-		expect(store.youtubePickerOpen()).toBe(false);
-		expect(store.youtubeSearching()).toBe(false);
-	});
+			expect(store.youtubeMessage()).toBe(key);
+			expect(store.youtubePickerOpen()).toBe(false);
+			expect(store.youtubeSearching()).toBe(false);
+		}
+	);
 
 	it('starts no second search while one runs (FR-011)', async () => {
 		const { store, searchYoutubeVideos$ } = setup();
@@ -247,7 +282,7 @@ describe('TrackPageStore, YouTube video search (#138)', () => {
 		expect(store.youtubeSearching()).toBe(false);
 	});
 
-	it("drops a late answer for the previous track (AC-5)", async () => {
+	it('drops a late answer for the previous track (AC-5)', async () => {
 		const { store, searchYoutubeVideos$, goToTrack } = setup();
 		const pending = new Subject<{ videos: YoutubeVideoResult[] }>();
 
@@ -271,13 +306,16 @@ describe('TrackPageStore, YouTube video search (#138)', () => {
 		[RoleNames.ADMIN, true],
 		['updateAlbumEntity', false],
 		[null, false],
-	])('with %s the search is allowed: %s (AC-7)', async (permission, allowed) => {
-		const { store, searchYoutubeVideos$ } = setup(permission);
+	])(
+		'with %s the search is allowed: %s (AC-7)',
+		async (permission, allowed) => {
+			const { store, searchYoutubeVideos$ } = setup(permission);
 
-		expect(store.canEdit()).toBe(allowed);
+			expect(store.canEdit()).toBe(allowed);
 
-		await store.searchYoutubeVideos('');
+			await store.searchYoutubeVideos('');
 
-		expect(searchYoutubeVideos$).toHaveBeenCalledTimes(allowed ? 1 : 0);
-	});
+			expect(searchYoutubeVideos$).toHaveBeenCalledTimes(allowed ? 1 : 0);
+		}
+	);
 });

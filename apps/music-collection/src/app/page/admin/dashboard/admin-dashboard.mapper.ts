@@ -173,6 +173,10 @@ export function trackCompleteness(stats: TrackStats): CompletenessGroup {
 				labelKey: 'admin.field.youtubeVideo',
 				missing: missing(stats.withYoutube),
 			},
+			{
+				labelKey: 'admin.field.youtubeMusicId',
+				missing: missing(stats.withYoutubeMusic),
+			},
 		],
 	};
 }

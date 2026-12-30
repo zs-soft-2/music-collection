@@ -13,7 +13,10 @@ export interface TrackStats {
 	/** Null when the lyrics could not be counted. */
 	withLyrics: number | null;
 	withSpotify: number;
+	/** Tracks with a public video (`youtubeVideoId`). */
 	withYoutube: number;
+	/** Tracks with a YouTube Music id (`youtubeMusicVideoId`, #145). */
+	withYoutubeMusic: number;
 }
 
 const toStats = (
@@ -25,6 +28,8 @@ const toStats = (
 	withLyrics,
 	withSpotify: tracks.filter((track) => !!track.spotifyTrackId).length,
 	withYoutube: tracks.filter((track) => !!track.youtubeVideoId).length,
+	withYoutubeMusic: tracks.filter((track) => !!track.youtubeMusicVideoId)
+		.length,
 });
 
 /**

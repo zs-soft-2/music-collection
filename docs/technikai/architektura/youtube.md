@@ -9,7 +9,9 @@
 - **Adatmodell** (`libs/api`):
     - `album.youtubePlaylistId`: a YouTube Music-album lejátszási listája;
     - `album.youtubeVideoIds`: a nyilvános videók;
-    - `track.youtubeVideoId`: a szám videója (ma ide ír a párosítás is; a Q-YT-010 szerint ez kettéválik).
+    - `track.youtubeVideoId`: a szám nyilvános videója, a számlapon kerül be, mindenkinek szól;
+    - `track.youtubeMusicVideoId`: a szám YouTube Music-azonosítója, a párosítás írja, csak előfizetőnek szól (Q-YT-010,
+      #145).
     - A linkekből a `youtube-link.ts` bontja ki az azonosítót (`parseYoutubePlaylistId`, `parseYoutubeVideoId`), és
       ugyanez validálja a mezőket.
 - **Lejátszás:** a `youtube-playback.store.ts` és a `youtube-dock.component.ts` a beágyazott YouTube IFrame-lejátszót
@@ -30,7 +32,7 @@ mert minden új function 0,5 vCPU-t eszik a régió 20 vCPU-s kvótájából (eu
 | `kind`         | Bemenet                                                                                       | Kimenet                                                                                   | Kvóta                                                                  |
 | -------------- | --------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
 | `album-match`  | előadó, cím, év; az album uid-ja, ha mentett; a választott forrás, ha az admin már választott | `matched` / `unsure` / `none`, a forrás, a jelöltek (legfeljebb 5) és a számok párosítása | 100 (csatorna) + 100 oldalanként + 1 egység 50 videónként; kb. 201–301 |
-| `album-apply`  | az album uid-ja, a forrás (Topic-album vagy lista), `{ trackUid, youtubeVideoId }` párok      | `written`, `skipped`                                                                      | 0                                                                      |
+| `album-apply`  | az album uid-ja, a forrás (Topic-album vagy lista), `{ trackUid, youtubeMusicVideoId }` párok | `written`, `skipped`                                                                      | 0                                                                      |
 | `video-search` | a keresett kifejezés részei (előadó, cím, szám), és a fajta (`album` / `track` / `artist`)    | legfeljebb 10 videó: azonosító, cím, csatorna, bélyegkép, hossz                           | 100 + 1                                                                |
 
 Az `album-match` biztos egyezés után a számok olvasásának hibája nem veszíti el az egyezést: a válasz tartalmazza
@@ -105,9 +107,22 @@ a listát, `songs: null` értékkel.
   és `null`-ként olvasandó. Visszatöltés nem kell.
 - A példányok release-pillanatfelvételét nem érinti, mert az csak a release mezőit másolja.
 - **A szám két mezője (Q-YT-010):** az `album-apply` a `youtubeMusicVideoId`-t írja, és csak oda nézi, hogy üres-e. A
-  `youtubeVideoId`-hoz a párosítás nem nyúl. A #138 óta a párosítás a `youtubeVideoId`-ba írt: egy visszatöltő script
-  áthelyezi azokat az értékeket, amelyek az album YouTube Music-listájában szerepelnek (dry run, utána `--confirm`). A
-  `track` új mezője a katalógusba kerül, ezért a bundle újraépül.
+  `youtubeVideoId`-hoz a párosítás nem nyúl. A régi számokon az új mező hiányzik, és `null`-ként olvasandó.
+- **A visszatöltés:** a #138 óta a párosítás a `youtubeVideoId`-ba írt. A `tools/sync/backfill-youtube-music-ids.mjs`
+  áthelyezi a `youtubeMusicVideoId`-ba azokat az értékeket, amelyek videójának leírásában a YouTube Music-albumsor
+  (ADR-007) a szám saját albumát és előadóját nevezi meg, és a `youtubeVideoId`-t üríti. A klip, az élő videó és a más
+  album száma nyilvános videó marad, és a kiadáshoz kötött szám (`releaseUid`) sem kerül át, mert a párosítás sem
+  párosítja. Nem lista dönt, mert az album listáját a YouTube nem adja meg (#146). A script
+  `videos.list`-tel olvas (1 egység 50 videónként), alapból dry run, írni csak `--confirm`-mal ír, a `catalog-sync.mjs`
+  `stamp`-jével és egy `touchCatalog`-gal. Az írás csomagonként egy tranzakció: a script újraolvassa a számot, és csak
+  akkor helyezi át, ha még ugyanaz a nyilvános videója, nincs YouTube Music-azonosítója, nem kötötték kiadáshoz, és
+  ugyanannál az albumnál van, amire a döntés épült; a közben változottat
+  békén hagyja, és kiírja. A functions YouTube-kódját a `tools/sync/functions-source.mjs` tölti be
+  fordítás nélkül: ez a kiterjesztés nélküli belső importokat `.ts`-re oldja fel.
+- A `track` új mezője a katalógusba kerül, ezért a bundle újraépül. A bundle egész dokumentumokat visz, kódváltozás
+  nem kell hozzá.
+- **Az admin statisztika** a számoknál külön sorban számolja a nyilvános videót (`youtubeVideoId`) és a YouTube
+  Music-azonosítót (`youtubeMusicVideoId`).
 - **Az előfizetés** a Spotify-fiókhoz hasonlóan a gyűjtő saját beállítása (`user/{uid}/setting/youtube-music`,
   `UserSetting` a `UserSettingsRepository`-n át), fiókszintű, nem lap-kontextusonkénti. A rules
   (`setting/{settingId}`: `isSelf`) már engedi, rules-változás nem kell.
@@ -117,8 +132,9 @@ a listát, `songs: null` értékkel.
 - **Az album mezői** nem íródnak a callable-ben, sosem: az űrlapra kerülnek, és az admin menti (REQ-YT-001, REQ-YT-004).
 - **A számok azonosítói** a megerősítés után íródnak, az `album-apply` fajtával, a `spotify-track-writer.ts`
   mintájára. Egyetlen tranzakció, a `catalog-sync.ts` `stamp`-jével, egy `touchCatalog`-gal. A szerver csak azt a párt
-  fogadja el, ahol a szám az albumé, nincs `releaseUid`-ja, nincs még `youtubeVideoId`-ja, és a videó szerepel a lista
-  elemei között. A többit a `skipped` számolja (REQ-YT-003).
+  fogadja el, ahol a szám az albumé, nincs `releaseUid`-ja, nincs még `youtubeMusicVideoId`-ja, és a videó a forrásé:
+  listánál a lista játszható eleme, Topic-albumnál a csatorna olyan videója, amelynek albumsora ez az album (#146). A
+  többit a `skipped` számolja (REQ-YT-003). A `youtubeVideoId`-t ez az út nem olvassa és nem írja.
 - **A szám és az előadó videója** az űrlapra vagy a szerkesztett mezőbe kerül, és a meglévő mentés írja.
 
 ## Lejátszás

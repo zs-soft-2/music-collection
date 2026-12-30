@@ -219,6 +219,7 @@ const TRACK: EntitySchema = {
 		heading: { kind: 'string', maxLength: 120 },
 		spotifyTrackId: { kind: 'string', maxLength: 60 },
 		youtubeVideoId: { kind: 'string', maxLength: 60 },
+		youtubeMusicVideoId: { kind: 'string', maxLength: 60 },
 		writers: { kind: 'stringList', maxItems: 40, maxLength: 200 },
 	},
 };

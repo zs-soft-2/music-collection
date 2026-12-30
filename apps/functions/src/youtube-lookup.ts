@@ -67,7 +67,8 @@ const PERMISSION_OF_TARGET: Record<YoutubeLookupTarget, string> = {
 
 export interface YoutubeSongWrite {
 	trackUid: string;
-	youtubeVideoId: string;
+	/** A szám YouTube Music-azonosítója (#145); a nyilvános videó külön mező. */
+	youtubeMusicVideoId: string;
 }
 
 export interface YoutubeAlbumMatchRequest {
@@ -176,7 +177,36 @@ export interface YoutubeTrackRecord {
 	index: number;
 	name: string;
 	durationSec: number | null;
-	youtubeVideoId: string | null;
+	/**
+	 * A szám YouTube Music-azonosítója (#145). A nyilvános videót
+	 * (`youtubeVideoId`) a párosítás nem olvassa.
+	 */
+	youtubeMusicVideoId: string | null;
+}
+
+const textOrNull = (value: unknown): string | null =>
+	typeof value === 'string' && value.trim() ? value.trim() : null;
+
+/**
+ * Egy `track` dokumentum a párosítás alakjában. A régi számokon a
+ * `youtubeMusicVideoId` hiányzik: az `null`.
+ */
+export function youtubeTrackRecordOf(
+	uid: string,
+	data: Record<string, unknown>
+): YoutubeTrackRecord {
+	return {
+		uid,
+		albumUid: String(data['albumUid'] ?? ''),
+		releaseUid: textOrNull(data['releaseUid']),
+		index: Number(data['index']) || 0,
+		name: String(data['name'] ?? ''),
+		durationSec:
+			typeof data['durationSec'] === 'number'
+				? data['durationSec']
+				: null,
+		youtubeMusicVideoId: textOrNull(data['youtubeMusicVideoId']),
+	};
 }
 
 /** A YouTube kliensből amennyit használunk. */
@@ -429,19 +459,19 @@ export function parseYoutubeLookupRequest(data: unknown): YoutubeLookupRequest {
 		const pairs = rawPairs.map((pair) => {
 			const record = (pair ?? {}) as Record<string, unknown>;
 			const trackUid = text(record['trackUid'], 'szám azonosítója', true);
-			const youtubeVideoId = matching(
-				record['youtubeVideoId'],
+			const youtubeMusicVideoId = matching(
+				record['youtubeMusicVideoId'],
 				VIDEO_ID,
-				'youtubeVideoId'
+				'youtubeMusicVideoId'
 			);
 
-			if (!youtubeVideoId) {
+			if (!youtubeMusicVideoId) {
 				throw new InvalidYoutubeRequest(
 					'Minden párnak kell videóazonosító.'
 				);
 			}
 
-			return { trackUid, youtubeVideoId };
+			return { trackUid, youtubeMusicVideoId };
 		});
 
 		return { kind: 'album-apply', albumUid, source, pairs };
@@ -670,8 +700,8 @@ async function matchYoutubeAlbumRequest(
 
 /**
  * A megerősített párok írása. Csak az a pár megy át, amelyiknek a száma ehhez
- * az albumhoz tartozik, nem kiadáshoz kötött, még nincs videója, és a videó
- * tényleg eleme a listának; a többi kihagyott. A tranzakcióban közben
+ * az albumhoz tartozik, nem kiadáshoz kötött, még nincs YouTube
+ * Music-azonosítója, és a videó tényleg a forrásé; a többi kihagyott. A tranzakcióban közben
  * kitöltött szám is kihagyottnak számít.
  */
 async function applyYoutubeTrackIds(
@@ -706,8 +736,8 @@ async function applyYoutubeTrackIds(
 			fresh &&
 			!!track &&
 			!track.releaseUid &&
-			!track.youtubeVideoId &&
-			inSource.has(pair.youtubeVideoId)
+			!track.youtubeMusicVideoId &&
+			inSource.has(pair.youtubeMusicVideoId)
 		);
 	});
 	const written = accepted.length > 0 ? await deps.writer.write(accepted) : 0;
@@ -744,7 +774,7 @@ async function videosOfTopicAlbum(
 	pairs: YoutubeSongWrite[],
 	deps: YoutubeLookupDeps
 ): Promise<Set<string>> {
-	const ids = [...new Set(pairs.map((pair) => pair.youtubeVideoId))];
+	const ids = [...new Set(pairs.map((pair) => pair.youtubeMusicVideoId))];
 	const details = await deps.youtube.trackDetails(ids);
 
 	return new Set(
