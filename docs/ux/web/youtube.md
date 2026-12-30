@@ -214,3 +214,17 @@ mini-lejátszó jele pirosra vált, a cím marad „Questions” → a hero gomb
 A „Videók” szakasz az albumlapon ugyanaz, mint az [előadó lapján](#előadó-lap): bélyegkép-kártyák egy sorban, telefonon
 vízszintesen görgetve. Mindig látszik, ha az albumnak van videója, előfizetéstől és listától függetlenül. A YouTube
 Music-lista és a videók nem keverednek egy keretben.
+
+## Videók szakasz
+
+- **Belépés:** az előadó lapja, az albumlap és a zeneszám lapja, ha az adott előadónak, albumnak vagy számnak van
+  videója (REQ-YT-013). Mindenkinek látszik.
+
+| Lap            | Mit mutat                                   | Ha nincs videó |
+| -------------- | ------------------------------------------- | -------------- |
+| előadó lapja   | az előadó videói (`youtubeVideoIds`)        | nincs szakasz  |
+| albumlap       | az album videói (`youtubeVideoIds`)         | nincs szakasz  |
+| zeneszám lapja | a szám nyilvános videója (`youtubeVideoId`) | nincs szakasz  |
+
+A szakasz mindhárom lapon ugyanaz, mint az [előadó lapján](#előadó-lap): bélyegkép-kártyák egy sorban, telefonon
+vízszintesen görgetve. A kártyára kattintva a lap lejátszója játssza a videót ([zeneszám lejátszója](#zeneszám-lejátszója)).

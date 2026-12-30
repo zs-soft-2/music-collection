@@ -166,8 +166,10 @@ A REQ-YT-011 és a REQ-YT-012 a lejátszót érinti, a callable és az adatmodel
   `player.store`-ban, mert mindkét forrás jele ott fut össze.
 - **A keret feltétele** (`player-panel` `youtubeAlbum`): csak előfizetőnek és csak YouTube Music-listával
   ([lejátszás](#lejátszás)). Az album videói sosem hozzák elő.
-- **Az album videói:** mindig az albumlap „Videók” szakaszában, mindenkinek, az előadóéval (REQ-YT-006) közös
-  komponenssel. Kattintásra az app YouTube-lejátszója a kiválasztott videót játssza.
+- **A „Videók” szakasz (REQ-YT-013):** egy közös komponens (`shared/youtube/`), bemenete a videó-azonosítók listája. Az
+  előadó lapja az előadó `youtubeVideoIds`-át, az albumlap az albumét, a zeneszám lapja a szám `youtubeVideoId`-ját adja
+  neki. Mindenkinek látszik, üres listánál nem jelenik meg. Kattintásra az app YouTube-lejátszója a kiválasztott videót
+  játssza, a lap egyetlen lejátszóján át.
 - **A kártya:** a `playableSourcesOf` YouTube-ra csak előfizetőnek és csak a listát nézi.
 - **Teszt:** unit a `nowPlayingTitle`-re, a `playableSourcesOf`-ra, a panel feltételére és a forrásváltó `effect`-re
   (YouTube indul → Spotify megáll, és fordítva). A keret és az IFrame API valódi viselkedése `manual`.

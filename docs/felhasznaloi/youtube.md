@@ -164,6 +164,17 @@ meg: videókkal az album a kártyáról nem indul.
 **Technikai:** [egy lejátszó](../technikai/architektura/youtube.md#egy-lejátszó)
 **Ticket:** #143
 
+### REQ-YT-013: Minden videó ott látszik, ahová tartozik
+
+Amit az admin videóként belinkel, az a hallgató számára is elérhető. Az előadó videói az előadó lapján, az album videói
+az albumlapon, a szám videója a zeneszám lapján látszik, mindhárom helyen egy „Videók” szakaszban, bélyegképekkel. A
+szakasz mindenkinek látszik, előfizetéstől függetlenül, és csak akkor jelenik meg, ha van mit mutatni. Kattintásra a lap
+lejátszója játssza a videót (REQ-YT-011). A három lap ugyanazt a szakaszt használja.
+
+**Felület:** web
+**UX:** [videók szakasz](../ux/web/youtube.md#videók-szakasz)
+**Technikai:** [egy lejátszó](../technikai/architektura/youtube.md#egy-lejátszó)
+
 ## Nem része
 
 - A teljes katalógus tömeges párosítása az appból. Ha kell, a Spotifyhoz hasonló szkript dolga lesz, külön ticketben.
@@ -195,5 +206,7 @@ meg: videókkal az album a kártyáról nem indul.
   csak előfizetőnek szól), a számlap keresése a nyilvános videót (`youtubeVideoId`, mindenkinek) (REQ-YT-003,
   REQ-YT-005).
 - **Q-YT-011 → a):** a rádió mindenkinek sző videókat, a forrástól függetlenül (REQ-YT-010).
+- **2026-12-30, a felhasználó döntése:** minden belinkelt videó látszik ott, ahová tartozik: az előadó alatt az
+  előadóé, az album alatt az albumé, a szám alatt a számé (REQ-YT-013). Belinkelni csak azt érdemes, ami elérhető.
 - **2026-12-30, a felhasználó döntése:** a YouTube Music a Spotify alternatívája, csak előfizetőnek jelenik meg. A
   nyilvános videók külön, mindenkinek szólnak, és nem a YouTube Music pótlékai (REQ-YT-007, REQ-YT-012).
