@@ -19,8 +19,8 @@ YOUTUBE_API_KEY=… node tools/sync/backfill-youtube-music-ids.mjs [--env dev|pr
 - **With `--confirm`**:
     - the moves are written in one transaction per chunk of at most 400. The transaction reads each track again, and a
       `move` becomes `update(track/{uid}, stamp({ youtubeMusicVideoId: id, youtubeVideoId: null }))` only if the track
-      still has `youtubeVideoId === id` and an empty `youtubeMusicVideoId` (`stillMovable`,
-      `tools/sync/youtube-music-recheck.mjs`);
+      still has `youtubeVideoId === id`, an empty `youtubeMusicVideoId`, no `releaseUid`, and the `albumUid` the
+      decision was made on (`stillMovable`, `tools/sync/youtube-music-recheck.mjs`; blank strings count as empty);
     - a track that changed since the run (or is gone) is left alone, printed as `changed since`, and listed under
       `changedSince` in the `--report` file;
     - then one `touchCatalog(db, ['track'])` (`catalog-sync.mjs`), if anything was written.

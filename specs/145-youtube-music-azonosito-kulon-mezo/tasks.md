@@ -402,7 +402,7 @@ R7.
 
 ## Phase 9: Convergence
 
-- [ ] T027 [opus] [US3] [AC-5] Make the write-time re-check also hold the fields the decision used. In
+- [x] T027 [opus] [US3] [AC-5] Make the write-time re-check also hold the fields the decision used. In
   `tools/sync/youtube-music-recheck.mjs`, `stillMovable(data, move)` also requires an empty `data.releaseUid` and
   `data.albumUid === move.albumUid`; the script (`tools/sync/backfill-youtube-music-ids.mjs`, the transaction loop)
   passes the move with the decision's `albumUid` (from its `albumUidOf` map). A track that fails is printed as

@@ -331,10 +331,10 @@ for (let from = 0; from < toMove.length; from += BATCH_SIZE) {
 			const snapshot = snapshots[index];
 
 			if (
-				!stillMovable(
-					snapshot.exists ? snapshot.data() : undefined,
-					move
-				)
+				!stillMovable(snapshot.exists ? snapshot.data() : undefined, {
+					videoId: move.videoId,
+					albumUid: albumUidOf.get(move.trackUid),
+				})
 			) {
 				result.skipped.push(move);
 				return;
