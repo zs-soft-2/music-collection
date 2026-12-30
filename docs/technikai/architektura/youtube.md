@@ -54,9 +54,10 @@ a listát, `songs: null` értékkel.
 YouTube by …` sor után a `<szám> · <előadó>` és az `<album>` sort hordozza;
     4. az albumsorok a Spotify-pontozással rangsorolódnak (`matchAlbum`), a számok a `matchTracks`-szel párosulnak.
 
-    A számok sorrendje a pozíció-párosításhoz a leírásból nem derül ki. A `matchTracks` ezért a normalizált címmel
-    párosít, és a hossz (`contentDetails.duration`) dönt két azonos cím között. A megadott `playlistId` (beillesztett
-    `OLAK5uy_` lista) útja változatlan.
+    A számok sorrendje a leírásból nem derül ki, ezért a pozíció szerinti lépés nem fut: a `matchTracks` egy
+    `positional: false` opcióval csak a normalizált cím szerint párosít. A címet a `videos.list` adja, mert a
+    `search.list` címe HTML-entitásokkal jön (`&#39;`). A lejátszás sorrendjét az album saját számainak sorrendje adja. A
+    megadott `playlistId` (beillesztett `OLAK5uy_` lista) útja változatlan.
 
 - **A fajták:** a `video-search` a `search.list` hívást `videoEmbeddable=true` szűrővel kérdezi, így csak a beágyazott
   lejátszóban lejátszható videó kerül a találatok közé. Az `album-match` megadott `playlistId` mellett nem keres: a
