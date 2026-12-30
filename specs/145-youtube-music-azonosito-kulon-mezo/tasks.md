@@ -399,3 +399,15 @@ R7.
   maintainer on 2026-12-30, because a non-embeddable art track is still a YouTube Music track and error 150 is
   accepted. Done when the note is there and nothing else in the file changed
   per FR-006 / maintainer decision 2026-12-30 (partial)
+
+## Phase 9: Convergence
+
+- [ ] T027 [opus] [US3] [AC-5] Make the write-time re-check also hold the fields the decision used. In
+  `tools/sync/youtube-music-recheck.mjs`, `stillMovable(data, move)` also requires an empty `data.releaseUid` and
+  `data.albumUid === move.albumUid`; the script (`tools/sync/backfill-youtube-music-ids.mjs`, the transaction loop)
+  passes the move with the decision's `albumUid` (from its `albumUidOf` map). A track that fails is printed as
+  `changed since`, as today. Update the write bullet of `contracts/backfill-youtube-music-ids.md` and the „A
+  visszatöltés” bullet of `docs/technikai/architektura/youtube.md` first. Proof: `node --check` on both files, and the
+  `node --input-type=module -e` assert extended with two cases (bound to a release since, moved to another album
+  since) next to the five existing ones
+  per FR-006 / FR-007 / maintainer decision 2026-12-30 (partial)
