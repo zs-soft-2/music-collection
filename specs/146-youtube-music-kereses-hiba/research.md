@@ -67,8 +67,9 @@ About 201–301 units per album (one Topic channel, one or two pages), against a
 The search found two "Xentrix - Topic" channels. The route reads the first. When that one has no track whose album line
 matches, it reads the second, for 100 more units. With several channels, the one whose tracks match wins.
 
-## Open
+## Decided
 
-- **[NEEDS CLARIFICATION: R3 changes ADR-006 and what an album's YouTube Music means (track ids instead of an
-  `OLAK5uy_` list). It needs the maintainer's decision, and then an ADR and a docs change before the plan can go on.]**
-- AC-3 (the hit rate on 10 albums) is measured once the route is decided: before (today's search) and after (the new route).
+- **R3 → the Topic-channel route** (the maintainer, 2026-12-30). Written down as ADR-007, and in REQ-YT-001/002, Q-YT-002,
+  the callable and the quota sections, before this plan.
+- AC-3 (the hit rate on 10 albums) is measured during the implementation: before with today's search, after with the
+  new route.
