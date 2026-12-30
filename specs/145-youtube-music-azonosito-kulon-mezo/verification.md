@@ -1,11 +1,11 @@
 # Verification: The track's YouTube Music id in a field of its own — issue #145 — 145-youtube-music-azonosito-kulon-mezo @ f3cf97ca — 2026-12-30 (third run, after the second convergence)
 
-**Result**: GAPS (6 ✅ · 2 ⚠️ · 0 ❌)
+**Result**: READY FOR PR (6 ✅ · 2 ⚠️ · 0 ❌)
 
 Every acceptance criterion is met, on dev too. The findings of the first two runs are closed (T023–T027). The gaps
-left are for the maintainer to accept or not: one code-review finding on the re-check's scope (the album's own name and
-artist are not re-read; judged not blocking, see finding 6), and the screens, which the maintainer checked by hand but
-which were not captured.
+left were accepted by the maintainer on 2026-12-30: one code-review finding on the re-check's scope (the album's own
+name and artist are not re-read, see finding 6; the contract now says so), and the screens, which the maintainer
+checked by hand but which were not captured.
 
 ## Acceptance criteria
 
@@ -116,13 +116,14 @@ Third run (`/code-review medium` on `34e56236..HEAD`), one finding:
    the same album uid. If the album is renamed or its artist changed between the run and the write, the move is still
    written. Judged not blocking: a rename or an artist fix does not make the video another album's track, and the
    bundle-reader already reads the delta after the bundle, so the names are current at the start of the run. If
-   accepted, the contract should say in one sentence that only the track document is re-checked. ⚠️ the maintainer's
-   call.
+   accepted, the contract should say in one sentence that only the track document is re-checked. ⚠️ **accepted** on
+   2026-12-30; the sentence is in `contracts/backfill-youtube-music-ids.md`.
 
 ## Open items
 
-1. Review finding 6: accept (and add the one-sentence scope note to the contract) or ask for the album re-read.
-2. Screens: not captured. The maintainer checked the songs dialog, the track page and the admin dashboard on dev.
+1. Review finding 6: accepted (2026-12-30), the scope is written in the contract.
+2. Screens: not captured; accepted. The maintainer checked the songs dialog, the track page and the admin dashboard on
+   dev.
 3. The genre bundles were not rebuilt. Clients get the 10 moved tracks as changes after the bundle, so this is not
    needed now.
 4. As decided: the 10 moved tracks do not play from YouTube until #139.
