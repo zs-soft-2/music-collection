@@ -18,6 +18,7 @@ import {
 	UNSURE_SCORE,
 	matchAlbum,
 	matchTracks,
+	normalizeTitle,
 	scoreAlbumCandidate,
 } from './spotify-match';
 import type {
@@ -340,4 +341,100 @@ export function pairTopicSongs(
 		videos,
 		{ positional: false }
 	);
+}
+
+/** Egy szám a visszatöltés bemenetében (#145): a két YouTube-mezőjével. */
+export interface YoutubeMusicMoveInput {
+	uid: string;
+	albumUid: string;
+	youtubeVideoId: string | null;
+	youtubeMusicVideoId: string | null;
+}
+
+/** Az album, amihez a szám tartozik: a neve és az előadója. */
+export interface YoutubeMusicMoveAlbum {
+	uid: string;
+	name: string;
+	artist: string;
+}
+
+export type YoutubeMusicMoveReason =
+	| 'music-track'
+	| 'music-id-filled'
+	| 'video-unreadable'
+	| 'not-a-music-track'
+	| 'other-album'
+	| 'other-artist'
+	| 'album-unknown';
+
+/** A visszatöltés döntése egy számra: áthelyezi vagy hagyja, és miért. */
+export interface YoutubeMusicMove {
+	trackUid: string;
+	videoId: string;
+	decision: 'move' | 'stay';
+	reason: YoutubeMusicMoveReason;
+}
+
+/**
+ * Melyik nyilvános videó valójában a szám YouTube Music-száma (#145,
+ * ADR-007). Csak az kerül át, aminek a leírása Topic-szám, az albumsora a
+ * szám saját albuma, és a kreditjei között ott az album előadója; minden más
+ * nyilvános videó marad. A kitöltött YouTube Music-azonosítóhoz nem nyúl.
+ * A neveket ugyanúgy veti össze, mint az `album-apply` (`normalizeTitle`).
+ */
+export function youtubeMusicMoves(
+	tracks: YoutubeMusicMoveInput[],
+	albums: YoutubeMusicMoveAlbum[],
+	details: Pick<TopicVideoDetails, 'videoId' | 'description'>[]
+): YoutubeMusicMove[] {
+	const albumOf = new Map(albums.map((album) => [album.uid, album]));
+	const descriptionOf = new Map(
+		details.map((detail) => [detail.videoId, detail.description])
+	);
+
+	return tracks.flatMap((track) => {
+		const videoId = track.youtubeVideoId?.trim();
+
+		if (!videoId) return [];
+
+		const stay = (reason: YoutubeMusicMoveReason): YoutubeMusicMove => ({
+			trackUid: track.uid,
+			videoId,
+			decision: 'stay',
+			reason,
+		});
+
+		if (track.youtubeMusicVideoId?.trim()) return [stay('music-id-filled')];
+
+		const album = albumOf.get(track.albumUid);
+
+		if (!album) return [stay('album-unknown')];
+
+		const description = descriptionOf.get(videoId);
+
+		if (description === undefined) return [stay('video-unreadable')];
+
+		const parsed = albumOfDescription(description);
+
+		if (!parsed) return [stay('not-a-music-track')];
+
+		if (normalizeTitle(parsed.album) !== normalizeTitle(album.name)) {
+			return [stay('other-album')];
+		}
+
+		const artist = normalizeTitle(album.artist);
+
+		if (!parsed.artists.some((name) => normalizeTitle(name) === artist)) {
+			return [stay('other-artist')];
+		}
+
+		return [
+			{
+				trackUid: track.uid,
+				videoId,
+				decision: 'move',
+				reason: 'music-track',
+			},
+		];
+	});
 }

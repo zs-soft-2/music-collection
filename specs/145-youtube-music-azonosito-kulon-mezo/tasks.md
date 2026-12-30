@@ -197,7 +197,7 @@ R7.
 
 **Independent test**: the `youtubeMusicMoves` tests, and the dev dry run (T019).
 
-- [ ] T010 [opus] [US3] [AC-5] Tests first in `apps/functions/src/youtube-match.spec.ts`,
+- [x] T010 [opus] [US3] [AC-5] Tests first in `apps/functions/src/youtube-match.spec.ts`,
       `describe('youtubeMusicMoves (#145, AC-5)')`. One case per decision of research R2:
     - `move` / `music-track`: a Topic description whose album line is the album name and whose credits name the album's
       artist; also with different case and punctuation, compared with `normalizeTitle`.
@@ -213,7 +213,7 @@ R7.
     Use the measured Xentrix description of `youtube-topic.fixture.ts` for the `move` case. Signatures are in
     `data-model.md` „Backfill decision”. Must fail before T011.
 
-- [ ] T011 [opus] [US3] [AC-5] Implement `youtubeMusicMoves(tracks, albums, details)` in
+- [x] T011 [opus] [US3] [AC-5] Implement `youtubeMusicMoves(tracks, albums, details)` in
       `apps/functions/src/youtube-match.ts`, using the existing `albumOfDescription` and `normalizeTitle` (already
       imported from `./spotify-match`). Export the input and output types named in data-model.md. Done when
       `npx jest -c apps/functions/jest.config.ts youtube-match` and the functions `tsc` are green. Commit:
