@@ -1,4 +1,8 @@
-import { ArtistEntity, MembershipEntity } from '@music-collection/api';
+import {
+	ArtistEntity,
+	MembershipEntity,
+	isYoutubeVideoId,
+} from '@music-collection/api';
 
 import {
 	ArtistTileView,
@@ -21,6 +25,8 @@ export interface ArtistProfileView extends ArtistView {
 	/** Description split into readable paragraphs, markup removed. */
 	paragraphs: string[];
 	sites: SiteLink[];
+	/** The artist's YouTube videos, valid ids only; empty when there are none (#138). */
+	youtubeVideoIds: string[];
 }
 
 export interface TypeCount {
@@ -97,6 +103,7 @@ export function toArtistProfile(artist: ArtistEntity): ArtistProfileView {
 		genre: formatGenre(artist.genre),
 		paragraphs: toParagraphs(cleanDescription(artist.description)),
 		sites: toSiteLinks(artist.sites),
+		youtubeVideoIds: (artist.youtubeVideoIds ?? []).filter(isYoutubeVideoId),
 	};
 }
 

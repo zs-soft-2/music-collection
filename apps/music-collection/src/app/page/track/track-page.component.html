@@ -155,6 +155,40 @@
 						}}</small>
 					}
 				</label>
+				<div class="youtube-search">
+					<button
+						type="button"
+						class="button mc-phone-icon"
+						data-youtube-search
+						[attr.title]="t('page.track.youtube-search')"
+						[disabled]="store.youtubeSearching()"
+						[attr.aria-busy]="store.youtubeSearching()"
+						(click)="searchYoutube()"
+					>
+						<i
+							class="pi"
+							[class.pi-search]="!store.youtubeSearching()"
+							[class.pi-spin]="store.youtubeSearching()"
+							[class.pi-spinner]="store.youtubeSearching()"
+							aria-hidden="true"
+						></i>
+						<span>{{ t('page.track.youtube-search') }}</span>
+					</button>
+					@if (store.youtubeMessage(); as youtubeKey) {
+						<small data-youtube-message role="status">{{
+							t(youtubeKey)
+						}}</small>
+					}
+				</div>
+				<mc-youtube-video-picker
+					mode="single"
+					[visible]="store.youtubePickerOpen()"
+					[rows]="store.youtubeRows()"
+					[query]="store.youtubeQuery()"
+					[message]="null"
+					(confirm)="chooseYoutube($event)"
+					(dismiss)="store.closeYoutubePicker()"
+				/>
 				<label>
 					<span>{{ t('page.track.writers-comma-separated') }}</span>
 					<input

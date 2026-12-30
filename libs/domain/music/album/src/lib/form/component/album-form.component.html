@@ -218,17 +218,64 @@
 						<label for="youtube-music">{{
 							'ui.albumForm.youtube-music-link' | transloco
 						}}</label>
-						<input
-							id="youtube-music"
-							type="url"
-							pInputText
-							formControlName="youtubeMusic"
-							aria-describedby="youtube-music-help"
-							[attr.aria-invalid]="
-								params.formGroup.controls['youtubeMusic']
-									.invalid
-							"
-						/>
+						<div class="album-form-youtube">
+							<input
+								id="youtube-music"
+								type="url"
+								pInputText
+								formControlName="youtubeMusic"
+								aria-describedby="youtube-music-help"
+								[readonly]="youtube.loading()"
+								[attr.aria-busy]="youtube.loading()"
+								[attr.aria-invalid]="
+									params.formGroup.controls['youtubeMusic']
+										.invalid
+								"
+							/>
+							@if (youtube.canSearchYoutube()) {
+								<p-button
+									class="mc-phone-icon"
+									styleClass="album-form-youtube-search"
+									[attr.title]="
+										'ui.albumForm.youtube-music-search'
+											| transloco
+									"
+									[label]="
+										(youtube.loading()
+											? 'ui.albumForm.youtube-searching'
+											: 'ui.albumForm.youtube-music-search'
+										) | transloco
+									"
+									icon="pi pi-youtube"
+									size="small"
+									severity="secondary"
+									[outlined]="true"
+									[loading]="youtube.loading()"
+									[disabled]="
+										!params.formGroup.value.name ||
+										!params.formGroup.value.artist?.name
+									"
+									(onClick)="youtube.findOnYoutubeMusic()"
+								></p-button>
+							}
+						</div>
+						@if (
+							youtube.canSearchYoutube() && youtube.message();
+							as youtubeMessage
+						) {
+							<small
+								data-youtube-message
+								[class.album-form-error]="!youtubeMessage.success"
+								[class.album-form-success]="
+									youtubeMessage.success
+								"
+								role="status"
+								>{{
+									youtubeMessage.key
+										| transloco: youtubeMessage.params
+								}}</small
+							>
+						}
 						<small
 							id="youtube-music-help"
 							[class.is-error]="
@@ -282,6 +329,40 @@
 								videos, live performances).
 							}
 						</small>
+						@if (youtube.canSearchYoutube()) {
+							<div class="album-form-youtube-videos">
+								<p-button
+									class="mc-phone-icon"
+									styleClass="album-form-youtube-videos-search"
+									[attr.title]="
+										'ui.albumForm.youtube-videos-search'
+											| transloco
+									"
+									[label]="
+										'ui.albumForm.youtube-videos-search'
+											| transloco
+									"
+									icon="pi pi-search"
+									size="small"
+									severity="secondary"
+									[outlined]="true"
+									[loading]="youtube.videoLoading()"
+									[disabled]="
+										!params.formGroup.value.name ||
+										!params.formGroup.value.artist?.name
+									"
+									(onClick)="youtube.searchYoutubeVideos()"
+								></p-button>
+								@if (youtube.videoMessage(); as videoKey) {
+									<small
+										data-youtube-video-message
+										class="album-form-error"
+										role="status"
+										>{{ videoKey | transloco }}</small
+									>
+								}
+							</div>
+						}
 					</div>
 				</div>
 			</section>
@@ -612,4 +693,156 @@
 			></p-button>
 		</ng-template>
 	</p-dialog>
+
+	<p-dialog
+		[header]="'ui.albumForm.youtube-candidates-title' | transloco"
+		[modal]="true"
+		[visible]="youtube.candidates().length > 0"
+		(visibleChange)="$event || youtube.closeYoutubeCandidates()"
+		[style]="{ width: 'min(40rem, 95vw)' }"
+		[dismissableMask]="true"
+	>
+		<p>{{ 'ui.albumForm.youtube-candidates-hint' | transloco }}</p>
+		<ul class="album-youtube-candidates">
+			@for (
+				candidate of youtube.candidates();
+				track candidate.playlistId
+			) {
+				<li data-youtube-candidate>
+					@if (candidate.thumbnailUrl) {
+						<img
+							[src]="candidate.thumbnailUrl"
+							alt=""
+							loading="lazy"
+							width="64"
+							height="64"
+						/>
+					}
+					<div>
+						<strong>{{ candidate.title }}</strong>
+						<small>
+							{{ candidate.channel }}
+							@if (candidate.itemCount !== null) {
+								·
+								{{
+									'ui.albumForm.youtube-candidate-items'
+										| transloco
+											: { count: candidate.itemCount }
+								}}
+							}
+						</small>
+					</div>
+					<a [href]="candidate.url" target="_blank" rel="noopener">{{
+						'ui.albumForm.youtube-open' | transloco
+					}}</a>
+					<p-button
+						[label]="
+							'ui.albumForm.youtube-use-candidate' | transloco
+						"
+						size="small"
+						(onClick)="
+							youtube.chooseYoutubeCandidate(candidate.playlistId)
+						"
+					></p-button>
+				</li>
+			}
+		</ul>
+		<ng-template #footer>
+			<p-button
+				[label]="'ui.albumForm.cancel2' | transloco"
+				severity="secondary"
+				[outlined]="true"
+				(onClick)="youtube.closeYoutubeCandidates()"
+			></p-button>
+		</ng-template>
+	</p-dialog>
+
+	<p-dialog
+		[header]="'ui.albumForm.youtube-songs-title' | transloco"
+		[modal]="true"
+		[visible]="youtube.songs().length > 0"
+		(visibleChange)="$event || youtube.closeYoutubeSongs()"
+		[style]="{ width: 'min(48rem, 95vw)' }"
+		[dismissableMask]="true"
+	>
+		@if (youtube.message(); as songsMessage) {
+			@if (!songsMessage.success) {
+				<p class="album-form-error" role="status">
+					{{ songsMessage.key | transloco: songsMessage.params }}
+				</p>
+			}
+		}
+		<table class="album-spotify-songs album-youtube-songs">
+			<tbody>
+				@for (song of youtube.songs(); track song.trackUid) {
+					<tr
+						data-youtube-song
+						[class.is-disabled]="!song.selectable"
+					>
+						<td>
+							<p-checkbox
+								[inputId]="'youtube-song-' + song.trackUid"
+								[binary]="true"
+								[ngModel]="youtube.ticked().has(song.trackUid)"
+								[ngModelOptions]="{ standalone: true }"
+								[disabled]="!song.selectable"
+								(onChange)="
+									youtube.toggleYoutubeSong(song.trackUid)
+								"
+							></p-checkbox>
+						</td>
+						<td>{{ song.index }}</td>
+						<th scope="row">
+							<label [for]="'youtube-song-' + song.trackUid">{{
+								song.name
+							}}</label>
+						</th>
+						<td>
+							@if (song.existingId) {
+								{{
+									'ui.albumForm.youtube-song-has-id'
+										| transloco
+								}}
+							} @else if (song.video; as paired) {
+								→ {{ paired.title }}
+							} @else {
+								{{
+									'ui.albumForm.youtube-song-no-pair'
+										| transloco
+								}}
+							}
+						</td>
+					</tr>
+				}
+			</tbody>
+		</table>
+		<ng-template #footer>
+			<p-button
+				[label]="'ui.albumForm.cancel2' | transloco"
+				severity="secondary"
+				[outlined]="true"
+				(onClick)="youtube.closeYoutubeSongs()"
+			></p-button>
+			<p-button
+				data-youtube-songs-confirm
+				[label]="
+					'ui.albumForm.youtube-songs-confirm'
+						| transloco: { count: youtube.ticked().size }
+				"
+				icon="pi pi-check"
+				[loading]="youtube.loading()"
+				[disabled]="youtube.ticked().size === 0 || youtube.loading()"
+				(onClick)="youtube.confirmYoutubeSongs()"
+			></p-button>
+		</ng-template>
+	</p-dialog>
+
+	<mc-youtube-video-picker
+		mode="multi"
+		[visible]="youtube.videoPickerOpen()"
+		[rows]="youtube.videoRows()"
+		[query]="youtube.videoQuery()"
+		(confirm)="youtube.addYoutubeVideos($event)"
+		(dismiss)="youtube.closeVideoPicker()"
+	></mc-youtube-video-picker>
 }

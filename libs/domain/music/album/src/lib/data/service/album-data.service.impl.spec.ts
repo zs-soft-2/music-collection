@@ -9,6 +9,7 @@ import {
 	MusicBrainzClient,
 	MusicBrainzUnavailableError,
 	SpotifyAlbumClient,
+	YoutubeLookupClient,
 } from '@music-collection/api';
 import { GenreEffect } from '@music-collection/domain/genre';
 
@@ -43,6 +44,7 @@ describe('AlbumDataServiceImpl, Spotify ids (AC-5)', () => {
 				{ provide: Firestore, useValue: {} },
 				{ provide: FirestoreSyncService, useValue: { readFromServer } },
 				{ provide: SpotifyAlbumClient, useValue: { apply$ } },
+				{ provide: YoutubeLookupClient, useValue: {} },
 				{ provide: DiscogsLookupClient, useValue: {} },
 				{ provide: MusicBrainzClient, useValue: {} },
 				{ provide: HttpClient, useValue: {} },
@@ -108,6 +110,94 @@ describe('AlbumDataServiceImpl, Spotify ids (AC-5)', () => {
 	});
 });
 
+describe('AlbumDataServiceImpl, YouTube (#138, AC-1, AC-3, AC-4)', () => {
+	const readFromServer = jest.fn().mockResolvedValue(undefined);
+	const youtube = {
+		match$: jest.fn(),
+		apply$: jest.fn(),
+		searchVideos$: jest.fn(),
+	};
+	const request = {
+		albumUid: 'album-1',
+		playlistId: 'OLAK5uy_kOrchidOrchidOrchidOrchidOrch',
+		pairs: [{ trackUid: 't1', youtubeVideoId: 'aaaaaaaaaaa' }],
+	};
+
+	function setup() {
+		readFromServer.mockClear();
+		Object.values(youtube).forEach((mock) => mock.mockReset());
+		TestBed.configureTestingModule({
+			providers: [
+				AlbumDataServiceImpl,
+				{ provide: Firestore, useValue: {} },
+				{ provide: FirestoreSyncService, useValue: { readFromServer } },
+				{ provide: SpotifyAlbumClient, useValue: {} },
+				{ provide: YoutubeLookupClient, useValue: youtube },
+				{ provide: DiscogsLookupClient, useValue: {} },
+				{ provide: MusicBrainzClient, useValue: {} },
+				{ provide: HttpClient, useValue: {} },
+				{ provide: GenreEffect, useValue: {} },
+			],
+		});
+
+		return TestBed.inject(AlbumDataServiceImpl);
+	}
+
+	it('a matchYoutube$ a kliens match$-ét hívja, és nem ír', async () => {
+		const service = setup();
+		const answer = { status: 'none', playlistId: null, candidates: [], songs: null };
+
+		youtube.match$.mockReturnValue(of(answer));
+
+		await expect(
+			firstValueFrom(service.matchYoutube$({ artist: 'Opeth', name: 'Orchid' }))
+		).resolves.toBe(answer);
+		expect(youtube.match$).toHaveBeenCalledWith({ artist: 'Opeth', name: 'Orchid' });
+		expect(readFromServer).not.toHaveBeenCalled();
+	});
+
+	it('az applyYoutubeTrackIds$ írás után visszaolvassa a számokat, írás nélkül nem', async () => {
+		const service = setup();
+
+		youtube.apply$.mockReturnValue(of({ written: 1, skipped: 0 }));
+		await expect(
+			firstValueFrom(service.applyYoutubeTrackIds$(request))
+		).resolves.toEqual({ written: 1, skipped: 0 });
+		expect(readFromServer).toHaveBeenCalledWith([{ path: 'track/t1' }]);
+
+		readFromServer.mockClear();
+		youtube.apply$.mockReturnValue(of({ written: 0, skipped: 1 }));
+		await firstValueFrom(service.applyYoutubeTrackIds$(request));
+		expect(readFromServer).not.toHaveBeenCalled();
+	});
+
+	it('ha az írás után a visszaolvasás bukik, az írás akkor is sikeresnek számít', async () => {
+		const service = setup();
+
+		jest.spyOn(console, 'error').mockImplementation(() => undefined);
+		youtube.apply$.mockReturnValue(of({ written: 2, skipped: 0 }));
+		readFromServer.mockRejectedValueOnce(new Error('offline'));
+
+		await expect(
+			firstValueFrom(service.applyYoutubeTrackIds$(request))
+		).resolves.toEqual({ written: 2, skipped: 0 });
+	});
+
+	it('a searchYoutubeVideos$ az album céllal keres', async () => {
+		const service = setup();
+
+		youtube.searchVideos$.mockReturnValue(of({ videos: [] }));
+		await firstValueFrom(
+			service.searchYoutubeVideos$({ artist: 'Opeth', album: 'Orchid' })
+		);
+		expect(youtube.searchVideos$).toHaveBeenCalledWith({
+			target: 'album',
+			artist: 'Opeth',
+			album: 'Orchid',
+		});
+	});
+});
+
 /**
  * #136: a MusicBrainz that cannot be reached is an album it does not have.
  * Discogs answers in its place; only when it has nothing either does the load
@@ -165,6 +255,7 @@ describe('AlbumDataServiceImpl, Discogs-visszaesés elérhetetlen MusicBrainzná
 				{ provide: Firestore, useValue: {} },
 				{ provide: FirestoreSyncService, useValue: {} },
 				{ provide: SpotifyAlbumClient, useValue: {} },
+				{ provide: YoutubeLookupClient, useValue: {} },
 				{ provide: DiscogsLookupClient, useValue: { lookupOrNull$ } },
 				{ provide: MusicBrainzClient, useValue: { get$ } },
 				{ provide: HttpClient, useValue: {} },

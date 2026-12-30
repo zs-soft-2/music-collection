@@ -70,6 +70,12 @@ secretet és a hozzáférését az `infra/environments` teremti, az értékét k
 tesszük fel (`gcloud secrets versions add DISCOGS_TOKEN --data-file=-`); érték
 nélkül a function deployja elszáll.
 
+A YouTube-keresés a `YOUTUBE_API_KEY` secretet használja: a Google Cloud Console-ban
+létrehozott API-kulcs, a YouTube Data API v3-ra korlátozva. A secretet az
+`infra/environments` (tofu) teremti, az értéke kézzel kerül fel:
+`printf %s "$KEY" | gcloud secrets versions add YOUTUBE_API_KEY --data-file=- --project <project_id>`.
+Amíg nincs értéke, a teljes functions deploy 403-mal elszáll.
+
 A `spotifyAlbum` callable **nem használ secretet**: a felhasználó a profiljában már összekötött
 Spotify-fiókjának tokenjével keres (a kliens minden hívással elküldi az `accessToken` mezőt, a
 szerver csak arra az egy hívásra használja, nem tárolja és nem naplózza). Ha a token lejárt vagy

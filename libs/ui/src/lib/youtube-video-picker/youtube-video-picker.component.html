@@ -1,0 +1,104 @@
+<p-dialog
+	[header]="'ui.youtubeVideoPicker.title' | transloco: { query: query() }"
+	[modal]="true"
+	[visible]="visible()"
+	(visibleChange)="$event || close()"
+	[style]="{ width: 'min(44rem, 95vw)' }"
+	[dismissableMask]="true"
+>
+	@if (loading()) {
+		<ul class="youtube-video-picker-list" aria-busy="true">
+			@for (skeleton of skeletons; track skeleton) {
+				<li class="youtube-video-picker-skeleton">
+					<p-skeleton width="7.5rem" height="4.2rem"></p-skeleton>
+					<div>
+						<p-skeleton width="80%"></p-skeleton>
+						<p-skeleton width="40%"></p-skeleton>
+					</div>
+				</li>
+			}
+		</ul>
+	} @else if (message(); as key) {
+		<p role="status">{{ key | transloco }}</p>
+	} @else if (!rows().length) {
+		<p role="status">{{ 'ui.youtubeVideoPicker.none' | transloco }}</p>
+	} @else {
+		<ul class="youtube-video-picker-list">
+			@for (row of rows(); track row.id) {
+				<li [class.is-disabled]="row.alreadyIn" data-video-row>
+					@if (mode() === 'multi') {
+						<p-checkbox
+							[inputId]="'youtube-video-' + row.id"
+							[binary]="true"
+							[ngModel]="row.alreadyIn || chosen().has(row.id)"
+							[disabled]="row.alreadyIn"
+							(onChange)="toggle(row)"
+						></p-checkbox>
+					} @else {
+						<p-radiobutton
+							[inputId]="'youtube-video-' + row.id"
+							name="youtube-video"
+							[value]="row.id"
+							[ngModel]="singleChoice()"
+							[disabled]="row.alreadyIn"
+							(onClick)="toggle(row)"
+						></p-radiobutton>
+					}
+					<img
+						[src]="thumbnail(row)"
+						alt=""
+						loading="lazy"
+						width="120"
+						height="68"
+					/>
+					<div class="youtube-video-picker-text">
+						<label [for]="'youtube-video-' + row.id">{{
+							row.title
+						}}</label>
+						<small>
+							{{ row.channel }}
+							@if (row.durationSec !== null) {
+								· {{ duration(row.durationSec) }}
+							}
+							@if (row.year) {
+								· {{ row.year }}
+							}
+							@if (row.alreadyIn) {
+								· {{ 'ui.youtubeVideoPicker.already-in' | transloco }}
+							}
+						</small>
+					</div>
+					<a
+						class="youtube-video-picker-open"
+						[href]="watchUrl(row.id)"
+						target="_blank"
+						rel="noopener"
+						[attr.title]="'ui.youtubeVideoPicker.open' | transloco"
+						[attr.aria-label]="'ui.youtubeVideoPicker.open' | transloco"
+						><i class="pi pi-external-link" aria-hidden="true"></i
+					></a>
+				</li>
+			}
+		</ul>
+	}
+	<ng-template #footer>
+		<p-button
+			[label]="'ui.youtubeVideoPicker.cancel' | transloco"
+			severity="secondary"
+			[outlined]="true"
+			(onClick)="close()"
+		></p-button>
+		<p-button
+			data-video-confirm
+			[label]="
+				mode() === 'multi'
+					? ('ui.youtubeVideoPicker.add'
+						| transloco: { count: chosenCount() })
+					: ('ui.youtubeVideoPicker.use' | transloco)
+			"
+			icon="pi pi-check"
+			[disabled]="chosenCount() === 0 || loading()"
+			(onClick)="submit()"
+		></p-button>
+	</ng-template>
+</p-dialog>

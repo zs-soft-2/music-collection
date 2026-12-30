@@ -43,7 +43,8 @@ Ha az album már mentett, a gomb a számokat is párosítja a YouTube Music-albu
 eredményt ablakban mutatja: a szám, mellette a hozzá talált videó. Minden jelölhető sor alapból be van jelölve. A
 „YouTube-azonosítók mentése (n)” gomb csak a jelölt sorokat írja a számok `youtubeVideoId` mezőjébe. Kitöltött
 azonosítójú vagy pár nélküli sor nem jelölhető, és a rendszer a kitöltöttet nem írja felül. Csak a saját, kiadás
-nélküli számok szerepelnek. A megerősítés az album mentésétől független.
+nélküli számok szerepelnek. A megerősítés az album mentésétől független. Ha a mező már az album YouTube Music-listáját
+tartalmazza, a gomb új keresés nélkül ezzel a listával párosítja a számokat.
 
 **Felület:** web
 **UX:** [számok összevetése](../ux/web/youtube.md#számok-összevetése)
@@ -52,7 +53,8 @@ nélküli számok szerepelnek. A megerősítés az album mentésétől függetle
 ### REQ-YT-004: Nyilvános videók keresése az albumhoz
 
 Az album szerkesztő űrlapján a „YouTube-videók” mező mellett egy gomb nyilvános videókat keres az albumhoz (előadó és
-cím). A találatok ablakban jelennek meg bélyegképpel, címmel, csatornával és hosszal, és több is kijelölhető. A
+cím), és csak olyan videót kínál fel, amely a beágyazott lejátszóban lejátszható. A találatok ablakban jelennek meg
+bélyegképpel, címmel, csatornával és hosszal, és több is kijelölhető. A
 „Hozzáadás (n)” gomb a kijelölteket a mező végére teszi. A mezőben már szereplő videó nem kerül be még egyszer. Az
 űrlap a mentésig nem ír semmit.
 
@@ -74,6 +76,8 @@ mezőbe kerül. Ha a mező már ki van töltve, a gomb nem cseréli ki, csak fel
 Az előadó szerkesztő űrlapja új „YouTube-videók” mezőt kap, kézi beillesztéssel és a REQ-YT-004 szerinti kereséssel
 (az előadó nevére). Az előadó oldalán a videók egy „Videók” szakaszban jelennek meg, és a lapon belül lejátszhatók. A rádió is beszúr belőlük (REQ-YT-010).
 
+Az előadó oldalának „Videók” szakasza és a lejátszás a #139-ben készül; a #138 a mezőt és a keresést hozza.
+
 **Felület:** web
 **UX:** [előadó lap](../ux/web/youtube.md#előadó-lap)
 **Technikai:** [adatmodell](../technikai/architektura/youtube.md#adatmodell)
@@ -92,8 +96,9 @@ megmondja, hogy ez az album csak a YouTube Musicban szól.
 
 ### REQ-YT-008: Csak az admin keres
 
-A keresőgombok és a mögöttük álló szerveroldali művelet csak a megfelelő permissionnel érhetők el. Ez az album és a szám
-esetén az `updateAlbumEntity`, az előadó esetén az `updateArtistEntity`. A szerver is ellenőriz, nem csak a felület.
+A keresőgombok és a mögöttük álló szerveroldali művelet csak a megfelelő permissionnel érhetők el. Ez az album
+esetén az `updateAlbumEntity`, a szám esetén az `updateTrackEntity`, az előadó esetén az `updateArtistEntity`. A
+szerver is ellenőriz, nem csak a felület.
 
 **Felület:** web
 **Technikai:** [jogosultság](../technikai/architektura/youtube.md#jogosultság)

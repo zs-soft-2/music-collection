@@ -45,6 +45,13 @@ import {
 	SpotifyApplyResponse,
 	SpotifyMatchRequest,
 	SpotifyMatchResponse,
+	YoutubeAlbumApplyRequest,
+	YoutubeAlbumApplyResponse,
+	YoutubeAlbumMatchRequest,
+	YoutubeAlbumMatchResponse,
+	YoutubeLookupClient,
+	YoutubeVideoSearchRequest,
+	YoutubeVideoSearchResponse,
 	discogsMasterUrl,
 	ReleaseTrackDraft,
 	StyleName,
@@ -84,6 +91,7 @@ export class AlbumDataServiceImpl extends AlbumDataService {
 	private http = inject(HttpClient);
 	private musicBrainz = inject(MusicBrainzClient);
 	private spotify = inject(SpotifyAlbumClient);
+	private youtube = inject(YoutubeLookupClient);
 
 	public constructor() {
 		super();
@@ -179,6 +187,52 @@ export class AlbumDataServiceImpl extends AlbumDataService {
 						: of(response)
 				)
 			);
+	}
+
+	/** Looks the album up on YouTube Music, through the server; never writes. */
+	public matchYoutube$(
+		request: Omit<YoutubeAlbumMatchRequest, 'kind'>
+	): Observable<YoutubeAlbumMatchResponse> {
+		return this.youtube.match$(request);
+	}
+
+	/**
+	 * Writes the confirmed YouTube video ids of the songs, through the server,
+	 * and then reads the songs back into the local cache, like the Spotify ids.
+	 */
+	public applyYoutubeTrackIds$(
+		request: Omit<YoutubeAlbumApplyRequest, 'kind'>
+	): Observable<YoutubeAlbumApplyResponse> {
+		return this.youtube.apply$(request).pipe(
+			switchMap((response) =>
+				response.written > 0
+					? from(this.refreshTracks(request.pairs)).pipe(
+							// The server has written the ids: a failed read-back
+							// only leaves the cache stale, the save still worked.
+							catchError((error) => {
+								console.error(error);
+
+								return of(undefined);
+							}),
+							map(() => response)
+						)
+					: of(response)
+			)
+		);
+	}
+
+	/** Public YouTube videos of the album, through the server; never writes. */
+	public searchYoutubeVideos$(
+		request: Omit<YoutubeVideoSearchRequest, 'kind' | 'target'>
+	): Observable<YoutubeVideoSearchResponse> {
+		return this.youtube.searchVideos$({ ...request, target: 'album' });
+	}
+
+	/** Reads the written songs back from the server into the local cache. */
+	private refreshTracks(pairs: { trackUid: string }[]): Promise<void> {
+		return this.firestoreSync.readFromServer(
+			pairs.map((pair) => doc(this.firestore, TRACK_FEATURE_KEY, pair.trackUid))
+		);
 	}
 
 	/**

@@ -109,6 +109,8 @@ const ARTIST: EntitySchema = {
 				imageUrl: { kind: 'string', maxLength: URL_MAX },
 			},
 		},
+		// #138: az előadó nyilvános YouTube-videói, mint az albumé.
+		youtubeVideoIds: { kind: 'stringList', maxItems: 50, maxLength: 40 },
 	},
 };
 

@@ -12,6 +12,8 @@ import {
 	parseYoutubeVideoId,
 } from '@music-collection/api';
 
+import { YoutubeVideoPickerComponent } from '@music-collection/ui/youtube-video-picker';
+
 import { CoverBackdropComponent } from '../../shared/backdrop';
 import {
 	PagePlayButtonComponent,
@@ -56,6 +58,7 @@ interface TrackForm {
 		TrackClipPanelComponent,
 		TrackImageBackdropComponent,
 		TrackImagesComponent,
+		YoutubeVideoPickerComponent,
 	],
 })
 export class TrackPageComponent {
@@ -104,6 +107,22 @@ export class TrackPageComponent {
 		const value = (event.target as HTMLInputElement | HTMLTextAreaElement)
 			.value;
 		this.form.update((form) => ({ ...form, [field]: value }));
+	}
+
+	/** Searches the song's videos on YouTube for the link being edited. */
+	protected searchYoutube(): void {
+		void this.store.searchYoutubeVideos(this.form().youtube);
+	}
+
+	/** Puts the chosen video into an empty link field; saving stays manual. */
+	protected chooseYoutube(ids: string[]): void {
+		const link = ids[0]
+			? this.store.chooseYoutubeVideo(ids[0], this.form().youtube)
+			: null;
+
+		if (link) {
+			this.form.update((form) => ({ ...form, youtube: link }));
+		}
 	}
 
 	/** Fills the lyrics field from LRCLIB; saving stays with the admin. */

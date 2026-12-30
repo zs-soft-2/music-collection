@@ -293,6 +293,86 @@
 				</div>
 			</section>
 
+			<section class="mc-form-section" aria-labelledby="artist-youtube">
+				<h2 id="artist-youtube">
+					{{ 'ui.artistForm.youtube-videos' | transloco }}
+				</h2>
+				<div class="mc-field is-wide">
+					<label for="youtube-videos">{{
+						'ui.artistForm.youtube-videos' | transloco
+					}}</label>
+					<textarea
+						id="youtube-videos"
+						pTextarea
+						rows="3"
+						formControlName="youtubeVideos"
+						aria-describedby="youtube-videos-help"
+						[attr.aria-invalid]="
+							params.formGroup.controls['youtubeVideos'].invalid
+						"
+					></textarea>
+					<small
+						id="youtube-videos-help"
+						[class.is-error]="
+							params.formGroup.controls['youtubeVideos'].invalid
+						"
+					>
+						@if (
+							params.formGroup.controls['youtubeVideos'].errors
+								?.['youtubeVideos'];
+							as invalid
+						) {
+							{{
+								'ui.artistForm.youtube-videos-invalid'
+									| transloco: { line: invalid.line }
+							}}
+						} @else {
+							{{ 'ui.artistForm.youtube-videos-help' | transloco }}
+						}
+					</small>
+					@if (youtube.canSearchYoutube()) {
+						<div class="artist-form-youtube">
+							<p-button
+								class="mc-phone-icon"
+								styleClass="artist-form-youtube-search"
+								[attr.title]="
+									'ui.artistForm.youtube-videos-search'
+										| transloco
+								"
+								[label]="
+									'ui.artistForm.youtube-videos-search'
+										| transloco
+								"
+								icon="pi pi-search"
+								size="small"
+								severity="secondary"
+								[outlined]="true"
+								[loading]="youtube.loading()"
+								[disabled]="!params.formGroup.value.name"
+								(onClick)="youtube.searchYoutubeVideos()"
+							></p-button>
+							@if (youtube.message(); as youtubeKey) {
+								<small
+									data-youtube-message
+									class="artist-form-error"
+									role="status"
+									>{{ youtubeKey | transloco }}</small
+								>
+							}
+						</div>
+					}
+				</div>
+			</section>
+
+			<mc-youtube-video-picker
+				mode="multi"
+				[visible]="youtube.pickerOpen()"
+				[rows]="youtube.rows()"
+				[query]="youtube.query()"
+				(confirm)="youtube.addYoutubeVideos($event)"
+				(dismiss)="youtube.closePicker()"
+			></mc-youtube-video-picker>
+
 			<div class="mc-form-actions">
 				<p-button
 					[label]="'ui.artistForm.cancel' | transloco"

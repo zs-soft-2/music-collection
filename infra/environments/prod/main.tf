@@ -117,6 +117,40 @@ resource "google_secret_manager_secret_iam_member" "discogs_token_deployer" {
   member    = "serviceAccount:${module.service_accounts.deployer_email}"
 }
 
+# A YouTube Data API v3 kulcs a `youtubeLookup` callable kereséseihez (ADR-006,
+# #138). A secretet a tofu teremti, az ÉRTÉKÉT nem: a kulcsot (a YouTube Data
+# API v3-ra korlátozva) kézzel hozzuk létre a Cloud Console-ban, és kézzel tesszük fel —
+#   printf %s "$KEY" | gcloud secrets versions add YOUTUBE_API_KEY \
+#     --data-file=- --project <project_id>
+# Érték nélkül a function deployja elszáll (a `defineSecret` verziót vár).
+resource "google_secret_manager_secret" "youtube_api_key" {
+  project   = local.project_id
+  secret_id = "YOUTUBE_API_KEY"
+
+  replication {
+    auto {}
+  }
+
+  depends_on = [google_project_service.enabled]
+}
+
+# Csak a function futtatója olvashatja, és csak ezt az egy secretet.
+resource "google_secret_manager_secret_iam_member" "youtube_api_key_runtime" {
+  project   = local.project_id
+  secret_id = google_secret_manager_secret.youtube_api_key.secret_id
+  role      = "roles/secretmanager.secretAccessor"
+  member    = "serviceAccount:${google_service_account.functions_runtime.email}"
+}
+
+# A `firebase deploy` ellenőrzi a secret verzióját és a futtató hozzáférését;
+# ehhez a deployernek elég a viewer (az értéket nem olvashatja).
+resource "google_secret_manager_secret_iam_member" "youtube_api_key_deployer" {
+  project   = local.project_id
+  secret_id = google_secret_manager_secret.youtube_api_key.secret_id
+  role      = "roles/secretmanager.viewer"
+  member    = "serviceAccount:${module.service_accounts.deployer_email}"
+}
+
 # Az AI-gateway tenant API-kulcsa (`zsk_…`) a fotós lemez- és polcfelismeréshez
 # (`identifyRecordFromPhoto`, `identifyShelfFromPhotos`). A modellt a gateway
 # hívja, a szolgáltatói kulcsok nála vannak. Ugyanaz a szabály, mint a Discogs

@@ -246,6 +246,20 @@ export class ArtistFormService {
 		this.params$$.next(this.params);
 	}
 
+	/** The form being edited; undefined until the route has given the artist. */
+	public currentFormGroup(): FormGroup | undefined {
+		return this.formGroup;
+	}
+
+	/**
+	 * Marks the form changed after a value was put into it from outside (the
+	 * YouTube search), so the view and the save button follow.
+	 */
+	public markFormChanged(): void {
+		this.formGroup.markAsDirty();
+		this.params$$.next(this.params);
+	}
+
 	public closeExternal(): void {
 		this.externalComparison.set(null);
 	}

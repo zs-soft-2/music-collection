@@ -3,6 +3,7 @@ import { provideI18nTesting } from '@music-collection/core/i18n/testing';
 import { TranslocoService } from '@jsverse/transloco';
 import { firstValueFrom, of } from 'rxjs';
 
+import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormGroup, FormGroupDirective } from '@angular/forms';
 import { By } from '@angular/platform-browser';
@@ -19,6 +20,8 @@ import {
 
 import { AlbumUtilServiceImpl } from '../../util/service/album-util.service.impl';
 import { AlbumFormComponent } from './album-form.component';
+import { AlbumFormService } from './album-form.service';
+import { AlbumYoutubeService } from './youtube/album-youtube.service';
 
 describe('AlbumFormComponent', () => {
 	let component: AlbumFormComponent;
@@ -383,5 +386,266 @@ describe('AlbumFormComponent, Spotify button (AC-6)', () => {
 
 	it('shows the button to a user with the album-editing permission', () => {
 		expect(render({ permission: true })).not.toBeNull();
+	});
+});
+
+/**
+ * #138: the YouTube buttons and windows of the album form, against a stubbed
+ * `AlbumYoutubeService` — the e2e run cannot stub callables, so this is where
+ * the screen is proven (AC-1, AC-2, AC-3, AC-4).
+ */
+describe('AlbumFormComponent: YouTube search (#138)', () => {
+	const album = {
+		uid: 'album-1',
+		name: 'Orchid',
+		artist: { uid: 'artist-1', name: 'Opeth' },
+		format: 'lp',
+		genre: 'metal',
+		styles: ['death'],
+		year: 1995,
+		coverImageUrl: null,
+	};
+
+	function stub(allowed = true) {
+		return {
+			canSearchYoutube: jest.fn(() => allowed),
+			loading: signal(false),
+			message: signal<{ key: string; success?: boolean } | null>(null),
+			candidates: signal<unknown[]>([]),
+			songs: signal<unknown[]>([]),
+			ticked: signal<ReadonlySet<string>>(new Set()),
+			videoLoading: signal(false),
+			videoMessage: signal<string | null>(null),
+			videoPickerOpen: signal(false),
+			videoQuery: signal(''),
+			videoRows: signal<unknown[]>([]),
+			findOnYoutubeMusic: jest.fn(),
+			chooseYoutubeCandidate: jest.fn(),
+			closeYoutubeCandidates: jest.fn(),
+			toggleYoutubeSong: jest.fn(),
+			confirmYoutubeSongs: jest.fn(),
+			closeYoutubeSongs: jest.fn(),
+			searchYoutubeVideos: jest.fn(),
+			addYoutubeVideos: jest.fn(),
+			closeVideoPicker: jest.fn(),
+		};
+	}
+
+	function render(youtube: ReturnType<typeof stub>) {
+		TestBed.configureTestingModule({
+			imports: [AlbumFormComponent],
+			providers: [
+				provideI18nTesting(),
+				provideGenreTesting(),
+				provideRouter([]),
+				{
+					provide: AlbumStateService,
+					useValue: {
+						selectEntities$: jest.fn(() => of([])),
+						dispatchListEntitiesAction: jest.fn(),
+						selectEntityById$: jest.fn(() => of(album)),
+					},
+				},
+				{ provide: AlbumUtilService, useClass: AlbumUtilServiceImpl },
+				{
+					provide: AuthorizationService,
+					useValue: {
+						hasPermission: jest.fn(() => false),
+						hasRole: jest.fn(() => false),
+					},
+				},
+				{
+					provide: ArtistStateService,
+					useValue: {
+						selectEntities$: jest.fn(() => of([])),
+						dispatchListEntitiesAction: jest.fn(),
+						selectSearchResult$: jest.fn(() => of([])),
+					},
+				},
+				{
+					provide: DocumentStateService,
+					useValue: { selectSearchResult$: jest.fn(() => of([])) },
+				},
+			],
+		});
+		TestBed.overrideComponent(AlbumFormComponent, {
+			add: {
+				providers: [{ provide: AlbumYoutubeService, useValue: youtube }],
+			},
+		});
+
+		const fixture = TestBed.createComponent(AlbumFormComponent);
+
+		fixture.detectChanges();
+
+		return fixture;
+	}
+
+	const button = (fixture: ComponentFixture<AlbumFormComponent>, css: string) =>
+		fixture.nativeElement.querySelector(`${css} button, button${css}`) as
+			| HTMLButtonElement
+			| null;
+	const body = () => (document.body.textContent ?? '').replace(/\s+/g, ' ');
+
+	afterEach(() => TestBed.resetTestingModule());
+
+	it('hides both YouTube buttons without the permission', () => {
+		const fixture = render(stub(false));
+
+		expect(button(fixture, '.album-form-youtube-search')).toBeNull();
+		expect(button(fixture, '.album-form-youtube-videos-search')).toBeNull();
+	});
+
+	it('presses the YouTube Music search (AC-1)', () => {
+		const youtube = stub();
+		const fixture = render(youtube);
+
+		button(fixture, '.album-form-youtube-search')?.click();
+
+		expect(youtube.findOnYoutubeMusic).toHaveBeenCalled();
+	});
+
+	it('locks the YouTube Music field while a search runs, without dropping it from the form (AC-1, AC-3)', () => {
+		const youtube = stub();
+		const fixture = render(youtube);
+		const input = () =>
+			fixture.nativeElement.querySelector('#youtube-music') as HTMLInputElement;
+
+		expect(input().readOnly).toBe(false);
+
+		youtube.loading.set(true);
+		fixture.detectChanges();
+
+		expect(input().readOnly).toBe(true);
+		expect(input().getAttribute('aria-busy')).toBe('true');
+		expect(input().disabled).toBe(false);
+		expect(
+			fixture.debugElement.injector
+				.get(AlbumFormService)
+				.currentFormGroup()
+				?.get('youtubeMusic')?.enabled
+		).toBe(true);
+
+		youtube.loading.set(false);
+		fixture.detectChanges();
+
+		expect(input().readOnly).toBe(false);
+	});
+
+	it('shows the message of the last search (AC-8)', () => {
+		const youtube = stub();
+		const fixture = render(youtube);
+
+		youtube.message.set({ key: 'ui.albumForm.youtube-quota' });
+		fixture.detectChanges();
+
+		expect(
+			fixture.nativeElement
+				.querySelector('[data-youtube-message]')
+				?.textContent?.trim()
+		).toBe(TestBed.inject(TranslocoService).translate('ui.albumForm.youtube-quota'));
+	});
+
+	it('lists the near matches and takes the chosen one (AC-2)', () => {
+		const youtube = stub();
+		const fixture = render(youtube);
+
+		youtube.candidates.set([
+			{
+				playlistId: 'OLAK5uy_a',
+				title: 'Album - Orchid',
+				channel: 'Opeth - Topic',
+				thumbnailUrl: null,
+				itemCount: 7,
+				url: 'https://music.youtube.com/playlist?list=OLAK5uy_a',
+				score: 0.8,
+			},
+		]);
+		fixture.detectChanges();
+
+		const rows = document.body.querySelectorAll('[data-youtube-candidate]');
+
+		expect(rows).toHaveLength(1);
+		expect(rows[0].textContent).toContain('Album - Orchid');
+		expect(rows[0].textContent).toContain('Opeth - Topic');
+		expect(rows[0].querySelector('a')?.getAttribute('href')).toBe(
+			'https://music.youtube.com/playlist?list=OLAK5uy_a'
+		);
+
+		(rows[0].querySelector('p-button button') as HTMLButtonElement).click();
+
+		expect(youtube.chooseYoutubeCandidate).toHaveBeenCalledWith('OLAK5uy_a');
+	});
+
+	it('shows the song comparison and confirms it (AC-3)', () => {
+		const youtube = stub();
+		const fixture = render(youtube);
+
+		youtube.songs.set([
+			{
+				trackUid: 't1',
+				index: 1,
+				name: 'In Mist She Was Standing',
+				existingId: null,
+				video: { id: 'aaaaaaaaaaa', title: 'In Mist She Was Standing' },
+				selectable: true,
+			},
+			{
+				trackUid: 't2',
+				index: 2,
+				name: 'Under the Weeping Moon',
+				existingId: 'bbbbbbbbbbb',
+				video: null,
+				selectable: false,
+			},
+		]);
+		youtube.ticked.set(new Set(['t1']));
+		fixture.detectChanges();
+
+		const rows = document.body.querySelectorAll('[data-youtube-song]');
+
+		expect(rows).toHaveLength(2);
+		expect(rows[1].classList).toContain('is-disabled');
+		expect(body()).toContain('Already has an id');
+
+		(
+			document.body.querySelector(
+				'[data-youtube-songs-confirm] button'
+			) as HTMLButtonElement
+		).click();
+
+		expect(youtube.confirmYoutubeSongs).toHaveBeenCalled();
+	});
+
+	it('searches videos and hands the picked ones to the service (AC-4)', () => {
+		const youtube = stub();
+		const fixture = render(youtube);
+
+		button(fixture, '.album-form-youtube-videos-search')?.click();
+		expect(youtube.searchYoutubeVideos).toHaveBeenCalled();
+
+		youtube.videoRows.set([
+			{
+				id: 'aaaaaaaaaaa',
+				title: 'Clip',
+				channel: 'Opeth',
+				thumbnailUrl: null,
+				durationSec: 200,
+				year: 2001,
+				alreadyIn: false,
+			},
+		]);
+		youtube.videoPickerOpen.set(true);
+		fixture.detectChanges();
+
+		const picker = fixture.debugElement.query(
+			By.css('mc-youtube-video-picker')
+		);
+
+		expect(document.body.querySelectorAll('[data-video-row]')).toHaveLength(1);
+
+		picker.triggerEventHandler('confirm', ['aaaaaaaaaaa']);
+
+		expect(youtube.addYoutubeVideos).toHaveBeenCalledWith(['aaaaaaaaaaa']);
 	});
 });

@@ -15,10 +15,12 @@ import {
 	BaseComponent,
 } from '@music-collection/api';
 import { ImageUrlPreviewComponent } from '@music-collection/ui/image-url-preview';
+import { YoutubeVideoPickerComponent } from '@music-collection/ui/youtube-video-picker';
 
 import { ArtistExternalCandidateRow } from './artist-external-candidate';
 import { ArtistCandidatePickerComponent } from './candidate';
 import { ArtistFormService } from './artist-form.service';
+import { ArtistYoutubeService } from './youtube/artist-youtube.service';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Bind } from 'primeng/bind';
 import { InputText } from 'primeng/inputtext';
@@ -37,7 +39,7 @@ import { AsyncPipe } from '@angular/common';
 
 @Component({
 	changeDetection: ChangeDetectionStrategy.OnPush,
-	providers: [ArtistFormService],
+	providers: [ArtistFormService, ArtistYoutubeService],
 	selector: 'mc-artist-form',
 	templateUrl: './artist-form.component.html',
 	styleUrls: ['./artist-form.component.scss'],
@@ -59,10 +61,13 @@ import { AsyncPipe } from '@angular/common';
 		Dialog,
 		AsyncPipe,
 		ArtistCandidatePickerComponent,
+		YoutubeVideoPickerComponent,
 	],
 })
 export class ArtistFormComponent extends BaseComponent implements OnInit {
 	private componentService = inject(ArtistFormService);
+	/** The YouTube video search of the form; the template calls it directly. */
+	protected readonly youtube = inject(ArtistYoutubeService);
 	private readonly text = inject(TextService);
 
 	public params$!: Observable<ArtistFormParams>;

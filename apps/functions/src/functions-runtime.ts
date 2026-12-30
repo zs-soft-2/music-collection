@@ -31,6 +31,13 @@ export const discogsToken = defineSecret('DISCOGS_TOKEN');
  */
 export const gatewayApiKey = defineSecret('GATEWAY_API_KEY');
 /**
+ * A YouTube-keresés a YouTube Data API v3-at hívja (`youtubeLookup` callable). A kulcs
+ * csak a szerveren él (Secret Manager, infra/environments, ADR-006), a kliens
+ * soha nem látja; a Google Cloud Console-ban a YouTube Data API v3-ra van
+ * korlátozva.
+ */
+export const youtubeApiKey = defineSecret('YOUTUBE_API_KEY');
+/**
  * A gateway címe `/api/v1` nélkül. Nem titok: környezetenként az
  * `apps/functions/.env.<projekt>` adja.
  */

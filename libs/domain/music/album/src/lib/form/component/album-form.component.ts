@@ -14,8 +14,10 @@ import {
 	BaseComponent,
 } from '@music-collection/api';
 import { ImageUrlPreviewComponent } from '@music-collection/ui/image-url-preview';
+import { YoutubeVideoPickerComponent } from '@music-collection/ui/youtube-video-picker';
 
 import { AlbumFormService } from './album-form.service';
+import { AlbumYoutubeService } from './youtube/album-youtube.service';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Bind } from 'primeng/bind';
 import { AutoComplete } from 'primeng/autocomplete';
@@ -33,7 +35,7 @@ import { AsyncPipe } from '@angular/common';
 
 @Component({
 	changeDetection: ChangeDetectionStrategy.OnPush,
-	providers: [AlbumFormService],
+	providers: [AlbumFormService, AlbumYoutubeService],
 	selector: 'mc-album-form',
 	templateUrl: './album-form.component.html',
 	styleUrls: ['./album-form.component.scss'],
@@ -54,10 +56,13 @@ import { AsyncPipe } from '@angular/common';
 		Checkbox,
 		Dialog,
 		AsyncPipe,
+		YoutubeVideoPickerComponent,
 	],
 })
 export class AlbumFormComponent extends BaseComponent implements OnInit {
 	private componentService = inject(AlbumFormService);
+	/** The YouTube search of the form; the template calls it directly. */
+	protected readonly youtube = inject(AlbumYoutubeService);
 
 	public params$!: Observable<AlbumFormParams>;
 

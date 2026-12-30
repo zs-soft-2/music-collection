@@ -55,6 +55,12 @@ export interface Artist {
 	/** `discogs` for artists created by the Discogs import. */
 	source?: string;
 	styles: StyleName[];
+	/**
+	 * Public YouTube videos of the artist (#138): clips, live recordings,
+	 * interviews. Missing on artists saved before the field existed; read as
+	 * null.
+	 */
+	youtubeVideoIds?: string[] | null;
 }
 
 export type ArtistEntity = Artist &

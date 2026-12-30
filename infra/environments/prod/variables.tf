@@ -91,6 +91,8 @@ variable "services" {
     "compute.googleapis.com",
     # A Discogs token tárolása (DISCOGS_TOKEN secret).
     "secretmanager.googleapis.com",
+    # YouTube Data API v3: a youtubeLookup callable keresései (#138).
+    "youtube.googleapis.com",
     # App Check: a callable-ök csak a saját appunkból hívhatók. A reCAPTCHA
     # Enterprise adja a pontot, az App Check a belőle váltott tokent.
     "firebaseappcheck.googleapis.com",

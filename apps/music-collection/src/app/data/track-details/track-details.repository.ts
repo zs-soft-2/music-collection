@@ -24,6 +24,9 @@ import {
 	TRACK_FEATURE_KEY,
 	TRACK_LYRICS_FEATURE_KEY,
 	type Track,
+	type YoutubeVideoSearchRequest,
+	type YoutubeVideoSearchResponse,
+	YoutubeLookupClient,
 	type TrackImage,
 	type TrackLyrics,
 } from '@music-collection/api';
@@ -86,6 +89,7 @@ export class TrackDetailsRepository {
 	private readonly authenticatedUser = inject(AuthenticatedUserService);
 	private readonly firestoreSync = inject(FirestoreSyncService);
 	private readonly http = inject(HttpClient);
+	private readonly youtube = inject(YoutubeLookupClient);
 	/** The shared listener of every track's lyrics being followed. */
 	private readonly followedLyrics = new Map<
 		string,
@@ -147,6 +151,13 @@ export class TrackDetailsRepository {
 		this.followedLyrics.set(key, lyrics$);
 
 		return lyrics$;
+	}
+
+	/** Public YouTube videos of the track, through the server; never writes. */
+	public searchYoutubeVideos$(
+		request: Omit<YoutubeVideoSearchRequest, 'kind' | 'target'>
+	): Observable<YoutubeVideoSearchResponse> {
+		return this.youtube.searchVideos$({ ...request, target: 'track' });
 	}
 
 	public updateTrack(

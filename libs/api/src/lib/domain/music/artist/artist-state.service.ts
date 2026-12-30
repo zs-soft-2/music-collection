@@ -9,6 +9,10 @@ import {
 	ArtistExternalProfile,
 	ArtistExternalQuery,
 } from './artist-external';
+import type {
+	YoutubeVideoSearchRequest,
+	YoutubeVideoSearchResponse,
+} from '../external';
 
 export abstract class ArtistStateService extends EntityStateService<
 	ArtistEntity,
@@ -44,6 +48,10 @@ export abstract class ArtistStateService extends EntityStateService<
 	public abstract searchExternalArtists$(
 		query: ArtistExternalQuery
 	): Observable<ArtistExternalCandidate[]>;
+	/** Public YouTube videos of the artist, searched on the name; never writes (#138). */
+	public abstract searchYoutubeVideos$(
+		request: Omit<YoutubeVideoSearchRequest, 'kind' | 'target'>
+	): Observable<YoutubeVideoSearchResponse>;
 	public abstract selectAlbumsById$(
 		artistId: string
 	): Observable<AlbumEntity[]>;

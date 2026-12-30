@@ -8,6 +8,7 @@ import {
 	FirestoreSyncService,
 	MusicBrainzClient,
 	MusicBrainzUnavailableError,
+	YoutubeLookupClient,
 } from '@music-collection/api';
 import { GenreEffect } from '@music-collection/domain/genre';
 
@@ -85,6 +86,7 @@ describe('ArtistDataServiceImpl, Discogs-visszaesés elérhetetlen MusicBrainzn�
 				{ provide: Firestore, useValue: {} },
 				{ provide: FirestoreSyncService, useValue: {} },
 				{ provide: DiscogsLookupClient, useValue: { lookupOrNull$ } },
+				{ provide: YoutubeLookupClient, useValue: {} },
 				{ provide: MusicBrainzClient, useValue: { get$ } },
 				{ provide: HttpClient, useValue: {} },
 				{ provide: GenreEffect, useValue: { styles$: of([]) } },

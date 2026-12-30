@@ -84,3 +84,43 @@ export function isYoutubePlaylistId(
 ): value is string {
 	return !!value && PLAYLIST_ID.test(value);
 }
+
+/** Non-empty, trimmed lines of a video list field (one link or id per line). */
+function videoLines(text: string | null | undefined): string[] {
+	return (text ?? '')
+		.split(/\r?\n/)
+		.map((line) => line.trim())
+		.filter(Boolean);
+}
+
+/**
+ * Video ids of a video list field: one link or id per line, blank lines
+ * skipped, invalid lines dropped, duplicates removed, order kept.
+ */
+export function parseYoutubeVideoIdList(
+	text: string | null | undefined
+): string[] {
+	return [
+		...new Set(
+			videoLines(text)
+				.map(parseYoutubeVideoId)
+				.filter((id): id is string => !!id)
+		),
+	];
+}
+
+/** The lines of a video list field that are not a YouTube video link or id. */
+export function invalidYoutubeVideoLines(
+	text: string | null | undefined
+): string[] {
+	return videoLines(text).filter((line) => !parseYoutubeVideoId(line));
+}
+
+/** The video list field's text for the given ids: one watch link per line, `null` when empty. */
+export function formatYoutubeVideoList(
+	ids: readonly string[] | null | undefined
+): string | null {
+	return ids?.length
+		? ids.map((id) => `https://www.youtube.com/watch?v=${id}`).join('\n')
+		: null;
+}

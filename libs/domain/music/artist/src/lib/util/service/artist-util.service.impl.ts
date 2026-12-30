@@ -1,5 +1,11 @@
 import { Injectable, inject } from '@angular/core';
-import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import {
+	AbstractControl,
+	FormBuilder,
+	FormGroup,
+	ValidationErrors,
+	Validators,
+} from '@angular/forms';
 import {
 	AlbumEntityAdd,
 	ArtistEntity,
@@ -15,9 +21,28 @@ import {
 	EntityQuantityEntity,
 	EntityQuantityEntityUpdate,
 	EntityTypeEnum,
+	formatYoutubeVideoList,
+	invalidYoutubeVideoLines,
+	parseYoutubeVideoIdList,
 	toDiscogsArtistId,
 	toMusicBrainzId,
 } from '@music-collection/api';
+
+/** The video field takes one YouTube video link or id per line. */
+function youtubeVideosValidator(
+	control: AbstractControl
+): ValidationErrors | null {
+	const invalid = invalidYoutubeVideoLines(control.value);
+
+	return invalid.length ? { youtubeVideos: { line: invalid[0] } } : null;
+}
+
+/** The video ids of the field; null when there are none. */
+function toYoutubeVideoIds(text: unknown): string[] | null {
+	const ids = parseYoutubeVideoIdList(typeof text === 'string' ? text : null);
+
+	return ids.length ? ids : null;
+}
 
 @Injectable()
 export class ArtistUtilServiceImpl extends ArtistUtilService {
@@ -63,6 +88,7 @@ export class ArtistUtilServiceImpl extends ArtistUtilService {
 		return {
 			...model,
 			formedIn: model.formedIn ? new Date(model.formedIn) : null,
+			youtubeVideoIds: model.youtubeVideoIds ?? null,
 		};
 	}
 
@@ -134,6 +160,10 @@ export class ArtistUtilServiceImpl extends ArtistUtilService {
 			entity.updatedAt = model.updatedAt;
 		}
 
+		if (model.youtubeVideoIds !== undefined) {
+			entity.youtubeVideoIds = model.youtubeVideoIds;
+		}
+
 		return entity;
 	}
 
@@ -177,6 +207,7 @@ export class ArtistUtilServiceImpl extends ArtistUtilService {
 			name: (formGroup.value['name'] as string).trim(),
 			sites: [],
 			styles: formGroup.value['styles'],
+			youtubeVideoIds: toYoutubeVideoIds(formGroup.value['youtubeVideos']),
 		};
 	}
 
@@ -203,6 +234,10 @@ export class ArtistUtilServiceImpl extends ArtistUtilService {
 				[Validators.required, Validators.min(3), Validators.max(30)],
 			],
 			styles: [artist?.styles || null, [Validators.required]],
+			youtubeVideos: [
+				formatYoutubeVideoList(artist?.youtubeVideoIds),
+				[youtubeVideosValidator],
+			],
 			uid: [artist?.uid],
 		});
 	}
@@ -236,6 +271,7 @@ export class ArtistUtilServiceImpl extends ArtistUtilService {
 			styles: formGroup.value['styles'],
 			sites: [],
 			uid: formGroup.value['uid'],
+			youtubeVideoIds: toYoutubeVideoIds(formGroup.value['youtubeVideos']),
 		};
 	}
 

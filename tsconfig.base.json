@@ -156,6 +156,9 @@
 			],
 			"@music-collection/ui/image-url-preview": [
 				"libs/ui/src/lib/image-url-preview/index.ts"
+			],
+			"@music-collection/ui/youtube-video-picker": [
+				"libs/ui/src/lib/youtube-video-picker/index.ts"
 			]
 		},
 		"strict": false,
