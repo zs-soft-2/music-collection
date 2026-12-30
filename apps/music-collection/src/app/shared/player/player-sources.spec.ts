@@ -114,8 +114,18 @@ describe('playableSourcesOf', () => {
 			playableSourcesOf(albums, { ownApp: true, canDriveYoutube: true })
 		).toEqual({
 			spotify: new Set(['on-spotify']),
-			youtube: new Set(['on-playlist', 'on-video']),
+			youtube: new Set(['on-playlist']),
 		});
+	});
+
+	// Public videos are no YouTube Music album: only the saved list counts.
+	it('counts no YouTube album by its videos alone', () => {
+		expect(
+			playableSourcesOf(albums, {
+				ownApp: true,
+				canDriveYoutube: true,
+			}).youtube.has('on-video')
+		).toBe(false);
 	});
 
 	// The embedded frame plays on the record's own page; a card has none.

@@ -2,7 +2,6 @@ import {
 	type AlbumEntity,
 	isSpotifyAlbumId,
 	isYoutubePlaylistId,
-	isYoutubeVideoId,
 } from '@music-collection/api';
 import { toAlbumCoverUrl } from '@music-collection/common/engine';
 
@@ -70,8 +69,9 @@ export interface PlayableSources {
 
 /**
  * The albums a card can start, by source. A Spotify album counts only with
- * the collector's own app; a YouTube one by its playlist or its videos, and
- * only while YouTube's player can be driven at all.
+ * the collector's own app; a YouTube one only by its saved YouTube Music list,
+ * and only while YouTube's player can be driven at all. The album's public
+ * videos are no YouTube Music album and never bring up the button.
  */
 export function playableSourcesOf(
 	albums: readonly AlbumEntity[],
@@ -84,11 +84,7 @@ export function playableSourcesOf(
 		if (ownApp && isSpotifyAlbumId(album.spotifyAlbumId)) {
 			spotifyAlbums.add(album.uid);
 		}
-		if (
-			canDriveYoutube &&
-			(isYoutubePlaylistId(album.youtubePlaylistId) ||
-				(album.youtubeVideoIds ?? []).some(isYoutubeVideoId))
-		) {
+		if (canDriveYoutube && isYoutubePlaylistId(album.youtubePlaylistId)) {
 			youtubeAlbums.add(album.uid);
 		}
 	}
