@@ -121,16 +121,17 @@ A kártyán csak a bélyegkép látszik, mert a videónak csak az azonosítója 
 meglévő YouTube-dokkban szól, a lapon belül. Telefonon a sor vízszintesen görgethető,
 egyszerre másfél kártya látszik.
 
-## Lejátszó előfizetés nélkül
+## YouTube Music előfizetőnek
 
-- **Belépés:** az albumlap lejátszója, YouTube-forrással.
+- **Belépés:** az albumlap lejátszója (REQ-YT-007).
 
-| Állapot                            | Mit lát a hallgató                                                                   |
-| ---------------------------------- | ------------------------------------------------------------------------------------ |
-| előfizető (REQ-YT-007)             | a YouTube Music-album szól, mellette a „Megnyitás a YouTube Musicban” link           |
-| nem előfizető, a lista beágyazható | a beágyazott lista szól, ahogy ma                                                    |
-| a lista nem beágyazható, van videó | a videók szólnak, felette egy sor: „Az album itt nem játszható, a videóit hallod.”   |
-| nincs játszható elem               | „Ez az album csak a YouTube Musicban szól.” és a „Megnyitás a YouTube Musicban” link |
+| Állapot                                          | Mit lát a hallgató                                                                                                          |
+| ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------- |
+| előfizető, az albumnak van YouTube Music-listája | a forrásválasztóban Spotify és YouTube Music; YouTube Musicnál a lista szól, mellette a „Megnyitás a YouTube Musicban” link |
+| előfizető, a lista beágyazva nem játszható       | „Az album itt nem játszható.” és a „Megnyitás a YouTube Musicban” link                                                      |
+| előfizető, az albumnak nincs listája             | csak a Spotify, ahogy ma                                                                                                    |
+| nem előfizető                                    | YouTube Music sehol: se forrás, se link, se piros kártya-gomb                                                               |
+| bárki, az albumnak vannak videói                 | a „Videók” szakasz, a lejátszótól függetlenül ([albumlap](#albumlap-lejátszója))                                            |
 
 ## Rádió
 
@@ -194,12 +195,13 @@ mini-lejátszó jele pirosra vált, a cím marad „Questions” → a hero gomb
 
 - **Belépés:** az albumlap lejátszója (REQ-YT-012).
 
-| Az album YouTube-adatai                      | YouTube-keret                                 | Albumkártya Play gombja            |
-| -------------------------------------------- | --------------------------------------------- | ---------------------------------- |
-| YouTube Music-lista, videókkal vagy nélkülük | megjelenik, a választóban a lista és a videók | piros, ha a forrás YouTube         |
-| csak videók                                  | nincs; a videók a „Videók” szakaszban         | nincs piros gomb; Spotify-jal zöld |
-| semmi                                        | nincs                                         | csak Spotify, ha van               |
+| Az album YouTube-adatai | Előfizetőnek                                 | Nem előfizetőnek    | „Videók” szakasz    |
+| ----------------------- | -------------------------------------------- | ------------------- | ------------------- |
+| lista és videók         | YouTube Music forrás, piros kártya-gomb      | nincs YouTube Music | mindenkinek látszik |
+| csak lista              | YouTube Music forrás, piros kártya-gomb      | nincs YouTube Music | nincs               |
+| csak videók             | nincs YouTube Music, nincs piros kártya-gomb | ugyanígy            | mindenkinek látszik |
+| semmi                   | csak Spotify, ha van                         | ugyanígy            | nincs               |
 
 A „Videók” szakasz az albumlapon ugyanaz, mint az [előadó lapján](#előadó-lap): bélyegkép-kártyák egy sorban, telefonon
-vízszintesen görgetve. Csak akkor látszik, ha az albumnak van videója és nincs YouTube Music-listája; listával a videók
-a keret választójában vannak, ahogy eddig.
+vízszintesen görgetve. Mindig látszik, ha az albumnak van videója, előfizetéstől és listától függetlenül. A YouTube
+Music-lista és a videók nem keverednek egy keretben.

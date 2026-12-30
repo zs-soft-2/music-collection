@@ -12,8 +12,11 @@ nincs videós mezője.
 
 A Spotify-párosítás mintájára az admin egy gombbal megkeresheti az album YouTube Music-albumát, párosíthatja a számokat
 a saját videójukkal, és nyilvános videókat (klipet, élő felvételt, interjút) kereshet az albumhoz, a számhoz és az
-előadóhoz. A lejátszó pedig figyelembe veszi, kinek van YouTube Music-előfizetése: aki előfizet, a YouTube Music
-albumot kapja, mindenki más azt, ami előfizetés nélkül is szól.
+előadóhoz.
+
+A lejátszásban két külön dolog van. A **YouTube Music** a Spotify alternatívája: aki előfizet, annak a lejátszó
+forrásként kínálja, aki nem, annak sehol nem jelenik meg. A **nyilvános videók** (klip, élő felvétel, interjú) ettől
+függetlenek: mindenki látja és lejátszhatja őket, előfizetéstől függetlenül.
 
 ## Követelmények
 
@@ -82,16 +85,19 @@ Az előadó oldalának „Videók” szakasza és a lejátszás a #139-ben kész
 **UX:** [előadó lap](../ux/web/youtube.md#előadó-lap)
 **Technikai:** [adatmodell](../technikai/architektura/youtube.md#adatmodell)
 
-### REQ-YT-007: Lejátszás előfizetés nélkül
+### REQ-YT-007: YouTube Music csak előfizetőnek, a Spotify mintájára
 
-Aki jelezte a profiljában, hogy van YouTube Music-előfizetése, annak az albumlap lejátszója a YouTube Music-albumot
-adja, és mellette egy „Megnyitás a YouTube Musicban” linket. Mindenki más a beágyazott lejátszóban hallgathatja azt, ami
-előfizetés nélkül is szól. Ha az album lejátszási listája beágyazva nem játszható, mert a kiadó letiltotta vagy a
-lejátszó hibát ad, a lejátszó magától a nyilvános videókra vált, és ezt ki is írja. Ha nincs nyilvános videó, a lejátszó
-megmondja, hogy ez az album csak a YouTube Musicban szól.
+A YouTube Music a Spotify alternatívája. A gyűjtő jelzi, hogy van YouTube Music-előfizetése (hol: Q-YT-009). Ha van, a
+YouTube Music forrásként jelenik meg a lejátszóban a Spotify mellett, és a forrás ugyanúgy választható, mint ma. Azokon
+az albumokon, amelyeknek van YouTube Music-listájuk, a lejátszó a listát játssza, mellette pedig egy „Megnyitás a
+YouTube Musicban” link áll. Ha a lista beágyazva nem játszható, a lejátszó ezt kiírja, és a linket kínálja.
+
+Aki nem jelzett előfizetést, annak a YouTube Music sehol nem jelenik meg: se forrásként, se a kártya Play gombjaként,
+se linkként. Az album nyilvános videói neki is szólnak (REQ-YT-012), de nem a YouTube Music helyett, hanem attól
+függetlenül.
 
 **Felület:** web
-**UX:** [lejátszó](../ux/web/youtube.md#lejátszó-előfizetés-nélkül)
+**UX:** [lejátszó](../ux/web/youtube.md#youtube-music-előfizetőnek)
 **Technikai:** [lejátszás](../technikai/architektura/youtube.md#lejátszás)
 
 ### REQ-YT-008: Csak az admin keres
@@ -140,15 +146,15 @@ fejléc alatt marad, és ha a hallgató ott elindítja a videót, a lejátszó Y
 **Technikai:** [egy lejátszó](../technikai/architektura/youtube.md#egy-lejátszó)
 **Ticket:** #143
 
-### REQ-YT-012: Az album YouTube-kerete csak YouTube Music-listával
+### REQ-YT-012: Az albumlapon a YouTube Music az előfizetőé, a videók mindenkié
 
-Az albumlapon a YouTube-keret (a videó és alatta a választó) csak akkor jelenik meg, ha az albumnak van YouTube
-Music-listája. Az album videói egyedül nem hozzák elő. Ahol a keret megjelenik, ott is a lap egyetlen lejátszójához
-tartozik: a fejléc és a hero Play gomb azt mutatja, ami a keretben szól (REQ-YT-011).
+Az albumlapon a YouTube Music-lista csak előfizetőnek, és csak a lap lejátszójában szól (REQ-YT-007). A fejléc és a
+hero Play gomb azt mutatja, ami szól (REQ-YT-011). A lista és a videók nem keverednek egy keretben.
 
-Az album saját videói (klip, élő felvétel, interjú) lista nélkül az albumlap „Videók” szakaszában látszanak,
-bélyegképekkel, ahogy az előadónál (REQ-YT-006), és kattintásra a lap lejátszója játssza őket. Az albumkártya piros Play
-gombja is csak YouTube Music-listával jelenik meg: csak videóval az album YouTube-on nem indítható a kártyáról.
+Az album nyilvános videói (klip, élő felvétel, interjú) mindenkinek az albumlap „Videók” szakaszában látszanak,
+bélyegképekkel, ahogy az előadónál (REQ-YT-006), akár van YouTube Music-lista, akár nincs. Kattintásra az app YouTube-
+lejátszója játssza őket. Az albumkártya piros Play gombja csak előfizetőnek és csak YouTube Music-listás albumon jelenik
+meg: videókkal az album a kártyáról nem indul.
 
 **Felület:** web
 **UX:** [albumlap lejátszója](../ux/web/youtube.md#albumlap-lejátszója)
@@ -163,18 +169,41 @@ gombja is csak YouTube Music-listával jelenik meg: csak videóval az album YouT
 - A teljes képernyős színpadon a videó a látvány helyén, és a számok videói sorban egymás után: a 2026-12-29-i döntés
   szerint egyik sem kell (REQ-YT-011).
 
+## Nyitott kérdések
+
+- **Q-YT-009: Hol jelzi a gyűjtő, hogy van YouTube Music-előfizetése?**
+    - a) A profilban egy „YouTube Music” szakaszban, a „Spotify” szakasz mellett, mert mindkettő a fiókhoz tartozik.
+      **Javaslat.**
+    - b) A lejátszó fogaskerék-menüjében, a forrásválasztás alatt (a Q-YT-003 eredeti helye).
+- **Q-YT-010: Mi a szám YouTube-azonosítója (`youtubeVideoId`): YouTube Music-szám vagy nyilvános videó?** A #138
+  párosítása a YouTube Music-lista elemét írja bele, a számlap videókeresése (REQ-YT-005) egy nyilvános videót.
+    - a) Két külön mező lesz. A párosítás a szám YouTube Music-azonosítóját írja, ez csak előfizetőnek szól. A számlap
+      keresése egy nyilvános videót tölt, ez mindenkinek szól. Ehhez adatmodell-változás és a #138 párosításának
+      átírása kell. **Javaslat.**
+    - b) Egy mező marad, és YouTube Music-számnak számít: csak előfizetőnek szól. A szám klipje az album „Videók”
+      szakaszába kerül, a számlap videókeresése megszűnik.
+    - c) Egy mező marad, és nyilvános videónak számít: mindenkinek szól. A YouTube Music-forrás a számot a lista
+      pozíciójából játssza.
+- **Q-YT-011: Kinek szőjön a rádió videókat (REQ-YT-010)?**
+    - a) Mindenkinek, a forrástól függetlenül, mert a videók nyilvánosak. **Javaslat.**
+    - b) Csak a YouTube Music-forrást használó előfizetőnek.
+
 ## Döntések
 
 - **Q-YT-001 → a):** a YouTube Data API v3, szerveroldali API-kulccsal. Lásd az
   [ADR-006](../technikai/adr/ADR-006-youtube-data-api-szerveroldali-kulccsal.md)-ot.
 - **Q-YT-002 → a):** lejátszási lista keresése, csak az `OLAK5uy_` kezdetű listák jelöltek. A b) (a Topic-csatorna
   listái) csak akkor jön, ha a mérés szerint sok album marad találat nélkül.
-- **Q-YT-003 → a):** „Van YouTube Music-előfizetésem” kapcsoló a lejátszó beállításaiban, alapértelmezésként kikapcsolva
-  (REQ-YT-007).
+- **Q-YT-003 → a):** „Van YouTube Music-előfizetésem” kapcsoló, alapértelmezésként kikapcsolva (REQ-YT-007). A helyét
+  a Q-YT-009 újra eldönti.
 - **Q-YT-004 → b):** az előadó videói az előadó oldalán szólnak, és a rádió is beszúr belőlük két lemez közé
   (REQ-YT-010).
 - **Q-YT-005 → a):** a hero Play a forrás-beállítás szerint indít; a keretben indított videó átváltja a lejátszót
   YouTube-ra (REQ-YT-011).
 - **Q-YT-006 → a):** a videókeret Spotify-forrás mellett is látszik a szám lapján (REQ-YT-011).
-- **Q-YT-007 → a):** az album videói lista nélkül az albumlap „Videók” szakaszában szólnak (REQ-YT-012).
-- **Q-YT-008 → a):** az albumkártya piros Play gombja csak YouTube Music-listával jelenik meg (REQ-YT-012).
+- **Q-YT-007 → a), 2026-12-30-án kiterjesztve:** az album videói az albumlap „Videók” szakaszában szólnak, mindenkinek,
+  akár van YouTube Music-lista, akár nincs (REQ-YT-012).
+- **Q-YT-008 → a), 2026-12-30-án szűkítve:** az albumkártya piros Play gombja csak előfizetőnek és csak YouTube
+  Music-listás albumon jelenik meg (REQ-YT-012).
+- **2026-12-30, a felhasználó döntése:** a YouTube Music a Spotify alternatívája, csak előfizetőnek jelenik meg. A
+  nyilvános videók külön, mindenkinek szólnak, és nem a YouTube Music pótlékai (REQ-YT-007, REQ-YT-012).
