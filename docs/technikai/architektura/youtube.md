@@ -27,11 +27,11 @@
 Egyetlen új `onCall`, a `youtubeLookup`, `kind` mezővel, mint a `discogsLookup` és a `spotifyAlbum`. Egy callable,
 mert minden új function 0,5 vCPU-t eszik a régió 20 vCPU-s kvótájából (europe-west4).
 
-| `kind`         | Bemenet                                                                                      | Kimenet                                                                                           | Kvóta                                                                  |
-| -------------- | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| `album-match`  | előadó, cím, év; az album uid-ja, ha mentett; a választott lista, ha az admin már választott | `matched` / `unsure` / `none`, a Topic-csatorna, a jelöltek (legfeljebb 5) és a számok párosítása | 100 (csatorna) + 100 oldalanként + 1 egység 50 videónként; kb. 201–301 |
-| `album-apply`  | az album uid-ja, a lista azonosítója, `{ trackUid, youtubeVideoId }` párok                   | `written`, `skipped`                                                                              | 0                                                                      |
-| `video-search` | a keresett kifejezés részei (előadó, cím, szám), és a fajta (`album` / `track` / `artist`)   | legfeljebb 10 videó: azonosító, cím, csatorna, bélyegkép, hossz                                   | 100 + 1                                                                |
+| `kind`         | Bemenet                                                                                       | Kimenet                                                                                   | Kvóta                                                                  |
+| -------------- | --------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| `album-match`  | előadó, cím, év; az album uid-ja, ha mentett; a választott forrás, ha az admin már választott | `matched` / `unsure` / `none`, a forrás, a jelöltek (legfeljebb 5) és a számok párosítása | 100 (csatorna) + 100 oldalanként + 1 egység 50 videónként; kb. 201–301 |
+| `album-apply`  | az album uid-ja, a forrás (Topic-album vagy lista), `{ trackUid, youtubeVideoId }` párok      | `written`, `skipped`                                                                      | 0                                                                      |
+| `video-search` | a keresett kifejezés részei (előadó, cím, szám), és a fajta (`album` / `track` / `artist`)    | legfeljebb 10 videó: azonosító, cím, csatorna, bélyegkép, hossz                           | 100 + 1                                                                |
 
 Az `album-match` biztos egyezés után a számok olvasásának hibája nem veszíti el az egyezést: a válasz tartalmazza
 a listát, `songs: null` értékkel.
@@ -48,20 +48,22 @@ a listát, `songs: null` értékkel.
   mérés szerint (#146) YouTube Music-albumlistát nem ad vissza. Helyette:
     1. a `search.list` `type=channel`, `q="<előadó> - Topic"` hívás megadja a Topic-csatornát (azonos nevűből
        legfeljebb kettőt olvas);
-    2. a `search.list` `type=video`, `channelId`, `q="<album>"` hívás 50-es oldalanként, legfeljebb két oldalon hozza a
-       jelölt számokat;
-    3. a `videos.list` (`snippet,contentDetails`) leírásának albumsora és előadósora szűr: a leírás a `Provided to
-YouTube by …` sor után a `<szám> · <előadó>` és az `<album>` sort hordozza;
+    2. a `search.list` `type=video`, `channelId`, `q="<album>"` hívás egy 50-es oldalon hozza a jelölt számokat; második
+       oldalt csak mentett album kap, ha a legjobb csoportja rövidebb az album saját számainál és van következő oldal.
+       Egy keresés legfeljebb 3 `search.list` hívást tesz;
+    3. a `videos.list` (`snippet,contentDetails,status`) leírásának albumsora és előadósora szűr: a leírás a
+       `Provided to YouTube by …` sor után a `<szám> · <előadó>` és az `<album>` sort hordozza;
     4. az albumsorok a Spotify-pontozással rangsorolódnak (`matchAlbum`), a számok a `matchTracks`-szel párosulnak.
 
     A számok sorrendje a leírásból nem derül ki, ezért a pozíció szerinti lépés nem fut: a `matchTracks` egy
     `positional: false` opcióval csak a normalizált cím szerint párosít. A címet a `videos.list` adja, mert a
     `search.list` címe HTML-entitásokkal jön (`&#39;`). A lejátszás sorrendjét az album saját számainak sorrendje adja. A
-    megadott `playlistId` (beillesztett `OLAK5uy_` lista) útja változatlan.
+    megadott `playlist` forrás (beillesztett `OLAK5uy_` lista, vagy a régi `playlistId` mező) útja változatlan. A
+    megadott `topic` forrás nem keres csatornát, csak az album sorát olvassa újra; ha a sor eltűnt, `not-found` a válasz.
 
 - **A fajták:** a `video-search` a `search.list` hívást `videoEmbeddable=true` szűrővel kérdezi, így csak a beágyazott
-  lejátszóban lejátszható videó kerül a találatok közé. Az `album-match` megadott `playlistId` mellett nem keres: a
-  megadott listát olvassa, és azzal párosítja a számokat.
+  lejátszóban lejátszható videó kerül a találatok közé. Az `album-match` megadott `playlist` forrás mellett nem keres:
+  a megadott listát olvassa, és azzal párosítja a számokat.
 - **A hossz:** a `search.list` nem adja vissza a hosszt, ezért a `video-search` utána egy `videos.list` hívást is tesz
   (`contentDetails`, 1 egység legfeljebb 50 videóra).
 - **A kulcs:** `defineSecret('YOUTUBE_API_KEY')`. A secretnek a tofuban is léteznie kell értékkel, különben az **egész**
@@ -70,8 +72,8 @@ YouTube by …` sor után a `<szám> · <előadó>` és az `<album>` sort hordoz
 
 ## Kvóta
 
-- A napi keret 10 000 egység projektenként. Egy album-keresés kb. 201–301 egység (ADR-007), egy videókeresés kb. 101
-  egység. Albumból nagyjából 35–50, videóból 100 keresés fér egy napba.
+- A napi keret 10 000 egység projektenként. Egy album-keresés jellemzően 201 egység, második csatornával vagy oldallal
+  301–302 (ADR-007), egy videókeresés kb. 101 egység. Albumból nagyjából 35–50, videóból 100 keresés fér egy napba.
 - A `quotaExceeded` (403) választ a callable `resource-exhausted` kóddal adja tovább, az űrlap a REQ-YT-009 szerinti
   üzenetet mutatja.
 - Gyorsítótár nincs: a keresés ritka és kézi, és a régi találat könnyen elavul.

@@ -239,12 +239,12 @@ embeddable }[]`; the title comes from `videos.list`, so the `&#39;` of the searc
 
 ## Phase 5: Polish, deploy and the manual check
 
-- [ ] T019 [sonnet] [AC-4] Check that `docs/technikai/architektura/youtube.md` ("A callable", "Kvóta") and
+- [x] T019 [sonnet] [AC-4] Check that `docs/technikai/architektura/youtube.md` ("A callable", "Kvóta") and
       `contracts/youtube-lookup-album.md` still match the code after T013: the calls, the 201/301 unit cost, the
       `source` shape, the second-page rule, `album-apply`'s `videos.list` check. Fix only a sentence that no longer
       holds (Hungarian, 120 columns, `npx prettier --check` on the file). Done when the doc and the code agree and
       prettier passes; report "no change" if nothing differed.
-- [ ] T020 [sonnet] Run and report each with its output: `npx tsc -p apps/functions/tsconfig.app.json --noEmit`;
+- [x] T020 [sonnet] Run and report each with its output: `npx tsc -p apps/functions/tsconfig.app.json --noEmit`;
       `npx jest -c apps/functions/jest.config.ts` (baseline in `issue-sync.md`: 5 YouTube/Spotify suites, 119/119);
       `npx jest -c libs/api/jest.config.ts`; `npx jest -c libs/domain/music/album/jest.config.ts`;
       `npx nx test core-i18n`; `npx nx lint domain-album`; `npx nx build music-collection` then `npm run verify:csp`.

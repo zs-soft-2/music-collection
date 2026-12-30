@@ -18,7 +18,8 @@ type YoutubeAlbumSource =
 
 Request: `{ kind: 'album-match', artist, name, year, albumUid: string | null, source: YoutubeAlbumSource | null }`
 
-- `source: null` → the Topic search (ADR-007). A given `source` skips the search: the chosen candidate or the pasted list.
+- `source: null` → the Topic search (ADR-007): channel search, then per channel (at most 2) one page of the in-channel
+  search plus `videos.list`; at most 3 `search.list` calls. A given `source` skips the search: the chosen candidate or the pasted list.
 - The old `playlistId` field is still accepted and read as `{ kind: 'playlist', playlistId }`, so an older client keeps working.
 
 Response:
@@ -59,4 +60,4 @@ Response unchanged: `{ written, skipped }`. Quota: `topic` 1 unit per 50 ids; `p
 
 ## Errors
 
-Unchanged: `invalid-argument`, `permission-denied`, `resource-exhausted` (quota), `not-found` (pasted list gone), `internal`.
+Unchanged: `invalid-argument`, `permission-denied`, `resource-exhausted` (quota), `not-found` (pasted list gone, or the album line of a given `topic` source gone from the channel), `internal`.
