@@ -96,7 +96,8 @@ code; the given-playlist tests stayed and pass.
 
 ## Open items
 
-1. **UX table gaps** (`docs/ux/web/youtube.md`, „Album űrlap”):
+1. **UX table gaps** (`docs/ux/web/youtube.md`, „Album űrlap”) — fixed after the verification, in the „hiba”,
+   „mentett album, nincs saját szám” and „közelítő találat” rows; the maintainer accepted items 2 and 3:
    - a sure Topic match on a saved album whose songs could not be read shows „A YouTube-keresés nem sikerült. Próbáld
      újra.” (`album-youtube.service.ts:475`); the table has this row only for a filled list;
    - the row „mentett album, nincs saját szám” says „(a lista ettől még kitöltődik)”, which is not true for a Topic

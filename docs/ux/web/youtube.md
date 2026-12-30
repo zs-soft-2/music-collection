@@ -24,19 +24,19 @@ YouTube-videók
 └────────────────────────────────────────┘
 ```
 
-| Állapot                                                      | Mit lát az admin                                                                                                  |
-| ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------- |
-| keresés                                                      | a gomb töltésjelzővel, újabb kattintás addig nem indít keresést, a YouTube Music-mező addig nem szerkeszthető     |
-| egyértelmű találat, mentett album                            | megnyílik a számok ablaka az előadó YouTube Music-csatornájának számaival; a YouTube Music link mező nem változik |
-| egyértelmű találat, nem mentett album                        | „Az album YouTube Musicban megvan. A számok párosításához előbb mentsd az albumot.”                               |
-| közelítő találat                                             | a jelöltek ablaka (REQ-YT-002): hasonló nevű albumok az előadó csatornáján; választás után a számok ablaka        |
-| nincs találat                                                | „A YouTube Musicban nincs ilyen album.”                                                                           |
-| elfogyott a napi keret                                       | „A YouTube napi keresési kerete elfogyott, holnap újra próbálhatod.”, a kézi beillesztés működik (REQ-YT-009)     |
-| hiba                                                         | „A YouTube-keresés nem sikerült. Próbáld újra.”, a gomb újra használható                                          |
-| kitöltött, mentett album, érvényes YouTube Music-lista       | a gomb nem keres és nem cserél: megnyitja a számok összevetését a mezőben lévő listával                           |
-| kitöltött, de nem mentett album vagy nem YouTube Music-lista | „A YouTube Music link már ki van töltve.”: a gomb nem cserél, nem is keres                                        |
-| mentett album, nincs saját szám                              | „Az albumnak nincs saját száma, amit párosítani lehetne.” (a lista ettől még kitöltődik)                          |
-| a lista bekerült, a számok olvasása nem sikerült             | „A lista bekerült, de a számokat nem sikerült beolvasni. Nyomd meg újra a párosításhoz.”                          |
+| Állapot                                                      | Mit lát az admin                                                                                                                                                                  |
+| ------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| keresés                                                      | a gomb töltésjelzővel, újabb kattintás addig nem indít keresést, a YouTube Music-mező addig nem szerkeszthető                                                                     |
+| egyértelmű találat, mentett album                            | megnyílik a számok ablaka az előadó YouTube Music-csatornájának számaival; a YouTube Music link mező nem változik                                                                 |
+| egyértelmű találat, nem mentett album                        | „Az album YouTube Musicban megvan. A számok párosításához előbb mentsd az albumot.”                                                                                               |
+| közelítő találat                                             | a jelöltek ablaka (REQ-YT-002): hasonló nevű albumok az előadó csatornáján; választás után a számok ablaka, nem mentett albumnál a „mentsd előbb az albumot” üzenet               |
+| nincs találat                                                | „A YouTube Musicban nincs ilyen album.”                                                                                                                                           |
+| elfogyott a napi keret                                       | „A YouTube napi keresési kerete elfogyott, holnap újra próbálhatod.”, a kézi beillesztés működik (REQ-YT-009)                                                                     |
+| hiba                                                         | „A YouTube-keresés nem sikerült. Próbáld újra.”, a gomb újra használható; ezt látja akkor is, ha egyértelmű a találat, de a számokat nem sikerült beolvasni (a mező nem változik) |
+| kitöltött, mentett album, érvényes YouTube Music-lista       | a gomb nem keres és nem cserél: megnyitja a számok összevetését a mezőben lévő listával                                                                                           |
+| kitöltött, de nem mentett album vagy nem YouTube Music-lista | „A YouTube Music link már ki van töltve.”: a gomb nem cserél, nem is keres                                                                                                        |
+| mentett album, nincs saját szám                              | „Az albumnak nincs saját száma, amit párosítani lehetne.” A bemásolt lista ettől még kitöltődik; a Topic-csatornás találat nem tölt ki semmit                                     |
+| a lista bekerült, a számok olvasása nem sikerült             | „A lista bekerült, de a számokat nem sikerült beolvasni. Nyomd meg újra a párosításhoz.”                                                                                          |
 
 ## Jelöltek ablaka
 
