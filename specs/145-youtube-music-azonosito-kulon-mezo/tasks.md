@@ -326,7 +326,7 @@ R7.
 
     Check by hand that no clip or live video is a `move`.
 
-- [ ] T020 [opus] [US3] [AC-5] On a separate go-ahead, run the same command with `--confirm`. Then:
+- [x] T020 [opus] [US3] [AC-5] On a separate go-ahead, run the same command with `--confirm`. Then:
     - run the dry run again and expect 0 to move;
     - read one moved track from dev Firestore (read only) and show its `youtubeMusicVideoId` set and its
       `youtubeVideoId` empty.
