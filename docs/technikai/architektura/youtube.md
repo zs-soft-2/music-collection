@@ -8,7 +8,7 @@
 - **Adatmodell** (`libs/api`):
     - `album.youtubePlaylistId`: a YouTube Music-album lejátszási listája;
     - `album.youtubeVideoIds`: a nyilvános videók;
-    - `track.youtubeVideoId`: a szám videója.
+    - `track.youtubeVideoId`: a szám videója (ma ide ír a párosítás is; a Q-YT-010 szerint ez kettéválik).
     - A linkekből a `youtube-link.ts` bontja ki az azonosítót (`parseYoutubePlaylistId`, `parseYoutubeVideoId`), és
       ugyanez validálja a mezőket.
 - **Lejátszás:** a `youtube-playback.store.ts` és a `youtube-dock.component.ts` a beágyazott YouTube IFrame-lejátszót
@@ -74,17 +74,25 @@ a listát, `songs: null` értékkel.
 
 ## Adatmodell
 
-| Útvonal                           | Mező                     | Új?      | Megjegyzés                                                |
-| --------------------------------- | ------------------------ | -------- | --------------------------------------------------------- |
-| `artist/{uid}/album/{uid}`        | `youtubePlaylistId`      | nem      | a keresés tölti az űrlapon                                |
-| `artist/{uid}/album/{uid}`        | `youtubeVideoIds`        | nem      | a keresés hozzáfűz az űrlapon                             |
-| `track/{uid}`                     | `youtubeVideoId`         | nem      | az `album-apply` írja, a számlapon a keresés tölti        |
-| `artist/{uid}`                    | `youtubeVideoIds`        | **igen** | `string[] \| null`, a `parseYoutubeVideoId`-dal validálva |
-| a lejátszó-beállítás (REQ-YT-007) | `youtubeMusicSubscriber` | **igen** | `boolean`, alapértelmezésként `false`                     |
+| Útvonal                                         | Mező                  | Új?      | Megjegyzés                                                                  |
+| ----------------------------------------------- | --------------------- | -------- | --------------------------------------------------------------------------- |
+| `artist/{uid}/album/{uid}`                      | `youtubePlaylistId`   | nem      | a keresés tölti az űrlapon                                                  |
+| `artist/{uid}/album/{uid}`                      | `youtubeVideoIds`     | nem      | a keresés hozzáfűz az űrlapon                                               |
+| `track/{uid}`                                   | `youtubeVideoId`      | nem      | a szám nyilvános videója: a számlapon a keresés tölti, mindenkinek szól     |
+| `track/{uid}`                                   | `youtubeMusicVideoId` | **igen** | a szám YouTube Music-azonosítója: az `album-apply` írja, csak előfizetőnek  |
+| `artist/{uid}`                                  | `youtubeVideoIds`     | **igen** | `string[] \| null`, a `parseYoutubeVideoId`-dal validálva                   |
+| `user/{uid}/setting/youtube-music` (REQ-YT-007) | `subscriber`          | **igen** | `boolean`, alapértelmezésként `false`, fiókszintű, nem lap-kontextusonkénti |
 
 - Az előadó új mezője a katalógusba kerül, ezért a bundle újraépül (`touchCatalog`). A régi előadóknál a mező hiányzik,
   és `null`-ként olvasandó. Visszatöltés nem kell.
 - A példányok release-pillanatfelvételét nem érinti, mert az csak a release mezőit másolja.
+- **A szám két mezője (Q-YT-010):** az `album-apply` a `youtubeMusicVideoId`-t írja, és csak oda nézi, hogy üres-e. A
+  `youtubeVideoId`-hoz a párosítás nem nyúl. A #138 óta a párosítás a `youtubeVideoId`-ba írt: egy visszatöltő script
+  áthelyezi azokat az értékeket, amelyek az album YouTube Music-listájában szerepelnek (dry run, utána `--confirm`). A
+  `track` új mezője a katalógusba kerül, ezért a bundle újraépül.
+- **Az előfizetés** a Spotify-fiókhoz hasonlóan a gyűjtő saját beállítása (`user/{uid}/setting/youtube-music`,
+  `UserSetting` a `UserSettingsRepository`-n át), fiókszintű, nem lap-kontextusonkénti. A rules
+  (`setting/{settingId}`: `isSelf`) már engedi, rules-változás nem kell.
 
 ## Az írás
 
@@ -97,12 +105,15 @@ a listát, `songs: null` értékkel.
 
 ## Lejátszás
 
-- A `chooseSource` és a `youtube-playback.store` kiegészül:
-    - **Előfizetőnél** a `youtubePlaylistId` az első elem, és a lejátszó mellett „Megnyitás a YouTube Musicban” link áll
-      (`https://music.youtube.com/playlist?list=<id>`).
-    - **Mindenki másnál** a beágyazott lista játszik. Ha a lejátszó hibát ad (az IFrame API `onError` 101/150-es kódja:
-      a beágyazás tiltott), a store kiveszi a listát, a videókra lép, és egy `fallback` jelzést állít, amit a lejátszó kiír.
-    - **Ha nincs videó**, az album YouTube-on nem játszható, és a lejátszó a YouTube Music-linket kínálja.
+- **Két külön út:** a YouTube Music forrás (csak előfizetőnek) és a nyilvános videók (mindenkinek) nem keverednek. A
+  `youtubeAlbumOf` ma egy elemlistába rakja a listát és a videókat; ez kettéválik: a lejátszó forrásaként csak a lista
+  (és a Q-YT-010 szerinti számazonosító) szerepel, a videók a „Videók” szakaszból indulnak.
+- **A forrás:** az `AvailableSources` és a `chooseSource` YouTube-ága csak akkor él, ha a gyűjtő előfizető **és** az
+  albumnak van `youtubePlaylistId`-je. Különben a YouTube Music nem forrás: a fogaskerék-menü nem kínálja, a
+  `playableSourcesOf` nem számolja (nincs piros kártya-gomb), és a lap nem mutat YouTube Music-linket.
+- **Előfizetőnél** a lista szól a beágyazott lejátszóban, mellette a „Megnyitás a YouTube Musicban” link
+  (`https://music.youtube.com/playlist?list=<id>`). Ha az IFrame API `onError` 101/150-es kódot ad (a beágyazás
+  tiltott), a lejátszó kiírja, hogy itt nem játszható, és a linket kínálja. Videókra nem vált.
 - A beágyazás-tiltás albumonként nem tárolódik: minden lejátszáskor újra kiderül. Tárolni csak akkor érdemes, ha a mérés
   szerint gyakori.
 
@@ -153,11 +164,13 @@ A REQ-YT-011 és a REQ-YT-012 a lejátszót érinti, a callable és az adatmodel
 - **Egyszerre egy forrás:** a YouTube indulása megállítja a Spotifyt (saját app: `spotify` pause; a lap Spotify-kerete:
   az embed controller `togglePlay`-je, ha szól), a Spotify indulása pedig a YouTube-ot. A váltás egy `effect`-ben él a
   `player.store`-ban, mert mindkét forrás jele ott fut össze.
-- **A keret feltétele** (`player-panel` `youtubeAlbum`): a szám lapján a szám videója vagy az album listája hozza elő,
-  az albumlapon csak a lista (`youtubePlaylistId`). Az album videói lista nélkül nem.
-- **Az album videói lista nélkül:** az albumlap „Videók” szakasza, az előadóéval (REQ-YT-006) közös komponenssel.
-  Kattintásra a lap lejátszója egy videóval kezd (`youtubeAlbumOf` a kiválasztott videóval elöl).
-- **A kártya:** a `playableSourcesOf` YouTube-ra csak a listát nézi.
+- **A keret feltétele** (`player-panel` `youtubeAlbum`): csak előfizetőnek és csak YouTube Music-listával
+  ([lejátszás](#lejátszás)). Az album videói sosem hozzák elő.
+- **A „Videók” szakasz (REQ-YT-013):** egy közös komponens (`shared/youtube/`), bemenete a videó-azonosítók listája. Az
+  előadó lapja az előadó `youtubeVideoIds`-át, az albumlap az albumét, a zeneszám lapja a szám `youtubeVideoId`-ját adja
+  neki. Mindenkinek látszik, üres listánál nem jelenik meg. Kattintásra az app YouTube-lejátszója a kiválasztott videót
+  játssza, a lap egyetlen lejátszóján át.
+- **A kártya:** a `playableSourcesOf` YouTube-ra csak előfizetőnek és csak a listát nézi.
 - **Teszt:** unit a `nowPlayingTitle`-re, a `playableSourcesOf`-ra, a panel feltételére és a forrásváltó `effect`-re
   (YouTube indul → Spotify megáll, és fordítva). A keret és az IFrame API valódi viselkedése `manual`.
 

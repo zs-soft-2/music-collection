@@ -121,16 +121,17 @@ A kártyán csak a bélyegkép látszik, mert a videónak csak az azonosítója 
 meglévő YouTube-dokkban szól, a lapon belül. Telefonon a sor vízszintesen görgethető,
 egyszerre másfél kártya látszik.
 
-## Lejátszó előfizetés nélkül
+## YouTube Music előfizetőnek
 
-- **Belépés:** az albumlap lejátszója, YouTube-forrással.
+- **Belépés:** az albumlap lejátszója (REQ-YT-007).
 
-| Állapot                            | Mit lát a hallgató                                                                   |
-| ---------------------------------- | ------------------------------------------------------------------------------------ |
-| előfizető (REQ-YT-007)             | a YouTube Music-album szól, mellette a „Megnyitás a YouTube Musicban” link           |
-| nem előfizető, a lista beágyazható | a beágyazott lista szól, ahogy ma                                                    |
-| a lista nem beágyazható, van videó | a videók szólnak, felette egy sor: „Az album itt nem játszható, a videóit hallod.”   |
-| nincs játszható elem               | „Ez az album csak a YouTube Musicban szól.” és a „Megnyitás a YouTube Musicban” link |
+| Állapot                                          | Mit lát a hallgató                                                                                                          |
+| ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------- |
+| előfizető, az albumnak van YouTube Music-listája | a forrásválasztóban Spotify és YouTube Music; YouTube Musicnál a lista szól, mellette a „Megnyitás a YouTube Musicban” link |
+| előfizető, a lista beágyazva nem játszható       | „Az album itt nem játszható.” és a „Megnyitás a YouTube Musicban” link                                                      |
+| előfizető, az albumnak nincs listája             | csak a Spotify, ahogy ma                                                                                                    |
+| nem előfizető                                    | YouTube Music sehol: se forrás, se link, se piros kártya-gomb                                                               |
+| bárki, az albumnak vannak videói                 | a „Videók” szakasz, a lejátszótól függetlenül ([albumlap](#albumlap-lejátszója))                                            |
 
 ## Rádió
 
@@ -150,14 +151,23 @@ Következik
 | Spotify-forrás          | nincs videó a sorban, a lista csak lemezekből áll                           |
 | a videó nem beágyazható | a lejátszó magától a következő elemre lép                                   |
 
-## Lejátszó-beállítás
+## Profil: YouTube Music
 
-- **Belépés:** a lejátszó fogaskerék-menüje, a forrás-választás alatt (REQ-YT-007).
+- **Belépés:** a profil lejátszás-beállításai, a „Spotify” szakasz mellett (REQ-YT-007, Q-YT-009).
 
 ```
-Forrás:  ( ) Automatikus  ( ) Spotify  (•) YouTube
-[ ] Van YouTube Music-előfizetésem
+Spotify
+  …a saját app és a bejelentkezés, ahogy ma…
+
+YouTube Music
+  [ ] Van YouTube Music-előfizetésem
+      Bekapcsolva a lejátszó a YouTube Music-albumokat is kínálja, a Spotify mellett.
 ```
+
+| Állapot     | Mit lát a hallgató                                                                           |
+| ----------- | -------------------------------------------------------------------------------------------- |
+| kikapcsolva | a lejátszó forrásai között nincs YouTube Music; a fogaskerék-menü csak a Spotifyt kínálja    |
+| bekapcsolva | a fogaskerék-menüben: ( ) Automatikus ( ) Spotify ( ) YouTube Music; a választás a mai módon |
 
 ## Zeneszám lejátszója
 
@@ -194,12 +204,27 @@ mini-lejátszó jele pirosra vált, a cím marad „Questions” → a hero gomb
 
 - **Belépés:** az albumlap lejátszója (REQ-YT-012).
 
-| Az album YouTube-adatai                      | YouTube-keret                                 | Albumkártya Play gombja            |
-| -------------------------------------------- | --------------------------------------------- | ---------------------------------- |
-| YouTube Music-lista, videókkal vagy nélkülük | megjelenik, a választóban a lista és a videók | piros, ha a forrás YouTube         |
-| csak videók                                  | nincs; a videók a „Videók” szakaszban         | nincs piros gomb; Spotify-jal zöld |
-| semmi                                        | nincs                                         | csak Spotify, ha van               |
+| Az album YouTube-adatai | Előfizetőnek                                 | Nem előfizetőnek    | „Videók” szakasz    |
+| ----------------------- | -------------------------------------------- | ------------------- | ------------------- |
+| lista és videók         | YouTube Music forrás, piros kártya-gomb      | nincs YouTube Music | mindenkinek látszik |
+| csak lista              | YouTube Music forrás, piros kártya-gomb      | nincs YouTube Music | nincs               |
+| csak videók             | nincs YouTube Music, nincs piros kártya-gomb | ugyanígy            | mindenkinek látszik |
+| semmi                   | csak Spotify, ha van                         | ugyanígy            | nincs               |
 
 A „Videók” szakasz az albumlapon ugyanaz, mint az [előadó lapján](#előadó-lap): bélyegkép-kártyák egy sorban, telefonon
-vízszintesen görgetve. Csak akkor látszik, ha az albumnak van videója és nincs YouTube Music-listája; listával a videók
-a keret választójában vannak, ahogy eddig.
+vízszintesen görgetve. Mindig látszik, ha az albumnak van videója, előfizetéstől és listától függetlenül. A YouTube
+Music-lista és a videók nem keverednek egy keretben.
+
+## Videók szakasz
+
+- **Belépés:** az előadó lapja, az albumlap és a zeneszám lapja, ha az adott előadónak, albumnak vagy számnak van
+  videója (REQ-YT-013). Mindenkinek látszik.
+
+| Lap            | Mit mutat                                   | Ha nincs videó |
+| -------------- | ------------------------------------------- | -------------- |
+| előadó lapja   | az előadó videói (`youtubeVideoIds`)        | nincs szakasz  |
+| albumlap       | az album videói (`youtubeVideoIds`)         | nincs szakasz  |
+| zeneszám lapja | a szám nyilvános videója (`youtubeVideoId`) | nincs szakasz  |
+
+A szakasz mindhárom lapon ugyanaz, mint az [előadó lapján](#előadó-lap): bélyegkép-kártyák egy sorban, telefonon
+vízszintesen görgetve. A kártyára kattintva a lap lejátszója játssza a videót ([zeneszám lejátszója](#zeneszám-lejátszója)).
