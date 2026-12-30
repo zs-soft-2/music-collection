@@ -394,7 +394,7 @@ R7.
   before the video is read (so a release track needs no YouTube call), with a
   test in `youtube-match.spec.ts`. The script passes `releaseUid` from the track document
   per FR-006 / maintainer decision 2026-12-30 (partial)
-- [ ] T026 [sonnet] Record in `specs/145-youtube-music-azonosito-kulon-mezo/research.md` (a short note under the
+- [x] T026 [sonnet] Record in `specs/145-youtube-music-azonosito-kulon-mezo/research.md` (a short note under the
   backfill-rule decision) that the rule stays description-only: no embeddable or channel check, decided by the
   maintainer on 2026-12-30, because a non-embeddable art track is still a YouTube Music track and error 150 is
   accepted. Done when the note is there and nothing else in the file changed

@@ -35,6 +35,7 @@ All facts are from `dev` @ 58762c9e (`issue-sync.md`), checked again while plann
       `sameAlbumLine` does in `youtube-lookup.ts:539`.
     - **stay**, with one of these reasons:
         - `music-id-filled`: the track already has a `youtubeMusicVideoId`; nothing is touched;
+        - `release-track`: the track is release-bound (`releaseUid`); its video is not read;
         - `video-unreadable`: `videos.list` did not return the video (deleted or private);
         - `not-a-music-track`: the description is not a Topic description (a clip, a live video, a fan upload);
         - `other-album`: the album line names another album (a single or a compilation);
@@ -52,6 +53,13 @@ All facts are from `dev` @ 58762c9e (`issue-sync.md`), checked again while plann
       Topic video by hand.
     - Also requiring the channel to be the artist's Topic channel. Rejected: it costs a `search` call (100 units) per
       artist, and the description's `Provided to YouTube by` already marks an art track.
+- **Description only (decided 2026-12-30)**: the backfill does not check whether the video is embeddable or uploaded by
+  the Topic channel, unlike `album-apply`.
+    - A non-embeddable art track is still a YouTube Music track, and embed-blocked videos (error 150) are accepted.
+    - The channel could only be checked with a `search` call at 100 units each.
+    - A re-upload that copies a Topic description is rare and accepted.
+    - Release-bound tracks (`releaseUid`) stay with the reason `release-track`, decided the same day; this is the same
+      scope as `album-apply`.
 
 ## R3. The new field on reads and in the bundle
 
