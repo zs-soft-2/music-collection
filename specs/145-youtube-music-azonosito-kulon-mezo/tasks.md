@@ -91,7 +91,7 @@ that name.
 **Independent test**: the functions and album-lib suites below. On dev (after the deploy), pair an album and see that
 the public videos are unchanged.
 
-- [ ] T003 [opus] [US1] [AC-1] [AC-2] [AC-4] Tests first in `apps/functions/src`. They must fail before T004, and the
+- [x] T003 [opus] [US1] [AC-1] [AC-2] [AC-4] Tests first in `apps/functions/src`. They must fail before T004, and the
       failure reason is checked:
     - `request-schema.spec.ts`: the TRACK schema accepts `youtubeMusicVideoId` as a string and rejects one longer than
       60 characters (data-model: „`maxLength: 60` in the request schema, like `youtubeVideoId`”).
@@ -117,7 +117,7 @@ the public videos are unchanged.
     Name the new tests with `(AC-1)`, `(AC-2)` or `(AC-4)`, as in the existing suites. Run
     `npx jest -c apps/functions/jest.config.ts youtube request-schema` and record which tests fail and why.
 
-- [ ] T004 [opus] [US1] [AC-1] [AC-2] [AC-4] Implement on the server, following plan.md „Design notes / The split on
+- [x] T004 [opus] [US1] [AC-1] [AC-2] [AC-4] Implement on the server, following plan.md „Design notes / The split on
       the server” and `contracts/youtube-lookup-album-apply.md`:
     - `request-schema.ts`: TRACK `youtubeMusicVideoId: { kind: 'string', maxLength: 60 }`.
     - `youtube-lookup.ts`:
@@ -139,7 +139,7 @@ apps/functions/src`). After this, the only remaining hits are the TRACK schema l
     Done when `npx jest -c apps/functions/jest.config.ts` and `npx tsc -p apps/functions/tsconfig.app.json --noEmit` are
     green.
 
-- [ ] T005 [opus] [US1] Commit T003–T004 by name (`apps/functions/src/request-schema.ts`, `youtube-lookup.ts`,
+- [x] T005 [opus] [US1] Commit T003–T004 by name (`apps/functions/src/request-schema.ts`, `youtube-lookup.ts`,
       `youtube.functions.ts`, `youtube-match.ts`, `youtube-track-writer.ts` and their changed `*.spec.ts` /
       `*.fixture.ts`): `feat(youtube): a párosítás a youtubeMusicVideoId mezőt írja (#145)`.
 - [ ] T006 [opus] [US1] [AC-4] Tests first in the album lib. They must fail before T007:

@@ -76,7 +76,7 @@ function pairSongs(
 			name: track.name,
 			index: track.index,
 			durationSec: track.durationSec,
-			spotifyTrackId: track.youtubeVideoId,
+			spotifyTrackId: track.youtubeMusicVideoId,
 		})),
 		candidates,
 		options
@@ -91,9 +91,9 @@ function pairSongs(
 			trackUid: track.uid,
 			index: track.index,
 			name: track.name,
-			existingId: track.youtubeVideoId,
+			existingId: track.youtubeMusicVideoId,
 			video: paired ?? null,
-			selectable: !track.youtubeVideoId && !!paired,
+			selectable: !track.youtubeMusicVideoId && !!paired,
 		};
 	});
 }

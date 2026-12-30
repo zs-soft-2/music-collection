@@ -19,13 +19,11 @@ import {
 	YoutubeTrackRecord,
 	handleYoutubeLookup,
 	mapYoutubeError,
+	youtubeTrackRecordOf,
 } from './youtube-lookup';
 import { writeYoutubeTrackIds } from './youtube-track-writer';
 
 const TRACK_COLLECTION = 'track';
-
-const textOrNull = (value: unknown): string | null =>
-	typeof value === 'string' && value.trim() ? value.trim() : null;
 
 /** A `track` dokumentumok egy albumhoz, a párosításhoz szükséges mezőkkel. */
 async function tracksOfAlbum(albumUid: string): Promise<YoutubeTrackRecord[]> {
@@ -34,22 +32,9 @@ async function tracksOfAlbum(albumUid: string): Promise<YoutubeTrackRecord[]> {
 		.where('albumUid', '==', albumUid)
 		.get();
 
-	return snapshot.docs.map((document) => {
-		const data = document.data();
-
-		return {
-			uid: document.id,
-			albumUid: String(data['albumUid'] ?? ''),
-			releaseUid: textOrNull(data['releaseUid']),
-			index: Number(data['index']) || 0,
-			name: String(data['name'] ?? ''),
-			durationSec:
-				typeof data['durationSec'] === 'number'
-					? data['durationSec']
-					: null,
-			youtubeVideoId: textOrNull(data['youtubeVideoId']),
-		};
-	});
+	return snapshot.docs.map((document) =>
+		youtubeTrackRecordOf(document.id, document.data())
+	);
 }
 
 export const youtubeLookup = onCall(

@@ -26,7 +26,7 @@ describe('pairYoutubeSongs (AC-3)', () => {
 		index,
 		name,
 		durationSec: null,
-		youtubeVideoId: null,
+		youtubeMusicVideoId: null,
 		...overrides,
 	});
 	const item = (
@@ -108,7 +108,7 @@ describe('pairYoutubeSongs (AC-3)', () => {
 				track('t2', 2, 'Forest of October'),
 				track('t1', 1, 'In Mist She Was Standing'),
 				track('t3', 3, 'The Twilight Is My Robe', {
-					youtubeVideoId: 'ccccccccccc',
+					youtubeMusicVideoId: 'ccccccccccc',
 				}),
 				track('t4', 4, 'Nem létező szám'),
 				track('bonus', 5, 'Into the Frost of Winter', {
@@ -418,7 +418,7 @@ describe('a Topic-album (#146)', () => {
 			uid: string,
 			index: number,
 			name: string,
-			youtubeVideoId: string | null = null
+			youtubeMusicVideoId: string | null = null
 		): YoutubeTrackRecord => ({
 			uid,
 			albumUid: 'album-1',
@@ -426,7 +426,49 @@ describe('a Topic-album (#146)', () => {
 			index,
 			name,
 			durationSec: null,
-			youtubeVideoId,
+			youtubeMusicVideoId,
+		});
+
+		it('a kitöltött YouTube Music-azonosítójú sor nem választható, a nyilvános videó nem számít (#145, AC-4)', () => {
+			const album: TopicAlbum = {
+				channelId: XENTRIX.id,
+				channel: XENTRIX.title,
+				album: 'Allied with the Enemy',
+				tracks: [
+					topicTrack(
+						'1DqYtjsVoUE',
+						'Allied with the Enemy',
+						'Allied with the Enemy'
+					),
+					topicTrack(
+						'm0NZG4wWo2M',
+						'Bleeding Out',
+						'Allied with the Enemy'
+					),
+				],
+			};
+			const filled = own('t1', 1, 'Allied with the Enemy', 'ccccccccccc');
+			const publicOnly = {
+				...own('t2', 2, 'Bleeding Out'),
+				youtubeVideoId: 'publicvideo',
+			} as YoutubeTrackRecord;
+
+			const pairs = pairTopicSongs([filled, publicOnly], album);
+
+			expect(pairs[0]).toEqual(
+				expect.objectContaining({
+					trackUid: 't1',
+					existingId: 'ccccccccccc',
+					selectable: false,
+				})
+			);
+			expect(pairs[1]).toEqual(
+				expect.objectContaining({
+					trackUid: 't2',
+					existingId: null,
+					selectable: true,
+				})
+			);
 		});
 
 		it('csak cím szerint párosít, a Topic-számok sorrendje nem számít (AC-2)', () => {
