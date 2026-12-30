@@ -17,11 +17,23 @@ function fakes() {
 	const searchPlaylists = jest.fn().mockResolvedValue([]);
 	const playlistItems = jest.fn().mockResolvedValue([]);
 	const searchVideos = jest.fn().mockResolvedValue([]);
+	const topicChannels = jest.fn().mockResolvedValue([]);
+	const searchTopicTracks = jest
+		.fn()
+		.mockResolvedValue({ ids: [], nextPageToken: null });
+	const trackDetails = jest.fn().mockResolvedValue([]);
 	const ofAlbum = jest.fn().mockResolvedValue([]);
 	const write = jest.fn().mockResolvedValue(0);
 	const deps: YoutubeLookupDeps = {
 		requireCaller,
-		youtube: { searchPlaylists, playlistItems, searchVideos },
+		youtube: {
+			searchPlaylists,
+			playlistItems,
+			searchVideos,
+			topicChannels,
+			searchTopicTracks,
+			trackDetails,
+		},
 		tracks: { ofAlbum },
 		writer: { write },
 	};
@@ -32,6 +44,9 @@ function fakes() {
 		searchPlaylists,
 		playlistItems,
 		searchVideos,
+		topicChannels,
+		searchTopicTracks,
+		trackDetails,
 		ofAlbum,
 		write,
 	};
@@ -129,7 +144,11 @@ describe('parseYoutubeLookupRequest', () => {
 	it('kötelező az előadó és a cím, és 200 karakternél nem hosszabb', () => {
 		invalid({ kind: 'album-match', artist: ' ', name: 'Orchid' });
 		invalid({ kind: 'album-match', artist: 'Opeth' });
-		invalid({ kind: 'album-match', artist: 'x'.repeat(201), name: 'Orchid' });
+		invalid({
+			kind: 'album-match',
+			artist: 'x'.repeat(201),
+			name: 'Orchid',
+		});
 	});
 
 	it('az album-apply csak YouTube Music-albumot és 11 karakteres videót fogad', () => {
@@ -143,14 +162,21 @@ describe('parseYoutubeLookupRequest', () => {
 		expect(parseYoutubeLookupRequest(base)).toEqual(base);
 		invalid({ ...base, playlistId: 'PLnemalbumnemalbumnemalbum' });
 		invalid({ ...base, playlistId: 'OLAK5uy_rovid' });
-		invalid({ ...base, pairs: [{ trackUid: 'track-1', youtubeVideoId: 'tizkarakte' }] });
+		invalid({
+			...base,
+			pairs: [{ trackUid: 'track-1', youtubeVideoId: 'tizkarakte' }],
+		});
 		invalid({ ...base, pairs: [{ trackUid: '', youtubeVideoId: VIDEO }] });
 		invalid({ ...base, albumUid: '' });
 	});
 
 	it('a párok száma 1 és 500 között', () => {
 		const pair = { trackUid: 'track-1', youtubeVideoId: VIDEO };
-		const base = { kind: 'album-apply', albumUid: 'a', playlistId: PLAYLIST };
+		const base = {
+			kind: 'album-apply',
+			albumUid: 'a',
+			playlistId: PLAYLIST,
+		};
 
 		invalid({ ...base, pairs: [] });
 		invalid({ ...base, pairs: Array(501).fill(pair) });
@@ -177,7 +203,12 @@ describe('parseYoutubeLookupRequest', () => {
 		});
 		invalid({ kind: 'video-search', target: 'label', artist: 'Opeth' });
 		invalid({ kind: 'video-search', target: 'artist', artist: '' });
-		invalid({ kind: 'video-search', target: 'album', artist: 'Opeth', album: 'x'.repeat(201) });
+		invalid({
+			kind: 'video-search',
+			target: 'album',
+			artist: 'Opeth',
+			album: 'x'.repeat(201),
+		});
 	});
 
 	it('ismeretlen fajtára és nem objektumra hibát dob', () => {
@@ -201,21 +232,22 @@ describe('mapYoutubeError (AC-8)', () => {
 		expect(mapYoutubeError(new InvalidYoutubeRequest('rossz')).code).toBe(
 			'invalid-argument'
 		);
-		expect(mapYoutubeError(new YoutubeRequestError(400, 'badRequest')).code).toBe(
-			'invalid-argument'
+		expect(
+			mapYoutubeError(new YoutubeRequestError(400, 'badRequest')).code
+		).toBe('invalid-argument');
+		expect(mapYoutubeError(new YoutubePlaylistNotFound('nincs')).code).toBe(
+			'not-found'
 		);
 		expect(
-			mapYoutubeError(new YoutubePlaylistNotFound('nincs')).code
-		).toBe('not-found');
-		expect(
-			mapYoutubeError(new YoutubeRequestError(404, 'playlistNotFound')).code
+			mapYoutubeError(new YoutubeRequestError(404, 'playlistNotFound'))
+				.code
 		).toBe('not-found');
 		expect(mapYoutubeError(new YoutubeRequestError(500, null)).code).toBe(
 			'unavailable'
 		);
-		expect(mapYoutubeError(new YoutubeRequestError(403, 'forbidden')).code).toBe(
-			'unavailable'
-		);
+		expect(
+			mapYoutubeError(new YoutubeRequestError(403, 'forbidden')).code
+		).toBe('unavailable');
 		expect(mapYoutubeError(new TypeError('fetch failed')).code).toBe(
 			'unavailable'
 		);
@@ -225,9 +257,9 @@ describe('mapYoutubeError (AC-8)', () => {
 		const error = new YoutubeRequestError(403, 'quotaExceeded');
 
 		expect(mapYoutubeError(error).message).not.toContain('quotaExceeded');
-		expect(mapYoutubeError(new Error('titkos részlet')).message).not.toContain(
-			'titkos'
-		);
+		expect(
+			mapYoutubeError(new Error('titkos részlet')).message
+		).not.toContain('titkos');
 	});
 });
 
@@ -239,11 +271,29 @@ const ORCHID = {
 	itemCount: 2,
 };
 const ITEMS = [
-	{ videoId: 'aaaaaaaaaaa', position: 0, title: 'In Mist She Was Standing', durationMs: null, playable: true },
-	{ videoId: 'bbbbbbbbbbb', position: 1, title: 'Under the Weeping Moon', durationMs: null, playable: true },
+	{
+		videoId: 'aaaaaaaaaaa',
+		position: 0,
+		title: 'In Mist She Was Standing',
+		durationMs: null,
+		playable: true,
+	},
+	{
+		videoId: 'bbbbbbbbbbb',
+		position: 1,
+		title: 'Under the Weeping Moon',
+		durationMs: null,
+		playable: true,
+	},
 ];
 // Törölt vagy privát elem: a helyén marad, de nem játszható (#138, T046).
-const PRIVATE = { videoId: 'ppppppppppp', position: 2, title: 'Private video', durationMs: null, playable: false };
+const PRIVATE = {
+	videoId: 'ppppppppppp',
+	position: 2,
+	title: 'Private video',
+	durationMs: null,
+	playable: false,
+};
 const track = (uid: string, index: number, name: string, extra = {}) => ({
 	uid,
 	albumUid: 'album-1',
@@ -260,7 +310,12 @@ const TRACKS = [
 ];
 
 describe('handleYoutubeLookup, album-match (AC-1, AC-2, AC-3)', () => {
-	const MATCH = { kind: 'album-match', artist: 'Opeth', name: 'Orchid', year: 1995 };
+	const MATCH = {
+		kind: 'album-match',
+		artist: 'Opeth',
+		name: 'Orchid',
+		year: 1995,
+	};
 
 	it('egyértelmű találatnál a listát adja, mentetlen albumnál számok nélkül, és nem ír', async () => {
 		const { deps, searchPlaylists, playlistItems, write } = fakes();
@@ -295,8 +350,16 @@ describe('handleYoutubeLookup, album-match (AC-1, AC-2, AC-3)', () => {
 		expect(response).toMatchObject({
 			status: 'matched',
 			songs: [
-				{ trackUid: 't1', video: { id: 'aaaaaaaaaaa' }, selectable: true },
-				{ trackUid: 't2', video: { id: 'bbbbbbbbbbb' }, selectable: true },
+				{
+					trackUid: 't1',
+					video: { id: 'aaaaaaaaaaa' },
+					selectable: true,
+				},
+				{
+					trackUid: 't2',
+					video: { id: 'bbbbbbbbbbb' },
+					selectable: true,
+				},
 			],
 		});
 	});
@@ -490,7 +553,10 @@ describe('handleYoutubeLookup, album-apply (AC-3)', () => {
 
 		await expect(
 			handleYoutubeLookup(
-				{ ...APPLY, pairs: [{ trackUid: 't1', youtubeVideoId: 'zzzzzzzzzzz' }] },
+				{
+					...APPLY,
+					pairs: [{ trackUid: 't1', youtubeVideoId: 'zzzzzzzzzzz' }],
+				},
 				deps
 			)
 		).resolves.toEqual({ written: 0, skipped: 1 });

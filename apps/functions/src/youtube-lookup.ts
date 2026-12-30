@@ -25,6 +25,9 @@ import {
 	rankYoutubeCandidates,
 } from './youtube-match';
 import type {
+	TopicChannel,
+	TopicTrackPage,
+	TopicVideoDetails,
 	YoutubePlaylist,
 	YoutubePlaylistItem,
 	YoutubeVideo,
@@ -155,6 +158,13 @@ export interface YoutubeSearch {
 	searchPlaylists(query: string): Promise<YoutubePlaylist[]>;
 	playlistItems(playlistId: string): Promise<YoutubePlaylistItem[]>;
 	searchVideos(query: string): Promise<YoutubeVideo[]>;
+	topicChannels(artist: string): Promise<TopicChannel[]>;
+	searchTopicTracks(
+		channelId: string,
+		album: string,
+		pageToken?: string | null
+	): Promise<TopicTrackPage>;
+	trackDetails(ids: string[]): Promise<TopicVideoDetails[]>;
 }
 
 export interface YoutubeLookupDeps {
@@ -183,10 +193,7 @@ export class YoutubePlaylistNotFound extends Error {
 }
 
 export type YoutubeErrorCode =
-	| 'invalid-argument'
-	| 'not-found'
-	| 'resource-exhausted'
-	| 'unavailable';
+	'invalid-argument' | 'not-found' | 'resource-exhausted' | 'unavailable';
 
 /** A napi keret kimerülésének okai a YouTube válaszában. */
 const QUOTA_REASONS = new Set(['quotaExceeded', 'dailyLimitExceeded']);
@@ -277,7 +284,11 @@ function text(value: unknown, field: string, required: boolean): string | null {
 	return trimmed;
 }
 
-function matching(value: unknown, pattern: RegExp, field: string): string | null {
+function matching(
+	value: unknown,
+	pattern: RegExp,
+	field: string
+): string | null {
 	const id = typeof value === 'string' ? value.trim() : '';
 
 	if (!id) return null;
