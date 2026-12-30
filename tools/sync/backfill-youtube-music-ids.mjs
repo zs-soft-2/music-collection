@@ -15,7 +15,9 @@
  * YouTube by …`, `<title> · <artist>`, then the album line, which names this
  * album, with the album's artist among the credits. A clip, a live video or a
  * track of another album stays a public video. A track whose YouTube Music
- * id is already filled is left alone.
+ * id is already filled is left alone, and so is a release-bound track
+ * (`releaseUid`): the pairing never pairs one either, and its video is not
+ * read.
  *
  * The deciding is not done here but in `youtubeMusicMoves`
  * (`apps/functions/src/youtube-match.ts`), tested there, and the videos are
@@ -38,14 +40,17 @@
  * `backfill-album-has-tracks.mjs` for what `--read-all` and `--catch-up` do.
  *
  * Without --confirm it asks YouTube and prints what it would move. With it,
- * every move is one update — `youtubeMusicVideoId` set, `youtubeVideoId`
- * emptied, stamped — and the track feature is touched once. All reads and
+ * the moves are written in one transaction per chunk: each track is read
+ * again, and moved — `youtubeMusicVideoId` set, `youtubeVideoId` emptied,
+ * stamped — only if it still holds the public video the decision was made on
+ * and no YouTube Music id (`stillMovable`, `youtube-music-recheck.mjs`). The
+ * rest is counted as changed since. The track feature is touched once. All
  * YouTube calls are done before the first write, so a failed call writes
  * nothing. Needs Firebase Admin credentials (GOOGLE_APPLICATION_CREDENTIALS
  * or `gcloud auth application-default login`).
  */
 
-import { writeFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 import { parseArgs } from 'node:util';
 
 import { initializeApp, applicationDefault } from 'firebase-admin/app';
@@ -53,6 +58,7 @@ import { getFirestore } from 'firebase-admin/firestore';
 import { getStorage } from 'firebase-admin/storage';
 
 import { readFeatureDocuments } from './bundle-reader.mjs';
+import { stillMovable } from './youtube-music-recheck.mjs';
 import {
 	CATALOG_SYNC_DOCUMENT,
 	SYNC_COLLECTION,
@@ -189,12 +195,20 @@ for (const [path, track] of tracks.documents) {
 	inputs.push({
 		uid,
 		albumUid: String(track.albumUid ?? ''),
+		releaseUid: idOrNull(track.releaseUid),
 		youtubeVideoId,
 		youtubeMusicVideoId: idOrNull(track.youtubeMusicVideoId),
 	});
 }
 
-const ids = [...new Set(inputs.map((input) => input.youtubeVideoId))];
+// A release-bound track stays whatever its video is, so its video is not read.
+const ids = [
+	...new Set(
+		inputs
+			.filter((input) => !input.releaseUid)
+			.map((input) => input.youtubeVideoId)
+	),
+];
 const calls = Math.ceil(ids.length / VIDEOS_PER_CALL);
 
 console.log(
@@ -301,28 +315,67 @@ if (!options.confirm) {
 	process.exit(0);
 }
 
-for (let from = 0; from < toMove.length; from += BATCH_SIZE) {
-	const batch = db.batch();
+const changedSince = [];
+let written = 0;
 
-	toMove
-		.slice(from, from + BATCH_SIZE)
-		.forEach((move) =>
-			batch.update(
-				db.doc(pathOf.get(move.trackUid).path),
+for (let from = 0; from < toMove.length; from += BATCH_SIZE) {
+	const chunk = toMove.slice(from, from + BATCH_SIZE);
+	const refs = chunk.map((move) => db.doc(pathOf.get(move.trackUid).path));
+
+	// The transaction may run more than once; only its last run counts.
+	const outcome = await db.runTransaction(async (transaction) => {
+		const snapshots = await transaction.getAll(...refs);
+		const result = { moved: 0, skipped: [] };
+
+		chunk.forEach((move, index) => {
+			const snapshot = snapshots[index];
+
+			if (
+				!stillMovable(
+					snapshot.exists ? snapshot.data() : undefined,
+					move
+				)
+			) {
+				result.skipped.push(move);
+				return;
+			}
+
+			transaction.update(
+				refs[index],
 				stamp({
 					youtubeMusicVideoId: move.videoId,
 					youtubeVideoId: null,
 				})
-			)
-		);
+			);
+			result.moved += 1;
+		});
 
-	await batch.commit();
+		return result;
+	});
+
+	written += outcome.moved;
+	changedSince.push(...outcome.skipped);
 	console.log(
-		`  written ${Math.min(from + BATCH_SIZE, toMove.length)}/${toMove.length}`
+		`  written ${written}, changed since the run: ${changedSince.length} ` +
+			`(${Math.min(from + BATCH_SIZE, toMove.length)}/${toMove.length} checked)`
 	);
 }
 
-if (toMove.length) {
+for (const move of changedSince) {
+	console.log(
+		`  changed since  ${move.videoId}  ` +
+			`${pathOf.get(move.trackUid)?.name ?? move.trackUid}  (left alone)`
+	);
+}
+
+if (options.report && changedSince.length) {
+	const report = JSON.parse(await readFile(options.report, 'utf8'));
+
+	report.changedSince = changedSince.map((move) => move.trackUid);
+	await writeFile(options.report, JSON.stringify(report, null, 2));
+}
+
+if (written) {
 	await touchCatalog(db, ['track']);
 	console.log('track touched');
 } else {

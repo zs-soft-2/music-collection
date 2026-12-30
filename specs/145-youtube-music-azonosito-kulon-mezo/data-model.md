@@ -31,11 +31,14 @@ pairing no longer reads.
 ## Backfill decision (functions, `youtube-match.ts`)
 
 ```text
-YoutubeMusicMoveInput  { uid, albumUid, youtubeVideoId, youtubeMusicVideoId }
+YoutubeMusicMoveInput  { uid, albumUid, releaseUid, youtubeVideoId, youtubeMusicVideoId }
 YoutubeMusicMoveAlbum  { uid, name, artist }
 YoutubeMusicMove       { trackUid, videoId, decision: 'move' | 'stay', reason }
-reason (stay) ∈ music-id-filled | video-unreadable | not-a-music-track | other-album | other-artist | album-unknown
+reason (stay) ∈ music-id-filled | release-track | video-unreadable | not-a-music-track | other-album | other-artist | album-unknown
 reason (move) = music-track
 ```
 
-Only tracks with a non-empty `youtubeVideoId` are inputs.
+Only tracks with a non-empty `youtubeVideoId` are inputs. The order of the checks is the order of the reasons above:
+`release-track` (the track has a `releaseUid`) comes right after `music-id-filled` and before the video is read, so a
+release-bound track needs no YouTube call. It stays because the pairing never pairs it either (decision 2026-12-30).
+An album name or artist that normalizes to an empty string (non-Latin or blank) gives `other-album` / `other-artist`.

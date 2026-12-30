@@ -377,7 +377,7 @@ R7.
   `other-artist`, so no new reason and no docs change. Write the failing test first in `apps/functions/src/youtube-match.spec.ts`
   (`(#145, AC-5)`). Proof: `npx jest -c apps/functions/jest.config.ts youtube-match` and the functions tsc
   per FR-006 / AC-5 (contradicts)
-- [ ] T024 [opus] [US3] [AC-5] Move the `--confirm` writes of `tools/sync/backfill-youtube-music-ids.mjs` (the batch loop
+- [x] T024 [opus] [US3] [AC-5] Move the `--confirm` writes of `tools/sync/backfill-youtube-music-ids.mjs` (the batch loop
   around line 307) into one transaction per chunk. Re-read each document and write only if `youtubeVideoId` still
   equals `move.videoId` and `youtubeMusicVideoId` is still empty. Count and print the tracks skipped on the re-check,
   and put them in the report. Update the contract's write section first. Keep the re-check decision in a small pure
@@ -387,7 +387,7 @@ R7.
   `stillMovable` and asserts the four cases (both match, video changed, music id filled, document gone); a dev run
   only on the maintainer's go-ahead
   per FR-007 / Constitution XVII (partial)
-- [ ] T025 [opus] [US3] [AC-5] Keep release-bound tracks (with a `releaseUid`) in place, with their own stay reason
+- [x] T025 [opus] [US3] [AC-5] Keep release-bound tracks (with a `releaseUid`) in place, with their own stay reason
   `release-track` (maintainer decision 2026-12-30, the same scope as album-apply). Docs first: `data-model.md`,
   `contracts/backfill-youtube-music-ids.md` and the backfill bullet in `docs/technikai/architektura/youtube.md`. Then
   add `releaseUid` to `YoutubeMusicMoveInput` and decide it in `youtubeMusicMoves` right after `music-id-filled` and

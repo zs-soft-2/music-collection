@@ -8,7 +8,8 @@ YOUTUBE_API_KEY=… node tools/sync/backfill-youtube-music-ids.mjs [--env dev|pr
 - **Reads**: the `track` and `album` features through `bundle-reader.mjs` (1 read + the delta; the artist name is the
   album's `artist.name`), and `videos.list` for every distinct `youtubeVideoId` (1 unit per 50).
 - **Decides**: `youtubeMusicMoves` (`apps/functions/src/youtube-match.ts`), loaded through
-  `tools/sync/functions-source.mjs`.
+  `tools/sync/functions-source.mjs`. A release-bound track (`releaseUid`) stays as `release-track`, and its video is
+  not read.
 - **Prints**:
     - per album, the tracks with their decision and reason;
     - the totals per reason;
@@ -16,9 +17,13 @@ YOUTUBE_API_KEY=… node tools/sync/backfill-youtube-music-ids.mjs [--env dev|pr
     - `--report` writes the same as JSON.
 - **Without `--confirm`**: writes nothing, and ends with `DRY RUN — add --confirm to write`.
 - **With `--confirm`**:
-    - each `move` becomes `update(track/{uid}, stamp({ youtubeMusicVideoId: id, youtubeVideoId: null }))`, in batches of
-      at most 400;
-    - then one `touchCatalog(db, ['track'])` (`catalog-sync.mjs`).
+    - the moves are written in one transaction per chunk of at most 400. The transaction reads each track again, and a
+      `move` becomes `update(track/{uid}, stamp({ youtubeMusicVideoId: id, youtubeVideoId: null }))` only if the track
+      still has `youtubeVideoId === id` and an empty `youtubeMusicVideoId` (`stillMovable`,
+      `tools/sync/youtube-music-recheck.mjs`);
+    - a track that changed since the run (or is gone) is left alone, printed as `changed since`, and listed under
+      `changedSince` in the `--report` file;
+    - then one `touchCatalog(db, ['track'])` (`catalog-sync.mjs`), if anything was written.
 - **Fails before writing** when the key is missing, the bundle cannot be read, or YouTube answers with an error such as
   `quotaExceeded`. The message names the cause and never the key.
 - **Idempotent**: a moved track has an empty `youtubeVideoId`, so a second run has nothing to move.

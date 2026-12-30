@@ -347,6 +347,8 @@ export function pairTopicSongs(
 export interface YoutubeMusicMoveInput {
 	uid: string;
 	albumUid: string;
+	/** A kiadáshoz kötött szám: a párosítás sem párosítja, ezért marad. */
+	releaseUid?: string | null;
 	youtubeVideoId: string | null;
 	youtubeMusicVideoId: string | null;
 }
@@ -361,6 +363,7 @@ export interface YoutubeMusicMoveAlbum {
 export type YoutubeMusicMoveReason =
 	| 'music-track'
 	| 'music-id-filled'
+	| 'release-track'
 	| 'video-unreadable'
 	| 'not-a-music-track'
 	| 'other-album'
@@ -379,7 +382,8 @@ export interface YoutubeMusicMove {
  * Melyik nyilvános videó valójában a szám YouTube Music-száma (#145,
  * ADR-007). Csak az kerül át, aminek a leírása Topic-szám, az albumsora a
  * szám saját albuma, és a kreditjei között ott az album előadója; minden más
- * nyilvános videó marad. A kitöltött YouTube Music-azonosítóhoz nem nyúl.
+ * nyilvános videó marad. A kitöltött YouTube Music-azonosítóhoz nem nyúl, és
+ * a kiadáshoz kötött számot sem helyezi át, mert a párosítás sem párosítja.
  * A neveket ugyanúgy veti össze, mint az `album-apply` (`normalizeTitle`).
  */
 export function youtubeMusicMoves(
@@ -405,6 +409,8 @@ export function youtubeMusicMoves(
 		});
 
 		if (track.youtubeMusicVideoId?.trim()) return [stay('music-id-filled')];
+
+		if (track.releaseUid) return [stay('release-track')];
 
 		const album = albumOf.get(track.albumUid);
 

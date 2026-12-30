@@ -545,11 +545,13 @@ describe('youtubeMusicMoves (#145, AC-5)', () => {
 		youtubeVideoId: string | null,
 		extra: Partial<{
 			albumUid: string;
+			releaseUid: string | null;
 			youtubeMusicVideoId: string | null;
 		}> = {}
 	) => ({
 		uid,
 		albumUid: 'album-1',
+		releaseUid: null,
 		youtubeVideoId,
 		youtubeMusicVideoId: null,
 		...extra,
@@ -686,6 +688,25 @@ describe('youtubeMusicMoves (#145, AC-5)', () => {
 				['kanji-artist', 'other-artist'],
 			]
 		);
+	});
+
+	it('a kiadáshoz kötött szám marad, és a videóját nem kell olvasni', () => {
+		expect(
+			youtubeMusicMoves(
+				[
+					input('release', ALLIED.id, { releaseUid: 'release-1' }),
+					input('filled', ALLIED.id, {
+						releaseUid: 'release-1',
+						youtubeMusicVideoId: 'bbbbbbbbbbb',
+					}),
+				],
+				[album],
+				[]
+			).map(({ trackUid, reason }) => [trackUid, reason])
+		).toEqual([
+			['release', 'release-track'],
+			['filled', 'music-id-filled'],
+		]);
 	});
 
 	it('a több előadós kreditben is megtalálja az album előadóját', () => {

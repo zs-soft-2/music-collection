@@ -111,9 +111,12 @@ a listát, `songs: null` értékkel.
 - **A visszatöltés:** a #138 óta a párosítás a `youtubeVideoId`-ba írt. A `tools/sync/backfill-youtube-music-ids.mjs`
   áthelyezi a `youtubeMusicVideoId`-ba azokat az értékeket, amelyek videójának leírásában a YouTube Music-albumsor
   (ADR-007) a szám saját albumát és előadóját nevezi meg, és a `youtubeVideoId`-t üríti. A klip, az élő videó és a más
-  album száma nyilvános videó marad. Nem lista dönt, mert az album listáját a YouTube nem adja meg (#146). A script
+  album száma nyilvános videó marad, és a kiadáshoz kötött szám (`releaseUid`) sem kerül át, mert a párosítás sem
+  párosítja. Nem lista dönt, mert az album listáját a YouTube nem adja meg (#146). A script
   `videos.list`-tel olvas (1 egység 50 videónként), alapból dry run, írni csak `--confirm`-mal ír, a `catalog-sync.mjs`
-  `stamp`-jével és egy `touchCatalog`-gal. A functions YouTube-kódját a `tools/sync/functions-source.mjs` tölti be
+  `stamp`-jével és egy `touchCatalog`-gal. Az írás csomagonként egy tranzakció: a script újraolvassa a számot, és csak
+  akkor helyezi át, ha még ugyanaz a nyilvános videója, és nincs YouTube Music-azonosítója; a közben változottat
+  békén hagyja, és kiírja. A functions YouTube-kódját a `tools/sync/functions-source.mjs` tölti be
   fordítás nélkül: ez a kiterjesztés nélküli belső importokat `.ts`-re oldja fel.
 - A `track` új mezője a katalógusba kerül, ezért a bundle újraépül. A bundle egész dokumentumokat visz, kódváltozás
   nem kell hozzá.
