@@ -57,11 +57,12 @@ const stats = (overrides: Partial<TrackStats> = {}): TrackStats => ({
 	withLyrics: 40,
 	withSpotify: 100,
 	withYoutube: 0,
+	withYoutubeMusic: 30,
 	...overrides,
 });
 
 describe('trackCompleteness', () => {
-	it('counts what is missing from the tracks', () => {
+	it('counts what is missing from the tracks, the YouTube Music id on its own row (#145, AC-6)', () => {
 		const group = trackCompleteness(stats());
 
 		expect(group.total).toBe(100);
@@ -69,6 +70,7 @@ describe('trackCompleteness', () => {
 			{ labelKey: 'admin.field.lyrics', missing: 60 },
 			{ labelKey: 'admin.field.spotifyLink', missing: 0 },
 			{ labelKey: 'admin.field.youtubeVideo', missing: 100 },
+			{ labelKey: 'admin.field.youtubeMusicId', missing: 70 },
 		]);
 	});
 
@@ -84,6 +86,7 @@ describe('trackCompleteness', () => {
 		expect(group.checks.map((check) => check.labelKey)).toEqual([
 			'admin.field.spotifyLink',
 			'admin.field.youtubeVideo',
+			'admin.field.youtubeMusicId',
 		]);
 	});
 });

@@ -3345,7 +3345,8 @@
 			"lineUp": "Line-up",
 			"tracks": "Tracks",
 			"lyrics": "Lyrics",
-			"youtubeVideo": "YouTube video"
+			"youtubeVideo": "YouTube video",
+			"youtubeMusicId": "YouTube Music id"
 		},
 		"criterion": {
 			"anyOf": "any of",

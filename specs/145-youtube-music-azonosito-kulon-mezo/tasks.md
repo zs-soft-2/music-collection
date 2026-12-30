@@ -264,7 +264,7 @@ R7.
 
 **Independent test**: `npx jest -c apps/music-collection/jest.config.ts track-stats admin-dashboard`.
 
-- [ ] T014 [P] [US4] [opus] [AC-6] Tests first:
+- [x] T014 [P] [US4] [opus] [AC-6] Tests first:
     - New `apps/music-collection/src/app/data/track-stats/track-stats.effect.spec.ts`:
         - `toStats` counts `withYoutube` from `youtubeVideoId` and `withYoutubeMusic` from `youtubeMusicVideoId`,
           separately;
@@ -278,7 +278,7 @@ R7.
 
     `(AC-6)` goes in the test names. Must fail before T015.
 
-- [ ] T015 [US4] [opus] [AC-6] Implement:
+- [x] T015 [US4] [opus] [AC-6] Implement:
     - `track-stats.effect.ts`: `TrackStats.withYoutubeMusic: number`, `toStats` counts `!!track.youtubeMusicVideoId`.
     - `admin-dashboard.mapper.ts` `trackCompleteness`: the fourth check, `admin.field.youtubeMusicId`.
     - `libs/core/i18n/assets/i18n/hu.json`, `en.json`, `de.json`: next to `"youtubeVideo"` (line ~3348), add
