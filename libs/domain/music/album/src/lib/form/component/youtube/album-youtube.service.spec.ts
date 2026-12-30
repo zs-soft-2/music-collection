@@ -6,6 +6,7 @@ import {
 	AlbumStateService,
 	AuthorizationService,
 	YoutubeAlbumMatchResponse,
+	YoutubeAlbumSuggestion,
 	YoutubeSongPair,
 	YoutubeVideoResult,
 } from '@music-collection/api';
@@ -16,7 +17,8 @@ import { AlbumYoutubeService } from './album-youtube.service';
 const PLAYLIST = 'OLAK5uy_kOrchidOrchidOrchidOrchidOrch';
 const LINK = `https://music.youtube.com/playlist?list=${PLAYLIST}`;
 
-const candidate = (playlistId: string) => ({
+const candidate = (playlistId: string): YoutubeAlbumSuggestion => ({
+	source: { kind: 'playlist', playlistId },
 	playlistId,
 	title: 'Album - Orchid',
 	channel: 'Opeth - Topic',
@@ -52,6 +54,7 @@ const answer = (
 	overrides: Partial<YoutubeAlbumMatchResponse>
 ): YoutubeAlbumMatchResponse => ({
 	status: 'none',
+	source: null,
 	playlistId: null,
 	candidates: [],
 	songs: null,
@@ -86,7 +89,9 @@ function setup(options: Setup = {}) {
 	const state = {
 		matchYoutube$: jest.fn(() => of(answer({}))),
 		applyYoutubeTrackIds$: jest.fn(() => of({ written: 0, skipped: 0 })),
-		searchYoutubeVideos$: jest.fn(() => of({ videos: [] as YoutubeVideoResult[] })),
+		searchYoutubeVideos$: jest.fn(() =>
+			of({ videos: [] as YoutubeVideoResult[] })
+		),
 		dispatchAddEntityAction: jest.fn(),
 		dispatchUpdateEntityAction: jest.fn(),
 	};
@@ -167,7 +172,7 @@ describe('AlbumYoutubeService, a YouTube Music-link (AC-1, AC-2, AC-8)', () => {
 		expect(service.candidates()).toHaveLength(5);
 		expect(formGroup.value.youtubeMusic).toBe('');
 
-		await service.chooseYoutubeCandidate('OLAK5uy_2');
+		await service.chooseYoutubeCandidate(service.candidates()[2]);
 
 		expect(formGroup.value.youtubeMusic).toBe(
 			'https://music.youtube.com/playlist?list=OLAK5uy_2'
@@ -189,7 +194,10 @@ describe('AlbumYoutubeService, a YouTube Music-link (AC-1, AC-2, AC-8)', () => {
 	});
 
 	it.each([
-		[of(answer({ status: 'none' })), 'ui.albumForm.youtube-music-not-found'],
+		[
+			of(answer({ status: 'none' })),
+			'ui.albumForm.youtube-music-not-found',
+		],
 		[
 			throwError(() => ({ code: 'functions/resource-exhausted' })),
 			'ui.albumForm.youtube-quota',
@@ -198,20 +206,33 @@ describe('AlbumYoutubeService, a YouTube Music-link (AC-1, AC-2, AC-8)', () => {
 			throwError(() => ({ code: 'functions/unavailable' })),
 			'ui.albumForm.youtube-error',
 		],
-	])('a válaszhoz illő üzenetet mutat (%#), és a gomb újra használható', async (reply, key) => {
-		const { service, state } = setup();
+	])(
+		'a válaszhoz illő üzenetet mutat (%#), és a gomb újra használható',
+		async (reply, key) => {
+			const { service, state } = setup();
 
-		state.matchYoutube$.mockReturnValue(reply as never);
+			state.matchYoutube$.mockReturnValue(reply as never);
 
-		await service.findOnYoutubeMusic();
+			await service.findOnYoutubeMusic();
 
-		expect(service.message()?.key).toBe(key);
-		expect(service.loading()).toBe(false);
-	});
+			expect(service.message()?.key).toBe(key);
+			expect(service.loading()).toBe(false);
+		}
+	);
 
 	it.each([
-		['matched', answer({ status: 'matched', playlistId: 'OLAK5uy_otherOtherOtherOtherOtherOtherO', songs: [] })],
-		['unsure', answer({ status: 'unsure', candidates: [candidate(PLAYLIST)] })],
+		[
+			'matched',
+			answer({
+				status: 'matched',
+				playlistId: 'OLAK5uy_otherOtherOtherOtherOtherOtherO',
+				songs: [],
+			}),
+		],
+		[
+			'unsure',
+			answer({ status: 'unsure', candidates: [candidate(PLAYLIST)] }),
+		],
 		['none', answer({})],
 	])(
 		'ha keresés közben kitöltötték a mezőt, a(z) %s válasz nem írja felül (FR-002)',
@@ -251,14 +272,18 @@ describe('AlbumYoutubeService, a YouTube Music-link (AC-1, AC-2, AC-8)', () => {
 	it('ha keresés közben a form újraépült egy kitöltött linkkel, a találat nem írja felül', async () => {
 		const { service, form, state } = setup();
 		const pending = new Subject<YoutubeAlbumMatchResponse>();
-		const next = rebuilt('https://music.youtube.com/playlist?list=OLAK5uy_savedSavedSavedSavedSavedSaved');
+		const next = rebuilt(
+			'https://music.youtube.com/playlist?list=OLAK5uy_savedSavedSavedSavedSavedSaved'
+		);
 
 		state.matchYoutube$.mockReturnValue(pending as never);
 
 		const search = service.findOnYoutubeMusic();
 
 		form.currentFormGroup.mockReturnValue(next);
-		pending.next(answer({ status: 'matched', playlistId: PLAYLIST, songs: [] }));
+		pending.next(
+			answer({ status: 'matched', playlistId: PLAYLIST, songs: [] })
+		);
 		pending.complete();
 		await search;
 
@@ -324,7 +349,11 @@ describe('AlbumYoutubeService, a számok párosítása (AC-3)', () => {
 	const SONGS = [
 		song('t1'),
 		song('t2'),
-		song('t3', { existingId: 'ccccccccccc', video: null, selectable: false }),
+		song('t3', {
+			existingId: 'ccccccccccc',
+			video: null,
+			selectable: false,
+		}),
 		song('t4', { video: null, selectable: false }),
 	];
 
@@ -332,7 +361,13 @@ describe('AlbumYoutubeService, a számok párosítása (AC-3)', () => {
 		const context = setup();
 
 		context.state.matchYoutube$.mockReturnValue(
-			of(answer({ status: 'matched', playlistId: PLAYLIST, songs: SONGS }))
+			of(
+				answer({
+					status: 'matched',
+					playlistId: PLAYLIST,
+					songs: SONGS,
+				})
+			)
 		);
 		await context.service.findOnYoutubeMusic();
 
@@ -350,7 +385,13 @@ describe('AlbumYoutubeService, a számok párosítása (AC-3)', () => {
 		const { service, state } = setup({ saved: null });
 
 		state.matchYoutube$.mockReturnValue(
-			of(answer({ status: 'matched', playlistId: PLAYLIST, songs: SONGS }))
+			of(
+				answer({
+					status: 'matched',
+					playlistId: PLAYLIST,
+					songs: SONGS,
+				})
+			)
 		);
 		await service.findOnYoutubeMusic();
 
@@ -358,15 +399,26 @@ describe('AlbumYoutubeService, a számok párosítása (AC-3)', () => {
 	});
 
 	it('kitöltött YouTube Music-listánál mentett albumon keresés nélkül azzal párosít', async () => {
-		const { service, formGroup, form, state } = setup({ youtubeMusic: LINK });
+		const { service, formGroup, form, state } = setup({
+			youtubeMusic: LINK,
+		});
 
 		state.matchYoutube$.mockReturnValue(
-			of(answer({ status: 'matched', playlistId: PLAYLIST, songs: SONGS }))
+			of(
+				answer({
+					status: 'matched',
+					playlistId: PLAYLIST,
+					songs: SONGS,
+				})
+			)
 		);
 		await service.findOnYoutubeMusic();
 
 		expect(state.matchYoutube$).toHaveBeenCalledWith(
-			expect.objectContaining({ albumUid: 'album-1', playlistId: PLAYLIST })
+			expect.objectContaining({
+				albumUid: 'album-1',
+				playlistId: PLAYLIST,
+			})
 		);
 		expect(service.songs()).toEqual(SONGS);
 		expect(formGroup.value.youtubeMusic).toBe(LINK);
@@ -388,7 +440,8 @@ describe('AlbumYoutubeService, a számok párosítása (AC-3)', () => {
 
 	it('nem YouTube Music-albumlistánál (PL…) mentett albumon is csak jelez', async () => {
 		const { service, state } = setup({
-			youtubeMusic: 'https://www.youtube.com/playlist?list=PLabcdefghijklmnop',
+			youtubeMusic:
+				'https://www.youtube.com/playlist?list=PLabcdefghijklmnop',
 		});
 
 		await service.findOnYoutubeMusic();
@@ -453,17 +506,31 @@ describe('AlbumYoutubeService, a számok párosítása (AC-3)', () => {
 
 		state.matchYoutube$
 			.mockReturnValueOnce(
-				of(answer({ status: 'unsure', candidates: [candidate(PLAYLIST)] }))
+				of(
+					answer({
+						status: 'unsure',
+						candidates: [candidate(PLAYLIST)],
+					})
+				)
 			)
 			.mockReturnValueOnce(
-				of(answer({ status: 'matched', playlistId: PLAYLIST, songs: SONGS }))
+				of(
+					answer({
+						status: 'matched',
+						playlistId: PLAYLIST,
+						songs: SONGS,
+					})
+				)
 			);
 
 		await service.findOnYoutubeMusic();
-		await service.chooseYoutubeCandidate(PLAYLIST);
+		await service.chooseYoutubeCandidate(service.candidates()[0]);
 
 		expect(state.matchYoutube$).toHaveBeenLastCalledWith(
-			expect.objectContaining({ albumUid: 'album-1', playlistId: PLAYLIST })
+			expect.objectContaining({
+				albumUid: 'album-1',
+				playlistId: PLAYLIST,
+			})
 		);
 		expect(service.songs()).toEqual(SONGS);
 	});
@@ -480,7 +547,9 @@ describe('AlbumYoutubeService, a számok párosítása (AC-3)', () => {
 	it('csak a bejelölt párokat küldi, és bezár a sikeres mentés után', async () => {
 		const { service, state } = await opened();
 
-		state.applyYoutubeTrackIds$.mockReturnValue(of({ written: 1, skipped: 0 }));
+		state.applyYoutubeTrackIds$.mockReturnValue(
+			of({ written: 1, skipped: 0 })
+		);
 		service.toggleYoutubeSong('t2');
 		await service.confirmYoutubeSongs();
 
@@ -499,7 +568,9 @@ describe('AlbumYoutubeService, a számok párosítása (AC-3)', () => {
 	it('a kihagyottakat számmal jelzi', async () => {
 		const { service, state } = await opened();
 
-		state.applyYoutubeTrackIds$.mockReturnValue(of({ written: 1, skipped: 1 }));
+		state.applyYoutubeTrackIds$.mockReturnValue(
+			of({ written: 1, skipped: 1 })
+		);
 		await service.confirmYoutubeSongs();
 
 		expect(service.message()).toEqual({
@@ -544,7 +615,9 @@ describe('AlbumYoutubeService, az album videói (AC-4, AC-8)', () => {
 		});
 		expect(service.videoPickerOpen()).toBe(true);
 		expect(service.videoQuery()).toBe('Opeth Orchid');
-		expect(service.videoRows().map((row) => [row.id, row.alreadyIn])).toEqual([
+		expect(
+			service.videoRows().map((row) => [row.id, row.alreadyIn])
+		).toEqual([
 			[EXISTING, true],
 			['aaaaaaaaaaa', false],
 		]);
@@ -559,7 +632,12 @@ describe('AlbumYoutubeService, az album videói (AC-4, AC-8)', () => {
 			of({ videos: [video('aaaaaaaaaaa'), video('bbbbbbbbbbb')] })
 		);
 		await service.searchYoutubeVideos();
-		service.addYoutubeVideos(['aaaaaaaaaaa', EXISTING, 'bbbbbbbbbbb', 'aaaaaaaaaaa']);
+		service.addYoutubeVideos([
+			'aaaaaaaaaaa',
+			EXISTING,
+			'bbbbbbbbbbb',
+			'aaaaaaaaaaa',
+		]);
 
 		expect(formGroup.value.youtubeVideos).toBe(
 			[
@@ -615,5 +693,164 @@ describe('AlbumYoutubeService, az album videói (AC-4, AC-8)', () => {
 		pending.next({ videos: [] });
 		pending.complete();
 		await first;
+	});
+});
+
+describe('AlbumYoutubeService, a Topic-csatorna albuma (#146, AC-2)', () => {
+	const CHANNEL = 'UCNyfN_GOddzaxl50rXt14Yw';
+	const TOPIC = {
+		kind: 'topic' as const,
+		channelId: CHANNEL,
+		album: 'Orchid',
+	};
+	const SONGS = [song('t1'), song('t2')];
+	const topicCandidate = (album: string): YoutubeAlbumSuggestion => ({
+		source: { kind: 'topic', channelId: CHANNEL, album },
+		playlistId: null,
+		title: album,
+		channel: 'Opeth - Topic',
+		thumbnailUrl: null,
+		itemCount: 7,
+		url: 'https://music.youtube.com/watch?v=aaaaaaaaaaa',
+		score: 0.8,
+	});
+
+	it('mentett albumnál a biztos találat megnyitja az összevetést, a mezőhöz nem nyúl', async () => {
+		const { service, formGroup, form, state } = setup();
+
+		state.matchYoutube$.mockReturnValue(
+			of(answer({ status: 'matched', source: TOPIC, songs: SONGS }))
+		);
+
+		await service.findOnYoutubeMusic();
+
+		expect(service.songs()).toEqual(SONGS);
+		expect([...service.ticked()]).toEqual(['t1', 't2']);
+		expect(formGroup.value.youtubeMusic).toBe('');
+		expect(form.markFormChanged).not.toHaveBeenCalled();
+		expect(service.message()).toBeNull();
+	});
+
+	it('mentetlen albumnál azt mondja, hogy előbb mentse az albumot', async () => {
+		const { service, formGroup, form, state } = setup({ saved: null });
+
+		state.matchYoutube$.mockReturnValue(
+			of(answer({ status: 'matched', source: TOPIC, songs: null }))
+		);
+
+		await service.findOnYoutubeMusic();
+
+		expect(service.songs()).toEqual([]);
+		expect(formGroup.value.youtubeMusic).toBe('');
+		expect(form.markFormChanged).not.toHaveBeenCalled();
+		expect(service.message()).toEqual({
+			key: 'ui.albumForm.youtube-music-save-first',
+		});
+	});
+
+	it('ha a számokat nem sikerült beolvasni, hibát mutat, a mezőhöz nem nyúl', async () => {
+		const { service, formGroup, state } = setup();
+
+		state.matchYoutube$.mockReturnValue(
+			of(answer({ status: 'matched', source: TOPIC, songs: null }))
+		);
+
+		await service.findOnYoutubeMusic();
+
+		expect(formGroup.value.youtubeMusic).toBe('');
+		expect(service.message()).toEqual({
+			key: 'ui.albumForm.youtube-error',
+		});
+	});
+
+	it('a választott Topic-jelöltet a forrásával kéri le, a mező üres marad', async () => {
+		const { service, formGroup, state } = setup();
+		const chosen = topicCandidate('Orchid (Remastered)');
+
+		state.matchYoutube$
+			.mockReturnValueOnce(
+				of(
+					answer({
+						status: 'unsure',
+						candidates: [chosen, topicCandidate('Orchid (Live)')],
+					})
+				)
+			)
+			.mockReturnValueOnce(
+				of(
+					answer({
+						status: 'matched',
+						source: chosen.source,
+						songs: SONGS,
+					})
+				)
+			);
+
+		await service.findOnYoutubeMusic();
+		await service.chooseYoutubeCandidate(service.candidates()[0]);
+
+		expect(state.matchYoutube$).toHaveBeenLastCalledWith({
+			artist: 'Opeth',
+			name: 'Orchid',
+			year: 1995,
+			albumUid: 'album-1',
+			source: chosen.source,
+		});
+		expect(service.candidates()).toEqual([]);
+		expect(service.songs()).toEqual(SONGS);
+		expect(formGroup.value.youtubeMusic).toBe('');
+	});
+
+	it('mentetlen albumnál a Topic-jelölt választása csak üzenetet ad', async () => {
+		const { service, state } = setup({ saved: null });
+
+		state.matchYoutube$.mockReturnValue(
+			of(
+				answer({
+					status: 'unsure',
+					candidates: [topicCandidate('Orchid (Live)')],
+				})
+			)
+		);
+
+		await service.findOnYoutubeMusic();
+		await service.chooseYoutubeCandidate(service.candidates()[0]);
+
+		expect(state.matchYoutube$).toHaveBeenCalledTimes(1);
+		expect(service.message()).toEqual({
+			key: 'ui.albumForm.youtube-music-save-first',
+		});
+	});
+
+	it('a mentés a forrást küldi, amivel a számok párosultak', async () => {
+		const { service, state } = setup();
+
+		state.matchYoutube$.mockReturnValue(
+			of(answer({ status: 'matched', source: TOPIC, songs: SONGS }))
+		);
+		state.applyYoutubeTrackIds$.mockReturnValue(
+			of({ written: 2, skipped: 0 })
+		);
+
+		await service.findOnYoutubeMusic();
+		await service.confirmYoutubeSongs();
+
+		expect(state.applyYoutubeTrackIds$).toHaveBeenCalledWith({
+			albumUid: 'album-1',
+			source: TOPIC,
+			pairs: [
+				{ trackUid: 't1', youtubeVideoId: SONGS[0].video?.id },
+				{ trackUid: 't2', youtubeVideoId: SONGS[1].video?.id },
+			],
+		});
+	});
+
+	it('a jelölt kulcsa a forrásból jön: Topic-albumnál csatorna és album, listánál a lista', () => {
+		const { service } = setup();
+
+		expect(service.candidateKey(topicCandidate('Orchid'))).toBe(
+			`${CHANNEL}|Orchid`
+		);
+		expect(service.candidateKey(candidate(PLAYLIST))).toBe(PLAYLIST);
 	});
 });

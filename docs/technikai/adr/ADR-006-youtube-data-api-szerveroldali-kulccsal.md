@@ -1,6 +1,7 @@
 # ADR-006: YouTube-keresés a Data API v3-mal, szerveroldali kulccsal
 
-**Állapot:** elfogadott
+**Állapot:** elfogadott; az album azonosítását (`OLAK5uy_` lista a `search.list`-ből) az
+[ADR-007](ADR-007-youtube-music-album-a-topic-csatornabol.md) leváltotta, mert a keresés ilyen listát nem ad vissza.
 
 ## Kontextus
 

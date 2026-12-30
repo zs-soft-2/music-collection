@@ -8,6 +8,7 @@ import {
 	ArtistEntity,
 	AuthorizationService,
 	RoleNames,
+	YoutubeAlbumSource,
 	YoutubeAlbumSuggestion,
 	YoutubeSongPair,
 	YoutubeVideoResult,
@@ -59,6 +60,10 @@ function failureKey(error: unknown): string {
  * The YouTube search of the album form (#138): the YouTube Music link, the
  * song pairing of a saved album, and the album's public videos.
  *
+ * Since #146 (ADR-007) the search finds the album's tracks in the artist's
+ * Topic channel, not a list: such a match opens the song pairing of a saved
+ * album and leaves the YouTube Music field as it is.
+ *
  * Form-scoped (provided by `AlbumFormComponent`), beside `AlbumFormService`:
  * it reads the form and the saved album from there and calls the album store
  * (`AlbumStateService`). Nothing is saved but the confirmed song pairing; the
@@ -90,7 +95,8 @@ export class AlbumYoutubeService {
 	public readonly songs = signal<YoutubeSongPair[]>([]);
 	/** The songs ticked for saving: only selectable ones can be in it. */
 	public readonly ticked = signal<ReadonlySet<string>>(new Set());
-	private playlistId: string | null = null;
+	/** Where the songs of the open comparison come from. */
+	private songSource: YoutubeAlbumSource | null = null;
 
 	/** Whether a video search is running; a second press waits for it. */
 	public readonly videoLoading = signal(false);
@@ -122,9 +128,15 @@ export class AlbumYoutubeService {
 			if (filled && albumUid) {
 				// The field already holds the album's YouTube Music list: no new
 				// search, the field stays, only the songs are paired with it.
-				await this.pairSongsWith(filled, albumUid, search);
+				await this.pairSongsWith(
+					{ kind: 'playlist', playlistId: filled },
+					albumUid,
+					search
+				);
 			} else {
-				this.message.set({ key: 'ui.albumForm.youtube-music-already-filled' });
+				this.message.set({
+					key: 'ui.albumForm.youtube-music-already-filled',
+				});
 			}
 
 			return;
@@ -149,14 +161,32 @@ export class AlbumYoutubeService {
 			}
 
 			if (String(current.value ?? '').trim()) {
-				this.message.set({ key: 'ui.albumForm.youtube-music-already-filled' });
+				this.message.set({
+					key: 'ui.albumForm.youtube-music-already-filled',
+				});
+			} else if (
+				answer.status === 'matched' &&
+				answer.source?.kind === 'topic'
+			) {
+				this.showTopicMatch(answer.source, answer.songs, albumUid);
 			} else if (answer.status === 'matched' && answer.playlistId) {
+				const source: YoutubeAlbumSource = {
+					kind: 'playlist',
+					playlistId: answer.playlistId,
+				};
+
 				this.fillPlaylist(answer.playlistId);
-				this.showSongs(answer.playlistId, albumUid ? answer.songs : null, !!albumUid);
+				this.showSongs(
+					source,
+					albumUid ? answer.songs : null,
+					!!albumUid
+				);
 			} else if (answer.status === 'unsure' && answer.candidates.length) {
 				this.candidates.set(answer.candidates.slice(0, 5));
 			} else {
-				this.message.set({ key: 'ui.albumForm.youtube-music-not-found' });
+				this.message.set({
+					key: 'ui.albumForm.youtube-music-not-found',
+				});
 			}
 		} catch (error) {
 			console.error(error);
@@ -166,36 +196,55 @@ export class AlbumYoutubeService {
 		}
 	}
 
+	/** The identity of a candidate: its channel and album line, or its list. */
+	public candidateKey(candidate: YoutubeAlbumSuggestion): string {
+		return candidate.source.kind === 'topic'
+			? `${candidate.source.channelId}|${candidate.source.album}`
+			: candidate.source.playlistId;
+	}
+
 	/**
-	 * Takes one of the offered near matches into the field and, for a saved
-	 * album, asks for the song comparison of that playlist.
+	 * Takes one of the offered near matches. A list goes into the field; a
+	 * Topic album leaves the field as it is. For a saved album the song
+	 * comparison of the chosen one is asked for.
 	 */
-	public async chooseYoutubeCandidate(playlistId: string): Promise<void> {
+	public async chooseYoutubeCandidate(
+		chosen: YoutubeAlbumSuggestion
+	): Promise<void> {
+		const key = this.candidateKey(chosen);
 		const candidate = this.candidates().find(
-			(suggestion) => suggestion.playlistId === playlistId
+			(suggestion) => this.candidateKey(suggestion) === key
 		);
 
 		if (!candidate) {
 			return;
 		}
 
-		this.fillPlaylist(candidate.playlistId);
+		if (candidate.source.kind === 'playlist') {
+			this.fillPlaylist(candidate.source.playlistId);
+		}
 		this.candidates.set([]);
 		this.clearSongs();
 
 		const albumUid = this.form.savedAlbumUid();
 		const search = this.searchTerms();
 
+		if (!albumUid && candidate.source.kind === 'topic') {
+			this.message.set({ key: 'ui.albumForm.youtube-music-save-first' });
+
+			return;
+		}
+
 		if (!albumUid || !search || this.loading()) {
 			return;
 		}
 
-		await this.pairSongsWith(candidate.playlistId, albumUid, search);
+		await this.pairSongsWith(candidate.source, albumUid, search);
 	}
 
-	/** Asks for the song comparison of a known playlist and opens it. */
+	/** Asks for the song comparison of a known source and opens it. */
 	private async pairSongsWith(
-		playlistId: string,
+		source: YoutubeAlbumSource,
 		albumUid: string,
 		search: AlbumSearchTerms
 	): Promise<void> {
@@ -207,11 +256,18 @@ export class AlbumYoutubeService {
 				this.albumStateService.matchYoutube$({
 					...search,
 					albumUid,
-					playlistId,
+					// A list keeps the older request field, so either server reads it.
+					...(source.kind === 'playlist'
+						? { playlistId: source.playlistId }
+						: { source }),
 				})
 			);
 
-			this.showSongs(playlistId, answer.songs, true);
+			if (source.kind === 'topic') {
+				this.showTopicMatch(source, answer.songs, albumUid);
+			} else {
+				this.showSongs(source, answer.songs, true);
+			}
 		} catch (error) {
 			console.error(error);
 			this.message.set({ key: failureKey(error) });
@@ -247,7 +303,7 @@ export class AlbumYoutubeService {
 	 */
 	public async confirmYoutubeSongs(): Promise<void> {
 		const albumUid = this.form.savedAlbumUid();
-		const playlistId = this.playlistId;
+		const source = this.songSource;
 		const ticked = this.ticked();
 		const pairs = this.songs()
 			.filter((song) => song.selectable && ticked.has(song.trackUid))
@@ -261,7 +317,7 @@ export class AlbumYoutubeService {
 			return;
 		}
 
-		if (!albumUid || !playlistId || pairs.length === 0) {
+		if (!albumUid || !source || pairs.length === 0) {
 			this.closeYoutubeSongs();
 
 			return;
@@ -273,7 +329,9 @@ export class AlbumYoutubeService {
 			const result = await firstValueFrom(
 				this.albumStateService.applyYoutubeTrackIds$({
 					albumUid,
-					playlistId,
+					...(source.kind === 'playlist'
+						? { playlistId: source.playlistId }
+						: { source }),
 					pairs,
 				})
 			);
@@ -334,7 +392,10 @@ export class AlbumYoutubeService {
 
 			this.videoQuery.set(`${search.artist} ${search.name}`);
 			this.videoRows.set(
-				videos.map((found) => ({ ...found, alreadyIn: listed.has(found.id) }))
+				videos.map((found) => ({
+					...found,
+					alreadyIn: listed.has(found.id),
+				}))
 			);
 			this.videoPickerOpen.set(true);
 		} catch (error) {
@@ -407,8 +468,27 @@ export class AlbumYoutubeService {
 	 * album it also says why there is nothing to compare: no own songs, or the
 	 * server could not read them (pressing again pairs with the filled list).
 	 */
+	/**
+	 * A sure match in the Topic channel: the field is not touched. A saved
+	 * album opens the comparison; an unsaved one is asked to be saved first.
+	 */
+	private showTopicMatch(
+		source: YoutubeAlbumSource,
+		songs: YoutubeSongPair[] | null,
+		albumUid: string | null
+	): void {
+		if (!albumUid) {
+			this.message.set({ key: 'ui.albumForm.youtube-music-save-first' });
+		} else if (songs === null) {
+			// Nothing was filled, so pressing again searches again.
+			this.message.set({ key: 'ui.albumForm.youtube-error' });
+		} else {
+			this.showSongs(source, songs, true);
+		}
+	}
+
 	private showSongs(
-		playlistId: string,
+		source: YoutubeAlbumSource,
 		songs: YoutubeSongPair[] | null,
 		saved: boolean
 	): void {
@@ -418,7 +498,7 @@ export class AlbumYoutubeService {
 			this.message.set({ key: 'ui.albumForm.youtube-songs-none' });
 		}
 
-		this.playlistId = playlistId;
+		this.songSource = source;
 		this.songs.set(songs ?? []);
 		this.ticked.set(
 			new Set(
@@ -431,7 +511,7 @@ export class AlbumYoutubeService {
 
 	/** Forgets the last song comparison, so a later search cannot confirm it. */
 	private clearSongs(): void {
-		this.playlistId = null;
+		this.songSource = null;
 		this.songs.set([]);
 		this.ticked.set(new Set());
 	}

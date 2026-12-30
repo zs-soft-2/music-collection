@@ -1,108 +1,17 @@
-import type { YoutubePlaylist, YoutubePlaylistItem } from './youtube-client';
+import type { TopicVideoDetails, YoutubePlaylistItem } from './youtube-client';
 import type { YoutubeTrackRecord } from './youtube-lookup';
 import {
 	MAX_SUGGESTIONS,
-	matchYoutubeAlbum,
+	TopicAlbum,
+	TopicTrack,
+	albumOfDescription,
+	groupTopicAlbums,
+	matchTopicAlbum,
+	pairTopicSongs,
+	topicTracksOf,
 	pairYoutubeSongs,
-	rankYoutubeCandidates,
-	toAlbumCandidate,
 } from './youtube-match';
-
-const ORCHID: YoutubePlaylist = {
-	id: 'OLAK5uy_kOrchidOrchidOrchidOrchidOrch',
-	title: 'Album - Orchid',
-	channel: 'Opeth - Topic',
-	thumbnailUrl: 'https://i.ytimg.com/x.jpg',
-	itemCount: 7,
-};
-const ALBUM = { name: 'Orchid', artist: 'Opeth', year: 1995, trackCount: null };
-
-const playlist = (overrides: Partial<YoutubePlaylist>): YoutubePlaylist => ({
-	...ORCHID,
-	...overrides,
-});
-
-describe('toAlbumCandidate', () => {
-	it('leveszi az „Album - ” előtagot és a „ - Topic” véget, az évet nem tippeli', () => {
-		expect(toAlbumCandidate(ORCHID)).toEqual({
-			id: ORCHID.id,
-			name: 'Orchid',
-			artists: ['Opeth'],
-			releaseDate: null,
-			albumType: null,
-			totalTracks: 7,
-		});
-	});
-
-	it('az előtag nélküli címet és csatornát változatlanul hagyja', () => {
-		expect(
-			toAlbumCandidate(playlist({ title: 'Orchid', channel: 'Candlelight' }))
-		).toMatchObject({ name: 'Orchid', artists: ['Candlelight'] });
-	});
-});
-
-describe('matchYoutubeAlbum (AC-1)', () => {
-	it('az azonos című és előadójú albumot egyértelmű találatnak veszi', () => {
-		expect(matchYoutubeAlbum(ALBUM, [ORCHID])).toEqual({
-			status: 'matched',
-			playlistId: ORCHID.id,
-		});
-	});
-
-	it('a bizonytalan előadójú albumot csak felajánlja', () => {
-		expect(
-			matchYoutubeAlbum(ALBUM, [playlist({ channel: 'Opeth & Friends' })])
-				.status
-		).toBe('unsure');
-	});
-
-	it('más előadó albumát nem veszi találatnak', () => {
-		expect(
-			matchYoutubeAlbum(ALBUM, [playlist({ channel: 'Katatonia - Topic' })])
-		).toEqual({ status: 'none', playlistId: null });
-		expect(matchYoutubeAlbum(ALBUM, [])).toEqual({
-			status: 'none',
-			playlistId: null,
-		});
-	});
-});
-
-describe('rankYoutubeCandidates (AC-2)', () => {
-	it('legfeljebb 5 jelöltet ad, a legjobbat elöl, a YouTube Music linkjével', () => {
-		const candidates = [
-			playlist({ id: 'OLAK5uy_far', channel: 'Opeth & Friends' }),
-			...Array.from({ length: 6 }, (_, at) =>
-				playlist({ id: `OLAK5uy_${at}`, title: 'Album - Orchid' })
-			),
-			playlist({ id: 'OLAK5uy_other', channel: 'Katatonia - Topic' }),
-		];
-
-		const ranked = rankYoutubeCandidates(ALBUM, candidates);
-
-		expect(ranked).toHaveLength(MAX_SUGGESTIONS);
-		expect(ranked.map((c) => c.playlistId)).not.toContain('OLAK5uy_other');
-		expect(ranked[0]).toEqual({
-			playlistId: 'OLAK5uy_0',
-			title: 'Album - Orchid',
-			channel: 'Opeth - Topic',
-			thumbnailUrl: 'https://i.ytimg.com/x.jpg',
-			itemCount: 7,
-			url: 'https://music.youtube.com/playlist?list=OLAK5uy_0',
-			score: expect.any(Number),
-		});
-		expect(ranked.every((c, at) => at === 0 || ranked[at - 1].score >= c.score)).toBe(
-			true
-		);
-	});
-
-	it('a küszöb alattit nem ajánlja fel', () => {
-		expect(
-			rankYoutubeCandidates(ALBUM, [
-				playlist({ channel: 'Katatonia - Topic' }),
-			])
-		).toEqual([]);
-	});
-});
+import { xentrixAlliedVideos } from './youtube-topic.fixture';
 
 describe('pairYoutubeSongs (AC-3)', () => {
 	const track = (
@@ -147,9 +56,14 @@ describe('pairYoutubeSongs (AC-3)', () => {
 					})
 		);
 		// A 3. szám címe a YouTube-on kicsit más: csak pozíció és hossz alapján párosítható.
-		items[2] = item('v3'.padEnd(11, 'x'), 2, 'Totally Different (2008 Remaster)', {
-			durationMs: 202_000,
-		});
+		items[2] = item(
+			'v3'.padEnd(11, 'x'),
+			2,
+			'Totally Different (2008 Remaster)',
+			{
+				durationMs: 202_000,
+			}
+		);
 
 		const pairs = pairYoutubeSongs(tracks, items);
 
@@ -168,7 +82,10 @@ describe('pairYoutubeSongs (AC-3)', () => {
 
 	it('azonosító nélküli elem (videoId: null) sem kap párt, és nem csúsztat', () => {
 		const pairs = pairYoutubeSongs(
-			[track('t1', 1, 'Egy'), track('t2', 2, 'Kettő', { durationSec: 300 })],
+			[
+				track('t1', 1, 'Egy'),
+				track('t2', 2, 'Kettő', { durationSec: 300 }),
+			],
 			[
 				item(null as unknown as string, 0, 'Deleted video', {
 					videoId: null,
@@ -245,9 +162,330 @@ describe('pairYoutubeSongs (AC-3)', () => {
 	it('egyforma hosszú listán a sorrend és a hossz is párt ad', () => {
 		const pairs = pairYoutubeSongs(
 			[track('t1', 1, 'Advent', { durationSec: 300 })],
-			[{ videoId: 'aaaaaaaaaaa', position: 0, title: 'Advent (Live)', durationMs: 302_000, playable: true }]
+			[
+				{
+					videoId: 'aaaaaaaaaaa',
+					position: 0,
+					title: 'Advent (Live)',
+					durationMs: 302_000,
+					playable: true,
+				},
+			]
 		);
 
 		expect(pairs[0].video?.id).toBe('aaaaaaaaaaa');
+	});
+});
+
+describe('a Topic-album (#146)', () => {
+	const XENTRIX = {
+		id: 'UCNyfN_GOddzaxl50rXt14Yw',
+		title: 'Xentrix - Topic',
+	};
+	const ALLIED = {
+		name: 'Allied with the Enemy',
+		artist: 'Xentrix',
+		year: 2019,
+		trackCount: 10,
+	};
+	const details = (): TopicVideoDetails[] =>
+		xentrixAlliedVideos.items.map((video) => ({
+			videoId: video.id,
+			title: video.snippet.title,
+			description: video.snippet.description,
+			channelId: video.snippet.channelId,
+			channel: video.snippet.channelTitle,
+			thumbnailUrl: video.snippet.thumbnails.high?.url ?? null,
+			durationMs: 1000,
+			embeddable: video.status.embeddable === true,
+		}));
+	const topicTrack = (
+		videoId: string,
+		title: string,
+		album: string,
+		artists = ['Xentrix']
+	): TopicTrack => ({
+		videoId,
+		title,
+		artists,
+		album,
+		durationMs: null,
+		thumbnailUrl: `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`,
+	});
+	const group = (
+		album: string,
+		count: number,
+		artists = ['Xentrix']
+	): TopicAlbum => ({
+		channelId: XENTRIX.id,
+		channel: XENTRIX.title,
+		album,
+		tracks: Array.from({ length: count }, (_, i) =>
+			topicTrack(
+				`${album.slice(0, 4)}${i}`.padEnd(11, 'x'),
+				`Song ${i + 1}`,
+				album,
+				artists
+			)
+		),
+	});
+
+	describe('albumOfDescription', () => {
+		it('a Topic-szám leírásából a címet, az előadókat és az album sorát adja (AC-2)', () => {
+			expect(
+				albumOfDescription(
+					xentrixAlliedVideos.items[0].snippet.description
+				)
+			).toEqual({
+				title: 'Allied with the Enemy',
+				artists: ['Xentrix'],
+				album: 'Allied with the Enemy',
+			});
+		});
+
+		it('több előadót is szétszed', () => {
+			expect(
+				albumOfDescription(
+					'Provided to YouTube by X\n\nSong · Xentrix · Guest Singer\n\nKin\n\n℗ 2017 X'
+				)
+			).toEqual({
+				title: 'Song',
+				artists: ['Xentrix', 'Guest Singer'],
+				album: 'Kin',
+			});
+		});
+
+		it.each([
+			['egy rajongói feltöltés', 'Full album, enjoy!\n\nTracklist: ...'],
+			['üres leírás', ''],
+			['hiányzó album sor', 'Provided to YouTube by X\n\nSong · Xentrix'],
+			[
+				'album sor helyett ℗',
+				'Provided to YouTube by X\n\nSong · Xentrix\n\n℗ 2019 X',
+			],
+		])('%s → null', (_, description) => {
+			expect(albumOfDescription(description)).toBeNull();
+		});
+	});
+
+	describe('topicTracksOf és groupTopicAlbums', () => {
+		it('a mért válaszból albumonként csoportosít; az Allied with the Enemy 10 száma egy csoport', () => {
+			const albums = groupTopicAlbums(
+				XENTRIX,
+				topicTracksOf(details(), XENTRIX.id)
+			);
+			const allied = albums.find(
+				(album) => album.album === 'Allied with the Enemy'
+			);
+
+			expect(allied?.tracks.map((track) => track.title)).toEqual([
+				'Allied with the Enemy',
+				'On Burned Remains',
+				'We Drink the Same Poison',
+				'The Dark Eternal',
+				'Killer Unknown',
+				'No Bridges Left to Burn',
+				'Where the Madness Lies',
+				'Snake in Waiting',
+				'Rip Saw',
+				'Doomsday Hook',
+			]);
+			expect(albums.map((album) => album.album)).toEqual(
+				expect.arrayContaining([
+					'Shattered Existence',
+					'Seven Words',
+					'Kin',
+				])
+			);
+		});
+
+		it('a nem beágyazható, a más csatornás és a nem Topic-leírású videót eldobja', () => {
+			const [first, second, third] = details();
+
+			expect(
+				topicTracksOf(
+					[
+						{ ...first, embeddable: false },
+						{ ...second, channelId: 'UCotherotherotherother00' },
+						{ ...third, description: 'Official video' },
+					],
+					XENTRIX.id
+				)
+			).toEqual([]);
+		});
+	});
+
+	describe('matchTopicAlbum', () => {
+		it('a mért válaszra egyértelmű találat: az Allied with the Enemy, csak a saját számaival (AC-2)', () => {
+			const albums = groupTopicAlbums(
+				XENTRIX,
+				topicTracksOf(details(), XENTRIX.id)
+			);
+
+			const match = matchTopicAlbum(ALLIED, albums);
+
+			expect(match.status).toBe('matched');
+			expect(match.album?.album).toBe('Allied with the Enemy');
+			expect(match.album?.tracks).toHaveLength(10);
+			expect(match.candidates).toEqual([]);
+		});
+
+		it('a csatorna más albuma nem lesz találat (FR-003)', () => {
+			const albums = groupTopicAlbums(
+				XENTRIX,
+				topicTracksOf(details(), XENTRIX.id)
+			).filter((album) => album.album !== 'Allied with the Enemy');
+
+			expect(matchTopicAlbum(ALLIED, albums)).toMatchObject({
+				status: 'none',
+				album: null,
+				candidates: [],
+			});
+		});
+
+		it('más előadó albuma nem lesz találat (FR-003)', () => {
+			expect(
+				matchTopicAlbum(ALLIED, [
+					group('Allied with the Enemy', 10, ['Exodus']),
+				]).status
+			).toBe('none');
+		});
+
+		it('a sima kiadás mellett a deluxe-ot nem kínálja: a sima a találat (REQ-YT-002)', () => {
+			const match = matchTopicAlbum({ ...ALLIED, trackCount: null }, [
+				group('Allied with the Enemy (Deluxe Edition)', 14),
+				group('Allied with the Enemy', 10),
+			]);
+
+			expect(match.status).toBe('matched');
+			expect(match.album?.album).toBe('Allied with the Enemy');
+		});
+
+		it('csak deluxe kiadásnál jelöltet ad, a forrásával és az első szám linkjével', () => {
+			const deluxe = group('Allied with the Enemy (Deluxe Edition)', 14);
+
+			const match = matchTopicAlbum({ ...ALLIED, trackCount: null }, [
+				deluxe,
+			]);
+
+			expect(match.status).toBe('unsure');
+			expect(match.album).toBeNull();
+			expect(match.candidates).toEqual([
+				{
+					source: {
+						kind: 'topic',
+						channelId: XENTRIX.id,
+						album: 'Allied with the Enemy (Deluxe Edition)',
+					},
+					playlistId: null,
+					title: 'Allied with the Enemy (Deluxe Edition)',
+					channel: 'Xentrix - Topic',
+					thumbnailUrl: deluxe.tracks[0].thumbnailUrl,
+					itemCount: 14,
+					url: `https://music.youtube.com/watch?v=${deluxe.tracks[0].videoId}`,
+					score: expect.any(Number),
+				},
+			]);
+		});
+
+		it('az & és az and írásmódja ugyanaz a cím', () => {
+			expect(
+				matchTopicAlbum(
+					{ ...ALLIED, name: 'Rock and Roll', trackCount: null },
+					[group('Rock & Roll', 10)]
+				).status
+			).toBe('matched');
+		});
+
+		it(`legfeljebb ${MAX_SUGGESTIONS} jelöltet ad, a legjobbtól`, () => {
+			const match = matchTopicAlbum({ ...ALLIED, trackCount: null }, [
+				group('Allied with the Enemy (Live)', 3),
+				...Array.from({ length: 6 }, (_, i) =>
+					group(`Allied with the Enemy (Deluxe Edition ${i})`, 12)
+				),
+			]);
+
+			expect(match.candidates.length).toBeLessThanOrEqual(
+				MAX_SUGGESTIONS
+			);
+			const scores = match.candidates.map((candidate) => candidate.score);
+			expect(scores).toEqual([...scores].sort((a, b) => b - a));
+		});
+	});
+
+	describe('pairTopicSongs', () => {
+		const own = (
+			uid: string,
+			index: number,
+			name: string,
+			youtubeVideoId: string | null = null
+		): YoutubeTrackRecord => ({
+			uid,
+			albumUid: 'album-1',
+			releaseUid: null,
+			index,
+			name,
+			durationSec: null,
+			youtubeVideoId,
+		});
+
+		it('csak cím szerint párosít, a Topic-számok sorrendje nem számít (AC-2)', () => {
+			const album: TopicAlbum = {
+				channelId: XENTRIX.id,
+				channel: XENTRIX.title,
+				album: 'Allied with the Enemy',
+				tracks: [
+					topicTrack(
+						'm0NZG4wWo2M',
+						'On Burned Remains',
+						'Allied with the Enemy'
+					),
+					topicTrack(
+						'1DqYtjsVoUE',
+						'Allied with the Enemy',
+						'Allied with the Enemy'
+					),
+				],
+			};
+
+			const pairs = pairTopicSongs(
+				[
+					own('t1', 1, 'Allied with the Enemy'),
+					own('t2', 2, 'Bleeding Out'),
+				],
+				album
+			);
+
+			expect(pairs).toEqual([
+				expect.objectContaining({
+					trackUid: 't1',
+					video: {
+						id: '1DqYtjsVoUE',
+						title: 'Allied with the Enemy',
+					},
+					selectable: true,
+				}),
+				// Egyforma hossz mellett sem kapja meg sorrend szerint a másik számot.
+				expect.objectContaining({
+					trackUid: 't2',
+					video: null,
+					selectable: false,
+				}),
+			]);
+		});
+
+		it('a már azonosítóval bíró szám nem választható', () => {
+			const album = group('Kin', 1);
+
+			const [pair] = pairTopicSongs(
+				[own('t1', 1, album.tracks[0].title, 'zzzzzzzzzzz')],
+				album
+			);
+
+			expect(pair).toMatchObject({
+				existingId: 'zzzzzzzzzzz',
+				selectable: false,
+			});
+		});
 	});
 });

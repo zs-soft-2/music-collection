@@ -1,4 +1,8 @@
-import { YoutubeRequestError } from './youtube-client';
+import { TopicVideoDetails, YoutubeRequestError } from './youtube-client';
+import {
+	xentrixAlliedSearch,
+	xentrixAlliedVideos,
+} from './youtube-topic.fixture';
 import {
 	InvalidYoutubeRequest,
 	YoutubeLookupDeps,
@@ -14,14 +18,24 @@ const VIDEO = 'aaaaaaaaaaa';
 
 function fakes() {
 	const requireCaller = jest.fn().mockResolvedValue('admin-1');
-	const searchPlaylists = jest.fn().mockResolvedValue([]);
 	const playlistItems = jest.fn().mockResolvedValue([]);
 	const searchVideos = jest.fn().mockResolvedValue([]);
+	const topicChannels = jest.fn().mockResolvedValue([]);
+	const searchTopicTracks = jest
+		.fn()
+		.mockResolvedValue({ ids: [], nextPageToken: null });
+	const trackDetails = jest.fn().mockResolvedValue([]);
 	const ofAlbum = jest.fn().mockResolvedValue([]);
 	const write = jest.fn().mockResolvedValue(0);
 	const deps: YoutubeLookupDeps = {
 		requireCaller,
-		youtube: { searchPlaylists, playlistItems, searchVideos },
+		youtube: {
+			playlistItems,
+			searchVideos,
+			topicChannels,
+			searchTopicTracks,
+			trackDetails,
+		},
 		tracks: { ofAlbum },
 		writer: { write },
 	};
@@ -29,9 +43,11 @@ function fakes() {
 	return {
 		deps,
 		requireCaller,
-		searchPlaylists,
 		playlistItems,
 		searchVideos,
+		topicChannels,
+		searchTopicTracks,
+		trackDetails,
 		ofAlbum,
 		write,
 	};
@@ -65,7 +81,7 @@ describe('handleYoutubeLookup, a jogosultság (AC-7)', () => {
 	});
 
 	it('elutasított jogosultságnál semmit nem kérdez a YouTube-tól', async () => {
-		const { deps, requireCaller, searchPlaylists, searchVideos } = fakes();
+		const { deps, requireCaller, topicChannels, searchVideos } = fakes();
 		const denied = new Error('permission-denied');
 
 		requireCaller.mockRejectedValue(denied);
@@ -84,7 +100,7 @@ describe('handleYoutubeLookup, a jogosultság (AC-7)', () => {
 		).rejects.toBe(denied);
 		expect(requireCaller).toHaveBeenNthCalledWith(1, 'updateArtistEntity');
 		expect(requireCaller).toHaveBeenNthCalledWith(2, 'updateAlbumEntity');
-		expect(searchPlaylists).not.toHaveBeenCalled();
+		expect(topicChannels).not.toHaveBeenCalled();
 		expect(searchVideos).not.toHaveBeenCalled();
 	});
 });
@@ -111,7 +127,7 @@ describe('parseYoutubeLookupRequest', () => {
 			name: 'Orchid',
 			year: 1995,
 			albumUid: 'album-1',
-			playlistId: null,
+			source: null,
 		});
 	});
 
@@ -120,7 +136,9 @@ describe('parseYoutubeLookupRequest', () => {
 
 		expect(
 			parseYoutubeLookupRequest({ ...base, playlistId: 'PLabc_-1234' })
-		).toMatchObject({ playlistId: 'PLabc_-1234' });
+		).toMatchObject({
+			source: { kind: 'playlist', playlistId: 'PLabc_-1234' },
+		});
 		invalid({ ...base, playlistId: 'rövid' });
 		invalid({ ...base, playlistId: 'a'.repeat(81) });
 		invalid({ ...base, playlistId: 'OLAK5uy_<script>aaaaaaaaaaaa' });
@@ -129,7 +147,11 @@ describe('parseYoutubeLookupRequest', () => {
 	it('kötelező az előadó és a cím, és 200 karakternél nem hosszabb', () => {
 		invalid({ kind: 'album-match', artist: ' ', name: 'Orchid' });
 		invalid({ kind: 'album-match', artist: 'Opeth' });
-		invalid({ kind: 'album-match', artist: 'x'.repeat(201), name: 'Orchid' });
+		invalid({
+			kind: 'album-match',
+			artist: 'x'.repeat(201),
+			name: 'Orchid',
+		});
 	});
 
 	it('az album-apply csak YouTube Music-albumot és 11 karakteres videót fogad', () => {
@@ -140,17 +162,29 @@ describe('parseYoutubeLookupRequest', () => {
 			pairs: [{ trackUid: 'track-1', youtubeVideoId: VIDEO }],
 		};
 
-		expect(parseYoutubeLookupRequest(base)).toEqual(base);
+		expect(parseYoutubeLookupRequest(base)).toEqual({
+			kind: 'album-apply',
+			albumUid: 'album-1',
+			source: { kind: 'playlist', playlistId: PLAYLIST },
+			pairs: base.pairs,
+		});
 		invalid({ ...base, playlistId: 'PLnemalbumnemalbumnemalbum' });
 		invalid({ ...base, playlistId: 'OLAK5uy_rovid' });
-		invalid({ ...base, pairs: [{ trackUid: 'track-1', youtubeVideoId: 'tizkarakte' }] });
+		invalid({
+			...base,
+			pairs: [{ trackUid: 'track-1', youtubeVideoId: 'tizkarakte' }],
+		});
 		invalid({ ...base, pairs: [{ trackUid: '', youtubeVideoId: VIDEO }] });
 		invalid({ ...base, albumUid: '' });
 	});
 
 	it('a párok száma 1 és 500 között', () => {
 		const pair = { trackUid: 'track-1', youtubeVideoId: VIDEO };
-		const base = { kind: 'album-apply', albumUid: 'a', playlistId: PLAYLIST };
+		const base = {
+			kind: 'album-apply',
+			albumUid: 'a',
+			playlistId: PLAYLIST,
+		};
 
 		invalid({ ...base, pairs: [] });
 		invalid({ ...base, pairs: Array(501).fill(pair) });
@@ -177,7 +211,12 @@ describe('parseYoutubeLookupRequest', () => {
 		});
 		invalid({ kind: 'video-search', target: 'label', artist: 'Opeth' });
 		invalid({ kind: 'video-search', target: 'artist', artist: '' });
-		invalid({ kind: 'video-search', target: 'album', artist: 'Opeth', album: 'x'.repeat(201) });
+		invalid({
+			kind: 'video-search',
+			target: 'album',
+			artist: 'Opeth',
+			album: 'x'.repeat(201),
+		});
 	});
 
 	it('ismeretlen fajtára és nem objektumra hibát dob', () => {
@@ -201,21 +240,22 @@ describe('mapYoutubeError (AC-8)', () => {
 		expect(mapYoutubeError(new InvalidYoutubeRequest('rossz')).code).toBe(
 			'invalid-argument'
 		);
-		expect(mapYoutubeError(new YoutubeRequestError(400, 'badRequest')).code).toBe(
-			'invalid-argument'
+		expect(
+			mapYoutubeError(new YoutubeRequestError(400, 'badRequest')).code
+		).toBe('invalid-argument');
+		expect(mapYoutubeError(new YoutubePlaylistNotFound('nincs')).code).toBe(
+			'not-found'
 		);
 		expect(
-			mapYoutubeError(new YoutubePlaylistNotFound('nincs')).code
-		).toBe('not-found');
-		expect(
-			mapYoutubeError(new YoutubeRequestError(404, 'playlistNotFound')).code
+			mapYoutubeError(new YoutubeRequestError(404, 'playlistNotFound'))
+				.code
 		).toBe('not-found');
 		expect(mapYoutubeError(new YoutubeRequestError(500, null)).code).toBe(
 			'unavailable'
 		);
-		expect(mapYoutubeError(new YoutubeRequestError(403, 'forbidden')).code).toBe(
-			'unavailable'
-		);
+		expect(
+			mapYoutubeError(new YoutubeRequestError(403, 'forbidden')).code
+		).toBe('unavailable');
 		expect(mapYoutubeError(new TypeError('fetch failed')).code).toBe(
 			'unavailable'
 		);
@@ -225,25 +265,36 @@ describe('mapYoutubeError (AC-8)', () => {
 		const error = new YoutubeRequestError(403, 'quotaExceeded');
 
 		expect(mapYoutubeError(error).message).not.toContain('quotaExceeded');
-		expect(mapYoutubeError(new Error('titkos részlet')).message).not.toContain(
-			'titkos'
-		);
+		expect(
+			mapYoutubeError(new Error('titkos részlet')).message
+		).not.toContain('titkos');
 	});
 });
 
-const ORCHID = {
-	id: PLAYLIST,
-	title: 'Album - Orchid',
-	channel: 'Opeth - Topic',
-	thumbnailUrl: null,
-	itemCount: 2,
-};
 const ITEMS = [
-	{ videoId: 'aaaaaaaaaaa', position: 0, title: 'In Mist She Was Standing', durationMs: null, playable: true },
-	{ videoId: 'bbbbbbbbbbb', position: 1, title: 'Under the Weeping Moon', durationMs: null, playable: true },
+	{
+		videoId: 'aaaaaaaaaaa',
+		position: 0,
+		title: 'In Mist She Was Standing',
+		durationMs: null,
+		playable: true,
+	},
+	{
+		videoId: 'bbbbbbbbbbb',
+		position: 1,
+		title: 'Under the Weeping Moon',
+		durationMs: null,
+		playable: true,
+	},
 ];
 // Törölt vagy privát elem: a helyén marad, de nem játszható (#138, T046).
-const PRIVATE = { videoId: 'ppppppppppp', position: 2, title: 'Private video', durationMs: null, playable: false };
+const PRIVATE = {
+	videoId: 'ppppppppppp',
+	position: 2,
+	title: 'Private video',
+	durationMs: null,
+	playable: false,
+};
 const track = (uid: string, index: number, name: string, extra = {}) => ({
 	uid,
 	albumUid: 'album-1',
@@ -259,64 +310,13 @@ const TRACKS = [
 	track('t2', 2, 'Under the Weeping Moon'),
 ];
 
-describe('handleYoutubeLookup, album-match (AC-1, AC-2, AC-3)', () => {
-	const MATCH = { kind: 'album-match', artist: 'Opeth', name: 'Orchid', year: 1995 };
-
-	it('egyértelmű találatnál a listát adja, mentetlen albumnál számok nélkül, és nem ír', async () => {
-		const { deps, searchPlaylists, playlistItems, write } = fakes();
-
-		searchPlaylists.mockResolvedValue([ORCHID]);
-
-		await expect(handleYoutubeLookup(MATCH, deps)).resolves.toEqual({
-			status: 'matched',
-			playlistId: PLAYLIST,
-			candidates: [],
-			songs: null,
-		});
-		expect(searchPlaylists).toHaveBeenCalledWith('Opeth Orchid');
-		expect(playlistItems).not.toHaveBeenCalled();
-		expect(write).not.toHaveBeenCalled();
-	});
-
-	it('mentett albumnál a számokat is összeveti', async () => {
-		const { deps, searchPlaylists, playlistItems, ofAlbum } = fakes();
-
-		searchPlaylists.mockResolvedValue([ORCHID]);
-		playlistItems.mockResolvedValue(ITEMS);
-		ofAlbum.mockResolvedValue(TRACKS);
-
-		const response = await handleYoutubeLookup(
-			{ ...MATCH, albumUid: 'album-1' },
-			deps
-		);
-
-		expect(ofAlbum).toHaveBeenCalledWith('album-1');
-		expect(playlistItems).toHaveBeenCalledWith(PLAYLIST);
-		expect(response).toMatchObject({
-			status: 'matched',
-			songs: [
-				{ trackUid: 't1', video: { id: 'aaaaaaaaaaa' }, selectable: true },
-				{ trackUid: 't2', video: { id: 'bbbbbbbbbbb' }, selectable: true },
-			],
-		});
-	});
-
-	it('ha a biztos találat számait nem sikerül beolvasni, a listát akkor is visszaadja, számok nélkül', async () => {
-		const { deps, searchPlaylists, playlistItems, ofAlbum } = fakes();
-
-		searchPlaylists.mockResolvedValue([ORCHID]);
-		ofAlbum.mockResolvedValue(TRACKS);
-		playlistItems.mockRejectedValue(new Error('quotaExceeded'));
-
-		await expect(
-			handleYoutubeLookup({ ...MATCH, albumUid: 'album-1' }, deps)
-		).resolves.toEqual({
-			status: 'matched',
-			playlistId: PLAYLIST,
-			candidates: [],
-			songs: null,
-		});
-	});
+describe('handleYoutubeLookup, album-match a megadott listával (#138)', () => {
+	const MATCH = {
+		kind: 'album-match',
+		artist: 'Opeth',
+		name: 'Orchid',
+		year: 1995,
+	};
 
 	it('a kérésben hozott listánál a számok olvasásának hibája hiba marad', async () => {
 		const { deps, playlistItems, ofAlbum } = fakes();
@@ -333,47 +333,409 @@ describe('handleYoutubeLookup, album-match (AC-1, AC-2, AC-3)', () => {
 	});
 
 	it('a választott jelöltnél nem keres újra', async () => {
-		const { deps, searchPlaylists } = fakes();
+		const { deps, topicChannels } = fakes();
 
 		await expect(
 			handleYoutubeLookup({ ...MATCH, playlistId: PLAYLIST }, deps)
 		).resolves.toEqual({
 			status: 'matched',
+			source: { kind: 'playlist', playlistId: PLAYLIST },
 			playlistId: PLAYLIST,
 			candidates: [],
 			songs: null,
 		});
-		expect(searchPlaylists).not.toHaveBeenCalled();
+		expect(topicChannels).not.toHaveBeenCalled();
+	});
+});
+
+describe('handleYoutubeLookup, a Topic-útvonal (#146, AC-2, AC-4)', () => {
+	const XENTRIX = 'UCNyfN_GOddzaxl50rXt14Yw';
+	const XENTRIX_2 = 'UCZR138nxEwNUwTICempwWOA';
+	const ALLIED = 'Allied with the Enemy';
+	const MATCH = {
+		kind: 'album-match',
+		artist: 'Xentrix',
+		name: ALLIED,
+		year: 2019,
+	};
+	const IDS = xentrixAlliedSearch.items.map((item) => item.id.videoId);
+	const DETAILS: TopicVideoDetails[] = xentrixAlliedVideos.items.map(
+		(video) => ({
+			videoId: video.id,
+			title: video.snippet.title,
+			description: video.snippet.description,
+			channelId: video.snippet.channelId,
+			channel: video.snippet.channelTitle,
+			thumbnailUrl: video.snippet.thumbnails.high?.url ?? null,
+			durationMs: null,
+			embeddable: video.status.embeddable === true,
+		})
+	);
+	const alliedTitles = DETAILS.filter((detail) =>
+		detail.description.includes(`\n\n${ALLIED}\n\n`)
+	).map((detail) => detail.title);
+	const OWN = alliedTitles.map((title, at) =>
+		track(`t${at + 1}`, at + 1, title)
+	);
+	const channel = (id: string) => ({ id, title: 'Xentrix - Topic' });
+	const detail = (
+		videoId: string,
+		title: string,
+		album: string,
+		channelId = XENTRIX
+	): TopicVideoDetails => ({
+		videoId,
+		title,
+		description: `Provided to YouTube by Listenable records\n\n${title} · Xentrix\n\n${album}\n\n℗ Xentrix`,
+		channelId,
+		channel: 'Xentrix - Topic',
+		thumbnailUrl: null,
+		durationMs: null,
+		embeddable: true,
 	});
 
-	it('közelítő találatnál jelölteket ad, számok nélkül', async () => {
-		const { deps, searchPlaylists } = fakes();
+	function xentrix() {
+		const all = fakes();
 
-		searchPlaylists.mockResolvedValue([
-			{ ...ORCHID, channel: 'Opeth & Friends' },
+		all.topicChannels.mockResolvedValue([
+			channel(XENTRIX),
+			channel(XENTRIX_2),
 		]);
+		all.searchTopicTracks.mockResolvedValue({
+			ids: IDS,
+			nextPageToken: null,
+		});
+		all.trackDetails.mockResolvedValue(DETAILS);
+
+		return all;
+	}
+
+	it('a mért válaszra egyértelmű találat, 201 egységből, írás nélkül (AC-2, AC-4)', async () => {
+		const { deps, topicChannels, searchTopicTracks, trackDetails, write } =
+			xentrix();
+
+		await expect(handleYoutubeLookup(MATCH, deps)).resolves.toEqual({
+			status: 'matched',
+			source: { kind: 'topic', channelId: XENTRIX, album: ALLIED },
+			playlistId: null,
+			candidates: [],
+			songs: null,
+		});
+		expect(topicChannels).toHaveBeenCalledWith('Xentrix');
+		// Egy csatornakeresés + egy keresés a csatornán + egy videos.list: 100 + 100 + 1.
+		expect(searchTopicTracks).toHaveBeenCalledTimes(1);
+		expect(searchTopicTracks).toHaveBeenCalledWith(XENTRIX, ALLIED, null);
+		expect(trackDetails).toHaveBeenCalledTimes(1);
+		expect(trackDetails).toHaveBeenCalledWith(IDS);
+		expect(write).not.toHaveBeenCalled();
+	});
+
+	it('mentett albumnál a számokat cím szerint párosítja (AC-2)', async () => {
+		const { deps, ofAlbum } = xentrix();
+
+		ofAlbum.mockResolvedValue(OWN);
 
 		const response = await handleYoutubeLookup(
 			{ ...MATCH, albumUid: 'album-1' },
 			deps
 		);
 
-		expect(response).toMatchObject({
-			status: 'unsure',
-			playlistId: null,
-			songs: null,
-			candidates: [{ playlistId: PLAYLIST }],
-		});
+		expect(ofAlbum).toHaveBeenCalledWith('album-1');
+		expect(alliedTitles).toHaveLength(10);
+		expect(response).toMatchObject({ status: 'matched' });
+		expect(
+			(
+				response as { songs: { video: { title: string } | null }[] }
+			).songs.map((song) => song.video?.title)
+		).toEqual(alliedTitles);
 	});
 
-	it('találat nélkül none', async () => {
-		const { deps } = fakes();
+	it('második oldalt csak mentett albumnál kér, ha kevesebb számot talált, mint amennyi az albumé (AC-4)', async () => {
+		const saved = xentrix();
 
-		await expect(handleYoutubeLookup(MATCH, deps)).resolves.toEqual({
+		saved.ofAlbum.mockResolvedValue([
+			...OWN,
+			track('t11', 11, 'Bonus One'),
+			track('t12', 12, 'Bonus Two'),
+		]);
+		saved.searchTopicTracks
+			.mockResolvedValueOnce({ ids: IDS, nextPageToken: 'P2' })
+			.mockResolvedValueOnce({
+				ids: ['bonusbonus1'],
+				nextPageToken: 'P3',
+			});
+		saved.trackDetails
+			.mockResolvedValueOnce(DETAILS)
+			.mockResolvedValueOnce([
+				detail('bonusbonus1', 'Bonus One', ALLIED),
+			]);
+
+		const response = await handleYoutubeLookup(
+			{ ...MATCH, albumUid: 'album-1' },
+			saved.deps
+		);
+
+		expect(saved.searchTopicTracks).toHaveBeenCalledTimes(2);
+		expect(saved.searchTopicTracks).toHaveBeenLastCalledWith(
+			XENTRIX,
+			ALLIED,
+			'P2'
+		);
+		expect(response).toMatchObject({ status: 'matched' });
+		expect(
+			(
+				response as { songs: { trackUid: string; video: unknown }[] }
+			).songs.find((song) => song.trackUid === 't11')?.video
+		).toEqual({ id: 'bonusbonus1', title: 'Bonus One' });
+
+		const unsaved = xentrix();
+
+		unsaved.searchTopicTracks.mockResolvedValue({
+			ids: IDS,
+			nextPageToken: 'P2',
+		});
+		await handleYoutubeLookup(MATCH, unsaved.deps);
+		expect(unsaved.searchTopicTracks).toHaveBeenCalledTimes(1);
+	});
+
+	it('az első csatornán nincs meg, a másodikon igen: a második a találat', async () => {
+		const { deps, topicChannels, searchTopicTracks } = xentrix();
+
+		topicChannels.mockResolvedValue([channel(XENTRIX_2), channel(XENTRIX)]);
+		searchTopicTracks
+			.mockResolvedValueOnce({ ids: [], nextPageToken: null })
+			.mockResolvedValueOnce({ ids: IDS, nextPageToken: null });
+
+		await expect(handleYoutubeLookup(MATCH, deps)).resolves.toMatchObject({
+			status: 'matched',
+			source: { kind: 'topic', channelId: XENTRIX, album: ALLIED },
+		});
+		expect(searchTopicTracks).toHaveBeenCalledTimes(2);
+	});
+
+	it('biztos találat nélkül a két csatorna jelöltjeit egy listában adja, a legjobbtól, legfeljebb 5-öt', async () => {
+		const { deps, searchTopicTracks, trackDetails } = xentrix();
+		const deluxe = `${ALLIED} (Deluxe Edition)`;
+
+		searchTopicTracks
+			.mockResolvedValueOnce({
+				ids: ['deluxe00001'],
+				nextPageToken: null,
+			})
+			.mockResolvedValueOnce({
+				ids: ['live0000001'],
+				nextPageToken: null,
+			});
+		trackDetails
+			.mockResolvedValueOnce([detail('deluxe00001', 'Song', deluxe)])
+			.mockResolvedValueOnce([
+				detail('live0000001', 'Song', `${ALLIED} (Live)`, XENTRIX_2),
+			]);
+
+		const response = (await handleYoutubeLookup(MATCH, deps)) as {
+			status: string;
+			candidates: { source: { channelId: string }; score: number }[];
+		};
+
+		expect(response.status).toBe('unsure');
+		expect(response.candidates.length).toBeGreaterThan(0);
+		expect(response.candidates.length).toBeLessThanOrEqual(5);
+		expect(response.candidates[0]).toMatchObject({
+			source: { kind: 'topic', channelId: XENTRIX, album: deluxe },
+			playlistId: null,
+		});
+		const scores = response.candidates.map((candidate) => candidate.score);
+		expect(scores).toEqual([...scores].sort((a, b) => b - a));
+	});
+
+	it('Topic-csatorna nélkül, vagy ha egy album sora sem illik, none (FR-003)', async () => {
+		const none = fakes();
+
+		await expect(handleYoutubeLookup(MATCH, none.deps)).resolves.toEqual({
 			status: 'none',
+			source: null,
 			playlistId: null,
 			candidates: [],
 			songs: null,
+		});
+		expect(none.searchTopicTracks).not.toHaveBeenCalled();
+
+		const other = xentrix();
+
+		other.trackDetails.mockResolvedValue(
+			DETAILS.filter((item) => !alliedTitles.includes(item.title))
+		);
+		await expect(
+			handleYoutubeLookup(MATCH, other.deps)
+		).resolves.toMatchObject({ status: 'none', candidates: [] });
+	});
+
+	it('a kimerült kvóta bármelyik lépésnél resource-exhausted marad (REQ-YT-009)', async () => {
+		const quota = new YoutubeRequestError(403, 'quotaExceeded');
+
+		for (const step of [
+			'topicChannels',
+			'searchTopicTracks',
+			'trackDetails',
+		] as const) {
+			const all = xentrix();
+
+			all[step].mockRejectedValue(quota);
+
+			const error = await handleYoutubeLookup(MATCH, all.deps).catch(
+				(caught: unknown) => caught
+			);
+
+			expect(mapYoutubeError(error).code).toBe('resource-exhausted');
+		}
+	});
+
+	it('ha a saját számok olvasása nem sikerül, a találat megmarad, számok nélkül', async () => {
+		const { deps, ofAlbum } = xentrix();
+
+		ofAlbum.mockRejectedValue(new Error('unavailable'));
+
+		await expect(
+			handleYoutubeLookup({ ...MATCH, albumUid: 'album-1' }, deps)
+		).resolves.toMatchObject({
+			status: 'matched',
+			source: { kind: 'topic', channelId: XENTRIX, album: ALLIED },
+			songs: null,
+		});
+	});
+
+	it('megadott Topic-forrásnál nem keres csatornát, csak az album sorát olvassa', async () => {
+		const { deps, topicChannels, searchTopicTracks, ofAlbum } = xentrix();
+		const source = { kind: 'topic', channelId: XENTRIX, album: ALLIED };
+
+		ofAlbum.mockResolvedValue(OWN);
+
+		const response = await handleYoutubeLookup(
+			{ ...MATCH, albumUid: 'album-1', source },
+			deps
+		);
+
+		expect(topicChannels).not.toHaveBeenCalled();
+		expect(searchTopicTracks).toHaveBeenCalledWith(XENTRIX, ALLIED, null);
+		expect(response).toMatchObject({
+			status: 'matched',
+			source,
+			candidates: [],
+			songs: expect.arrayContaining([
+				expect.objectContaining({ trackUid: 't1', selectable: true }),
+			]),
+		});
+	});
+
+	it('megadott Topic-forrásnál, ha az album sora eltűnt, not-found', async () => {
+		const { deps, trackDetails } = xentrix();
+
+		trackDetails.mockResolvedValue([]);
+
+		const error = await handleYoutubeLookup(
+			{
+				...MATCH,
+				source: { kind: 'topic', channelId: XENTRIX, album: ALLIED },
+			},
+			deps
+		).catch((caught: unknown) => caught);
+
+		expect(error).toBeInstanceOf(YoutubePlaylistNotFound);
+	});
+
+	describe('a forrás értelmezése', () => {
+		const base = { kind: 'album-match', artist: 'Xentrix', name: ALLIED };
+		const invalid = (data: unknown) =>
+			expect(() => parseYoutubeLookupRequest(data)).toThrow(
+				InvalidYoutubeRequest
+			);
+
+		it('a Topic-forrás csatornája UC + 22 karakter, az album sora 1–200 karakter, levágva', () => {
+			expect(
+				parseYoutubeLookupRequest({
+					...base,
+					source: {
+						kind: 'topic',
+						channelId: XENTRIX,
+						album: `  ${ALLIED} `,
+					},
+				})
+			).toMatchObject({
+				source: { kind: 'topic', channelId: XENTRIX, album: ALLIED },
+			});
+			invalid({
+				...base,
+				source: { kind: 'topic', channelId: 'UCrovid', album: ALLIED },
+			});
+			invalid({
+				...base,
+				source: { kind: 'topic', channelId: XENTRIX, album: ' ' },
+			});
+			invalid({
+				...base,
+				source: {
+					kind: 'topic',
+					channelId: XENTRIX,
+					album: 'x'.repeat(201),
+				},
+			});
+			invalid({ ...base, source: { kind: 'valami' } });
+		});
+
+		it('a régi playlistId lista-forrásnak számít', () => {
+			expect(
+				parseYoutubeLookupRequest({ ...base, playlistId: PLAYLIST })
+			).toMatchObject({
+				source: { kind: 'playlist', playlistId: PLAYLIST },
+			});
+		});
+	});
+
+	describe('album-apply Topic-forrással', () => {
+		const APPLY = {
+			kind: 'album-apply',
+			albumUid: 'album-1',
+			source: { kind: 'topic', channelId: XENTRIX, album: ALLIED },
+		};
+
+		it('csak a csatorna ezen albumának videóját írja a saját, üres számra; a többi kihagyott', async () => {
+			const { deps, trackDetails, ofAlbum, write } = xentrix();
+
+			ofAlbum.mockResolvedValue([
+				track('t1', 1, 'Allied with the Enemy'),
+				track('t2', 2, 'Dark Enemy'),
+				track('t3', 3, 'Rip Saw', { youtubeVideoId: 'already0001' }),
+				track('t4', 4, 'Bonus', { releaseUid: 'release-1' }),
+				track('t5', 5, 'Other channel'),
+			]);
+			trackDetails.mockResolvedValue([
+				...DETAILS,
+				detail('otherchan01', 'Other channel', ALLIED, XENTRIX_2),
+			]);
+			write.mockImplementation(
+				async (writes: unknown[]) => writes.length
+			);
+
+			const result = await handleYoutubeLookup(
+				{
+					...APPLY,
+					pairs: [
+						{ trackUid: 't1', youtubeVideoId: '1DqYtjsVoUE' },
+						// A Shattered Existence albumé.
+						{ trackUid: 't2', youtubeVideoId: 'gH9-OUpRTS0' },
+						{ trackUid: 't3', youtubeVideoId: '2yYDdqO7A7k' },
+						{ trackUid: 't4', youtubeVideoId: '7MOkFL0Gnmc' },
+						{ trackUid: 't5', youtubeVideoId: 'otherchan01' },
+					],
+				},
+				deps
+			);
+
+			expect(trackDetails).toHaveBeenCalledTimes(1);
+			expect(write).toHaveBeenCalledWith([
+				{ trackUid: 't1', youtubeVideoId: '1DqYtjsVoUE' },
+			]);
+			expect(result).toEqual({ written: 1, skipped: 4 });
 		});
 	});
 });
@@ -490,7 +852,10 @@ describe('handleYoutubeLookup, album-apply (AC-3)', () => {
 
 		await expect(
 			handleYoutubeLookup(
-				{ ...APPLY, pairs: [{ trackUid: 't1', youtubeVideoId: 'zzzzzzzzzzz' }] },
+				{
+					...APPLY,
+					pairs: [{ trackUid: 't1', youtubeVideoId: 'zzzzzzzzzzz' }],
+				},
 				deps
 			)
 		).resolves.toEqual({ written: 0, skipped: 1 });

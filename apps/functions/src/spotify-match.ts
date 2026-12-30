@@ -353,10 +353,15 @@ export function normalizeTrackName(value: string | null | undefined): string {
  * párosítjuk, ha a két számlista ugyanolyan hosszú, és a hossz vagy a név is
  * mellette szól — egy adatbázisba írt rossz azonosító rosszabb, mint a
  * hiányzó. A Spotify ráadásszámai pár nélkül maradnak.
+ *
+ * `positional: false` mellett a sorrend szerinti kör elmarad: a YouTube
+ * Topic-csatornájának számai nem az album sorrendjében jönnek (#146,
+ * ADR-007), ott csak a cím párosíthat.
  */
 export function matchTracks(
 	tracks: TrackToMatch[],
-	spotifyTracks: SpotifyTrack[]
+	spotifyTracks: SpotifyTrack[],
+	options: { positional?: boolean } = {}
 ): Record<string, string> {
 	const ordered = [...spotifyTracks].sort(
 		(a, b) => a.discNumber - b.discNumber || a.trackNumber - b.trackNumber
@@ -392,7 +397,9 @@ export function matchTracks(
 		if (sameName) take(track, sameName.spotifyTrack);
 	}
 
-	if (tracks.length !== ordered.length) return matches;
+	if (options.positional === false || tracks.length !== ordered.length) {
+		return matches;
+	}
 
 	for (const track of pending) {
 		const spotifyTrack = ordered[track.index - 1];

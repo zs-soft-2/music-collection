@@ -512,6 +512,44 @@ describe('a számok párosítása', () => {
 
 		expect(matches).toEqual({ t2: 's1-1' });
 	});
+
+	describe('sorrend nélkül (#146)', () => {
+		const tracks = [
+			track(1, 'Hangar 18'),
+			track(2, 'Five Magic', { durationSec: 345 }),
+		];
+		const spotifyTracks = [
+			spotifyTrack(1, 'Hangar 18'),
+			spotifyTrack(2, 'Five Magics', { durationMs: 345_000 }),
+		];
+
+		it('alapból a sorrend is párosít, ha a két lista egyforma hosszú', () => {
+			expect(matchTracks(tracks, spotifyTracks)).toEqual({
+				t1: 's1-1',
+				t2: 's1-2',
+			});
+		});
+
+		it('positional: false mellett csak a cím párosít, egyforma hossznál is', () => {
+			expect(
+				matchTracks(tracks, spotifyTracks, { positional: false })
+			).toEqual({ t1: 's1-1' });
+		});
+
+		it('positional: false mellett az azonos címeket a legközelebbi sorszám dönti el', () => {
+			expect(
+				matchTracks(
+					[track(1, 'Intro'), track(3, 'Intro')],
+					[
+						spotifyTrack(1, 'Intro'),
+						spotifyTrack(2, 'Outro'),
+						spotifyTrack(3, 'Intro'),
+					],
+					{ positional: false }
+				)
+			).toEqual({ t1: 's1-1', t3: 's1-3' });
+		});
+	});
 });
 
 describe('a visszatöltés', () => {

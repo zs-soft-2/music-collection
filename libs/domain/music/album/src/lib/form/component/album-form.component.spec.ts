@@ -421,6 +421,10 @@ describe('AlbumFormComponent: YouTube search (#138)', () => {
 			videoRows: signal<unknown[]>([]),
 			findOnYoutubeMusic: jest.fn(),
 			chooseYoutubeCandidate: jest.fn(),
+			candidateKey: jest.fn(
+				(candidate: { title: string; channel: string }) =>
+					`${candidate.channel}|${candidate.title}`
+			),
 			closeYoutubeCandidates: jest.fn(),
 			toggleYoutubeSong: jest.fn(),
 			confirmYoutubeSongs: jest.fn(),
@@ -470,7 +474,9 @@ describe('AlbumFormComponent: YouTube search (#138)', () => {
 		});
 		TestBed.overrideComponent(AlbumFormComponent, {
 			add: {
-				providers: [{ provide: AlbumYoutubeService, useValue: youtube }],
+				providers: [
+					{ provide: AlbumYoutubeService, useValue: youtube },
+				],
 			},
 		});
 
@@ -481,10 +487,13 @@ describe('AlbumFormComponent: YouTube search (#138)', () => {
 		return fixture;
 	}
 
-	const button = (fixture: ComponentFixture<AlbumFormComponent>, css: string) =>
-		fixture.nativeElement.querySelector(`${css} button, button${css}`) as
-			| HTMLButtonElement
-			| null;
+	const button = (
+		fixture: ComponentFixture<AlbumFormComponent>,
+		css: string
+	) =>
+		fixture.nativeElement.querySelector(
+			`${css} button, button${css}`
+		) as HTMLButtonElement | null;
 	const body = () => (document.body.textContent ?? '').replace(/\s+/g, ' ');
 
 	afterEach(() => TestBed.resetTestingModule());
@@ -509,7 +518,9 @@ describe('AlbumFormComponent: YouTube search (#138)', () => {
 		const youtube = stub();
 		const fixture = render(youtube);
 		const input = () =>
-			fixture.nativeElement.querySelector('#youtube-music') as HTMLInputElement;
+			fixture.nativeElement.querySelector(
+				'#youtube-music'
+			) as HTMLInputElement;
 
 		expect(input().readOnly).toBe(false);
 
@@ -543,15 +554,36 @@ describe('AlbumFormComponent: YouTube search (#138)', () => {
 			fixture.nativeElement
 				.querySelector('[data-youtube-message]')
 				?.textContent?.trim()
-		).toBe(TestBed.inject(TranslocoService).translate('ui.albumForm.youtube-quota'));
+		).toBe(
+			TestBed.inject(TranslocoService).translate(
+				'ui.albumForm.youtube-quota'
+			)
+		);
 	});
 
 	it('lists the near matches and takes the chosen one (AC-2)', () => {
 		const youtube = stub();
 		const fixture = render(youtube);
 
+		const topic = {
+			source: {
+				kind: 'topic',
+				channelId: 'UCNyfN_GOddzaxl50rXt14Yw',
+				album: 'Orchid',
+			},
+			playlistId: null,
+			title: 'Orchid',
+			channel: 'Opeth - Topic',
+			thumbnailUrl: null,
+			itemCount: 7,
+			url: 'https://music.youtube.com/watch?v=aaaaaaaaaaa',
+			score: 0.9,
+		};
+
 		youtube.candidates.set([
+			topic,
 			{
+				source: { kind: 'playlist', playlistId: 'OLAK5uy_a' },
 				playlistId: 'OLAK5uy_a',
 				title: 'Album - Orchid',
 				channel: 'Opeth - Topic',
@@ -565,16 +597,21 @@ describe('AlbumFormComponent: YouTube search (#138)', () => {
 
 		const rows = document.body.querySelectorAll('[data-youtube-candidate]');
 
-		expect(rows).toHaveLength(1);
-		expect(rows[0].textContent).toContain('Album - Orchid');
+		// A Topic-album (#146): az album sora, a csatorna, a számok száma és az első szám linkje.
+		expect(rows).toHaveLength(2);
+		expect(rows[0].textContent).toContain('Orchid');
 		expect(rows[0].textContent).toContain('Opeth - Topic');
 		expect(rows[0].querySelector('a')?.getAttribute('href')).toBe(
+			'https://music.youtube.com/watch?v=aaaaaaaaaaa'
+		);
+		expect(rows[1].textContent).toContain('Album - Orchid');
+		expect(rows[1].querySelector('a')?.getAttribute('href')).toBe(
 			'https://music.youtube.com/playlist?list=OLAK5uy_a'
 		);
 
 		(rows[0].querySelector('p-button button') as HTMLButtonElement).click();
 
-		expect(youtube.chooseYoutubeCandidate).toHaveBeenCalledWith('OLAK5uy_a');
+		expect(youtube.chooseYoutubeCandidate).toHaveBeenCalledWith(topic);
 	});
 
 	it('shows the song comparison and confirms it (AC-3)', () => {
@@ -642,7 +679,9 @@ describe('AlbumFormComponent: YouTube search (#138)', () => {
 			By.css('mc-youtube-video-picker')
 		);
 
-		expect(document.body.querySelectorAll('[data-video-row]')).toHaveLength(1);
+		expect(document.body.querySelectorAll('[data-video-row]')).toHaveLength(
+			1
+		);
 
 		picker.triggerEventHandler('confirm', ['aaaaaaaaaaa']);
 

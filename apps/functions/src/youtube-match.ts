@@ -6,10 +6,12 @@
  * `spotify-match.ts`-t szándékosan nem bontjuk szét, és ő maga nem importál
  * semmit: a `tools/sync/backfill-spotify-ids.mjs` fordítás nélkül tölti be.
  *
- * Egy YouTube Music-album egy `OLAK5uy_…` lejátszási lista: a címe többnyire
- * „Album - <cím>”, a csatornája „<előadó> - Topic” (vagy a kiadó). A lista
- * feltöltési dátuma nem a megjelenés éve, ezért az évet nem adjuk át: egy
- * rossz év ne tolja el a jó albumot.
+ * Egy megadott YouTube Music-lista (`OLAK5uy_…`) elemei a pozíciójukkal
+ * párosíthatók. Kereséssel viszont ilyen listát nem kapunk (#146): az album az előadó
+ * Topic-csatornájának számaiból áll össze (ADR-007). Egy Topic-szám leírása:
+ * `Provided to YouTube by <kiadó>`, üres sor, `<cím> · <előadó>[ · …]`, üres
+ * sor, `<album>`, majd `℗ …`. Az album sora köti a számot az albumhoz; a
+ * számok sorrendje nem az albumé, ezért csak cím szerint párosítunk.
  */
 
 import {
@@ -23,7 +25,11 @@ import type {
 	SpotifyAlbumCandidate,
 	SpotifyTrack,
 } from './spotify-match';
-import type { YoutubePlaylist, YoutubePlaylistItem } from './youtube-client';
+import type {
+	TopicChannel,
+	TopicVideoDetails,
+	YoutubePlaylistItem,
+} from './youtube-client';
 import type {
 	YoutubeAlbumSuggestion,
 	YoutubeMatchStatus,
@@ -33,64 +39,6 @@ import type {
 
 /** Ennyi közelítő jelöltet adunk vissza legfeljebb. */
 export const MAX_SUGGESTIONS = 5;
-
-const ALBUM_PREFIX = /^album\s*[-–—:]\s*/i;
-const TOPIC_SUFFIX = /\s*[-–—]\s*topic$/i;
-
-/** A YouTube Music-album lejátszási listájának címe. */
-export function youtubeMusicUrl(playlistId: string): string {
-	return `https://music.youtube.com/playlist?list=${playlistId}`;
-}
-
-/** Egy lista a Spotify-pontozás jelöltjének alakjában. */
-export function toAlbumCandidate(
-	playlist: YoutubePlaylist
-): SpotifyAlbumCandidate {
-	return {
-		id: playlist.id,
-		name: playlist.title.replace(ALBUM_PREFIX, '').trim(),
-		artists: [playlist.channel.replace(TOPIC_SUFFIX, '').trim()],
-		releaseDate: null,
-		albumType: null,
-		totalTracks: playlist.itemCount,
-	};
-}
-
-/** A legjobb lista, ha egyértelműen a mi albumunk; különben az állapot. */
-export function matchYoutubeAlbum(
-	album: AlbumToMatch,
-	playlists: YoutubePlaylist[]
-): { status: YoutubeMatchStatus; playlistId: string | null } {
-	const match = matchAlbum(album, playlists.map(toAlbumCandidate));
-
-	return match.status === 'matched' && match.candidate
-		? { status: 'matched', playlistId: match.candidate.id }
-		: { status: match.status, playlistId: null };
-}
-
-/** A közelítő találatok: a `UNSURE_SCORE` felettiek, a legjobbtól, legfeljebb `MAX_SUGGESTIONS`. */
-export function rankYoutubeCandidates(
-	album: AlbumToMatch,
-	playlists: YoutubePlaylist[]
-): YoutubeAlbumSuggestion[] {
-	return playlists
-		.map((playlist) => ({
-			playlist,
-			score: scoreAlbumCandidate(album, toAlbumCandidate(playlist)),
-		}))
-		.filter(({ score }) => score >= UNSURE_SCORE)
-		.sort((a, b) => b.score - a.score)
-		.slice(0, MAX_SUGGESTIONS)
-		.map(({ playlist, score }) => ({
-			playlistId: playlist.id,
-			title: playlist.title,
-			channel: playlist.channel,
-			thumbnailUrl: playlist.thumbnailUrl,
-			itemCount: playlist.itemCount,
-			url: youtubeMusicUrl(playlist.id),
-			score,
-		}));
-}
 
 /** Egy listaelem a Spotify-számpárosítás számának alakjában. */
 function toTrack(item: YoutubePlaylistItem): SpotifyTrack {
@@ -112,15 +60,12 @@ function toTrack(item: YoutubePlaylistItem): SpotifyTrack {
 			};
 }
 
-/**
- * Az album saját számai és a lista elemei egy-egy sorban. A kiadáshoz kötött
- * ráadásszámot nem párosítjuk; a meglévő azonosítójú vagy pár nélküli sor nem
- * választható. A YouTube-azonosító a `spotifyTrackId` helyére kerül: ott csak
- * annyit jelent, hogy „már van azonosítója”.
- */
-export function pairYoutubeSongs(
+/** A mi saját számaink (a ráadás nélkül) a párosítás alakjában, és a páraik. */
+function pairSongs(
 	tracks: YoutubeTrackRecord[],
-	items: YoutubePlaylistItem[]
+	candidates: SpotifyTrack[],
+	videos: Map<string, { id: string; title: string }>,
+	options: { positional?: boolean } = {}
 ): YoutubeSongPair[] {
 	const own = tracks
 		.filter((track) => !track.releaseUid)
@@ -133,18 +78,13 @@ export function pairYoutubeSongs(
 			durationSec: track.durationSec,
 			spotifyTrackId: track.youtubeVideoId,
 		})),
-		items.map(toTrack)
-	);
-	// Csak a játszható elemre mutató pár számít: a helyőrzőre esőt eldobjuk.
-	const byId = new Map(
-		items
-			.filter((item) => item.playable && item.videoId)
-			.map((item) => [item.videoId as string, item])
+		candidates,
+		options
 	);
 
 	return own.map((track) => {
 		const paired = matches[track.uid]
-			? byId.get(matches[track.uid])
+			? videos.get(matches[track.uid])
 			: undefined;
 
 		return {
@@ -152,8 +92,252 @@ export function pairYoutubeSongs(
 			index: track.index,
 			name: track.name,
 			existingId: track.youtubeVideoId,
-			video: paired ? { id: paired.videoId as string, title: paired.title } : null,
+			video: paired ?? null,
 			selectable: !track.youtubeVideoId && !!paired,
 		};
 	});
+}
+
+/**
+ * Az album saját számai és a lista elemei egy-egy sorban. A kiadáshoz kötött
+ * ráadásszámot nem párosítjuk; a meglévő azonosítójú vagy pár nélküli sor nem
+ * választható. A YouTube-azonosító a `spotifyTrackId` helyére kerül: ott csak
+ * annyit jelent, hogy „már van azonosítója”.
+ */
+export function pairYoutubeSongs(
+	tracks: YoutubeTrackRecord[],
+	items: YoutubePlaylistItem[]
+): YoutubeSongPair[] {
+	// Csak a játszható elemre mutató pár számít: a helyőrzőre esőt eldobjuk.
+	const videos = new Map(
+		items
+			.filter((item) => item.playable && item.videoId)
+			.map((item) => [
+				item.videoId as string,
+				{ id: item.videoId as string, title: item.title },
+			])
+	);
+
+	return pairSongs(tracks, items.map(toTrack), videos);
+}
+
+/** Egy Topic-szám: a videó és a leírásából kiolvasott album sora. */
+export interface TopicTrack {
+	videoId: string;
+	title: string;
+	artists: string[];
+	album: string;
+	durationMs: number | null;
+	thumbnailUrl: string | null;
+}
+
+/** Egy Topic-csatorna egy album sora a hozzá talált számokkal. */
+export interface TopicAlbum {
+	channelId: string;
+	channel: string;
+	album: string;
+	tracks: TopicTrack[];
+}
+
+const PROVIDED_BY = /^Provided to YouTube by\s/;
+const TRACK_SEPARATOR = ' · ';
+
+/**
+ * A Topic-szám leírásának első három blokkja: a cím, az előadók és az album
+ * sora. Ami nem ilyen (rajongói feltöltés, klip), arra `null`.
+ */
+export function albumOfDescription(
+	description: string
+): { title: string; artists: string[]; album: string } | null {
+	const blocks = description
+		.split(/\r?\n\s*\r?\n/)
+		.map((block) => block.trim());
+	const [provided, credit, album] = blocks;
+
+	if (
+		!provided ||
+		!PROVIDED_BY.test(provided) ||
+		!credit?.includes(TRACK_SEPARATOR) ||
+		!album ||
+		album.includes('\n') ||
+		album.startsWith('℗')
+	) {
+		return null;
+	}
+
+	const [title, ...artists] = credit
+		.split(TRACK_SEPARATOR)
+		.map((part) => part.trim());
+
+	return title && artists.length ? { title, artists, album } : null;
+}
+
+/** A csatorna beágyazható Topic-számai; a többi videó kiesik. */
+export function topicTracksOf(
+	details: TopicVideoDetails[],
+	channelId: string
+): TopicTrack[] {
+	return details.flatMap((detail) => {
+		const line =
+			detail.embeddable && detail.channelId === channelId
+				? albumOfDescription(detail.description)
+				: null;
+
+		return line
+			? [
+					{
+						videoId: detail.videoId,
+						title: detail.title || line.title,
+						artists: line.artists,
+						album: line.album,
+						durationMs: detail.durationMs,
+						thumbnailUrl: detail.thumbnailUrl,
+					},
+				]
+			: [];
+	});
+}
+
+/** A számok album soronként, az első előfordulás sorrendjében. */
+export function groupTopicAlbums(
+	channel: TopicChannel,
+	tracks: TopicTrack[]
+): TopicAlbum[] {
+	const albums = new Map<string, TopicAlbum>();
+
+	for (const track of tracks) {
+		const album = albums.get(track.album) ?? {
+			channelId: channel.id,
+			channel: channel.title,
+			album: track.album,
+			tracks: [],
+		};
+
+		if (!album.tracks.some((known) => known.videoId === track.videoId)) {
+			album.tracks.push(track);
+		}
+		albums.set(track.album, album);
+	}
+
+	return [...albums.values()];
+}
+
+/** A YouTube Music link egy Topic-albumhoz: az első száma. */
+export function youtubeMusicTrackUrl(videoId: string): string {
+	return `https://music.youtube.com/watch?v=${videoId}`;
+}
+
+const topicKey = (album: TopicAlbum) => `${album.channelId}|${album.album}`;
+
+/** Egy Topic-album a Spotify-pontozás jelöltjének alakjában. */
+function toTopicCandidate(album: TopicAlbum): SpotifyAlbumCandidate {
+	return {
+		// A döntetlent az id dönti el: legyen állandó.
+		id: topicKey(album),
+		name: album.album,
+		artists: [...new Set(album.tracks.flatMap((track) => track.artists))],
+		releaseDate: null,
+		albumType: null,
+		totalTracks: album.tracks.length,
+	};
+}
+
+function topicSuggestion(
+	album: TopicAlbum,
+	score: number
+): YoutubeAlbumSuggestion {
+	const first = album.tracks[0];
+
+	return {
+		source: {
+			kind: 'topic',
+			channelId: album.channelId,
+			album: album.album,
+		},
+		playlistId: null,
+		title: album.album,
+		channel: album.channel,
+		thumbnailUrl: first?.thumbnailUrl ?? null,
+		itemCount: album.tracks.length,
+		url: first ? youtubeMusicTrackUrl(first.videoId) : '',
+		score,
+	};
+}
+
+/** A közelítő Topic-albumok: a `UNSURE_SCORE` felettiek, a legjobbtól, legfeljebb `MAX_SUGGESTIONS`. */
+export function rankTopicAlbums(
+	album: AlbumToMatch,
+	albums: TopicAlbum[]
+): YoutubeAlbumSuggestion[] {
+	return albums
+		.filter((topic) => topic.tracks.length > 0)
+		.map((topic) => ({
+			topic,
+			score: scoreAlbumCandidate(album, toTopicCandidate(topic)),
+		}))
+		.filter(({ score }) => score >= UNSURE_SCORE)
+		.sort((a, b) => b.score - a.score)
+		.slice(0, MAX_SUGGESTIONS)
+		.map(({ topic, score }) => topicSuggestion(topic, score));
+}
+
+/**
+ * A Topic-albumok közül a mienk: biztos találat a Spotify szabályaival
+ * (`matchAlbum`), különben a jelöltek.
+ */
+export function matchTopicAlbum(
+	album: AlbumToMatch,
+	albums: TopicAlbum[]
+): {
+	status: YoutubeMatchStatus;
+	album: TopicAlbum | null;
+	candidates: YoutubeAlbumSuggestion[];
+} {
+	const playable = albums.filter((topic) => topic.tracks.length > 0);
+	const match = matchAlbum(album, playable.map(toTopicCandidate));
+	const found =
+		match.status === 'matched' && match.candidate
+			? playable.find((topic) => topicKey(topic) === match.candidate?.id)
+			: undefined;
+
+	if (found) {
+		return { status: 'matched', album: found, candidates: [] };
+	}
+
+	const candidates = rankTopicAlbums(album, playable);
+
+	return {
+		status: candidates.length ? 'unsure' : 'none',
+		album: null,
+		candidates,
+	};
+}
+
+/**
+ * Az album saját számai és a Topic-album számai, csak cím szerint: a
+ * Topic-számok sorrendje nem az albumé (`positional: false`).
+ */
+export function pairTopicSongs(
+	tracks: YoutubeTrackRecord[],
+	album: TopicAlbum
+): YoutubeSongPair[] {
+	const videos = new Map(
+		album.tracks.map((track) => [
+			track.videoId,
+			{ id: track.videoId, title: track.title },
+		])
+	);
+
+	return pairSongs(
+		tracks,
+		album.tracks.map((track, at) => ({
+			id: track.videoId,
+			name: track.title,
+			discNumber: 1,
+			trackNumber: at + 1,
+			durationMs: track.durationMs,
+		})),
+		videos,
+		{ positional: false }
+	);
 }
