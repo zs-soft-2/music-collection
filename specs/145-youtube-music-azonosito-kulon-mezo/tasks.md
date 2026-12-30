@@ -318,7 +318,7 @@ R7.
 
     Report both results.
 
-- [ ] T019 [opus] [US3] [AC-5] On go-ahead, run the dry run of quickstart step 3, with the key set inside the command
+- [x] T019 [opus] [US3] [AC-5] On go-ahead, run the dry run of quickstart step 3, with the key set inside the command
       and the report written to the scratchpad. Report:
     - the move and stay counts per reason;
     - the Xentrix – Allied with the Enemy tracks' decisions;
