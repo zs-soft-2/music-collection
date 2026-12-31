@@ -33,7 +33,7 @@ mert minden új function 0,5 vCPU-t eszik a régió 20 vCPU-s kvótájából (eu
 | -------------- | --------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
 | `album-match`  | előadó, cím, év; az album uid-ja, ha mentett; a választott forrás, ha az admin már választott | `matched` / `unsure` / `none`, a forrás, a jelöltek (legfeljebb 5) és a számok párosítása | 100 (csatorna) + 100 oldalanként + 1 egység 50 videónként; kb. 201–301 |
 | `album-apply`  | az album uid-ja, a forrás (Topic-album vagy lista), `{ trackUid, youtubeMusicVideoId }` párok | `written`, `skipped`                                                                      | 0                                                                      |
-| `video-search` | a keresett kifejezés részei (előadó, cím, szám), és a fajta (`album` / `track` / `artist`)    | legfeljebb 10 videó: azonosító, cím, csatorna, bélyegkép, hossz                           | 100 + 1                                                                |
+| `video-search` | a keresett kifejezés részei (előadó, cím, szám), a fajta (`album` / `track` / `artist`) és a szám hossza, ha egy számot keres | rangsorolt lista, legfeljebb 15 videó: azonosító, cím, csatorna, bélyegkép, hossz | 100 + 1 |
 
 Az `album-match` biztos egyezés után a számok olvasásának hibája nem veszíti el az egyezést: a válasz tartalmazza
 a listát, `songs: null` értékkel.
@@ -72,6 +72,16 @@ a listát, `songs: null` értékkel.
   a megadott listát olvassa, és azzal párosítja a számokat.
 - **A hossz:** a `search.list` nem adja vissza a hosszt, ezért a `video-search` utána egy `videos.list` hívást is tesz
   (`contentDetails`, 1 egység legfeljebb 50 videóra).
+- **A jelöltek és a rangsor (#151):** a `search.list` 25 jelöltet kér (egy kérés, változatlan 100 egység), mert a nyers
+  YouTube relevancia-sorrend zajos. A kiszolgáló a jelölteket saját, tiszta függvénnyel (`scoreVideoResult` /
+  `rankVideoResults` a `youtube-lookup.ts`-ben) pontozza, majd a legjobb 15-öt adja vissza. A pontozás:
+  - a címben megtalált keresett szavak aránya (az előadó/album/szám szövegéből), és külön bónusz, ha a szám minden szava
+    megvan;
+  - a csatorna típusa: a „- Topic" (hivatalos hang) és a VEVO előnyben, és az előadó nevét viselő csatorna is;
+  - levonás a tipikus zajos címszavakra (`reaction`, `live`, `cover`, `lyrics`, `full album`, …), de csak ha maga a
+    keresés nem kérte őket;
+  - szám-keresésnél a videó hosszának közelsége a szám hosszához (a kérés `durationSec` mezője, amit a számlap küld).
+  A holtversenyt az eredeti (YouTube relevancia-) sorrend dönti el, így a rendezés stabil.
 - **A kulcs:** `defineSecret('YOUTUBE_API_KEY')`. A secretnek a tofuban is léteznie kell értékkel, különben az **egész**
   functions-deploy 403-mal elbukik. Ezért előbb tofu apply és a kézi érték, csak
   utána a kód deployja.

@@ -41,6 +41,7 @@ const TRACK = {
 	uid: 't1',
 	name: 'Forest of October',
 	index: 2,
+	durationSec: 362,
 	album: { uid: 'al1' },
 } as unknown as TrackEntity;
 
@@ -163,6 +164,7 @@ describe('TrackPageStore, YouTube video search (#138)', () => {
 			artist: 'Opeth',
 			album: 'Orchid',
 			track: 'Forest of October',
+			durationSec: 362,
 		});
 		expect(store.youtubePickerOpen()).toBe(true);
 		expect(store.youtubeQuery()).toBe('Opeth Forest of October');

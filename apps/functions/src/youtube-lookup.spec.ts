@@ -10,9 +10,13 @@ import {
 	handleYoutubeLookup,
 	mapYoutubeError,
 	parseYoutubeLookupRequest,
+	rankVideoResults,
+	scoreVideoResult,
 	youtubeLookupPermission,
 	youtubeTrackRecordOf,
 } from './youtube-lookup';
+import type { YoutubeVideoSearchRequest } from './youtube-lookup';
+import type { YoutubeVideo } from './youtube-client';
 
 const PLAYLIST = 'OLAK5uy_kOrchidOrchidOrchidOrchidOrch';
 const VIDEO = 'aaaaaaaaaaa';
@@ -231,6 +235,7 @@ describe('parseYoutubeLookupRequest', () => {
 			artist: 'Opeth',
 			album: 'Orchid',
 			track: 'Forest of October',
+			durationSec: null,
 		});
 		invalid({ kind: 'video-search', target: 'label', artist: 'Opeth' });
 		invalid({ kind: 'video-search', target: 'artist', artist: '' });
@@ -240,6 +245,31 @@ describe('parseYoutubeLookupRequest', () => {
 			artist: 'Opeth',
 			album: 'x'.repeat(201),
 		});
+	});
+
+	it('a video-search a pozitív számot olvassa hossznak, mást null-nak (#151)', () => {
+		const withDuration = parseYoutubeLookupRequest({
+			kind: 'video-search',
+			target: 'track',
+			artist: 'Opeth',
+			track: 'Harvest',
+			durationSec: 365,
+		});
+		const withoutDuration = parseYoutubeLookupRequest({
+			kind: 'video-search',
+			target: 'track',
+			artist: 'Opeth',
+			track: 'Harvest',
+			durationSec: 0,
+		});
+
+		expect(
+			withDuration.kind === 'video-search' && withDuration.durationSec
+		).toBe(365);
+		expect(
+			withoutDuration.kind === 'video-search' &&
+				withoutDuration.durationSec
+		).toBeNull();
 	});
 
 	it('ismeretlen fajtára és nem objektumra hibát dob', () => {
@@ -1114,11 +1144,11 @@ describe('handleYoutubeLookup, video-search (AC-4, AC-5, AC-6, AC-7)', () => {
 		}
 	);
 
-	it('legfeljebb 10 videót ad vissza', async () => {
+	it('legfeljebb 15 videót ad vissza', async () => {
 		const { deps, searchVideos } = fakes();
 
 		searchVideos.mockResolvedValue(
-			Array.from({ length: 12 }, (_, at) => ({
+			Array.from({ length: 20 }, (_, at) => ({
 				...VIDEO_RESULT,
 				id: `vvvvvvvvv${String(at).padStart(2, '0')}`,
 			}))
@@ -1129,7 +1159,121 @@ describe('handleYoutubeLookup, video-search (AC-4, AC-5, AC-6, AC-7)', () => {
 			deps
 		);
 
-		expect('videos' in response && response.videos).toHaveLength(10);
+		expect('videos' in response && response.videos).toHaveLength(15);
+	});
+});
+
+describe('videójelöltek rangsorolása (#151)', () => {
+	const video = (over: Partial<YoutubeVideo>): YoutubeVideo => ({
+		id: 'vvvvvvvvvvv',
+		title: '',
+		channel: '',
+		thumbnailUrl: null,
+		durationSec: null,
+		year: null,
+		...over,
+	});
+
+	const request = (
+		over: Partial<YoutubeVideoSearchRequest>
+	): YoutubeVideoSearchRequest => ({
+		kind: 'video-search',
+		target: 'track',
+		artist: 'Opeth',
+		album: null,
+		track: null,
+		durationSec: null,
+		...over,
+	});
+
+	it('a címben megtalált keresett szavak pontot érnek', () => {
+		const match = scoreVideoResult(
+			video({ title: 'Opeth - Harvest' }),
+			request({ track: 'Harvest' })
+		);
+		const miss = scoreVideoResult(
+			video({ title: 'Totally unrelated clip' }),
+			request({ track: 'Harvest' })
+		);
+
+		expect(match).toBeGreaterThan(miss);
+	});
+
+	it('a „- Topic” csatorna a sima csatorna elé kerül', () => {
+		const topic = scoreVideoResult(
+			video({ title: 'Harvest', channel: 'Opeth - Topic' }),
+			request({ track: 'Harvest' })
+		);
+		const plain = scoreVideoResult(
+			video({ title: 'Harvest', channel: 'Some Fan' }),
+			request({ track: 'Harvest' })
+		);
+
+		expect(topic).toBeGreaterThan(plain);
+	});
+
+	it('a nem kért zajos címszó (reaction, live, cover) levon', () => {
+		const clean = scoreVideoResult(
+			video({ title: 'Opeth - Harvest' }),
+			request({ track: 'Harvest' })
+		);
+		const noisy = scoreVideoResult(
+			video({ title: 'Opeth - Harvest (REACTION)' }),
+			request({ track: 'Harvest' })
+		);
+
+		expect(noisy).toBeLessThan(clean);
+	});
+
+	it('a keresett „Live” címszót nem bünteti', () => {
+		const wanted = scoreVideoResult(
+			video({ title: 'Opeth - Ghost of Perdition (Live)' }),
+			request({ track: 'Ghost of Perdition Live' })
+		);
+		const notWanted = scoreVideoResult(
+			video({ title: 'Opeth - Ghost of Perdition (Live)' }),
+			request({ track: 'Ghost of Perdition' })
+		);
+
+		expect(wanted).toBeGreaterThan(notWanted);
+	});
+
+	it('a szám hosszához közeli videó előrébb kerül', () => {
+		const close = scoreVideoResult(
+			video({ title: 'Opeth - Harvest', durationSec: 365 }),
+			request({ track: 'Harvest', durationSec: 360 })
+		);
+		const far = scoreVideoResult(
+			video({ title: 'Opeth - Harvest', durationSec: 900 }),
+			request({ track: 'Harvest', durationSec: 360 })
+		);
+
+		expect(close).toBeGreaterThan(far);
+	});
+
+	it('a jobb jelöltet előre, a holtversenyt az eredeti sorrend dönti', () => {
+		const req = request({ track: 'Harvest' });
+		const ranked = rankVideoResults(
+			[
+				video({ id: 'noisexxxxxx', title: 'Harvest reaction' }),
+				video({
+					id: 'officialxxx',
+					title: 'Opeth - Harvest',
+					channel: 'Opeth - Topic',
+				}),
+				video({ id: 'tie1xxxxxxx', title: 'random' }),
+				video({ id: 'tie2xxxxxxx', title: 'random' }),
+			],
+			req
+		);
+
+		const order = ranked.map((entry) => entry.id);
+
+		expect(order[0]).toBe('officialxxx');
+		// A két azonos pontú találat az eredeti sorrendjében marad.
+		expect(order.indexOf('tie1xxxxxxx')).toBeLessThan(
+			order.indexOf('tie2xxxxxxx')
+		);
 	});
 });
 
