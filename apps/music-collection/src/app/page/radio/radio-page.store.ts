@@ -24,6 +24,7 @@ import { RadioEffect, RadioStation } from '../../data/radio';
 import { RatingEffect, lovedAlbums } from '../../data/rating';
 import { UserSettingsEffect } from '../../data/user-settings';
 import { PlayerStore } from '../../shared/player';
+import type { QueuedEntry } from '../../shared/player/player-request';
 import {
 	NO_SHELF_LAYOUT,
 	SHELF_LAYOUT_SETTING,
@@ -203,13 +204,23 @@ export const RadioPageStore = signalStore(
 						);
 				},
 
-				/** Puts a waiting record on now, passing over the ones before it. */
-				playQueued(albumId: string): void {
+				/**
+				 * Puts a waiting record or video on now (by its album or video
+				 * id), passing over the ones before it.
+				 */
+				playQueued(key: string): void {
 					player
-						.playQueuedAlbum(albumId)
+						.playQueuedItem(key)
 						.catch((error) =>
 							console.error('That record did not go on', error)
 						);
+				},
+
+				/** What an entry of the list is tracked by. */
+				entryKey(entry: QueuedEntry): string {
+					return entry.kind === 'video'
+						? entry.videoId
+						: entry.albumId;
 				},
 
 				/** Whether a station is played as it comes or drawn at random. */

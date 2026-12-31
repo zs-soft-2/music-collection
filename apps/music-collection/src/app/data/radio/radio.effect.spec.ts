@@ -4,6 +4,8 @@ import { TestBed } from '@angular/core/testing';
 import {
 	AlbumEntity,
 	AlbumStateService,
+	ArtistEntity,
+	ArtistStateService,
 	CollectionItemStateService,
 } from '@music-collection/api';
 import { MusicCollectionEffect } from '@music-collection/domain/music-collection/core';
@@ -29,9 +31,11 @@ const album = (uid: string, fields: Partial<AlbumEntity> = {}) =>
 
 describe('RadioEffect', () => {
 	let albums: BehaviorSubject<AlbumEntity[]>;
+	let artists: BehaviorSubject<ArtistEntity[]>;
 
 	beforeEach(() => {
 		albums = new BehaviorSubject<AlbumEntity[]>([]);
+		artists = new BehaviorSubject<ArtistEntity[]>([]);
 
 		TestBed.configureTestingModule({
 			providers: [
@@ -39,6 +43,13 @@ describe('RadioEffect', () => {
 					provide: AlbumStateService,
 					useValue: {
 						selectEntities$: () => albums,
+						dispatchListEntitiesAction: jest.fn(),
+					},
+				},
+				{
+					provide: ArtistStateService,
+					useValue: {
+						selectEntities$: () => artists,
 						dispatchListEntitiesAction: jest.fn(),
 					},
 				},
@@ -86,5 +97,72 @@ describe('RadioEffect', () => {
 		expect(await station(['on-spotify', 'nothing'])).toEqual([
 			'on-spotify',
 		]);
+	});
+
+	describe('items$ (AC-6)', () => {
+		const spotify = (uid: string, artistUid: string) =>
+			album(uid, {
+				spotifyAlbumId: SPOTIFY_ID,
+				artist: { uid: artistUid, name: artistUid },
+			} as Partial<AlbumEntity>);
+		const items = (playable: string[]) =>
+			firstValueFrom(
+				TestBed.inject(RadioEffect).items$(
+					{ kind: 'new' },
+					new Set(playable),
+					(ids) => [...ids].sort()
+				)
+			);
+
+		it('puts a video of the previous record’s band at every fifth place', async () => {
+			const uids = ['a1', 'a2', 'a3', 'a4', 'a5', 'a6'];
+			albums.next(uids.map((uid) => spotify(uid, 'band')));
+			artists.next([
+				{ uid: 'band', youtubeVideoIds: [VIDEO_ID, 'short'] },
+			] as unknown as ArtistEntity[]);
+
+			const queue = await items(uids);
+
+			expect(queue.map((item) => item.kind)).toEqual([
+				'album',
+				'album',
+				'album',
+				'album',
+				'video',
+				'album',
+				'album',
+			]);
+			expect(queue[4]).toEqual({
+				kind: 'video',
+				videoId: VIDEO_ID,
+				artistUid: 'band',
+			});
+		});
+
+		it('plays every video once, and no invalid id', async () => {
+			const uids = Array.from({ length: 12 }, (_, at) => `a${at + 10}`);
+			albums.next(uids.map((uid) => spotify(uid, 'band')));
+			artists.next([
+				{ uid: 'band', youtubeVideoIds: [VIDEO_ID, 'short'] },
+			] as unknown as ArtistEntity[]);
+
+			const videos = (await items(uids)).filter(
+				(item) => item.kind === 'video'
+			);
+
+			expect(videos).toEqual([
+				{ kind: 'video', videoId: VIDEO_ID, artistUid: 'band' },
+			]);
+		});
+
+		it('has the records alone where the band has no video', async () => {
+			const uids = ['a1', 'a2', 'a3', 'a4', 'a5', 'a6'];
+			albums.next(uids.map((uid) => spotify(uid, 'band')));
+
+			const queue = await items(uids);
+
+			expect(queue.every((item) => item.kind === 'album')).toBe(true);
+			expect(queue).toHaveLength(6);
+		});
 	});
 });

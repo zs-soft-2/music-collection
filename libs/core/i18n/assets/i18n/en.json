@@ -2730,7 +2730,10 @@
 			"waiting": {
 				"one": "{{count}} more record waiting",
 				"other": "{{count}} more records waiting"
-			}
+			},
+			"video": "{{artist}} – video",
+			"videoBadge": "video",
+			"playNow": "Play {{title}} now"
 		},
 		"playerSettingsMenu": {
 			"player-settings": "Player settings",

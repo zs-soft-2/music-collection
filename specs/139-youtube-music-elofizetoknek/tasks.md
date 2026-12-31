@@ -170,7 +170,7 @@ and `i.ytimg.com` (plan.md, Constraints).
 
 **Independent test**: quickstart.md step 6.
 
-- [ ] T020 [US4] [opus] [AC-5] In `app/shared/player/player-queue.feature.ts`, per research.md R5 and contracts "PlayerStore":
+- [X] T020 [US4] [opus] [AC-5] In `app/shared/player/player-queue.feature.ts`, per research.md R5 and contracts "PlayerStore":
   - make `queue: QueueItem[]`, and add `onAir: QueueItem | null`;
   - `playQueue(albumIds, label)` wraps the ids as album items;
   - `playNextAlbum()` plays the next item of either kind;
@@ -181,19 +181,23 @@ and `i.ytimg.com` (plan.md, Constraints).
   - the existing callers' album behaviour is unchanged (AC-5);
   - a video item is held;
   - `queueTurn` says `next` on a video's end or failure, and `stay` on an album's own end path.
-- [ ] T021 [US4] [opus] [AC-6] Add `items$(station, playable)` to `app/data/radio/radio.effect.ts`. It runs today's per-station album choice (kept as a private step), then `weaveVideos` (T008) with `videosOf` = the artist's `youtubeVideoIds` from `ArtistStateService.selectEntities$()`, for every station and every listener. `startStation` in `player-queue.feature.ts` reads `items$`. Extend `app/data/radio/radio.effect.spec.ts`: every 5th item is a video of the previous record's artist, with no repeat (AC-6).
-- [ ] T022 [US4] [opus] [AC-7] Add `playVideo({ videoId, artistName })` to `app/shared/player/player.store.ts`:
+- [X] T021 [US4] [opus] [AC-6] Add `items$(station, playable)` to `app/data/radio/radio.effect.ts`. It runs today's per-station album choice (kept as a private step), then `weaveVideos` (T008) with `videosOf` = the artist's `youtubeVideoIds` from `ArtistStateService.selectEntities$()`, for every station and every listener. `startStation` in `player-queue.feature.ts` reads `items$`. Extend `app/data/radio/radio.effect.spec.ts`: every 5th item is a video of the previous record's artist, with no repeat (AC-6).
+- [X] T022 [US4] [opus] [AC-7] Add `playVideo({ videoId, artistName })` to `app/shared/player/player.store.ts`:
   - it is gated by consent and `youtube.controllable()`;
   - it pauses Spotify if it plays, clears `session`, and starts `YoutubePlaybackStore` on a one-video album (`uid: 'video:<id>'`, nocookie).
 
   Wire the watcher that today calls `playNextOfQueue` to `queueTurn` (T020), so that a video's end or failure moves on once and the previous record is not "finished" again. `youtubeNow`'s title is `videoTitle` (T015), falling back to `player.queue.video`. Add `player.store.spec.ts` cases (both mandatory): `playVideo` clears the session, and `youtubeNow`'s title is the `videoTitle` of the playing video, falling back to `player.queue.video` when the player gives none (AC-7).
-- [ ] T023 [US4] [opus] [AC-7] Show video entries in both up-next lists, `app/shared/player/player-station.component.ts` and `app/page/radio/radio-page.component.html` (+ `radio-page.store.ts`):
+- [X] T023 [US4] [opus] [AC-7] Show video entries in both up-next lists, `app/shared/player/player-station.component.ts` and `app/page/radio/radio-page.component.html` (+ `radio-page.store.ts`):
   - `queueRecords` becomes `QueuedEntry[]` (built by `queuedEntriesOf` in `player-sources.ts`, data-model.md "QueuedEntry");
   - a video row shows the `i.ytimg.com` thumbnail, the label `player.queue.video` ("{{artist}} – videó") and a `player.queue.videoBadge` badge ("videó");
   - a click calls `playQueuedItem`;
   - the hardcoded `'Play ' + … + ' now'` title moves to `player.queue.playNow`.
 
   Add the keys to `libs/core/i18n/assets/i18n/{hu,en,de}.json`. Create `app/shared/player/player-station.component.spec.ts`: a video row with its label and badge (AC-7). Add a `queuedEntriesOf` case to `player-sources.spec.ts`.
+
+**As built**: the keys follow the file's existing group, `ui.playerStation.video` / `videoBadge` / `playNow` (not
+`player.queue.*`). T022's two store cases are in `app/shared/player/player.store.video.spec.ts`, and the title rule is
+the pure `youtubeNowTitle` (`player-request.spec.ts`).
 
 **Checkpoint**: a station plays a video at every fifth place. It is labelled, skippable, and moves on by itself when blocked.
 

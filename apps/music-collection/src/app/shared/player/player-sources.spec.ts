@@ -5,7 +5,7 @@ import {
 	chooseSource,
 	pickNow,
 	playableSourcesOf,
-	queuedRecordsOf,
+	queuedEntriesOf,
 	runningPositionMs,
 	volumeAdjustable,
 	youtubeMusicPlayable,
@@ -168,30 +168,32 @@ describe('playableSourcesOf', () => {
 	});
 });
 
-describe('queuedRecordsOf', () => {
+describe('queuedEntriesOf', () => {
+	const havok = (uid: string) =>
+		album(uid, {
+			artist: { uid: 'x', name: 'Havok' } as AlbumEntity['artist'],
+			coverImageUrl: 'https://example.com/a.jpg',
+		});
+
 	it('names the waiting records in queue order', () => {
 		expect(
-			queuedRecordsOf(
-				['b', 'a'],
+			queuedEntriesOf(
 				[
-					album('a', {
-						artist: {
-							uid: 'x',
-							name: 'Havok',
-						} as AlbumEntity['artist'],
-						coverImageUrl: 'https://example.com/a.jpg',
-					}),
-					album('b'),
-				]
+					{ kind: 'album', uid: 'b' },
+					{ kind: 'album', uid: 'a' },
+				],
+				[havok('a'), album('b')]
 			)
 		).toEqual([
 			{
+				kind: 'album',
 				albumId: 'b',
 				albumTitle: 'Album b',
 				artistName: null,
 				coverUrl: null,
 			},
 			{
+				kind: 'album',
 				albumId: 'a',
 				albumTitle: 'Album a',
 				artistName: 'Havok',
@@ -200,8 +202,38 @@ describe('queuedRecordsOf', () => {
 		]);
 	});
 
-	it('leaves out a record the catalog cannot name', () => {
-		expect(queuedRecordsOf(['gone'], [album('a')])).toEqual([]);
+	// AC-7: a video stands in the list by its band, with its thumbnail.
+	it('names a waiting video by its band', () => {
+		expect(
+			queuedEntriesOf(
+				[{ kind: 'video', videoId: 'dQw4w9WgXcQ', artistUid: 'x' }],
+				[havok('a')]
+			)
+		).toEqual([
+			{
+				kind: 'video',
+				videoId: 'dQw4w9WgXcQ',
+				artistName: 'Havok',
+				thumbnailUrl:
+					'https://i.ytimg.com/vi/dQw4w9WgXcQ/mqdefault.jpg',
+			},
+		]);
+	});
+
+	it('leaves out what the catalog cannot name', () => {
+		expect(
+			queuedEntriesOf(
+				[
+					{ kind: 'album', uid: 'gone' },
+					{
+						kind: 'video',
+						videoId: 'dQw4w9WgXcQ',
+						artistUid: 'nobody',
+					},
+				],
+				[album('a')]
+			)
+		).toEqual([]);
 	});
 });
 

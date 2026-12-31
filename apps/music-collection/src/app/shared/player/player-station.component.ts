@@ -6,6 +6,7 @@ import {
 } from '@angular/core';
 import { I18N_IMPORTS } from '@music-collection/core/i18n';
 
+import type { QueuedEntry } from './player-request';
 import { PlayerStore } from './player.store';
 
 /**
@@ -105,44 +106,84 @@ import { PlayerStore } from './player.store';
 				@if (open() && player.queueRecords().length) {
 					<ol class="up-next">
 						@for (
-							record of player.queueRecords();
-							track record.albumId
+							entry of player.queueRecords();
+							track entryKey(entry)
 						) {
 							<li>
-								<button
-									type="button"
-									(click)="
-										player.playQueuedAlbum(record.albumId)
-									"
-									[attr.title]="
-										'Play ' + record.albumTitle + ' now'
-									"
-								>
-									@if (record.coverUrl) {
+								@if (entry.kind === 'video') {
+									<button
+										type="button"
+										data-testid="queued-video"
+										(click)="
+											player.playQueuedItem(entry.videoId)
+										"
+										[attr.title]="
+											'ui.playerStation.video'
+												| transloco
+													: {
+															artist: entry.artistName,
+													  }
+										"
+									>
 										<img
-											[src]="record.coverUrl"
+											[src]="entry.thumbnailUrl"
 											alt=""
 											loading="lazy"
 										/>
-									} @else {
-										<span
-											class="no-cover"
-											aria-hidden="true"
-										>
-											<i class="pi pi-image"></i>
-										</span>
-									}
-									<span class="names">
-										<span class="title">{{
-											record.albumTitle
-										}}</span>
-										@if (record.artistName) {
-											<span class="artist">{{
-												record.artistName
+										<span class="names">
+											<span class="title">{{
+												'ui.playerStation.video'
+													| transloco
+														: {
+																artist: entry.artistName,
+														  }
 											}}</span>
+											<span class="badge">{{
+												'ui.playerStation.videoBadge'
+													| transloco
+											}}</span>
+										</span>
+									</button>
+								} @else {
+									<button
+										type="button"
+										(click)="
+											player.playQueuedItem(entry.albumId)
+										"
+										[attr.title]="
+											'ui.playerStation.playNow'
+												| transloco
+													: {
+															title: entry.albumTitle,
+													  }
+										"
+									>
+										@if (entry.coverUrl) {
+											<img
+												[src]="entry.coverUrl"
+												alt=""
+												loading="lazy"
+											/>
+										} @else {
+											<span
+												class="no-cover"
+												aria-hidden="true"
+											>
+												<i class="pi pi-image"></i>
+											</span>
 										}
-									</span>
-								</button>
+										<span class="names">
+											<span class="title">{{
+												entry.albumTitle
+											}}</span>
+											@if (entry.artistName) {
+												<span class="artist">{{
+													entry.artistName
+												}}</span>
+											}
+										</span>
+									</button>
+								}
 							</li>
 						}
 					</ol>
@@ -311,6 +352,16 @@ import { PlayerStore } from './player.store';
 			color: var(--mc-text);
 		}
 
+		.badge {
+			justify-self: start;
+			padding: 0 0.35rem;
+			font-size: 0.65rem;
+			font-weight: 600;
+			color: #fff;
+			background: var(--mc-youtube);
+			border-radius: 999px;
+		}
+
 		.artist {
 			font-size: 0.7rem;
 			color: var(--mc-text-muted);
@@ -322,4 +373,9 @@ export class PlayerStationComponent {
 
 	/** The waiting records are listed on asking; the strip stays small. */
 	protected readonly open = signal(false);
+
+	/** What an entry of the list is tracked by: its album or its video. */
+	protected entryKey(entry: QueuedEntry): string {
+		return entry.kind === 'video' ? entry.videoId : entry.albumId;
+	}
 }

@@ -2730,7 +2730,10 @@
 			"waiting": {
 				"one": "noch {{count}} Platte wartet",
 				"other": "noch {{count}} Platten warten"
-			}
+			},
+			"video": "{{artist}} – Video",
+			"videoBadge": "Video",
+			"playNow": "{{title}} jetzt abspielen"
 		},
 		"playerSettingsMenu": {
 			"player-settings": "Player-Einstellungen",

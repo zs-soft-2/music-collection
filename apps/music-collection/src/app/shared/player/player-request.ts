@@ -85,6 +85,17 @@ export interface QueuedRecord {
 	coverUrl: string | null;
 }
 
+/** A video waiting in the queue, as the list of what is coming shows it. */
+export interface QueuedVideo {
+	kind: 'video';
+	videoId: string;
+	artistName: string;
+	thumbnailUrl: string;
+}
+
+/** One entry of the list of what is coming: a record or a video. */
+export type QueuedEntry = (QueuedRecord & { kind: 'album' }) | QueuedVideo;
+
 /** Playback held at the start of a side, waiting to be let on. */
 export interface SideBreak {
 	/** The track the side starts with. */
@@ -240,4 +251,51 @@ export function youtubeAlbumOf(request: PlayRequest): YoutubeAlbum {
 		items,
 		trackNames: request.tracks.map((track) => track.name),
 	};
+}
+
+/** The uid a video the queue put on is known by in the YouTube player. */
+export const QUEUED_VIDEO_PREFIX = 'video:';
+
+/**
+ * One video of a band as an album of the YouTube player: what the radio
+ * puts on between the records. It is no record of the catalog, so the
+ * player keeps no sitting with it.
+ */
+export function videoAlbumOf(
+	videoId: string,
+	artistName: string
+): YoutubeAlbum {
+	return {
+		uid: `${QUEUED_VIDEO_PREFIX}${videoId}`,
+		title: artistName,
+		artistName,
+		coverUrl: `https://i.ytimg.com/vi/${videoId}/mqdefault.jpg`,
+		items: [{ kind: 'video', id: videoId }],
+		trackNames: [],
+	};
+}
+
+/**
+ * The title of what YouTube plays. A video the queue put on goes by its own
+ * title as the player names it, and by "<band> – videó" (`videoLabel`) until
+ * the player has said; anything else by the track or video of the album, or
+ * the album's own title.
+ */
+export function youtubeNowTitle({
+	albumUid,
+	albumTitle,
+	videoTitle,
+	nowPlayingTitle,
+	videoLabel,
+}: {
+	albumUid: string;
+	albumTitle: string;
+	videoTitle: string | null;
+	nowPlayingTitle: string | null;
+	videoLabel: () => string;
+}): string {
+	if (albumUid.startsWith(QUEUED_VIDEO_PREFIX)) {
+		return videoTitle || videoLabel();
+	}
+	return nowPlayingTitle ?? albumTitle;
 }

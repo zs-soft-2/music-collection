@@ -4,7 +4,9 @@ import {
 	type PlayRequest,
 	albumPlayRequest,
 	toTrackToMatch,
+	videoAlbumOf,
 	youtubeAlbumOf,
+	youtubeNowTitle,
 } from './player-request';
 
 const SPOTIFY_ALBUM = '4aawyAB9vmqN3uQ7FjRGTy';
@@ -184,5 +186,47 @@ describe('youtubeAlbumOf', () => {
 			artistName: '',
 			items: [],
 		});
+	});
+});
+
+describe('youtubeNowTitle (AC-7)', () => {
+	const label = jest.fn(() => 'Havok – videó');
+
+	it('names a queued video by its own title', () => {
+		expect(
+			youtubeNowTitle({
+				albumUid: videoAlbumOf(VIDEO_1, 'Havok').uid,
+				albumTitle: 'Havok',
+				videoTitle: 'Havok – Fear Campaign',
+				nowPlayingTitle: 'Video 1',
+				videoLabel: label,
+			})
+		).toBe('Havok – Fear Campaign');
+	});
+
+	it('names it "<band> – videó" until the player has said', () => {
+		expect(
+			youtubeNowTitle({
+				albumUid: videoAlbumOf(VIDEO_1, 'Havok').uid,
+				albumTitle: 'Havok',
+				videoTitle: null,
+				nowPlayingTitle: 'Video 1',
+				videoLabel: label,
+			})
+		).toBe('Havok – videó');
+	});
+
+	it('names a record by its track, or its own title', () => {
+		const record = {
+			albumUid: 'album-1',
+			albumTitle: 'V',
+			videoTitle: 'whatever the frame says',
+			videoLabel: label,
+		};
+
+		expect(
+			youtubeNowTitle({ ...record, nowPlayingTitle: 'Post-Truth Era' })
+		).toBe('Post-Truth Era');
+		expect(youtubeNowTitle({ ...record, nowPlayingTitle: null })).toBe('V');
 	});
 });

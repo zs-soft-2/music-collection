@@ -2730,7 +2730,10 @@
 			"waiting": {
 				"one": "még {{count}} lemez várakozik",
 				"other": "még {{count}} lemez várakozik"
-			}
+			},
+			"video": "{{artist}} – videó",
+			"videoBadge": "videó",
+			"playNow": "Lejátszás most: {{title}}"
 		},
 		"playerSettingsMenu": {
 			"player-settings": "Lejátszó beállításai",

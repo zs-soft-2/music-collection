@@ -72,11 +72,12 @@ New keys:
 | `page.profile.youtube-music` | YouTube Music |
 | `page.profile.youtube-music-intro` | the section's intro |
 | `page.profile.youtube-music-subscribed` | Van YouTube Music-előfizetésem |
-| `youtubePanel.unplayable` | Ez az album itt nem játszható. |
-| `youtubePanel.openInYoutubeMusic` | Megnyitás a YouTube Musicban |
-| `player.queue.video` | {{artist}} – videó |
-| `player.queue.videoBadge` | videó |
-| `player.queue.playNow` | Lejátszás most: {{title}} |
+| `ui.youtubePanel.unplayable` | Ez az album itt nem játszható. |
+| `ui.youtubePanel.openInYoutubeMusic` | Megnyitás a YouTube Musicban |
+| `ui.playerStation.video` | {{artist}} – videó |
+| `ui.playerStation.videoBadge` | videó |
+| `ui.playerStation.playNow` | Lejátszás most: {{title}} |
+| `ui.youtubePanel.track` | A szám a YouTube Musicon (the picker's track item) |
 | `section.videos` | Videók (the heading and the artist page's section navigation) |
 | `ui.videosSection.play` | the thumbnail button's title |
 | `ui.videosSection.open` | the thumbnail link's title, without consent |

@@ -8,7 +8,9 @@ import { toAlbumCoverUrl } from '@music-collection/common/engine';
 
 import type { PlayerSource, PlayerSourceSetting } from '../../data/player';
 
-import type { NowPlaying, PlayRequest, QueuedRecord } from './player-request';
+import type { QueueItem } from '../../data/radio';
+
+import type { NowPlaying, PlayRequest, QueuedEntry } from './player-request';
 
 /** Which sources a record could be played on at all. */
 export interface AvailableSources {
@@ -125,23 +127,46 @@ export function playableSourcesOf(
 }
 
 /**
- * The records of the queue as the catalog names them, in queue order. A
- * record the catalog cannot name is left out rather than standing in the
- * list as a blank.
+ * What waits in the queue as the catalog names it, in queue order: records
+ * by their title, videos by their band. An entry the catalog cannot name — a
+ * record it does not hold, a video of a band none of its records name — is
+ * left out rather than standing in the list as a blank.
  */
-export function queuedRecordsOf(
-	queue: readonly string[],
+export function queuedEntriesOf(
+	queue: readonly QueueItem[],
 	albums: readonly AlbumEntity[]
-): QueuedRecord[] {
+): QueuedEntry[] {
 	const named = new Map(albums.map((album) => [album.uid, album]));
+	const bands = new Map<string, string>();
 
-	return queue.flatMap((albumId) => {
-		const album = named.get(albumId);
+	for (const album of albums) {
+		if (album.artist?.uid && album.artist.name) {
+			bands.set(album.artist.uid, album.artist.name);
+		}
+	}
+
+	return queue.flatMap((item): QueuedEntry[] => {
+		if (item.kind === 'video') {
+			const artistName = bands.get(item.artistUid);
+
+			return artistName
+				? [
+						{
+							kind: 'video',
+							videoId: item.videoId,
+							artistName,
+							thumbnailUrl: `https://i.ytimg.com/vi/${item.videoId}/mqdefault.jpg`,
+						},
+					]
+				: [];
+		}
+		const album = named.get(item.uid);
 
 		return album
 			? [
 					{
-						albumId,
+						kind: 'album',
+						albumId: item.uid,
 						albumTitle: album.name,
 						artistName: album.artist?.name ?? null,
 						coverUrl: toAlbumCoverUrl(album),
