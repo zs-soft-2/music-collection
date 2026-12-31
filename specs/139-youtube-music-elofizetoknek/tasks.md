@@ -225,7 +225,7 @@ the pure `youtubeNowTitle` (`player-request.spec.ts`).
 
 ## Phase 8: Polish and cross-cutting
 
-- [ ] T030 [sonnet] [SC-003] Run the checks before review (constitution XII) and paste their summaries into `specs/139-youtube-music-elofizetoknek/verification.md` under "Checks":
+- [X] T030 [sonnet] [SC-003] Run the checks before review (constitution XII) and paste their summaries into `specs/139-youtube-music-elofizetoknek/verification.md` under "Checks":
   - `npx nx test music-collection`;
   - `npx tsc -p apps/music-collection/tsconfig.app.json --noEmit`;
   - `npm run lint`;
