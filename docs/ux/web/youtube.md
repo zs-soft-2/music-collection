@@ -120,8 +120,10 @@ Videók
 ```
 
 A kártyán csak a bélyegkép látszik, mert a videónak csak az azonosítója tárolódik. A kártyára kattintva a videó a
-meglévő YouTube-dokkban szól, a lapon belül. Telefonon a sor vízszintesen görgethető,
-egyszerre másfél kártya látszik.
+meglévő YouTube-dokkban szól, a lapon belül. A címe a videó saját címe, ahogy a YouTube-lejátszó megnevezi; amíg
+nem tudja, az előadó neve áll ott. Nyitott teljes képernyős lejátszónál a videó a színpad közepén áll, nem a sarokban.
+A külső lejátszók engedélye nélkül a kártya a YouTube-ra linkel. Telefonon a sor vízszintesen görgethető, egyszerre
+másfél kártya látszik.
 
 ## YouTube Music előfizetőnek
 
@@ -132,14 +134,14 @@ egyszerre másfél kártya látszik.
 | előfizető, az albumnak van YouTube Music-listája               | a forrásválasztóban Spotify és YouTube Music; YouTube Musicnál a lista szól, mellette a „Megnyitás a YouTube Musicban” link |
 | előfizető, be van jelentkezve a YouTube-ra ebben a böngészőben | a lista reklám nélkül szól (a YouTube Music-forrás a `youtube.com` beágyazást használja)                                    |
 | előfizető, de ebben a böngészőben nincs bejelentkezve          | a lista reklámmal szól; a „Megnyitás a YouTube Musicban” link a saját appjába visz                                          |
-| előfizető, a lista beágyazva nem játszható                     | „Az album itt nem játszható.” és a „Megnyitás a YouTube Musicban” link                                                      |
+| előfizető, a lista beágyazva nem játszható                     | „Ez az album itt nem játszható.” és a „Megnyitás a YouTube Musicban” link; videóra nem vált                                 |
 | előfizető, az albumnak nincs listája                           | csak a Spotify, ahogy ma                                                                                                    |
 | nem előfizető                                                  | YouTube Music sehol: se forrás, se link, se piros kártya-gomb                                                               |
 | bárki, az albumnak vannak videói                               | a „Videók” szakasz, a lejátszótól függetlenül ([albumlap](#albumlap-lejátszója))                                            |
 
 ## Rádió
 
-- **Belépés:** a rádió lap és a lejátszó állomás-paneljének „Következik” listája, YouTube-forrással.
+- **Belépés:** a rádió lap és a lejátszó állomás-paneljének „Következik” listája, bármelyik forrással.
 
 ```
 Következik
@@ -148,12 +150,13 @@ Következik
   Katatonia – Brave Murder Day
 ```
 
-| Állapot                 | Mit lát a hallgató                                                          |
-| ----------------------- | --------------------------------------------------------------------------- |
-| videó a sorban          | „<Előadó> – videó” és a „videó” jelzés; amikor szól, a videó saját címe     |
-| a videó szól            | a YouTube-dokk a videót mutatja, a „Következő” gomb a következő lemezre lép |
-| Spotify-forrás          | nincs videó a sorban, a lista csak lemezekből áll                           |
-| a videó nem beágyazható | a lejátszó magától a következő elemre lép                                   |
+| Állapot                 | Mit lát a hallgató                                                                                                                                                   |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| videó a sorban          | „<Előadó> – videó” a bélyegképével és a „videó” jelzéssel; kattintásra szól                                                                                          |
+| a videó szól            | a YouTube-dokk a videót mutatja (nyitott színpadon középen), a cím a videó saját címe, amíg nem tudni, „<Előadó> – videó”; a „Következő” gomb a következő elemre lép |
+| Spotify-forrás          | ugyanígy: a videó a sorban marad, és az app YouTube-lejátszóján szól; a Spotify közben megáll                                                                        |
+| a videó lejárt          | a lejátszó magától a következő elemre lép                                                                                                                            |
+| a videó nem beágyazható | a lejátszó magától a következő elemre lép                                                                                                                            |
 
 ## Profil: YouTube Music
 
@@ -164,14 +167,14 @@ Spotify
   …a saját app és a bejelentkezés, ahogy ma…
 
 YouTube Music
+  Ha van YouTube Music-előfizetésed, a YouTube Music is forrás lesz a Spotify mellett.
   [ ] Van YouTube Music-előfizetésem
-      Bekapcsolva a lejátszó a YouTube Music-albumokat is kínálja, a Spotify mellett.
 ```
 
-| Állapot     | Mit lát a hallgató                                                                           |
-| ----------- | -------------------------------------------------------------------------------------------- |
-| kikapcsolva | a lejátszó forrásai között nincs YouTube Music; a fogaskerék-menü csak a Spotifyt kínálja    |
-| bekapcsolva | a fogaskerék-menüben: ( ) Automatikus ( ) Spotify ( ) YouTube Music; a választás a mai módon |
+| Állapot     | Mit lát a hallgató                                                                                                                              |
+| ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| kikapcsolva | a lejátszó forrásai között nincs YouTube Music; a fogaskerék-menü és a profil lejátszás-beállítása csak Automatikus és Spotify választást kínál |
+| bekapcsolva | a fogaskerék-menüben és a profilban: ( ) Automatikus ( ) Spotify ( ) YouTube Music; a választás a mai módon                                     |
 
 ## Zeneszám lejátszója
 
