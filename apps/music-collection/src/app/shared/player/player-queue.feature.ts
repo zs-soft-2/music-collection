@@ -69,8 +69,11 @@ export interface QueuePlayer {
 	activate(): void;
 	/** Plays an album of the catalog from its start, without `activate`. */
 	playAlbumById(albumId: string, on?: PlayerSource): Promise<void>;
-	/** Plays one video of a band on the app's YouTube player. */
-	playVideo(video: { videoId: string; artistName: string }): void;
+	/**
+	 * Plays one video of a band on the app's YouTube player. True when it
+	 * went on.
+	 */
+	playVideo(video: { videoId: string; artistName: string }): boolean;
 }
 
 /** The key an entry of the queue is known by: its album id or video id. */
@@ -174,17 +177,21 @@ export function withPlayerQueue(player: QueuePlayer) {
 				/**
 				 * Puts one entry of the queue on. A record goes on as a
 				 * card's button would put it on; a video on the app's
-				 * YouTube player. True when it went on.
+				 * YouTube player. True when it went on: a video that could
+				 * not go on is passed over like a record with nothing to play
+				 * on, or the station would wait on it for ever.
 				 */
 				const playItem = async (item: QueueItem): Promise<boolean> => {
 					if (item.kind === 'video') {
-						player.playVideo({
+						const on = player.playVideo({
 							videoId: item.videoId,
 							artistName: bandName(item.artistUid),
 						});
-						patchState(store, { onAir: item });
+						if (on) {
+							patchState(store, { onAir: item });
+						}
 
-						return true;
+						return on;
 					}
 					await player.playAlbumById(item.uid);
 					patchState(store, { onAir: item });

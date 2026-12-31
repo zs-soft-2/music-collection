@@ -43,12 +43,13 @@ function stub<T extends object>(given: Partial<Record<string, unknown>> = {}) {
 
 const VIDEO = 'dQw4w9WgXcQ';
 
-function setup({ spotifyPlaying = false } = {}) {
+function setup({ spotifyPlaying = false, embedPlaying = false } = {}) {
 	const youtube = {
 		controllable: signal(true),
 		playAlbum: jest.fn(),
-		album: signal(null),
-		selection: signal(null),
+		playVideos: jest.fn(),
+		album: signal<unknown>(null),
+		selection: signal<unknown>(null),
 		started: signal(false),
 		ended: signal(false),
 		failure: signal(null),
@@ -64,12 +65,17 @@ function setup({ spotifyPlaying = false } = {}) {
 		hasOwnApp: signal(false),
 	};
 
+	const embed = {
+		playing: signal(embedPlaying),
+		pause: jest.fn(() => Promise.resolve()),
+	};
+
 	TestBed.configureTestingModule({
 		providers: [
 			provideI18nTesting(),
 			{ provide: YoutubePlaybackStore, useValue: stub(youtube) },
 			{ provide: SpotifyPlaybackStore, useValue: stub(spotify) },
-			{ provide: SpotifyEmbedStore, useValue: stub() },
+			{ provide: SpotifyEmbedStore, useValue: stub(embed) },
 			{
 				provide: ExternalPlayerConsentService,
 				useValue: stub({ allowed: signal(true) }),
@@ -93,7 +99,20 @@ function setup({ spotifyPlaying = false } = {}) {
 				useValue: stub({ overrides$: () => NEVER, load$: () => NEVER }),
 			},
 			{ provide: AudioCaptureEffect, useValue: stub() },
-			{ provide: RadioEffect, useValue: stub() },
+			{
+				provide: RadioEffect,
+				useValue: stub({
+					items$: () =>
+						of([
+							{
+								kind: 'video',
+								videoId: VIDEO,
+								artistUid: 'band',
+							},
+							{ kind: 'album', uid: 'b' },
+						]),
+				}),
+			},
 			{
 				provide: UserSettingsEffect,
 				useValue: stub({
@@ -104,7 +123,7 @@ function setup({ spotifyPlaying = false } = {}) {
 		],
 	});
 
-	return { store: TestBed.inject(PlayerStore), youtube, spotify };
+	return { store: TestBed.inject(PlayerStore), youtube, spotify, embed };
 }
 
 describe('PlayerStore.playVideo (AC-7)', () => {
@@ -134,11 +153,65 @@ describe('PlayerStore.playVideo (AC-7)', () => {
 		expect(spotify.togglePlay).toHaveBeenCalledTimes(1);
 	});
 
+	it('pauses the page’s Spotify frame too', () => {
+		const { store, embed } = setup({ embedPlaying: true });
+
+		store.playVideo({ videoId: VIDEO, artistName: 'Havok' });
+
+		expect(embed.pause).toHaveBeenCalledTimes(1);
+	});
+
+	// The queue passes over a video that did not go on.
+	it('says so when the YouTube player cannot be driven', () => {
+		const { store, youtube } = setup();
+		youtube.controllable.set(false);
+
+		expect(store.playVideo({ videoId: VIDEO, artistName: 'Havok' })).toBe(
+			false
+		);
+		expect(youtube.playAlbum).not.toHaveBeenCalled();
+	});
+
 	it('plays no id that fails the check', () => {
 		const { store, youtube } = setup();
 
 		store.playVideo({ videoId: 'short', artistName: 'Havok' });
 
 		expect(youtube.playAlbum).not.toHaveBeenCalled();
+	});
+});
+
+describe('PlayerStore.playVideos, the "Videók" section (AC-8)', () => {
+	it('makes way for the video: Spotify paused, session cleared, station ended', async () => {
+		const { store, youtube, spotify } = setup({ spotifyPlaying: true });
+		await store.startStation({ kind: 'new' }, 'New');
+		expect(store.stationLabel()).toBe('New');
+
+		store.playVideos([VIDEO], 0, 'Havok');
+
+		expect(spotify.togglePlay).toHaveBeenCalled();
+		expect(store.session()).toBeNull();
+		expect(store.queue()).toEqual([]);
+		expect(store.stationLabel()).toBeNull();
+		expect(youtube.playVideos).toHaveBeenCalledWith([VIDEO], 0, 'Havok');
+	});
+});
+
+describe('PlayerStore.stageShowsVideo', () => {
+	it('shows a subscriber’s YouTube Music track on the stage, as a video', () => {
+		const { store, youtube } = setup();
+		store.playVideo({ videoId: VIDEO, artistName: 'Havok' });
+		youtube.album.set({
+			uid: 'album-1',
+			title: 'V',
+			artistName: 'Havok',
+			coverUrl: null,
+			items: [{ kind: 'track', id: VIDEO }],
+			trackNames: [],
+		});
+		youtube.started.set(true);
+		youtube.selection.set({ kind: 'track', id: VIDEO });
+
+		expect(store.stageShowsVideo()).toBe(true);
 	});
 });

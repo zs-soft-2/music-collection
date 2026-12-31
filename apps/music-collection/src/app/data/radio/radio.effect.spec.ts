@@ -155,6 +155,22 @@ describe('RadioEffect', () => {
 			]);
 		});
 
+		it('asks for the artist catalog once, though the store says "none" again', () => {
+			const uids = ['a1', 'a2'];
+			albums.next(uids.map((uid) => spotify(uid, 'band')));
+			const subscription = TestBed.inject(RadioEffect)
+				.items$({ kind: 'new' }, new Set(uids))
+				.subscribe();
+
+			artists.next([]);
+			artists.next([]);
+			subscription.unsubscribe();
+
+			expect(
+				TestBed.inject(ArtistStateService).dispatchListEntitiesAction
+			).toHaveBeenCalledTimes(1);
+		});
+
 		it('has the records alone where the band has no video', async () => {
 			const uids = ['a1', 'a2', 'a3', 'a4', 'a5', 'a6'];
 			albums.next(uids.map((uid) => spotify(uid, 'band')));
