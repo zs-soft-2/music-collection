@@ -1,0 +1,34 @@
+<ul class="videos">
+	@for (id of ids(); track id; let i = $index) {
+		<li>
+			@if (youtube.embedAllowed()) {
+				<button
+					type="button"
+					class="video"
+					[attr.data-video]="id"
+					[attr.aria-label]="
+						'ui.videosSection.play' | transloco: { label: label() }
+					"
+					(click)="play(i)"
+				>
+					<img [src]="thumbnail(id)" alt="" loading="lazy" />
+					<i class="pi pi-play" aria-hidden="true"></i>
+				</button>
+			} @else {
+				<a
+					class="video"
+					[attr.data-video]="id"
+					[href]="'https://www.youtube.com/watch?v=' + id"
+					target="_blank"
+					rel="noopener"
+					[attr.aria-label]="
+						'ui.videosSection.open' | transloco: { label: label() }
+					"
+				>
+					<img [src]="thumbnail(id)" alt="" loading="lazy" />
+					<i class="pi pi-youtube" aria-hidden="true"></i>
+				</a>
+			}
+		</li>
+	}
+</ul>

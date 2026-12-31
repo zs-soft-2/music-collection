@@ -47,7 +47,7 @@ not part of it.
 - V–VII (layers, logic in the store): the artist page's video click now goes Component → PlayerStore → YoutubePlaybackStore (`e7045dee`). No component or store injects a repository.
 - VIII (no deploy without the maintainer): nothing deployed or written to a shared environment. Dry runs only: `backfill-youtube-music-ids.mjs --artist Xentrix` and `build-genre-bundles.mjs --genres rock`.
 - XV (CSP): `www.youtube.com` was already in `frame-src`, and `verify:csp` passes.
-- Stack rule "no inline templates": ❌ two new components use one: `page/profile/component/profile-youtube-music/profile-youtube-music.component.ts` and `shared/youtube/videos-section.component.ts`. The app does it in 112 of 180 components, so the rule and the practice differ. The maintainer decides between moving the two templates out and amending the rule.
+- Stack rule "no inline templates": the two new components (`profile-youtube-music.component.ts`, `videos-section.component.ts`) had inline templates. Since then each has its own `.html` and `.scss`. The other components this branch changed were inline before it.
 
 ## Code review
 
@@ -68,7 +68,7 @@ not part of it.
 - T031 (AC-4b) and T032 (AC-2, AC-3, AC-7 manual): need the maintainer's signed-in browser.
 - T029: the guest part is done; the signed-in click-to-play and the order across sources are not.
 - Seen by the maintainer on dev: the artist page showed YouTube Music tracks (cover-art thumbnails) as videos. The code reads only the tracks' `youtubeVideoId`. On dev that field is empty for those tracks, because the #145 backfill moved the ids on 2026-12-30 at 19:38. The rock genre bundle was built at 09:01 the same day, before the backfill, and a genre-scoped client moves forward only with a new bundle. The fix is to rebuild the rock genre bundle on dev (`build-genre-bundles.mjs --env dev --genres rock --confirm`), which needs the maintainer's go-ahead. The dry run was clean: 41,559 documents.
-- The inline-template rule (Constitution) and the untagged `61afadb7`.
+- The untagged `61afadb7` (Constitution IV).
 - `test:rules` on a machine with the Firebase CLI.
 
 ## PR summary

@@ -13,35 +13,8 @@ import { PlayerStore } from '../../../../shared/player';
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	selector: 'mc-profile-youtube-music',
 	imports: [...I18N_IMPORTS],
-	template: `
-		<label class="switch">
-			<input
-				type="checkbox"
-				data-testid="youtube-music-subscribed"
-				[checked]="player.youtubeMusicSubscribed()"
-				(change)="
-					player.setYoutubeMusicSubscribed(
-						$any($event.target).checked
-					)
-				"
-			/>
-			{{ 'page.profile.youtube-music-subscribed' | transloco }}
-		</label>
-	`,
-	styles: `
-		.switch {
-			display: flex;
-			align-items: center;
-			gap: 0.5rem;
-			font-size: 0.875rem;
-			color: var(--mc-text-muted);
-			cursor: pointer;
-
-			input {
-				accent-color: var(--mc-primary);
-			}
-		}
-	`,
+	templateUrl: './profile-youtube-music.component.html',
+	styleUrl: './profile-youtube-music.component.scss',
 })
 export class ProfileYoutubeMusicComponent {
 	protected readonly player = inject(PlayerStore);
