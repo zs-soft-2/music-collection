@@ -158,6 +158,8 @@ A „nem játszható” állapot: a lista helyén fekete keret, alatta a hibaüz
 | Spotify-forrás          | ugyanígy: a videó a sorban marad, és az app YouTube-lejátszóján szól; a Spotify közben megáll                                                                        |
 | a videó lejárt          | a lejátszó magától a következő elemre lép                                                                                                                            |
 | a videó nem beágyazható | a lejátszó magától a következő elemre lép                                                                                                                            |
+| a videó nem indul el    | ha az app nem tudja vezérelni a YouTube-lejátszót (például egy bővítmény letiltja), a sor átugorja a videót, és a következő elem szól                                |
+| a fejléc számlálója     | csak a lemezeket számolja: „még 2 lemez várakozik” két lemez és egy videó mellett; ha már csak videó van hátra, „még 1 videó várakozik”                              |
 
 ## Profil: YouTube Music
 
@@ -235,3 +237,6 @@ számon), az egyszer látszik, az első helyén.
 
 A szakasz mindhárom lapon ugyanaz, mint az [előadó lapján](#előadó-lap): bélyegkép-kártyák egy sorban, telefonon
 vízszintesen görgetve. A kártyára kattintva a lap lejátszója játssza a videót ([zeneszám lejátszója](#zeneszám-lejátszója)).
+A videó a lemez helyére lép: ami a Spotifyon szólt, megáll, és ha rádió szólt, az állomás véget ér, mert egy általa nem
+indított videóról nem tud továbblépni. Külső lejátszó engedélye nélkül (például vendégként) a kártya a videót a
+YouTube-on nyitja meg, új lapon.

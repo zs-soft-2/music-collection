@@ -30,7 +30,7 @@ not part of it.
 
 - No deviation line names #139, and none was added.
 - Docs changes are on the branch: `docs/felhasznaloi/youtube.md`, `docs/technikai/architektura/youtube.md`, `docs/ux/web/youtube.md`, 8 captures under `docs/ux/web/img/youtube/` (T033, from the implemented app).
-- ⚠️ Undocumented: the station ends when the listener plays a video from a "Videók" section (`e7045dee`). The "N more videos waiting" line when only videos are left (`417c2e8f`) is not in the UX doc either. Each needs a sentence in `docs/ux/web/youtube.md` or a decision to drop it.
+- Documented since: the station ends when the listener plays a video from a "Videók" section, a video that cannot go on is passed over, and the header counts records only ("N more videos waiting" when only videos are left). All three are in `docs/ux/web/youtube.md` ("Rádió" and "Videók szakasz").
 
 ## Regressions
 
@@ -68,7 +68,6 @@ not part of it.
 - T031 (AC-4b) and T032 (AC-2, AC-3, AC-7 manual): need the maintainer's signed-in browser.
 - T029: the guest part is done; the signed-in click-to-play and the order across sources are not.
 - Seen by the maintainer on dev: the artist page showed YouTube Music tracks (cover-art thumbnails) as videos. The code reads only the tracks' `youtubeVideoId`. On dev that field is empty for those tracks, because the #145 backfill moved the ids on 2026-12-30 at 19:38. The rock genre bundle was built at 09:01 the same day, before the backfill, and a genre-scoped client moves forward only with a new bundle. The fix is to rebuild the rock genre bundle on dev (`build-genre-bundles.mjs --env dev --genres rock --confirm`), which needs the maintainer's go-ahead. The dry run was clean: 41,559 documents.
-- The two undocumented behaviours under "Docs".
 - The inline-template rule (Constitution) and the untagged `61afadb7`.
 - `test:rules` on a machine with the Firebase CLI.
 
