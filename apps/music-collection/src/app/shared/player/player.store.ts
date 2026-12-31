@@ -17,8 +17,10 @@ import {
 	inject,
 	untracked,
 } from '@angular/core';
+import { TranslocoService } from '@jsverse/transloco';
 import {
 	AlbumStateService,
+	isYoutubeVideoId,
 	type TrackClip,
 	type TrackImage,
 	type TrackLyrics,
@@ -32,11 +34,13 @@ import {
 	withMethods,
 	withState,
 } from '@ngrx/signals';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { rxMethod } from '@ngrx/signals/rxjs-interop';
 
 import { AlbumDetailsEffect } from '../../data/album-details';
 import { ExternalPlayerConsentService } from '../../data/external-player';
 import { PlayLogEffect } from '../../data/play-log';
+import type { QueueItem } from '../../data/radio';
 import {
 	MediaVolumeEffect,
 	type PlayerContext,
@@ -53,7 +57,7 @@ import { YoutubePlaybackStore } from '../youtube/youtube-playback.store';
 
 import { withPlayerAudio } from './player-audio.feature';
 import { withPlayerCatalog } from './player-catalog.feature';
-import { withPlayerQueue } from './player-queue.feature';
+import { queueTurn, withPlayerQueue } from './player-queue.feature';
 import {
 	type FinishedRecord,
 	type NowPlaying,
@@ -62,18 +66,22 @@ import {
 	albumPlayRequest,
 	listeningTo,
 	onSpotify,
+	videoAlbumOf,
 	youtubeAlbumOf,
+	youtubeNowTitle,
 } from './player-request';
 import { withPlayerSettings } from './player-settings.feature';
 import { SittingLog } from './player-sitting';
 import {
 	type AvailableSources,
 	chooseSource,
+	youtubeMusicPlayable,
 	pickNow,
 	runningPositionMs,
 	volumeAdjustable,
 } from './player-sources';
 import { withPlayerSpotifyAccount } from './player-spotify-account.feature';
+import { withPlayerYoutubeMusic } from './player-youtube-music.feature';
 import { type TrackSide, sideBreaks } from './sides';
 
 export type { PlayerSource };
@@ -139,6 +147,7 @@ export const PlayerStore = signalStore(
 		finished: null,
 	}),
 	withPlayerAudio(),
+	withPlayerYoutubeMusic(),
 	withPlayerCatalog(),
 	withComputed(
 		(
@@ -147,9 +156,14 @@ export const PlayerStore = signalStore(
 			embed = inject(SpotifyEmbedStore),
 			youtube = inject(YoutubePlaybackStore),
 			consent = inject(ExternalPlayerConsentService),
-			mediaVolume = inject(MediaVolumeEffect)
+			mediaVolume = inject(MediaVolumeEffect),
+			transloco = inject(TranslocoService)
 		) => {
 			const albums = store._albums;
+			/** The active language, so a translated title follows a switch. */
+			const language = toSignal(transloco.langChanges$, {
+				initialValue: transloco.getActiveLang(),
+			});
 
 			const settingsFor = (context: PlayerContext | undefined) =>
 				resolvePlayerSettings(context ?? 'default', store.overrides());
@@ -166,11 +180,14 @@ export const PlayerStore = signalStore(
 				// YouTube's frame is nothing this player can offer once its
 				// script has been blocked: the frame plays by its own
 				// buttons, and every button of ours for it would be dead.
+				// And YouTube is a source only as YouTube Music, for a
+				// subscriber: the record's list or the track's own video.
 				youtube:
 					youtube.controllable() &&
-					(!!request?.youtubeVideoId ||
-						!!request?.youtubePlaylistId ||
-						!!request?.youtubeVideoIds.length),
+					youtubeMusicPlayable(
+						request,
+						store.youtubeMusicSubscribed()
+					),
 			});
 
 			/**
@@ -311,6 +328,11 @@ export const PlayerStore = signalStore(
 						selection.id === ours.youtubeVideoId
 							? ours.trackId
 							: null;
+				} else if (ours && selection?.kind === 'track') {
+					trackId =
+						selection.id === ours.youtubeMusicVideoId
+							? ours.trackId
+							: null;
 				} else if (ours && selection?.kind === 'playlist') {
 					const index = youtube.playlistIndex();
 					trackId =
@@ -320,7 +342,21 @@ export const PlayerStore = signalStore(
 				}
 				return {
 					source: 'youtube',
-					title: youtube.nowPlayingTitle() ?? album.title,
+					title: youtubeNowTitle({
+						albumUid: album.uid,
+						albumTitle: album.title,
+						videoTitle: youtube.videoTitle(),
+						nowPlayingTitle: youtube.nowPlayingTitle(),
+						videoLabel: () => {
+							language();
+							return transloco.translate(
+								'ui.playerStation.video',
+								{
+									artist: album.artistName,
+								}
+							);
+						},
+					}),
 					subtitle: album.artistName,
 					coverUrl: album.coverUrl,
 					playing: youtube.playing(),
@@ -560,6 +596,15 @@ export const PlayerStore = signalStore(
 				pageSource: computed(() =>
 					pageActive() ? now()!.source : sourceFor(store.page())
 				),
+				/**
+				 * A video plays on YouTube: the full-screen player shows the
+				 * video itself in place of the music's backdrop.
+				 */
+				stageShowsVideo: computed(
+					() =>
+						now()?.source === 'youtube' &&
+						youtube.selection()?.kind === 'video'
+				),
 				pageYoutubeAlbum: computed(() => {
 					const page = store.page();
 					return page ? youtubeAlbumOf(page) : null;
@@ -576,8 +621,47 @@ export const PlayerStore = signalStore(
 			albumStateService = inject(AlbumStateService),
 			spotify = inject(SpotifyPlaybackStore),
 			embed = inject(SpotifyEmbedStore),
-			youtube = inject(YoutubePlaybackStore)
+			youtube = inject(YoutubePlaybackStore),
+			consent = inject(ExternalPlayerConsentService)
 		) => {
+			/**
+			 * Plays one video of a band on the app's YouTube player — what
+			 * the radio puts between the records. It is no record: the
+			 * session is cleared, so no sitting is kept and the verdict
+			 * question never asks about it. Spotify is paused, so the two do
+			 * not play over each other.
+			 */
+			const playVideo = ({
+				videoId,
+				artistName,
+			}: {
+				videoId: string;
+				artistName: string;
+			}): void => {
+				if (
+					!consent.allowed() ||
+					!youtube.controllable() ||
+					!isYoutubeVideoId(videoId)
+				) {
+					return;
+				}
+				const playing = spotify.nowPlaying();
+
+				if (playing && !playing.paused) {
+					void spotify.togglePlay();
+				}
+				patchState(store, {
+					session: null,
+					sessionSource: 'youtube',
+					sideBreak: null,
+					sideResumedTrackId: null,
+				});
+				youtube.playAlbum(videoAlbumOf(videoId, artistName), {
+					kind: 'video',
+					id: videoId,
+				});
+			};
+
 			/**
 			 * Plays the request from its track (or the album's start), on the
 			 * source asked for where the record has one — a card offers a
@@ -648,16 +732,19 @@ export const PlayerStore = signalStore(
 					}
 					return;
 				}
+				// YouTube Music only: the track's own YouTube Music video on
+				// its page, else the album list. A public video is never what
+				// the play button starts.
 				const album = youtubeAlbumOf(request);
-				const video = album.items.find((item) => item.kind === 'video');
+				const track = album.items.find((item) => item.kind === 'track');
 				const playlist = album.items.find(
 					(item) => item.kind === 'playlist'
 				);
 				const index = request.tracks.find(
 					(track) => track.id === request.trackId
 				)?.index;
-				if (request.trackId && video) {
-					youtube.playAlbum(album, video);
+				if (request.trackId && track) {
+					youtube.playAlbum(album, track);
 				} else if (playlist) {
 					youtube.playAlbum(
 						album,
@@ -770,6 +857,19 @@ export const PlayerStore = signalStore(
 				 * already called it.
 				 */
 				_playAlbumById: playAlbumById,
+
+				/** Plays one video of a band; see `playVideo` above. */
+				playVideo,
+
+				/** The full-screen player's place for the video. */
+				setStageVideoSlot(element: HTMLElement): void {
+					youtube.setStageSlot(element);
+				},
+
+				/** The full-screen player let go of its place for the video. */
+				clearStageVideoSlot(element: HTMLElement): void {
+					youtube.clearStageSlot(element);
+				},
 
 				/** Lets the record play on from the side it was held at. */
 				continueSide,
@@ -971,6 +1071,7 @@ export const PlayerStore = signalStore(
 			playableAlbumIds: store.playableAlbumIds,
 			activate: store.activate,
 			playAlbumById: store._playAlbumById,
+			playVideo: store.playVideo,
 		})
 	),
 	withFeature((store) =>
@@ -1089,6 +1190,20 @@ export const PlayerStore = signalStore(
 							spotify.nowPlaying()?.positionMs === 0;
 			};
 
+			/**
+			 * The queue's video, while it is what the YouTube player holds.
+			 * A record put on by hand in the meantime is no longer the
+			 * queue's video, and must not move the queue at its end.
+			 */
+			const videoOnAir = computed((): QueueItem | null => {
+				const onAir = store.onAir();
+
+				return onAir?.kind === 'video' &&
+					youtube.album()?.uid === videoAlbumOf(onAir.videoId, '').uid
+					? onAir
+					: null;
+			});
+
 			/** Whether this record has actually played, so it can run out. */
 			let played = false;
 
@@ -1124,8 +1239,40 @@ export const PlayerStore = signalStore(
 
 					if (heard.playing) {
 						played = true;
-					} else if (played && store.queue().length && ranOut()) {
+					} else if (
+						store.queue().length &&
+						queueTurn({
+							onAir: videoOnAir(),
+							youtubeEnded: false,
+							youtubeFailure: false,
+							recordFinished: played && ranOut(),
+						}) === 'next'
+					) {
 						played = false;
+						void playNextOfQueue();
+					}
+				});
+			});
+
+			// A video the queue put on moves on by itself, once: when it has
+			// run out, or when the frame refused it. It holds no session, so
+			// the watcher above never sees it.
+			let turnedFor: QueueItem | null = null;
+			effect(() => {
+				const onAir = videoOnAir();
+				const turn = queueTurn({
+					onAir,
+					youtubeEnded: youtube.ended(),
+					youtubeFailure: !!youtube.failure(),
+					recordFinished: false,
+				});
+
+				untracked(() => {
+					if (onAir?.kind !== 'video' || turnedFor === onAir) {
+						return;
+					}
+					if (turn === 'next') {
+						turnedFor = onAir;
 						void playNextOfQueue();
 					}
 				});

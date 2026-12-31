@@ -4,6 +4,7 @@ import { Injectable, inject } from '@angular/core';
 import {
 	AlbumEntity,
 	AlbumStateService,
+	ArtistStateService,
 	CollectionItemEntity,
 	CollectionItemStateService,
 	isSpotifyAlbumId,
@@ -17,6 +18,7 @@ import { RatingEffect, lovedAlbums } from '../rating';
 
 import {
 	BAND_OF_THE_WEEK_EVERY,
+	QueueItem,
 	RADIO_LENGTH,
 	RadioRecordName,
 	RadioStation,
@@ -34,13 +36,17 @@ import {
 	shuffle,
 	styleWeights,
 	weave,
+	weaveVideos,
 } from './radio-picks';
 
-/** An album the app could put on at all, whichever source ends up playing it. */
+/**
+ * An album the radio counts as a record: one with a source to play it on, a
+ * Spotify album or a YouTube Music list. Its public videos are no record —
+ * they come on the radio as videos of their own, between the records.
+ */
 const isPlayable = (album: AlbumEntity): boolean =>
 	isSpotifyAlbumId(album.spotifyAlbumId ?? null) ||
-	isYoutubePlaylistId(album.youtubePlaylistId ?? null) ||
-	(album.youtubeVideoIds ?? []).some(isYoutubeVideoId);
+	isYoutubePlaylistId(album.youtubePlaylistId ?? null);
 
 const toRadioAlbum = (album: AlbumEntity): RadioAlbum => ({
 	uid: album.uid,
@@ -81,6 +87,59 @@ export class RadioEffect {
 	private readonly musicCollectionEffect = inject(MusicCollectionEffect);
 	private readonly bandOfTheWeek = inject(BandOfTheWeekEffect);
 	private readonly ratings = inject(RatingEffect);
+	private readonly artistStateService = inject(ArtistStateService);
+
+	/**
+	 * What a station puts in the queue: its records, in the order `order`
+	 * gives them (as chosen, or shuffled), with a video of the band just
+	 * heard at every fifth place. For every station and every listener,
+	 * whatever source plays the records: the videos play on the app's own
+	 * YouTube player. They come from the artist catalog the app already
+	 * holds, so no query is run.
+	 */
+	public items$(
+		station: RadioStation,
+		playable: ReadonlySet<string>,
+		order: (albumIds: string[]) => string[] = (albumIds) => albumIds
+	): Observable<QueueItem[]> {
+		return combineLatest([
+			this.albums$(station, playable),
+			this.albumStateService.selectEntities$(),
+			// The store says what it holds at once. A catalog of artists not
+			// there yet only means no videos: it is asked for, as the
+			// records' catalog is, and the station does not wait for it.
+			this.artistStateService.selectEntities$().pipe(
+				tap((artists) => {
+					if (!artists?.length) {
+						this.artistStateService.dispatchListEntitiesAction();
+					}
+				})
+			),
+		]).pipe(
+			map(([albumIds, albums, artists]) => {
+				const bandOf = new Map(
+					(albums ?? []).map((album) => [
+						album.uid,
+						album.artist?.uid ?? null,
+					])
+				);
+				const videos = new Map(
+					(artists ?? []).map((artist) => [
+						artist.uid,
+						(artist.youtubeVideoIds ?? []).filter(isYoutubeVideoId),
+					])
+				);
+
+				return weaveVideos(
+					order(albumIds).map((uid) => ({
+						uid,
+						artistUid: bandOf.get(uid) ?? null,
+					})),
+					(artistUid) => videos.get(artistUid) ?? []
+				);
+			})
+		);
+	}
 
 	public albums$(
 		station: RadioStation,

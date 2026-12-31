@@ -287,6 +287,22 @@
 	}
 }
 
+// A videó helye: a középső sor közepén, 16:9-ben, amennyi kifér.
+.video-area {
+	position: relative;
+	min-height: 0;
+	display: grid;
+	place-items: center;
+	padding: 0 clamp(1rem, 4vw, 2.5rem);
+}
+
+.video-slot {
+	width: min(100%, calc((100dvh - 16rem) * 16 / 9), 72rem);
+	aspect-ratio: 16 / 9;
+	border-radius: var(--mc-radius-md);
+	background: #000;
+}
+
 .spacer {
 	height: 40vh;
 }

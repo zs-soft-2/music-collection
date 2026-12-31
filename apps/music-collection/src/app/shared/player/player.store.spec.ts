@@ -22,6 +22,7 @@ const request = (albumId: string): PlayRequest => ({
 	trackId: null,
 	trackName: null,
 	youtubeVideoId: null,
+	youtubeMusicVideoId: null,
 	spotifyTrackId: null,
 	youtubeVideoIds: [],
 });

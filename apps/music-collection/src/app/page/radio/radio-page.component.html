@@ -75,38 +75,78 @@
 						'page.radio.waiting-to-go-on' | transloco
 					"
 				>
-					@for (record of store.upNext(); track record.albumId) {
+					@for (
+						entry of store.upNext();
+						track store.entryKey(entry)
+					) {
 						<li>
-							<button
-								type="button"
-								[attr.title]="
-									'Play ' + record.albumTitle + ' now'
-								"
-								(click)="store.playQueued(record.albumId)"
-							>
-								@if (record.coverUrl) {
+							@if (entry.kind === 'video') {
+								<button
+									type="button"
+									data-testid="queued-video"
+									[attr.title]="
+										'ui.playerStation.video'
+											| transloco
+												: { artist: entry.artistName }
+									"
+									(click)="store.playQueued(entry.videoId)"
+								>
 									<img
-										mcCoverFallback
-										[src]="record.coverUrl"
+										[src]="entry.thumbnailUrl"
 										alt=""
 										loading="lazy"
 									/>
-								} @else {
-									<span class="no-cover" aria-hidden="true">
-										<i class="pi pi-image"></i>
-									</span>
-								}
-								<span class="names">
-									<span class="title">{{
-										record.albumTitle
-									}}</span>
-									@if (record.artistName) {
-										<span class="artist">{{
-											record.artistName
+									<span class="names">
+										<span class="title">{{
+											'ui.playerStation.video'
+												| transloco
+													: {
+															artist: entry.artistName,
+													  }
 										}}</span>
+										<span class="badge">{{
+											'ui.playerStation.videoBadge'
+												| transloco
+										}}</span>
+									</span>
+								</button>
+							} @else {
+								<button
+									type="button"
+									[attr.title]="
+										'ui.playerStation.playNow'
+											| transloco
+												: { title: entry.albumTitle }
+									"
+									(click)="store.playQueued(entry.albumId)"
+								>
+									@if (entry.coverUrl) {
+										<img
+											mcCoverFallback
+											[src]="entry.coverUrl"
+											alt=""
+											loading="lazy"
+										/>
+									} @else {
+										<span
+											class="no-cover"
+											aria-hidden="true"
+										>
+											<i class="pi pi-image"></i>
+										</span>
 									}
-								</span>
-							</button>
+									<span class="names">
+										<span class="title">{{
+											entry.albumTitle
+										}}</span>
+										@if (entry.artistName) {
+											<span class="artist">{{
+												entry.artistName
+											}}</span>
+										}
+									</span>
+								</button>
+							}
 						</li>
 					}
 				</ol>

@@ -527,6 +527,9 @@
 			"what-other-collectors-get": "What other collectors get to see about you. Nothing here is shared until you say so, and turning it back off takes it away at once.",
 			"spotify": "Spotify",
 			"where-spotify-plays-and": "Where Spotify plays, and how loud it starts here.",
+			"youtube-music": "YouTube Music",
+			"youtube-music-intro": "If you subscribe to YouTube Music, it becomes a source next to Spotify.",
+			"youtube-music-subscribed": "I have a YouTube Music subscription",
 			"sign-in-to-set": "Sign in to set up your profile.",
 			"log-in": "Log in",
 			"listSettings": {
@@ -2648,7 +2651,10 @@
 			"full-album": "Full album",
 			"playing-now": "Playing now:",
 			"play-this-album-instead": "Play this album instead",
-			"video": "Video {{number}}"
+			"video": "Video {{number}}",
+			"unplayable": "This album cannot be played here.",
+			"openInYoutubeMusic": "Open in YouTube Music",
+			"track": "The track on YouTube Music"
 		},
 		"videosSection": {
 			"play": "Play {{label}} video",
@@ -2724,7 +2730,10 @@
 			"waiting": {
 				"one": "{{count}} more record waiting",
 				"other": "{{count}} more records waiting"
-			}
+			},
+			"video": "{{artist}} – video",
+			"videoBadge": "video",
+			"playNow": "Play {{title}} now"
 		},
 		"playerSettingsMenu": {
 			"player-settings": "Player settings",
@@ -4242,6 +4251,10 @@
 				"spotify": {
 					"title": "Spotify",
 					"content": "Connect the account and your records play through your own Spotify."
+				},
+				"youtubeMusic": {
+					"title": "YouTube Music",
+					"content": "If you subscribe to YouTube Music, turn it on: your records play on YouTube Music too, next to Spotify."
 				},
 				"dataTab": {
 					"title": "Fourth tab: your data",

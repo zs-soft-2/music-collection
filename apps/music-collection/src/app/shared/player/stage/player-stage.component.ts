@@ -86,6 +86,9 @@ export class PlayerStageComponent {
 		viewChild<ElementRef<HTMLCanvasElement>>('embers');
 	private readonly flash = viewChild<ElementRef<HTMLElement>>('flash');
 	private readonly scroller = viewChild<ElementRef<HTMLElement>>('scroller');
+	/** The place the YouTube player covers while a video plays. */
+	private readonly videoSlot =
+		viewChild<ElementRef<HTMLElement>>('videoSlot');
 	private readonly lineElements =
 		viewChildren<ElementRef<HTMLElement>>('line');
 
@@ -292,6 +295,15 @@ export class PlayerStageComponent {
 			this.destroyRef.onDestroy(() =>
 				window.removeEventListener('resize', resize)
 			);
+		});
+
+		// The video stands in the stage's own place while it plays.
+		effect((onCleanup) => {
+			const element = this.videoSlot()?.nativeElement;
+			if (element) {
+				untracked(() => this.player.setStageVideoSlot(element));
+				onCleanup(() => this.player.clearStageVideoSlot(element));
+			}
 		});
 
 		// The real sound, once shared.

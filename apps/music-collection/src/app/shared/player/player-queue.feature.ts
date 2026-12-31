@@ -21,6 +21,7 @@ import { rxMethod } from '@ngrx/signals/rxjs-interop';
 
 import type { PlayerSource } from '../../data/player';
 import {
+	type QueueItem,
 	RADIO_SHUFFLE_SETTING,
 	RadioEffect,
 	type RadioStation,
@@ -28,8 +29,8 @@ import {
 } from '../../data/radio';
 import { UserSettingsEffect } from '../../data/user-settings';
 
-import type { PlayRequest, QueuedRecord } from './player-request';
-import { queuedRecordsOf } from './player-sources';
+import type { PlayRequest, QueuedEntry } from './player-request';
+import { queuedEntriesOf } from './player-sources';
 
 /** How long a station may take to choose its records before it gives up. */
 const TUNING_TIMEOUT_MS = 10_000;
@@ -42,8 +43,10 @@ const TUNING_TIMEOUT_MS = 10_000;
 const MAX_PASSED_OVER = 5;
 
 interface PlayerQueueState {
-	/** Records waiting to go on after this one, by album id. */
-	queue: string[];
+	/** What waits to go on after this one: records and videos. */
+	queue: QueueItem[];
+	/** What the queue put on last; null when the queue has put on nothing. */
+	onAir: QueueItem | null;
 	/** The station that filled the queue; null when nobody did. */
 	station: RadioStation | null;
 	/** What that station is called, for the player to say what is on. */
@@ -66,6 +69,48 @@ export interface QueuePlayer {
 	activate(): void;
 	/** Plays an album of the catalog from its start, without `activate`. */
 	playAlbumById(albumId: string, on?: PlayerSource): Promise<void>;
+	/** Plays one video of a band on the app's YouTube player. */
+	playVideo(video: { videoId: string; artistName: string }): void;
+}
+
+/** The key an entry of the queue is known by: its album id or video id. */
+export const queueKeyOf = (item: QueueItem): string =>
+	item.kind === 'album' ? item.uid : item.videoId;
+
+/**
+ * Whether the queue moves on now. A video moves on by itself once it has
+ * run out or the frame refused it, since nothing else would; a record moves
+ * on only by its own end (`recordFinished`), never by the YouTube player's
+ * end or refusal, which may well be about a video before it.
+ */
+export function queueTurn({
+	onAir,
+	youtubeEnded,
+	youtubeFailure,
+	recordFinished,
+}: {
+	onAir: QueueItem | null;
+	youtubeEnded: boolean;
+	youtubeFailure: boolean;
+	recordFinished: boolean;
+}): 'next' | 'stay' {
+	if (onAir?.kind === 'video') {
+		return youtubeEnded || youtubeFailure ? 'next' : 'stay';
+	}
+	return recordFinished ? 'next' : 'stay';
+}
+
+/**
+ * Shuffles the records of a queue among the places records hold, leaving
+ * every video where it stands: the videos sit after the record whose band
+ * they belong to only as long as the weave put them, and a shuffle should
+ * not stack them up.
+ */
+function shuffleRecords(queue: readonly QueueItem[]): QueueItem[] {
+	const records = shuffle(queue.filter((item) => item.kind === 'album'));
+	let at = 0;
+
+	return queue.map((item) => (item.kind === 'album' ? records[at++] : item));
 }
 
 /**
@@ -81,6 +126,7 @@ export function withPlayerQueue(player: QueuePlayer) {
 	return signalStoreFeature(
 		withState<PlayerQueueState>({
 			queue: [],
+			onAir: null,
 			station: null,
 			stationLabel: null,
 			tuning: false,
@@ -88,14 +134,14 @@ export function withPlayerQueue(player: QueuePlayer) {
 		}),
 		withComputed((store) => ({
 			/**
-			 * The records waiting to go on, in the order they will. The
-			 * queue holds ids and the catalog holds the titles, so a
-			 * record the catalog cannot name is left out of the list
-			 * rather than standing in it as a blank — the count beside
-			 * it comes from the queue itself and stays true.
+			 * What waits to go on, in the order it will: records and
+			 * videos. The queue holds ids and the catalog holds the names,
+			 * so an entry the catalog cannot name is left out of the list
+			 * rather than standing in it as a blank — the count beside it
+			 * comes from the queue itself and stays true.
 			 */
-			queueRecords: computed((): QueuedRecord[] =>
-				queuedRecordsOf(store.queue(), player.albums() ?? [])
+			queueRecords: computed((): QueuedEntry[] =>
+				queuedEntriesOf(store.queue(), player.albums() ?? [])
 			),
 		})),
 		withMethods(
@@ -111,8 +157,35 @@ export function withPlayerQueue(player: QueuePlayer) {
 				const inOrder = (albumIds: readonly string[]): string[] =>
 					store.shuffled() ? shuffle(albumIds) : [...albumIds];
 
+				/** The band of a video, as the catalog's records name it. */
+				const bandName = (artistUid: string): string =>
+					(player.albums() ?? []).find(
+						(album) => album.artist?.uid === artistUid
+					)?.artist?.name ?? '';
+
 				/**
-				 * The next record of the queue, or the end of the station. A
+				 * Puts one entry of the queue on. A record goes on as a
+				 * card's button would put it on; a video on the app's
+				 * YouTube player. True when it went on.
+				 */
+				const playItem = async (item: QueueItem): Promise<boolean> => {
+					if (item.kind === 'video') {
+						player.playVideo({
+							videoId: item.videoId,
+							artistName: bandName(item.artistUid),
+						});
+						patchState(store, { onAir: item });
+
+						return true;
+					}
+					await player.playAlbumById(item.uid);
+					patchState(store, { onAir: item });
+
+					return player.session()?.albumId === item.uid;
+				};
+
+				/**
+				 * The next entry of the queue, or the end of the station. A
 				 * record that turns out to have nothing to play on is passed
 				 * over rather than leaving the queue stuck on it.
 				 */
@@ -122,19 +195,33 @@ export function withPlayerQueue(player: QueuePlayer) {
 					patchState(store, { queue: rest });
 					if (!next) {
 						patchState(store, {
+							onAir: null,
 							station: null,
 							stationLabel: null,
 						});
 
 						return;
 					}
-					await player.playAlbumById(next);
 					if (
-						player.session()?.albumId !== next &&
+						!(await playItem(next)) &&
 						passedOver < MAX_PASSED_OVER
 					) {
 						await playNextAlbum(passedOver + 1);
 					}
+				};
+
+				const playQueuedItem = async (key: string): Promise<void> => {
+					player.activate();
+					const waiting = store.queue();
+					const at = waiting.findIndex(
+						(item) => queueKeyOf(item) === key
+					);
+
+					if (at < 0) {
+						return;
+					}
+					patchState(store, { queue: waiting.slice(at + 1) });
+					await playItem(waiting[at]);
 				};
 
 				return {
@@ -152,28 +239,33 @@ export function withPlayerQueue(player: QueuePlayer) {
 						player.activate();
 						patchState(store, { tuning: true });
 						try {
-							const albumIds = await firstValueFrom(
+							const items = await firstValueFrom(
 								radioEffect
-									.albums$(station, player.playableAlbumIds())
+									.items$(
+										station,
+										player.playableAlbumIds(),
+										inOrder
+									)
 									.pipe(
-										filter((ids) => ids.length > 0),
+										filter((queue) => queue.length > 0),
 										// The catalog and the shelf arrive on
 										// their own time; a station that never
 										// fills is one with nothing to play.
 										timeout(TUNING_TIMEOUT_MS)
 									)
 							);
-							const [first, ...rest] = inOrder(albumIds);
+							const [first, ...rest] = items;
 
 							patchState(store, {
 								queue: rest,
 								station,
 								stationLabel: label,
 							});
-							await player.playAlbumById(first);
+							await playItem(first);
 						} catch (error) {
 							patchState(store, {
 								queue: [],
+								onAir: null,
 								station: null,
 								stationLabel: null,
 							});
@@ -205,11 +297,14 @@ export function withPlayerQueue(player: QueuePlayer) {
 							return;
 						}
 						patchState(store, {
-							queue: rest,
+							queue: rest.map((uid): QueueItem => ({
+								kind: 'album',
+								uid,
+							})),
 							station: null,
 							stationLabel: label,
 						});
-						await player.playAlbumById(first);
+						await playItem({ kind: 'album', uid: first });
 					},
 
 					/** Puts the next record of the queue on. */
@@ -224,16 +319,16 @@ export function withPlayerQueue(player: QueuePlayer) {
 					 * standing before it — they have had their turn.
 					 */
 					playQueuedAlbum(albumId: string): Promise<void> {
-						player.activate();
-						const waiting = store.queue();
-						const at = waiting.indexOf(albumId);
+						return playQueuedItem(albumId);
+					},
 
-						if (at < 0) {
-							return Promise.resolve();
-						}
-						patchState(store, { queue: waiting.slice(at + 1) });
-
-						return player.playAlbumById(albumId);
+					/**
+					 * Puts an entry of the queue on now — a record or a video,
+					 * by its album id or video id — passing over the ones
+					 * standing before it.
+					 */
+					playQueuedItem(key: string): Promise<void> {
+						return playQueuedItem(key);
 					},
 
 					/**
@@ -247,7 +342,7 @@ export function withPlayerQueue(player: QueuePlayer) {
 
 						patchState(store, {
 							shuffled,
-							queue: shuffled ? shuffle(waiting) : waiting,
+							queue: shuffled ? shuffleRecords(waiting) : waiting,
 						});
 						userSettingsEffect
 							.save(RADIO_SHUFFLE_SETTING, shuffled)
@@ -270,6 +365,7 @@ export function withPlayerQueue(player: QueuePlayer) {
 					stopStation(): void {
 						patchState(store, {
 							queue: [],
+							onAir: null,
 							station: null,
 							stationLabel: null,
 						});

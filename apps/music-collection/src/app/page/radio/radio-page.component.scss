@@ -234,6 +234,16 @@ h1 {
 		font-size: 0.75rem;
 		color: var(--mc-text-muted);
 	}
+
+	.badge {
+		justify-self: start;
+		padding: 0 0.4rem;
+		font-size: 0.7rem;
+		font-weight: 600;
+		color: #fff;
+		background: var(--mc-youtube);
+		border-radius: 999px;
+	}
 }
 
 /* ── Stations ─────────────────────────────────────────────────────────── */

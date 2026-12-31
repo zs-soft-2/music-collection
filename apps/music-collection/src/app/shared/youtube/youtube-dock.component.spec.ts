@@ -18,13 +18,17 @@ function render(state: {
 	autoplay: boolean;
 	started: boolean;
 	inSlot?: boolean;
+	selection?: YoutubeItem;
+	stageOpen?: boolean;
+	stageSlot?: HTMLElement | null;
 }) {
 	const youtube = {
-		selection: signal<YoutubeItem | null>(PLAYLIST),
+		selection: signal<YoutubeItem | null>(state.selection ?? PLAYLIST),
 		autoplay: signal(state.autoplay),
 		started: signal(state.started),
 		inSlot: signal(state.inSlot ?? false),
 		slot: signal(null),
+		stageSlot: signal<HTMLElement | null>(state.stageSlot ?? null),
 		startIndex: signal(0),
 		album: signal({ uid: 'album-1', title: 'Allied with the Enemy' }),
 		nowPlayingTitle: signal<string | null>(null),
@@ -38,7 +42,10 @@ function render(state: {
 			provideI18nTesting(),
 			provideRouter([]),
 			{ provide: YoutubePlaybackStore, useValue: youtube },
-			{ provide: PlayerStore, useValue: { stageOpen: signal(false) } },
+			{
+				provide: PlayerStore,
+				useValue: { stageOpen: signal(state.stageOpen ?? false) },
+			},
 			{
 				provide: ExternalPlayerConsentService,
 				useValue: { allowed: signal(true) },
@@ -73,5 +80,90 @@ describe('YoutubeDockComponent, off the album page', () => {
 		const element = render({ autoplay: false, started: true });
 
 		expect(element.querySelector('iframe')).not.toBeNull();
+	});
+});
+
+describe('YoutubeDockComponent, the embed host (AC-2)', () => {
+	const src = (element: HTMLElement) =>
+		new URL(element.querySelector('iframe')?.getAttribute('src') ?? '');
+
+	it('loads a YouTube Music list from www.youtube.com', () => {
+		const url = src(render({ autoplay: true, started: false }));
+
+		expect(url.origin).toBe('https://www.youtube.com');
+		expect(url.pathname).toBe('/embed/videoseries');
+		expect(url.searchParams.get('list')).toBe(PLAYLIST.id);
+	});
+
+	it('loads a YouTube Music track from www.youtube.com', () => {
+		const url = src(
+			render({
+				autoplay: true,
+				started: false,
+				selection: { kind: 'track', id: 'dQw4w9WgXcQ' },
+			})
+		);
+
+		expect(url.origin).toBe('https://www.youtube.com');
+		expect(url.pathname).toBe('/embed/dQw4w9WgXcQ');
+	});
+
+	it('keeps a public video on youtube-nocookie.com', () => {
+		const url = src(
+			render({
+				autoplay: true,
+				started: false,
+				selection: { kind: 'video', id: 'dQw4w9WgXcQ' },
+			})
+		);
+
+		expect(url.origin).toBe('https://www.youtube-nocookie.com');
+	});
+
+	it('loads nothing for an id that fails the check', () => {
+		const element = render({
+			autoplay: true,
+			started: false,
+			selection: { kind: 'video', id: 'bad"id' },
+		});
+
+		expect(element.querySelector('iframe')).toBeNull();
+	});
+});
+
+describe('YoutubeDockComponent, on the full-screen player', () => {
+	const stageSlot = () => {
+		const element = document.createElement('div');
+		element.getBoundingClientRect = () =>
+			({ top: 100, left: 50, width: 640, height: 360 }) as DOMRect;
+		return element;
+	};
+
+	it('stands over the stage’s place for the video, without the corner bar', () => {
+		const element = render({
+			autoplay: true,
+			started: true,
+			selection: { kind: 'video', id: 'dQw4w9WgXcQ' },
+			stageOpen: true,
+			stageSlot: stageSlot(),
+		});
+		const dock = element.querySelector('.dock') as HTMLElement;
+
+		expect(dock.classList).toContain('staged');
+		expect(dock.classList).not.toContain('floating');
+		expect(dock.querySelector('.bar')).toBeNull();
+		expect(dock.style.top).toBe('100px');
+		expect(dock.style.width).toBe('640px');
+	});
+
+	it('floats in the corner while the stage offers no place', () => {
+		const element = render({
+			autoplay: true,
+			started: true,
+			stageOpen: true,
+			stageSlot: null,
+		});
+
+		expect(element.querySelector('.dock')?.classList).toContain('floating');
 	});
 });

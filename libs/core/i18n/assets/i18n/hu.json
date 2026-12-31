@@ -527,6 +527,9 @@
 			"what-other-collectors-get": "Amit más gyűjtők látnak rólad. Itt semmi nem oszlik meg, amíg rá nem bólintasz, és ha visszakapcsolod, azonnal el is tűnik.",
 			"spotify": "Spotify",
 			"where-spotify-plays-and": "Hol szól a Spotify, és milyen hangerővel indul itt.",
+			"youtube-music": "YouTube Music",
+			"youtube-music-intro": "Ha van YouTube Music-előfizetésed, a YouTube Music is forrás lesz a Spotify mellett.",
+			"youtube-music-subscribed": "Van YouTube Music-előfizetésem",
 			"sign-in-to-set": "Jelentkezz be a profilod beállításához.",
 			"log-in": "Bejelentkezés",
 			"listSettings": {
@@ -2648,7 +2651,10 @@
 			"full-album": "Teljes album",
 			"playing-now": "Most szól:",
 			"play-this-album-instead": "Inkább ez az album szóljon",
-			"video": "{{number}}. videó"
+			"video": "{{number}}. videó",
+			"unplayable": "Ez az album itt nem játszható.",
+			"openInYoutubeMusic": "Megnyitás a YouTube Musicban",
+			"track": "A szám a YouTube Musicon"
 		},
 		"videosSection": {
 			"play": "{{label}} – videó lejátszása",
@@ -2724,7 +2730,10 @@
 			"waiting": {
 				"one": "még {{count}} lemez várakozik",
 				"other": "még {{count}} lemez várakozik"
-			}
+			},
+			"video": "{{artist}} – videó",
+			"videoBadge": "videó",
+			"playNow": "Lejátszás most: {{title}}"
 		},
 		"playerSettingsMenu": {
 			"player-settings": "Lejátszó beállításai",
@@ -4242,6 +4251,10 @@
 				"spotify": {
 					"title": "A Spotify",
 					"content": "Ha összekötöd a fiókodat, a lemezeid a saját Spotify-odon szólnak."
+				},
+				"youtubeMusic": {
+					"title": "A YouTube Music",
+					"content": "Ha előfizetsz a YouTube Musicra, kapcsold be: a lemezeid a YouTube Musicon is szólnak, a Spotify mellett."
 				},
 				"dataTab": {
 					"title": "Negyedik lap: az adataid",

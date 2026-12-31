@@ -143,16 +143,16 @@ Paths are relative to `apps/music-collection/src/app/` unless they start with `d
   - A pure `bandVideoIds(artist, discography, tracksByAlbum)` (`page/artist/artist-videos.ts`). It takes
     `artist.youtubeVideoIds`, then for each album in the page's discography order the album's `youtubeVideoIds`, then
     its tracks' `youtubeVideoId` in track order. It keeps valid ids only, each once, at its first place.
-  - **The tracks** come from a new `AlbumDetailsEffect.tracksOfAlbums$(albumUids)`, which combines
+  - **The tracks** come from a new `AlbumDetailsEffect.trackVideoIdsOf$(albumUids)`, which combines
     `AlbumDetailsRepository.listTracks$` for each album. Each stream gets `startWith([])`, so one slow or failed album does
     not hold the section back (memory: a failed query never emits). The artist page store calls it once the discography
     is known. The repository's per-album query already goes through `FirestoreSyncService` with the cache key
     `track?albumUid=<uid>`, which the album page uses too.
   - The section is a shared component, `mc-videos-section` (`shared/youtube/videos-section.component.ts`). Its inputs
     are `videoIds: string[]` and `label` (the artist name, for alt texts). It shows thumbnails from
-    `i.ytimg.com/vi/<id>/mqdefault.jpg` (already in the CSP `img-src`). A click calls `PlayerStore.playVideos(ids, index,
-    label)`, which goes through the consent and plays on the app's YouTube player (the dock floats over the page). With an
-    empty list it renders nothing.
+    `i.ytimg.com/vi/<id>/mqdefault.jpg` (already in the CSP `img-src`). A click calls `YoutubePlaybackStore.playVideos(ids,
+    index, label)` when `embedAllowed()` (the consent), otherwise it links to `youtube.com/watch?v=<id>`.
+    It plays on the app's one YouTube player (the dock floats over the page). With an empty list it renders nothing.
 - **Read cost**: the first visit to an artist reads that artist's track documents once (about 10–15 per album). Later
   visits are served from the local cache with a delta check (1 + changes per album), and an album page opened later
   reuses the same cache. Fetching the whole track bundle (7786 documents, the largest bundle) for every visitor to show

@@ -60,6 +60,20 @@ export const BAND_OF_THE_WEEK_EVERY = 4;
  */
 export const TASTE_EVERY = 2;
 
+/**
+ * What the queue holds: a record, or one of an artist's videos the radio put
+ * between the records.
+ */
+export type QueueItem =
+	| { kind: 'album'; uid: string }
+	| { kind: 'video'; videoId: string; artistUid: string };
+
+/**
+ * How often a video comes round on the radio: every fifth place goes to a
+ * video of the band whose record was just on, when they have one.
+ */
+export const RADIO_VIDEO_EVERY = 5;
+
 /** The same station twice is the same string: what a list tracks by. */
 export function radioStationId(station: RadioStation): string {
 	const where = [station.unitId, station.row, station.column, station.slug]

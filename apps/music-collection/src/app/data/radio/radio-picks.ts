@@ -4,6 +4,8 @@
  * only as good as the records it reaches for.
  */
 
+import { QueueItem, RADIO_VIDEO_EVERY } from './radio.model';
+
 /** An album as the radio weighs it. */
 export interface RadioAlbum {
 	uid: string;
@@ -209,6 +211,43 @@ export function weave(
 			seen.add(next);
 			woven.push(next);
 		}
+	}
+
+	return woven;
+}
+
+/**
+ * Videos put between the records: at every `every`-th place of the queue
+ * (5, 10, …) one video of the band whose record was just on, picked at
+ * random among the ones not played on this station yet.
+ *
+ * A band with no video left, or a record with no artist, gives up its turn:
+ * the records go on, and the next video waits for the next multiple. A video
+ * is played once per station, however often its band comes round.
+ */
+export function weaveVideos(
+	records: readonly { uid: string; artistUid: string | null }[],
+	videosOf: (artistUid: string) => readonly string[],
+	every = RADIO_VIDEO_EVERY,
+	random = Math.random
+): QueueItem[] {
+	const woven: QueueItem[] = [];
+	const used = new Set<string>();
+	let previous: string | null = null;
+
+	for (const record of records) {
+		if (previous && (woven.length + 1) % every === 0) {
+			const left = videosOf(previous).filter((id) => !used.has(id));
+
+			if (left.length > 0) {
+				const videoId = left[Math.floor(random() * left.length)];
+
+				used.add(videoId);
+				woven.push({ kind: 'video', videoId, artistUid: previous });
+			}
+		}
+		woven.push({ kind: 'album', uid: record.uid });
+		previous = record.artistUid;
 	}
 
 	return woven;

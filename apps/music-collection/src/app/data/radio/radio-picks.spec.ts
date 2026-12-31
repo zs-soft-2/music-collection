@@ -7,6 +7,7 @@ import {
 	shuffle,
 	styleWeights,
 	weave,
+	weaveVideos,
 } from './radio-picks';
 
 /** A random that walks 0, 0.1, 0.2 … so a shuffle can be predicted. */
@@ -223,5 +224,136 @@ describe('weave', () => {
 
 	it('is the guest alone when there is no base', () => {
 		expect(weave([], ['g1', 'g2'], 4)).toEqual(['g1', 'g2']);
+	});
+});
+
+describe('weaveVideos', () => {
+	const records = (count: number, artistUid: string | null = 'band') =>
+		Array.from({ length: count }, (_, at) => ({
+			uid: `a${at + 1}`,
+			artistUid,
+		}));
+	const shape = (items: ReturnType<typeof weaveVideos>) =>
+		items.map((item) =>
+			item.kind === 'album' ? item.uid : `v:${item.videoId}`
+		);
+
+	it('puts a video of the previous record’s band at every fifth place', () => {
+		const woven = weaveVideos(
+			records(8),
+			() => ['x', 'y', 'z'],
+			5,
+			() => 0
+		);
+
+		expect(shape(woven)).toEqual([
+			'a1',
+			'a2',
+			'a3',
+			'a4',
+			'v:x',
+			'a5',
+			'a6',
+			'a7',
+			'a8',
+		]);
+		expect(woven[4]).toEqual({
+			kind: 'video',
+			videoId: 'x',
+			artistUid: 'band',
+		});
+	});
+
+	it('fills the fifth and the tenth place', () => {
+		const woven = weaveVideos(
+			records(9),
+			() => ['x', 'y'],
+			5,
+			() => 0
+		);
+
+		expect(shape(woven)).toEqual([
+			'a1',
+			'a2',
+			'a3',
+			'a4',
+			'v:x',
+			'a5',
+			'a6',
+			'a7',
+			'a8',
+			'v:y',
+			'a9',
+		]);
+	});
+
+	it('takes the video of the band whose record was just on', () => {
+		const list = [
+			{ uid: 'a1', artistUid: 'one' },
+			{ uid: 'a2', artistUid: 'one' },
+			{ uid: 'a3', artistUid: 'one' },
+			{ uid: 'a4', artistUid: 'two' },
+			{ uid: 'a5', artistUid: 'one' },
+		];
+		const woven = weaveVideos(
+			list,
+			(artist) => (artist === 'two' ? ['two-video'] : ['one-video']),
+			5,
+			() => 0
+		);
+
+		expect(woven[4]).toEqual({
+			kind: 'video',
+			videoId: 'two-video',
+			artistUid: 'two',
+		});
+	});
+
+	it('gives no place to a band with no video, and goes on', () => {
+		const woven = weaveVideos(
+			records(12),
+			() => [],
+			5,
+			() => 0
+		);
+
+		expect(shape(woven)).toEqual(records(12).map((record) => record.uid));
+	});
+
+	it('gives no place to a record with no artist', () => {
+		const videosOf = jest.fn(() => ['x']);
+		const woven = weaveVideos(records(6, null), videosOf, 5, () => 0);
+
+		expect(woven.every((item) => item.kind === 'album')).toBe(true);
+		expect(videosOf).not.toHaveBeenCalled();
+	});
+
+	it('plays a video once per station', () => {
+		const woven = weaveVideos(
+			records(20),
+			() => ['only'],
+			5,
+			() => 0
+		);
+
+		expect(woven.filter((item) => item.kind === 'video')).toEqual([
+			{ kind: 'video', videoId: 'only', artistUid: 'band' },
+		]);
+		expect(woven).toHaveLength(21);
+	});
+
+	it('picks among the videos with the randomness it is given', () => {
+		const woven = weaveVideos(
+			records(5),
+			() => ['x', 'y', 'z'],
+			5,
+			() => 0.9
+		);
+
+		expect(woven[4]).toEqual({
+			kind: 'video',
+			videoId: 'z',
+			artistUid: 'band',
+		});
 	});
 });

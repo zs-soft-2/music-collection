@@ -25,6 +25,7 @@ description: "Tasks for #139: YouTube Music for subscribers, the artist's videos
 
 - **[P]**: can run in parallel (different files, no dependency on an unfinished task)
 - **[Story]**: the user story of spec.md (US1–US5)
+- **[AC/FR]**: the acceptance criterion or requirement of spec.md the task serves
 - **[Model]**: `[opus]` or `[sonnet]`, the model that implements the task in `/speckit-implement`. `[sonnet]` tasks go to
   a subagent and are self-contained.
 - Paths are relative to the repository root; `app/` means `apps/music-collection/src/app/`.
@@ -38,19 +39,19 @@ Run one test file with `npx nx test music-collection --testFile=<path>`. Type-ch
 
 **Purpose**: the docs describe the change before the code does (`.specify/kit/docs-first.md`, `.specify/project/docs.md`)
 
-- [ ] T001 [sonnet] In `docs/technikai/architektura/youtube.md`, section "Lejátszás", per `specs/139-youtube-music-elofizetoknek/research.md` R3 and R4, add:
+- [X] T001 [sonnet] [AC-2, AC-4] In `docs/technikai/architektura/youtube.md`, section "Lejátszás", per `specs/139-youtube-music-elofizetoknek/research.md` R3 and R4, add:
   - the third `YoutubeItem` kind `{ kind: 'track'; id }` (the track's `youtubeMusicVideoId`);
   - `shared/youtube/youtube-embed.ts` with `youtubeEmbedUrl` (`www.youtube.com` for playlist/track, `www.youtube-nocookie.com` for video) and `youtubeMusicLink` (`music.youtube.com/playlist?list=<id>` / `music.youtube.com/watch?v=<id>`);
   - the `failure` / `unplayable` / `videoTitle` state of `YoutubePlaybackStore`.
 
   Done when the section names all three and says that 101/150 on a YouTube Music item shows the message and the link without a video fallback.
-- [ ] T002 [P] [sonnet] In `docs/technikai/architektura/youtube.md`, section "Rádió", per research.md R6 and R7:
+- [X] T002 [P] [sonnet] [AC-6, FR-017] In `docs/technikai/architektura/youtube.md`, section "Rádió", per research.md R6 and R7:
   - replace the sentence "A `RadioEffect` csak akkor sző, ha a lejátszó forrása a YouTube. A Spotify-forrásnál a lista változatlan." with "A rádió mindenkinek sző, a forrástól függetlenül (Q-YT-011).";
   - add that an album counts as a radio record only if it has a Spotify album or a YouTube Music list (`isPlayable`, the sync gate decision of 2026-12-30);
   - add that a video item clears the player's session and starts no sitting.
 
   Done when `grep -n "csak akkor sző" docs/technikai/architektura/youtube.md` finds nothing.
-- [ ] T003 [P] [sonnet] In `docs/technikai/architektura/youtube.md`, section "Egy lejátszó", bullet "A „Videók” szakasz (REQ-YT-013)", replace the sentence that starts "A számokat a lap ma nem tölti be" with: the artist page reads the tracks album by album through `AlbumDetailsEffect.trackVideoIdsOf$`, from the same cached `track?albumUid=` query as the album page (#139, research.md R8). Also mark in that list:
+- [X] T003 [P] [sonnet] [AC-8] In `docs/technikai/architektura/youtube.md`, section "Egy lejátszó", bullet "A „Videók” szakasz (REQ-YT-013)", replace the sentence that starts "A számokat a lap ma nem tölti be" with: the artist page reads the tracks album by album through `AlbumDetailsEffect.trackVideoIdsOf$`, from the same cached `track?albumUid=` query as the album page (#139, research.md R8). Also mark in that list:
   - done in #139: the card condition (`playableSourcesOf` counts only the list), the "Videók" section on the artist page;
   - left for #143: the panel condition, `nowPlayingTitle`, the one-source effect.
 
@@ -69,24 +70,24 @@ and `i.ytimg.com` (plan.md, Constraints).
 
 **Purpose**: the pieces several stories read. Each comes with its unit test.
 
-- [ ] T004 [P] [opus] Create `app/data/youtube/youtube-music.setting.ts` with `YOUTUBE_MUSIC_SETTING: UserSetting<boolean>`:
+- [X] T004 [P] [opus] [AC-1] Create `app/data/youtube/youtube-music.setting.ts` with `YOUTUBE_MUSIC_SETTING: UserSetting<boolean>`:
   - `id: 'youtube-music'`, `featureKey: 'youtube-music-setting'`, `storageKey: 'mc-youtube-music'`;
   - `toValue: (data) => data['subscribed'] === true`, `toDocument: (subscribed) => ({ subscribed })`.
 
   Follow `app/data/radio/radio-shuffle.setting.ts`, and export it from `app/data/youtube/index.ts`. Add `app/data/youtube/youtube-music.setting.spec.ts` (missing doc → false, `{ subscribed: true }` → true, the document shape), modelled on `app/data/spotify/spotify-account.setting.spec.ts`. (data-model.md "Stored")
-- [ ] T005 [P] [opus] Create `app/shared/youtube/youtube-embed.ts` with `youtubeEmbedUrl(item, params)`, `youtubeMusicLink(item)` and `isYoutubeMusicItem(item)`, exactly per contracts/ui-and-store.md "Embed URLs":
+- [X] T005 [P] [opus] [AC-2] Create `app/shared/youtube/youtube-embed.ts` with `youtubeEmbedUrl(item, params)`, `youtubeMusicLink(item)` and `isYoutubeMusicItem(item)`, exactly per contracts/ui-and-store.md "Embed URLs":
   - playlist → `https://www.youtube.com/embed/videoseries?list=…&index=…`;
   - track → `https://www.youtube.com/embed/<id>`;
   - video → `https://www.youtube-nocookie.com/embed/<id>`.
 
   Add `{ kind: 'track'; id: string }` to `YoutubeItem` in `app/shared/youtube/youtube-playback.store.ts`. Add `app/shared/youtube/youtube-embed.spec.ts` covering the three hosts, the two links and `null` for a video.
-- [ ] T006 [P] [opus] Extend the IFrame layer per research.md R4:
+- [X] T006 [P] [opus] [AC-4, AC-7] Extend the IFrame layer per research.md R4:
   - in `app/data/youtube/youtube-iframe.types.ts`: add `onError?: (event: YtPlayerEvent) => void` to `YtPlayerOptions.events`, and `getVideoData(): { video_id: string; title: string }` to `YtPlayer`;
   - in `app/data/youtube/youtube-playback.effect.ts`: add `failed(code: number)` to `YoutubePlayerEvents`, map `onError` to it, and add `title: string` (from `getVideoData().title`, `''` when unknown) to `YoutubePlayerState`.
 
   Create the test fake `app/data/youtube/testing/fake-youtube-playback.effect.ts` (`FakeYoutubePlaybackEffect`, whose `attach` records the callbacks and resolves a `FakeYtPlayer` that records calls). Add `app/data/youtube/youtube-playback.effect.spec.ts` for the `onError` → `failed` and title mapping, with a fake `YoutubeIframeRepository`.
-- [ ] T007 [P] [opus] Add `QueueItem = { kind: 'album'; uid: string } | { kind: 'video'; videoId: string; artistUid: string }` and `RADIO_VIDEO_EVERY = 5` to `app/data/radio/radio.model.ts`, exported through `app/data/radio/index.ts`. (data-model.md "QueueItem")
-- [ ] T008 [P] [opus] Add `weaveVideos(records, videosOf, every = RADIO_VIDEO_EVERY, random = Math.random): QueueItem[]` to `app/data/radio/radio-picks.ts`, per research.md R7. At every `every`-th output place, put one not-yet-used video of the previous record's artist. A video appears once per station. With none, the record goes on. Add cases to `app/data/radio/radio-picks.spec.ts`:
+- [X] T007 [P] [opus] [AC-5] Add `QueueItem = { kind: 'album'; uid: string } | { kind: 'video'; videoId: string; artistUid: string }` and `RADIO_VIDEO_EVERY = 5` to `app/data/radio/radio.model.ts`, exported through `app/data/radio/index.ts`. (data-model.md "QueueItem")
+- [X] T008 [P] [opus] [AC-6] Add `weaveVideos(records, videosOf, every = RADIO_VIDEO_EVERY, random = Math.random): QueueItem[]` to `app/data/radio/radio-picks.ts`, per research.md R7. At every `every`-th output place, put one not-yet-used video of the previous record's artist. A video appears once per station. With none, the record goes on. Add cases to `app/data/radio/radio-picks.spec.ts`:
   - the 5th, 10th place;
   - no video → no slot;
   - no repeat;
@@ -102,14 +103,14 @@ and `i.ytimg.com` (plan.md, Constraints).
 
 **Independent test**: turn it on, reload; it is still on (quickstart.md step 1).
 
-- [ ] T009 [US1] [opus] Create `app/shared/player/player-youtube-music.feature.ts` (`withPlayerYoutubeMusic()`):
+- [X] T009 [US1] [opus] [AC-1] Create `app/shared/player/player-youtube-music.feature.ts` (`withPlayerYoutubeMusic()`):
   - state `youtubeMusicSubscribed: false`;
   - `loadYoutubeMusic` (rxMethod over `UserSettingsEffect.value$(YOUTUBE_MUSIC_SETTING)`), started in `onInit`;
   - `setYoutubeMusicSubscribed(value)`, which patches and saves through `UserSettingsEffect.save`, logging a failure.
 
   Follow `app/shared/player/player-spotify-account.feature.ts` and the shuffle in `player-queue.feature.ts`. Mount it in `app/shared/player/player.store.ts` before the features that read it. Add `app/shared/player/player-youtube-music.feature.spec.ts` with a fake `UserSettingsEffect`: default false, it follows the loaded value, and the save is called.
-- [ ] T010 [US1] [opus] Create `app/page/profile/component/profile-youtube-music/profile-youtube-music.component.ts`: a PrimeNG toggle labelled `page.profile.youtube-music-subscribed`, reading `PlayerStore.youtubeMusicSubscribed()` (a signal, not a form value: see the memory note on zoneless PrimeNG) and calling `setYoutubeMusicSubscribed`. Mount it in `app/page/profile/profile-page.component.html` in the `playback` tab, in an `mc-profile-section` with `heading="page.profile.youtube-music"` and `intro="page.profile.youtube-music-intro"`, directly after the Spotify section (line ~113). Add the component spec: off by default, a click calls the store.
-- [ ] T011 [P] [US1] [sonnet] Add the keys `page.profile.youtube-music` ("YouTube Music" / "YouTube Music" / "YouTube Music"), `page.profile.youtube-music-intro` (hu: "Ha van YouTube Music-előfizetésed, a YouTube Music is forrás lesz a Spotify mellett.", en: "If you subscribe to YouTube Music, it becomes a source next to Spotify.", de: "Wenn du YouTube Music abonniert hast, wird es neben Spotify zur Quelle.") and `page.profile.youtube-music-subscribed` (hu: "Van YouTube Music-előfizetésem", en: "I have a YouTube Music subscription", de: "Ich habe ein YouTube-Music-Abo") to `libs/core/i18n/assets/i18n/{hu,en,de}.json`, next to the existing `page.profile.spotify` key. Keep the files' tab indentation. Done when all three files parse and contain the three keys.
+- [X] T010 [US1] [opus] [AC-1] Create `app/page/profile/component/profile-youtube-music/profile-youtube-music.component.ts`: a PrimeNG toggle labelled `page.profile.youtube-music-subscribed`, reading `PlayerStore.youtubeMusicSubscribed()` (a signal, not a form value: see the memory note on zoneless PrimeNG) and calling `setYoutubeMusicSubscribed`. Mount it in `app/page/profile/profile-page.component.html` in the `playback` tab, in an `mc-profile-section` with `heading="page.profile.youtube-music"` and `intro="page.profile.youtube-music-intro"`, directly after the Spotify section (line ~113). Add the component spec: off by default, a click calls the store.
+- [X] T011 [P] [US1] [sonnet] [AC-1] Add the keys `page.profile.youtube-music` ("YouTube Music" / "YouTube Music" / "YouTube Music"), `page.profile.youtube-music-intro` (hu: "Ha van YouTube Music-előfizetésed, a YouTube Music is forrás lesz a Spotify mellett.", en: "If you subscribe to YouTube Music, it becomes a source next to Spotify.", de: "Wenn du YouTube Music abonniert hast, wird es neben Spotify zur Quelle.") and `page.profile.youtube-music-subscribed` (hu: "Van YouTube Music-előfizetésem", en: "I have a YouTube Music subscription", de: "Ich habe ein YouTube-Music-Abo") to `libs/core/i18n/assets/i18n/{hu,en,de}.json`, next to the existing `page.profile.spotify` key. Keep the files' tab indentation. Done when all three files parse and contain the three keys.
 
 **Checkpoint**: US1 works on its own. The switch is saved, but nothing reads it yet.
 
@@ -121,25 +122,25 @@ and `i.ytimg.com` (plan.md, Constraints).
 
 **Independent test**: quickstart.md steps 2, 4 and 5.
 
-- [ ] T012 [US2] [opus] In `app/shared/player/player-request.ts`:
+- [X] T012 [US2] [opus] [AC-2] In `app/shared/player/player-request.ts`:
   - add `youtubeMusicVideoId: string | null` to `PlayRequest`, set to `null` in `albumPlayRequest`;
   - change `youtubeAlbumOf` to put `{ kind: 'track', id: youtubeMusicVideoId }` first (when the request names a track and has the id), then the playlist, then the videos.
 
   In `app/page/track/track-page.store.ts`, fill the request's `youtubeMusicVideoId` from the track (only a valid id, `isYoutubeVideoId`). Update `app/shared/player/player-request.spec.ts` and `app/page/track/track-page.store.spec.ts`.
-- [ ] T013 [US2] [opus] Add `youtubeMusicPlayable(request, subscribed)` to `app/shared/player/player-sources.ts`: true only when subscribed **and** there is a valid `youtubePlaylistId`, or a `trackId` with a valid `youtubeMusicVideoId`. In `app/shared/player/player.store.ts`:
+- [X] T013 [US2] [opus] [AC-2, AC-3] Add `youtubeMusicPlayable(request, subscribed)` to `app/shared/player/player-sources.ts`: true only when subscribed **and** there is a valid `youtubePlaylistId`, or a `trackId` with a valid `youtubeMusicVideoId`. In `app/shared/player/player.store.ts`:
   - `availableFor.youtube` becomes `youtube.controllable() && youtubeMusicPlayable(request, store.youtubeMusicSubscribed())`;
   - `start()`'s YouTube branch plays the `track` item when the request names one, otherwise the playlist, and never a public video.
 
   Add `chooseSource` / `youtubeMusicPlayable` cases to `app/shared/player/player-sources.spec.ts`: subscriber + list → youtube offered; videos only → not; non-subscriber → not (AC-2, AC-3).
-- [ ] T014 [US2] [opus] In `app/shared/youtube/youtube-dock.component.ts`, `srcs` builds the URL with `youtubeEmbedUrl` (T005), so YouTube Music items load from `www.youtube.com` and videos stay on nocookie. Keep the id validation before `bypassSecurityTrustResourceUrl`. Add `app/shared/youtube/youtube-dock.component.spec.ts`: a playlist selection gives a `https://www.youtube.com/embed/videoseries` src, a video selection a `youtube-nocookie.com` src.
-- [ ] T015 [US2] [opus] In `app/shared/youtube/youtube-playback.store.ts`, per data-model.md "YoutubePlaybackState additions":
+- [X] T014 [US2] [opus] [AC-2] In `app/shared/youtube/youtube-dock.component.ts`, `srcs` builds the URL with `youtubeEmbedUrl` (T005), so YouTube Music items load from `www.youtube.com` and videos stay on nocookie. Keep the id validation before `bypassSecurityTrustResourceUrl`. Add `app/shared/youtube/youtube-dock.component.spec.ts`: a playlist selection gives a `https://www.youtube.com/embed/videoseries` src, a video selection a `youtube-nocookie.com` src.
+- [X] T015 [US2] [opus] [AC-4, AC-7] In `app/shared/youtube/youtube-playback.store.ts`, per data-model.md "YoutubePlaybackState additions":
   - add `failure: { item: YoutubeItem; code: number } | null` and `videoTitle: string | null`, cleared by every new load (`open`, `switchTo`, `playAlbum`, `playVideos`, `select`, `close`);
   - add the computeds `unplayable` (code 101 or 150 **and** `isYoutubeMusicItem(failure.item)`) and `musicLink` (`youtubeMusicLink(selection())`);
   - feed `failed` and the title from `attach`'s events;
   - never switch to a video on failure.
 
   Create `app/shared/youtube/youtube-playback.store.spec.ts` with `FakeYoutubePlaybackEffect` (T006): 150 on a playlist → `unplayable` true and the selection unchanged; 150 on a video → `unplayable` false; the title is kept; a new load clears both.
-- [ ] T016 [US2] [opus] In `app/shared/youtube/youtube-panel.component.ts`:
+- [X] T016 [US2] [opus] [AC-2, AC-4] In `app/shared/youtube/youtube-panel.component.ts`:
   - show the "Megnyitás a YouTube Musicban" link (`youtube.musicLink()`, `target="_blank" rel="noopener"`) when the selection is a YouTube Music item;
   - when `youtube.unplayable()`, show `ui.youtubePanel.unplayable` with the link.
 
@@ -155,9 +156,9 @@ and `i.ytimg.com` (plan.md, Constraints).
 
 **Independent test**: quickstart.md step 3.
 
-- [X] T017 [US3] [opus] `playableSourcesOf` in `app/shared/player/player-sources.ts` counts a YouTube album only by its saved YouTube Music list, never by its videos. Its spec case is in `app/shared/player/player-sources.spec.ts`. (`1695823b`)
-- [ ] T018 [US3] [opus] Add the subscriber gate to the card: `playableSourcesOf(albums, { ownApp, canDriveYoutube, subscribed })` counts YouTube only when `subscribed`, and `app/shared/player/player-catalog.feature.ts` passes `store.youtubeMusicSubscribed()` (the feature must read it: place `withPlayerYoutubeMusic()` before `withPlayerCatalog()` in `player.store.ts`). Add the spec case "a non-subscriber gets no YouTube album" to `app/shared/player/player-sources.spec.ts`.
-- [ ] T019 [US3] [opus] In `app/data/radio/radio.effect.ts`, change `isPlayable` to `isSpotifyAlbumId(...) || isYoutubePlaylistId(...)` (drop the album-videos clause; research.md R7, spec FR-017). Create `app/data/radio/radio.effect.spec.ts` with fake `AlbumStateService` / `CollectionItemStateService` / `ArtistStateService`: a video-only album is no record.
+- [X] T017 [US3] [opus] [AC-3] `playableSourcesOf` in `app/shared/player/player-sources.ts` counts a YouTube album only by its saved YouTube Music list, never by its videos. Its spec case is in `app/shared/player/player-sources.spec.ts`. (`1695823b`)
+- [X] T018 [US3] [opus] [AC-3] Add the subscriber gate to the card: `playableSourcesOf(albums, { ownApp, canDriveYoutube, subscribed })` counts YouTube only when `subscribed`, and `app/shared/player/player-catalog.feature.ts` passes `store.youtubeMusicSubscribed()` (the feature must read it: place `withPlayerYoutubeMusic()` before `withPlayerCatalog()` in `player.store.ts`). Add the spec case "a non-subscriber gets no YouTube album" to `app/shared/player/player-sources.spec.ts`.
+- [X] T019 [US3] [opus] [AC-3, FR-017] In `app/data/radio/radio.effect.ts`, change `isPlayable` to `isSpotifyAlbumId(...) || isYoutubePlaylistId(...)` (drop the album-videos clause; research.md R7, spec FR-017). Create `app/data/radio/radio.effect.spec.ts` with fake `AlbumStateService` / `CollectionItemStateService` / `ArtistStateService`: a video-only album is no record.
 
 **Checkpoint**: with the switch off, no source, no link and no red button anywhere.
 
@@ -169,7 +170,7 @@ and `i.ytimg.com` (plan.md, Constraints).
 
 **Independent test**: quickstart.md step 6.
 
-- [ ] T020 [US4] [opus] In `app/shared/player/player-queue.feature.ts`, per research.md R5 and contracts "PlayerStore":
+- [X] T020 [US4] [opus] [AC-5] In `app/shared/player/player-queue.feature.ts`, per research.md R5 and contracts "PlayerStore":
   - make `queue: QueueItem[]`, and add `onAir: QueueItem | null`;
   - `playQueue(albumIds, label)` wraps the ids as album items;
   - `playNextAlbum()` plays the next item of either kind;
@@ -180,19 +181,23 @@ and `i.ytimg.com` (plan.md, Constraints).
   - the existing callers' album behaviour is unchanged (AC-5);
   - a video item is held;
   - `queueTurn` says `next` on a video's end or failure, and `stay` on an album's own end path.
-- [ ] T021 [US4] [opus] Add `items$(station, playable)` to `app/data/radio/radio.effect.ts`. It runs today's per-station album choice (kept as a private step), then `weaveVideos` (T008) with `videosOf` = the artist's `youtubeVideoIds` from `ArtistStateService.selectEntities$()`, for every station and every listener. `startStation` in `player-queue.feature.ts` reads `items$`. Extend `app/data/radio/radio.effect.spec.ts`: every 5th item is a video of the previous record's artist, with no repeat (AC-6).
-- [ ] T022 [US4] [opus] Add `playVideo({ videoId, artistName })` to `app/shared/player/player.store.ts`:
+- [X] T021 [US4] [opus] [AC-6] Add `items$(station, playable)` to `app/data/radio/radio.effect.ts`. It runs today's per-station album choice (kept as a private step), then `weaveVideos` (T008) with `videosOf` = the artist's `youtubeVideoIds` from `ArtistStateService.selectEntities$()`, for every station and every listener. `startStation` in `player-queue.feature.ts` reads `items$`. Extend `app/data/radio/radio.effect.spec.ts`: every 5th item is a video of the previous record's artist, with no repeat (AC-6).
+- [X] T022 [US4] [opus] [AC-7] Add `playVideo({ videoId, artistName })` to `app/shared/player/player.store.ts`:
   - it is gated by consent and `youtube.controllable()`;
   - it pauses Spotify if it plays, clears `session`, and starts `YoutubePlaybackStore` on a one-video album (`uid: 'video:<id>'`, nocookie).
 
-  Wire the watcher that today calls `playNextOfQueue` to `queueTurn` (T020), so that a video's end or failure moves on once and the previous record is not "finished" again. `youtubeNow`'s title is `videoTitle` (T015), falling back to `player.queue.video`. Add a `player.store.spec.ts` case for the cleared session, or cover the decision through `queueTurn`.
-- [ ] T023 [US4] [opus] Show video entries in both up-next lists, `app/shared/player/player-station.component.ts` and `app/page/radio/radio-page.component.html` (+ `radio-page.store.ts`):
+  Wire the watcher that today calls `playNextOfQueue` to `queueTurn` (T020), so that a video's end or failure moves on once and the previous record is not "finished" again. `youtubeNow`'s title is `videoTitle` (T015), falling back to `player.queue.video`. Add `player.store.spec.ts` cases (both mandatory): `playVideo` clears the session, and `youtubeNow`'s title is the `videoTitle` of the playing video, falling back to `player.queue.video` when the player gives none (AC-7).
+- [X] T023 [US4] [opus] [AC-7] Show video entries in both up-next lists, `app/shared/player/player-station.component.ts` and `app/page/radio/radio-page.component.html` (+ `radio-page.store.ts`):
   - `queueRecords` becomes `QueuedEntry[]` (built by `queuedEntriesOf` in `player-sources.ts`, data-model.md "QueuedEntry");
   - a video row shows the `i.ytimg.com` thumbnail, the label `player.queue.video` ("{{artist}} – videó") and a `player.queue.videoBadge` badge ("videó");
   - a click calls `playQueuedItem`;
   - the hardcoded `'Play ' + … + ' now'` title moves to `player.queue.playNow`.
 
   Add the keys to `libs/core/i18n/assets/i18n/{hu,en,de}.json`. Create `app/shared/player/player-station.component.spec.ts`: a video row with its label and badge (AC-7). Add a `queuedEntriesOf` case to `player-sources.spec.ts`.
+
+**As built**: the keys follow the file's existing group, `ui.playerStation.video` / `videoBadge` / `playNow` (not
+`player.queue.*`). T022's two store cases are in `app/shared/player/player.store.video.spec.ts`, and the title rule is
+the pure `youtubeNowTitle` (`player-request.spec.ts`).
 
 **Checkpoint**: a station plays a video at every fifth place. It is labelled, skippable, and moves on by itself when blocked.
 
@@ -204,12 +209,12 @@ and `i.ytimg.com` (plan.md, Constraints).
 
 **Independent test**: quickstart.md step 7.
 
-- [X] T024 [P] [US5] [opus] `bandVideoIds` in `app/page/artist/artist-videos.ts`, with `artist-videos.spec.ts`. (`91f187ba`)
-- [X] T025 [P] [US5] [opus] `AlbumDetailsEffect.trackVideoIdsOf$` in `app/data/album-details/album-details.effect.ts`, with spec cases. (`91f187ba`)
-- [X] T026 [US5] [opus] Artist page store: `albumVideoIds`, `trackVideoIds`, `loadTrackVideos`, the `videoIds` computed (`app/page/artist/artist-page.store.ts`). (`91f187ba`)
-- [X] T027 [US5] [opus] Shared `mc-videos-section` (`app/shared/youtube/videos-section.component.ts` + spec); `YoutubePlaybackStore.playVideos` / `embedAllowed`. (`91f187ba`)
-- [X] T028 [US5] [opus] Mounted on the artist page after the discography, with the `videos` entry in the section navigation; `section.videos` and `ui.videosSection.*` in hu/en/de. (`91f187ba`)
-- [ ] T029 [US5] [sonnet] Manual check on dev per `specs/139-youtube-music-elofizetoknek/quickstart.md` step 7 (`npm start`, `http://127.0.0.1:4200`, App Check debug token in place):
+- [X] T024 [P] [US5] [opus] [AC-8] `bandVideoIds` in `app/page/artist/artist-videos.ts`, with `artist-videos.spec.ts`. (`91f187ba`)
+- [X] T025 [P] [US5] [opus] [AC-8] `AlbumDetailsEffect.trackVideoIdsOf$` in `app/data/album-details/album-details.effect.ts`, with spec cases. (`91f187ba`)
+- [X] T026 [US5] [opus] [AC-8] Artist page store: `albumVideoIds`, `trackVideoIds`, `loadTrackVideos`, the `videoIds` computed (`app/page/artist/artist-page.store.ts`). (`91f187ba`)
+- [X] T027 [US5] [opus] [AC-8] Shared `mc-videos-section` (`app/shared/youtube/videos-section.component.ts` + spec); `YoutubePlaybackStore.playVideos` / `embedAllowed`. (`91f187ba`)
+- [X] T028 [US5] [opus] [AC-8] Mounted on the artist page after the discography, with the `videos` entry in the section navigation; `section.videos` and `ui.videosSection.*` in hu/en/de. (`91f187ba`)
+- [ ] T029 [US5] [sonnet] [AC-8] Manual check on dev per `specs/139-youtube-music-elofizetoknek/quickstart.md` step 7 (`npm start`, `http://127.0.0.1:4200`, App Check debug token in place):
   - open an artist with own, album and track videos, check the order and that a click plays it;
   - open an artist with no video, where the section must be absent;
   - check the hu/en/de labels.
@@ -220,7 +225,7 @@ and `i.ytimg.com` (plan.md, Constraints).
 
 ## Phase 8: Polish and cross-cutting
 
-- [ ] T030 [sonnet] Run the checks before review (constitution XII) and paste their summaries into `specs/139-youtube-music-elofizetoknek/verification.md` under "Checks":
+- [X] T030 [sonnet] [SC-003] Run the checks before review (constitution XII) and paste their summaries into `specs/139-youtube-music-elofizetoknek/verification.md` under "Checks":
   - `npx nx test music-collection`;
   - `npx tsc -p apps/music-collection/tsconfig.app.json --noEmit`;
   - `npm run lint`;
@@ -228,9 +233,9 @@ and `i.ytimg.com` (plan.md, Constraints).
   - `npm run test:rules` (unchanged rules, still run).
 
   Done when every command is green, or its failure is listed against the dev @ aa60b44e baseline (171 suites / 1802 tests).
-- [ ] T031 [sonnet] AC-4b manual check: as a subscriber signed in to YouTube in the same browser, play a list on dev in Chrome and in Safari (quickstart.md step 5). Write the Safari result (ads or not) as one sentence into `docs/technikai/architektura/youtube.md`, section "Lejátszás", bullet "A bejelentkezés a böngészőé" (research.md D4).
-- [ ] T032 [sonnet] Manual checks AC-2/AC-3/AC-7 per quickstart.md steps 2, 3 and 6. Record them in `specs/139-youtube-music-elofizetoknek/verification.md`.
-- [ ] T033 [sonnet] Replace the drafted states in `docs/ux/web/youtube.md` (Profil: YouTube Music; YouTube Music előfizetőnek; Rádió; Videók szakasz; Előadó lap) with real captures from the implemented app, made with headless Chrome and CDP viewport emulation (research.md D5).
+- [ ] T031 [sonnet] [AC-4b] AC-4b manual check: as a subscriber signed in to YouTube in the same browser, play a list on dev in Chrome and in Safari (quickstart.md step 5). Write the Safari result (ads or not) as one sentence into `docs/technikai/architektura/youtube.md`, section "Lejátszás", bullet "A bejelentkezés a böngészőé" (research.md D4).
+- [ ] T032 [sonnet] [AC-2, AC-3, AC-7] Manual checks AC-2/AC-3/AC-7 per quickstart.md steps 2, 3 and 6. Record them in `specs/139-youtube-music-elofizetoknek/verification.md`.
+- [ ] T033 [sonnet] [AC-1, AC-8] Replace the drafted states in `docs/ux/web/youtube.md` (Profil: YouTube Music; YouTube Music előfizetőnek; Rádió; Videók szakasz; Előadó lap) with real captures from the implemented app, made with headless Chrome and CDP viewport emulation (research.md D5).
 
 ---
 
