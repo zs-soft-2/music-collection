@@ -66,7 +66,7 @@ section costs, on the first visit, one cached per-album track query per album (R
 | II. Root cause over workaround | ✅ | the gate goes where every button reads the source (`availableFor`), not into the templates |
 | III. A test proves the change | ✅ | every AC has a unit/component test or a recorded manual check (spec AC table); a fake YouTube player is planned |
 | IV. No change without a ticket | ✅ | #139; commits end with `(#139)` |
-| V. A new capability reaches every layer | ✅ | setting → `UserSettingsEffect` → `withPlayerYoutubeMusic` in `PlayerStore` → profile component; tracks for the artist section → `AlbumDetailsRepository` → `AlbumDetailsEffect.tracksOfAlbums$` → artist page store |
+| V. A new capability reaches every layer | ✅ | setting → `UserSettingsEffect` → `withPlayerYoutubeMusic` in `PlayerStore` → profile component; tracks for the artist section → `AlbumDetailsRepository` → `AlbumDetailsEffect.trackVideoIdsOf$` → artist page store |
 | VI. Layer chain without skipping | ✅ | the new components inject `PlayerStore` only, except `mc-videos-section`, which injects `YoutubePlaybackStore` (the player it drives); `RadioEffect` reads `ArtistStateService` (its existing data-access pattern) |
 | VII. Business logic in the store | ✅ | the gate, the queue turn and the video ordering are pure functions called by the stores and effects |
 | VIII. No deploy without the maintainer | ✅ | nothing to deploy (no function, rules or index change); hosting goes out only with the maintainer's go-ahead |
@@ -121,7 +121,7 @@ apps/music-collection/src/app/
 │   │   ├── radio.model.ts                         # QueueItem, RADIO_VIDEO_EVERY
 │   │   ├── radio-picks.ts                         # weaveVideos (+ spec cases)
 │   │   └── radio.effect.ts                        # items$, isPlayable without album videos (+ new spec)
-│   └── album-details/album-details.effect.ts      # tracksOfAlbums$ (+ spec case)
+│   └── album-details/album-details.effect.ts      # trackVideoIdsOf$ (+ spec case)
 ├── shared/
 │   ├── player/
 │   │   ├── player-sources.ts                      # youtubeMusicPlayable, playableSourcesOf(subscribed), queuedEntriesOf
@@ -169,7 +169,7 @@ pages.
 5. **Profile section** (AC-1).
 6. **Queue and radio** (AC-5, AC-6, AC-7): typed queue, `items$`, `playVideo`, `queueTurn`, the up-next rows in both
    lists.
-7. **Artist page** (AC-8): `tracksOfAlbums$`, `bandVideoIds`, `mc-videos-section`.
+7. **Artist page** (AC-8): `trackVideoIdsOf$`, `bandVideoIds`, `mc-videos-section`.
 8. **i18n** hu/en/de, then the full suite, lint, build and `verify:csp`.
 9. **Manual on dev**: AC-4b in Chrome and Safari (D4), AC-7 and AC-8, then captures (D5).
 

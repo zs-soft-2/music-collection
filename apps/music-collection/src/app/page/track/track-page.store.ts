@@ -271,6 +271,11 @@ export const TrackPageStore = signalStore(
 					const id = track()?.youtubeVideoId;
 					return isYoutubeVideoId(id) ? id : null;
 				}),
+				/** YouTube Music's own video of the track, for a subscriber. */
+				youtubeMusicVideoId: computed(() => {
+					const id = track()?.youtubeMusicVideoId;
+					return isYoutubeVideoId(id) ? id : null;
+				}),
 				credits: computed(() => {
 					const current = track();
 					return current
@@ -821,7 +826,10 @@ export const TrackPageStore = signalStore(
 			 * Nothing is saved either way.
 			 */
 			chooseYoutubeVideo(id: string, currentLink: string): string | null {
-				patchState(store, { youtubePickerOpen: false, youtubeRows: [] });
+				patchState(store, {
+					youtubePickerOpen: false,
+					youtubeRows: [],
+				});
 
 				if (currentLink.trim()) {
 					patchState(store, {
@@ -837,7 +845,10 @@ export const TrackPageStore = signalStore(
 			},
 
 			closeYoutubePicker(): void {
-				patchState(store, { youtubePickerOpen: false, youtubeRows: [] });
+				patchState(store, {
+					youtubePickerOpen: false,
+					youtubeRows: [],
+				});
 			},
 
 			/** Resolves true when saved. */
@@ -893,6 +904,8 @@ export const TrackPageStore = signalStore(
 								trackId: track.uid,
 								trackName: track.name,
 								youtubeVideoId: store.youtubeVideoId(),
+								youtubeMusicVideoId:
+									store.youtubeMusicVideoId(),
 								spotifyTrackId: store.spotifyTrackId(),
 								youtubeVideoIds: album.youtubeVideoIds,
 							}

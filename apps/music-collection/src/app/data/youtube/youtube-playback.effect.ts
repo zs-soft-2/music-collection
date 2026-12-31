@@ -12,12 +12,16 @@ export interface YoutubePlayerState {
 	ended: boolean;
 	positionMs: number;
 	durationMs: number;
+	/** The playing item's own title, '' while the player does not know it. */
+	title: string;
 }
 
 export interface YoutubePlayerEvents {
 	/** With the player's volume, 0–100. */
 	ready: (volumePercent: number) => void;
 	stateChanged: (state: YoutubePlayerState) => void;
+	/** The player's error code (101/150: embedding not allowed). */
+	failed: (code: number) => void;
 }
 
 /** Controls an embedded YouTube player: playlist position and track changes. */
@@ -39,7 +43,9 @@ export class YoutubePlaybackEffect {
 						ended: data === YT_ENDED,
 						positionMs: target.getCurrentTime() * 1000,
 						durationMs: target.getDuration() * 1000,
+						title: titleOf(target),
 					}),
+				onError: ({ data }) => events.failed(data),
 			},
 		});
 	}
@@ -70,5 +76,13 @@ export class YoutubePlaybackEffect {
 		} else {
 			player.previousVideo();
 		}
+	}
+}
+
+function titleOf(player: YtPlayer): string {
+	try {
+		return player.getVideoData()?.title ?? '';
+	} catch {
+		return '';
 	}
 }

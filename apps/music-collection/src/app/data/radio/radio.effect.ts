@@ -8,7 +8,6 @@ import {
 	CollectionItemStateService,
 	isSpotifyAlbumId,
 	isYoutubePlaylistId,
-	isYoutubeVideoId,
 } from '@music-collection/api';
 import { MusicCollectionEffect } from '@music-collection/domain/music-collection/core';
 
@@ -36,11 +35,14 @@ import {
 	weave,
 } from './radio-picks';
 
-/** An album the app could put on at all, whichever source ends up playing it. */
+/**
+ * An album the radio counts as a record: one with a source to play it on, a
+ * Spotify album or a YouTube Music list. Its public videos are no record —
+ * they come on the radio as videos of their own, between the records.
+ */
 const isPlayable = (album: AlbumEntity): boolean =>
 	isSpotifyAlbumId(album.spotifyAlbumId ?? null) ||
-	isYoutubePlaylistId(album.youtubePlaylistId ?? null) ||
-	(album.youtubeVideoIds ?? []).some(isYoutubeVideoId);
+	isYoutubePlaylistId(album.youtubePlaylistId ?? null);
 
 const toRadioAlbum = (album: AlbumEntity): RadioAlbum => ({
 	uid: album.uid,

@@ -527,6 +527,9 @@
 			"what-other-collectors-get": "Was andere Sammler von dir sehen. Hier wird nichts geteilt, bis du es sagst, und ein Zurückschalten nimmt es sofort wieder weg.",
 			"spotify": "Spotify",
 			"where-spotify-plays-and": "Wo Spotify spielt und wie laut es hier startet.",
+			"youtube-music": "YouTube Music",
+			"youtube-music-intro": "Wenn du YouTube Music abonniert hast, wird es neben Spotify zur Quelle.",
+			"youtube-music-subscribed": "Ich habe ein YouTube-Music-Abo",
 			"sign-in-to-set": "Melde dich an, um dein Profil einzurichten.",
 			"log-in": "Anmelden",
 			"listSettings": {
@@ -2648,7 +2651,10 @@
 			"full-album": "Ganzes Album",
 			"playing-now": "Läuft gerade:",
 			"play-this-album-instead": "Stattdessen dieses Album abspielen",
-			"video": "Video {{number}}"
+			"video": "Video {{number}}",
+			"unplayable": "Dieses Album kann hier nicht abgespielt werden.",
+			"openInYoutubeMusic": "In YouTube Music öffnen",
+			"track": "Der Titel auf YouTube Music"
 		},
 		"videosSection": {
 			"play": "Video von {{label}} abspielen",
@@ -4242,6 +4248,10 @@
 				"spotify": {
 					"title": "Spotify",
 					"content": "Verbindest du dein Konto, laufen deine Platten über dein eigenes Spotify."
+				},
+				"youtubeMusic": {
+					"title": "YouTube Music",
+					"content": "Wenn du YouTube Music abonniert hast, schalte es ein: Deine Platten laufen dann auch auf YouTube Music, neben Spotify."
 				},
 				"dataTab": {
 					"title": "Vierter Tab: deine Daten",

@@ -18,9 +18,10 @@ function render(state: {
 	autoplay: boolean;
 	started: boolean;
 	inSlot?: boolean;
+	selection?: YoutubeItem;
 }) {
 	const youtube = {
-		selection: signal<YoutubeItem | null>(PLAYLIST),
+		selection: signal<YoutubeItem | null>(state.selection ?? PLAYLIST),
 		autoplay: signal(state.autoplay),
 		started: signal(state.started),
 		inSlot: signal(state.inSlot ?? false),
@@ -73,5 +74,53 @@ describe('YoutubeDockComponent, off the album page', () => {
 		const element = render({ autoplay: false, started: true });
 
 		expect(element.querySelector('iframe')).not.toBeNull();
+	});
+});
+
+describe('YoutubeDockComponent, the embed host (AC-2)', () => {
+	const src = (element: HTMLElement) =>
+		new URL(element.querySelector('iframe')?.getAttribute('src') ?? '');
+
+	it('loads a YouTube Music list from www.youtube.com', () => {
+		const url = src(render({ autoplay: true, started: false }));
+
+		expect(url.origin).toBe('https://www.youtube.com');
+		expect(url.pathname).toBe('/embed/videoseries');
+		expect(url.searchParams.get('list')).toBe(PLAYLIST.id);
+	});
+
+	it('loads a YouTube Music track from www.youtube.com', () => {
+		const url = src(
+			render({
+				autoplay: true,
+				started: false,
+				selection: { kind: 'track', id: 'dQw4w9WgXcQ' },
+			})
+		);
+
+		expect(url.origin).toBe('https://www.youtube.com');
+		expect(url.pathname).toBe('/embed/dQw4w9WgXcQ');
+	});
+
+	it('keeps a public video on youtube-nocookie.com', () => {
+		const url = src(
+			render({
+				autoplay: true,
+				started: false,
+				selection: { kind: 'video', id: 'dQw4w9WgXcQ' },
+			})
+		);
+
+		expect(url.origin).toBe('https://www.youtube-nocookie.com');
+	});
+
+	it('loads nothing for an id that fails the check', () => {
+		const element = render({
+			autoplay: true,
+			started: false,
+			selection: { kind: 'video', id: 'bad"id' },
+		});
+
+		expect(element.querySelector('iframe')).toBeNull();
 	});
 });

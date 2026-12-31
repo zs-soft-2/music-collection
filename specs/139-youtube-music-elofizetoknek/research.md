@@ -143,7 +143,7 @@ Paths are relative to `apps/music-collection/src/app/` unless they start with `d
   - A pure `bandVideoIds(artist, discography, tracksByAlbum)` (`page/artist/artist-videos.ts`). It takes
     `artist.youtubeVideoIds`, then for each album in the page's discography order the album's `youtubeVideoIds`, then
     its tracks' `youtubeVideoId` in track order. It keeps valid ids only, each once, at its first place.
-  - **The tracks** come from a new `AlbumDetailsEffect.tracksOfAlbums$(albumUids)`, which combines
+  - **The tracks** come from a new `AlbumDetailsEffect.trackVideoIdsOf$(albumUids)`, which combines
     `AlbumDetailsRepository.listTracks$` for each album. Each stream gets `startWith([])`, so one slow or failed album does
     not hold the section back (memory: a failed query never emits). The artist page store calls it once the discography
     is known. The repository's per-album query already goes through `FirestoreSyncService` with the cache key

@@ -69,11 +69,13 @@ import { SittingLog } from './player-sitting';
 import {
 	type AvailableSources,
 	chooseSource,
+	youtubeMusicPlayable,
 	pickNow,
 	runningPositionMs,
 	volumeAdjustable,
 } from './player-sources';
 import { withPlayerSpotifyAccount } from './player-spotify-account.feature';
+import { withPlayerYoutubeMusic } from './player-youtube-music.feature';
 import { type TrackSide, sideBreaks } from './sides';
 
 export type { PlayerSource };
@@ -139,6 +141,7 @@ export const PlayerStore = signalStore(
 		finished: null,
 	}),
 	withPlayerAudio(),
+	withPlayerYoutubeMusic(),
 	withPlayerCatalog(),
 	withComputed(
 		(
@@ -166,11 +169,14 @@ export const PlayerStore = signalStore(
 				// YouTube's frame is nothing this player can offer once its
 				// script has been blocked: the frame plays by its own
 				// buttons, and every button of ours for it would be dead.
+				// And YouTube is a source only as YouTube Music, for a
+				// subscriber: the record's list or the track's own video.
 				youtube:
 					youtube.controllable() &&
-					(!!request?.youtubeVideoId ||
-						!!request?.youtubePlaylistId ||
-						!!request?.youtubeVideoIds.length),
+					youtubeMusicPlayable(
+						request,
+						store.youtubeMusicSubscribed()
+					),
 			});
 
 			/**
@@ -309,6 +315,11 @@ export const PlayerStore = signalStore(
 				if (ours && selection?.kind === 'video') {
 					trackId =
 						selection.id === ours.youtubeVideoId
+							? ours.trackId
+							: null;
+				} else if (ours && selection?.kind === 'track') {
+					trackId =
+						selection.id === ours.youtubeMusicVideoId
 							? ours.trackId
 							: null;
 				} else if (ours && selection?.kind === 'playlist') {
@@ -648,16 +659,19 @@ export const PlayerStore = signalStore(
 					}
 					return;
 				}
+				// YouTube Music only: the track's own YouTube Music video on
+				// its page, else the album list. A public video is never what
+				// the play button starts.
 				const album = youtubeAlbumOf(request);
-				const video = album.items.find((item) => item.kind === 'video');
+				const track = album.items.find((item) => item.kind === 'track');
 				const playlist = album.items.find(
 					(item) => item.kind === 'playlist'
 				);
 				const index = request.tracks.find(
 					(track) => track.id === request.trackId
 				)?.index;
-				if (request.trackId && video) {
-					youtube.playAlbum(album, video);
+				if (request.trackId && track) {
+					youtube.playAlbum(album, track);
 				} else if (playlist) {
 					youtube.playAlbum(
 						album,

@@ -45,6 +45,11 @@ export interface PlayRequest {
 	trackName: string | null;
 	/** YouTube video of the track in focus. */
 	youtubeVideoId: string | null;
+	/**
+	 * YouTube Music's own video of the track in focus (the track's
+	 * `youtubeMusicVideoId`): what a subscriber hears on the track page.
+	 */
+	youtubeMusicVideoId: string | null;
 	/** Spotify track in focus, for the preview player when not signed in. */
 	spotifyTrackId: string | null;
 	/** The album's other YouTube videos. */
@@ -129,6 +134,7 @@ export function albumPlayRequest(
 		trackId: null,
 		trackName: null,
 		youtubeVideoId: null,
+		youtubeMusicVideoId: null,
 		spotifyTrackId: null,
 		youtubeVideoIds: (album.youtubeVideoIds ?? []).filter(isYoutubeVideoId),
 	};
@@ -206,11 +212,15 @@ export function listeningTo(
 }
 
 /**
- * A request as an album of the YouTube player: the track's video first, then
- * the album playlist and the other videos.
+ * A request as an album of the YouTube player: the track's YouTube Music
+ * video first (on a track's page), then the track's public video, the album
+ * playlist and the other videos.
  */
 export function youtubeAlbumOf(request: PlayRequest): YoutubeAlbum {
 	const items: YoutubeItem[] = [];
+	if (request.trackId && request.youtubeMusicVideoId) {
+		items.push({ kind: 'track', id: request.youtubeMusicVideoId });
+	}
 	if (request.youtubeVideoId) {
 		items.push({ kind: 'video', id: request.youtubeVideoId });
 	}

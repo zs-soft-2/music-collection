@@ -14,6 +14,8 @@ export interface YtPlayer {
 	seekTo(seconds: number, allowSeekAhead: boolean): void;
 	/** 0–100. */
 	getVolume(): number;
+	/** The loaded item's own id and title; the title is '' until known. */
+	getVideoData(): { video_id: string; title: string };
 	/** 0–100. */
 	setVolume(volume: number): void;
 	destroy(): void;
@@ -28,6 +30,11 @@ export interface YtPlayerOptions {
 	events?: {
 		onReady?: (event: YtPlayerEvent) => void;
 		onStateChange?: (event: YtPlayerEvent) => void;
+		/**
+		 * The item cannot be played: 2 bad id, 5 HTML5 error, 100 removed,
+		 * 101/150 the owner does not allow embedding.
+		 */
+		onError?: (event: YtPlayerEvent) => void;
 	};
 }
 

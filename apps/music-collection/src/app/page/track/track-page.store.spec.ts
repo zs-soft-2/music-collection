@@ -62,7 +62,11 @@ const NEXT_TRACK = {
 	index: 3,
 } as unknown as TrackEntity;
 
-function setup(permission: string | null = 'updateTrackEntity') {
+function setup(
+	permission: string | null = 'updateTrackEntity',
+	tracks: TrackEntity[] = [TRACK, NEXT_TRACK]
+) {
+	const setPage = jest.fn();
 	const searchYoutubeVideos$ = jest.fn(() =>
 		of({ videos: [] as YoutubeVideoResult[] })
 	);
@@ -100,8 +104,7 @@ function setup(permission: string | null = 'updateTrackEntity') {
 			{
 				provide: AlbumDetailsEffect,
 				useValue: {
-					load$: () =>
-						of({ tracks: [TRACK, NEXT_TRACK], contributions: [] }),
+					load$: () => of({ tracks, contributions: [] }),
 				},
 			},
 			{
@@ -122,7 +125,7 @@ function setup(permission: string | null = 'updateTrackEntity') {
 				provide: PlayerStore,
 				useValue: {
 					pagePlayable: signal(false),
-					setPage: jest.fn(),
+					setPage,
 					clearPage: jest.fn(),
 				},
 			},
@@ -138,7 +141,7 @@ function setup(permission: string | null = 'updateTrackEntity') {
 		TestBed.tick();
 	};
 
-	return { store, searchYoutubeVideos$, save, goToTrack };
+	return { store, searchYoutubeVideos$, save, goToTrack, setPage };
 }
 
 beforeEach(() => {
@@ -318,4 +321,35 @@ describe('TrackPageStore, YouTube video search (#138)', () => {
 			expect(searchYoutubeVideos$).toHaveBeenCalledTimes(allowed ? 1 : 0);
 		}
 	);
+});
+
+describe('TrackPageStore, the YouTube Music track (#139 AC-2)', () => {
+	const lastPage = (setPage: jest.Mock) =>
+		setPage.mock.calls
+			.map(([page]) => page)
+			.filter(Boolean)
+			.at(-1);
+
+	it('hands the player the track’s YouTube Music video', () => {
+		const { setPage } = setup(null, [
+			{ ...TRACK, youtubeMusicVideoId: EXISTING } as TrackEntity,
+		]);
+
+		expect(lastPage(setPage)).toEqual(
+			expect.objectContaining({
+				trackId: 't1',
+				youtubeMusicVideoId: EXISTING,
+			})
+		);
+	});
+
+	it('hands over no id that fails the check', () => {
+		const { setPage } = setup(null, [
+			{ ...TRACK, youtubeMusicVideoId: 'short' } as TrackEntity,
+		]);
+
+		expect(lastPage(setPage)).toEqual(
+			expect.objectContaining({ youtubeMusicVideoId: null })
+		);
+	});
 });

@@ -2,12 +2,13 @@ import {
 	type AlbumEntity,
 	isSpotifyAlbumId,
 	isYoutubePlaylistId,
+	isYoutubeVideoId,
 } from '@music-collection/api';
 import { toAlbumCoverUrl } from '@music-collection/common/engine';
 
 import type { PlayerSource, PlayerSourceSetting } from '../../data/player';
 
-import type { NowPlaying, QueuedRecord } from './player-request';
+import type { NowPlaying, PlayRequest, QueuedRecord } from './player-request';
 
 /** Which sources a record could be played on at all. */
 export interface AvailableSources {
@@ -46,6 +47,28 @@ export function chooseSource(
 	}
 }
 
+/**
+ * YouTube Music has the request: the collector subscribes, and there is the
+ * album's YouTube Music list, or the track in focus has its YouTube Music
+ * video. Public videos never make YouTube a source — they are no YouTube
+ * Music, and a record heard as a run of clips is not the record.
+ */
+export function youtubeMusicPlayable(
+	request: Pick<
+		PlayRequest,
+		'youtubePlaylistId' | 'trackId' | 'youtubeMusicVideoId'
+	> | null,
+	subscribed: boolean
+): boolean {
+	if (!subscribed || !request) {
+		return false;
+	}
+	return (
+		isYoutubePlaylistId(request.youtubePlaylistId) ||
+		(!!request.trackId && isYoutubeVideoId(request.youtubeMusicVideoId))
+	);
+}
+
 /** What plays now: the session's source first, then whichever plays. */
 export function pickNow(
 	sessionSource: PlayerSource | null,
@@ -69,13 +92,18 @@ export interface PlayableSources {
 
 /**
  * The albums a card can start, by source. A Spotify album counts only with
- * the collector's own app; a YouTube one only by its saved YouTube Music list,
- * and only while YouTube's player can be driven at all. The album's public
+ * the collector's own app; a YouTube one only for a YouTube Music subscriber,
+ * by its saved YouTube Music list, and only while YouTube's player can be
+ * driven at all. The album's public
  * videos are no YouTube Music album and never bring up the button.
  */
 export function playableSourcesOf(
 	albums: readonly AlbumEntity[],
-	{ ownApp, canDriveYoutube }: { ownApp: boolean; canDriveYoutube: boolean }
+	{
+		ownApp,
+		canDriveYoutube,
+		subscribed,
+	}: { ownApp: boolean; canDriveYoutube: boolean; subscribed: boolean }
 ): PlayableSources {
 	const spotifyAlbums = new Set<string>();
 	const youtubeAlbums = new Set<string>();
@@ -84,7 +112,11 @@ export function playableSourcesOf(
 		if (ownApp && isSpotifyAlbumId(album.spotifyAlbumId)) {
 			spotifyAlbums.add(album.uid);
 		}
-		if (canDriveYoutube && isYoutubePlaylistId(album.youtubePlaylistId)) {
+		if (
+			subscribed &&
+			canDriveYoutube &&
+			isYoutubePlaylistId(album.youtubePlaylistId)
+		) {
 			youtubeAlbums.add(album.uid);
 		}
 	}

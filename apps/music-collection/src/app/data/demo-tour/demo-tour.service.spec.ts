@@ -345,6 +345,7 @@ describe('DemoTourService', () => {
 			'playbackTab',
 			'playback',
 			'spotify',
+			'youtubeMusic',
 			'dataTab',
 			'listening',
 			'verdicts',

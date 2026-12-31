@@ -361,6 +361,7 @@ const profileTour = pageTour('profile', 'profile', [
 	{ id: 'playbackTab', opens: profileTab('playback') },
 	['playback', 'mc-profile-playback'],
 	['spotify', 'mc-profile-spotify'],
+	['youtubeMusic', 'mc-profile-youtube-music'],
 
 	{ id: 'dataTab', opens: profileTab('data') },
 	['listening', 'mc-profile-listening'],

@@ -26,6 +26,7 @@ import { ProfileSectionComponent } from './component/profile-section/profile-sec
 import { ProfileSharingComponent } from './component/profile-sharing/profile-sharing.component';
 import { ProfileShelvesComponent } from './component/profile-shelves/profile-shelves.component';
 import { ProfileSpotifyComponent } from './component/profile-spotify/profile-spotify.component';
+import { ProfileYoutubeMusicComponent } from './component/profile-youtube-music/profile-youtube-music.component';
 import { ProfilePageStore } from './profile-page.store';
 import {
 	DEFAULT_PROFILE_TAB,
@@ -66,6 +67,7 @@ import {
 		ProfileSharingComponent,
 		ProfileShelvesComponent,
 		ProfileSpotifyComponent,
+		ProfileYoutubeMusicComponent,
 	],
 })
 export class ProfilePageComponent {

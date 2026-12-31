@@ -45,6 +45,7 @@ const request = (changes: Partial<PlayRequest> = {}): PlayRequest => ({
 	trackId: null,
 	trackName: null,
 	youtubeVideoId: null,
+	youtubeMusicVideoId: null,
 	spotifyTrackId: null,
 	youtubeVideoIds: [],
 	...changes,
@@ -92,6 +93,7 @@ describe('albumPlayRequest', () => {
 			trackId: null,
 			trackName: null,
 			youtubeVideoId: null,
+			youtubeMusicVideoId: null,
 			spotifyTrackId: null,
 			youtubeVideoIds: [VIDEO_1],
 		});
@@ -148,6 +150,33 @@ describe('youtubeAlbumOf', () => {
 			],
 			trackNames: ['Post-Truth Era', 'Fear Campaign'],
 		});
+	});
+
+	// AC-2: on a track's page a subscriber hears YouTube Music's own video.
+	it('puts the track’s YouTube Music video before everything else', () => {
+		expect(
+			youtubeAlbumOf(
+				request({
+					trackId: 'track-1',
+					youtubeMusicVideoId: VIDEO_1,
+					youtubeVideoId: VIDEO_2,
+					youtubePlaylistId: PLAYLIST,
+					youtubeVideoIds: [],
+				})
+			).items
+		).toEqual([
+			{ kind: 'track', id: VIDEO_1 },
+			{ kind: 'video', id: VIDEO_2 },
+			{ kind: 'playlist', id: PLAYLIST },
+		]);
+	});
+
+	it('has no track item for the whole album', () => {
+		expect(
+			youtubeAlbumOf(
+				request({ trackId: null, youtubeMusicVideoId: VIDEO_1 })
+			).items.some((item) => item.kind === 'track')
+		).toBe(false);
 	});
 
 	it('names no artist as an empty one, and has nothing to play without ids', () => {

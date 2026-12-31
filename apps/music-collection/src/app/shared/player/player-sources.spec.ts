@@ -8,6 +8,7 @@ import {
 	queuedRecordsOf,
 	runningPositionMs,
 	volumeAdjustable,
+	youtubeMusicPlayable,
 } from './player-sources';
 
 const both = { spotify: true, youtube: true };
@@ -111,7 +112,11 @@ describe('playableSourcesOf', () => {
 
 	it('sorts the albums by the source a card would start them on', () => {
 		expect(
-			playableSourcesOf(albums, { ownApp: true, canDriveYoutube: true })
+			playableSourcesOf(albums, {
+				ownApp: true,
+				canDriveYoutube: true,
+				subscribed: true,
+			})
 		).toEqual({
 			spotify: new Set(['on-spotify']),
 			youtube: new Set(['on-playlist']),
@@ -124,6 +129,7 @@ describe('playableSourcesOf', () => {
 			playableSourcesOf(albums, {
 				ownApp: true,
 				canDriveYoutube: true,
+				subscribed: true,
 			}).youtube.has('on-video')
 		).toBe(false);
 	});
@@ -131,15 +137,33 @@ describe('playableSourcesOf', () => {
 	// The embedded frame plays on the record's own page; a card has none.
 	it('counts no Spotify album without the collector’s own app', () => {
 		expect(
-			playableSourcesOf(albums, { ownApp: false, canDriveYoutube: true })
-				.spotify.size
+			playableSourcesOf(albums, {
+				ownApp: false,
+				canDriveYoutube: true,
+				subscribed: true,
+			}).spotify.size
 		).toBe(0);
+	});
+
+	// AC-3: without the subscription YouTube Music is nowhere, not even on a card.
+	it('a non-subscriber gets no YouTube album', () => {
+		const sources = playableSourcesOf(albums, {
+			ownApp: true,
+			canDriveYoutube: true,
+			subscribed: false,
+		});
+
+		expect(sources.youtube.size).toBe(0);
+		expect(sources.spotify).toEqual(new Set(['on-spotify']));
 	});
 
 	it('counts no YouTube album while YouTube cannot be driven', () => {
 		expect(
-			playableSourcesOf(albums, { ownApp: true, canDriveYoutube: false })
-				.youtube.size
+			playableSourcesOf(albums, {
+				ownApp: true,
+				canDriveYoutube: false,
+				subscribed: true,
+			}).youtube.size
 		).toBe(0);
 	});
 });
@@ -258,5 +282,83 @@ describe('volumeAdjustable', () => {
 		expect(volumeAdjustable({ ...remote, deviceAllows: false })).toBe(
 			false
 		);
+	});
+});
+
+describe('youtubeMusicPlayable (AC-2, AC-3)', () => {
+	const LIST = 'OLAK5uy_mxL2p-bGYYvf8qMQGPi2kOWNP5JoTcp3I';
+	const VIDEO = 'dQw4w9WgXcQ';
+	const request = (
+		changes: Partial<{
+			youtubePlaylistId: string | null;
+			trackId: string | null;
+			youtubeMusicVideoId: string | null;
+		}> = {}
+	) => ({
+		youtubePlaylistId: null,
+		trackId: null,
+		youtubeMusicVideoId: null,
+		...changes,
+	});
+
+	it('offers YouTube Music to a subscriber with the album list', () => {
+		const available = {
+			spotify: true,
+			youtube: youtubeMusicPlayable(
+				request({ youtubePlaylistId: LIST }),
+				true
+			),
+		};
+
+		expect(available.youtube).toBe(true);
+		expect(chooseSource('youtube', available, () => true)).toBe('youtube');
+	});
+
+	it('offers a track page’s YouTube Music video to a subscriber', () => {
+		expect(
+			youtubeMusicPlayable(
+				request({ trackId: 't1', youtubeMusicVideoId: VIDEO }),
+				true
+			)
+		).toBe(true);
+	});
+
+	it('is no source with public videos alone', () => {
+		expect(youtubeMusicPlayable(request(), true)).toBe(false);
+		expect(
+			chooseSource(
+				'youtube',
+				{
+					spotify: true,
+					youtube: youtubeMusicPlayable(request(), true),
+				},
+				() => true
+			)
+		).toBe('spotify');
+	});
+
+	it('is no source for a non-subscriber, list or not', () => {
+		expect(
+			youtubeMusicPlayable(
+				request({
+					youtubePlaylistId: LIST,
+					trackId: 't1',
+					youtubeMusicVideoId: VIDEO,
+				}),
+				false
+			)
+		).toBe(false);
+	});
+
+	it('takes no track video without a track in focus, nor a bad id', () => {
+		expect(
+			youtubeMusicPlayable(request({ youtubeMusicVideoId: VIDEO }), true)
+		).toBe(false);
+		expect(
+			youtubeMusicPlayable(
+				request({ youtubePlaylistId: 'not a list' }),
+				true
+			)
+		).toBe(false);
 	});
 });

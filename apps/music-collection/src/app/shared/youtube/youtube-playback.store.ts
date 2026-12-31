@@ -12,8 +12,16 @@ import {
 import { ExternalPlayerConsentService } from '../../data/external-player';
 import { YoutubePlaybackEffect, YtPlayer } from '../../data/youtube';
 
+import { isYoutubeMusicItem, youtubeMusicLink } from './youtube-embed';
+
+/**
+ * What the player can load: a YouTube Music album list, a track's YouTube
+ * Music video (`youtubeMusicVideoId`), or a public video.
+ */
 export type YoutubeItem =
-	{ kind: 'playlist'; id: string } | { kind: 'video'; id: string };
+	| { kind: 'playlist'; id: string }
+	| { kind: 'track'; id: string }
+	| { kind: 'video'; id: string };
 
 /** An album with something on YouTube, as the album page hands it over. */
 export interface YoutubeAlbum {
@@ -61,6 +69,13 @@ interface YoutubePlaybackState {
 	controllable: boolean;
 	/** What stopped this side from driving the frame, for the page to say. */
 	error: string | null;
+	/**
+	 * The item the player refused, with YouTube's error code (101/150: the
+	 * owner does not allow embedding). Cleared by every new load.
+	 */
+	failure: { item: YoutubeItem; code: number } | null;
+	/** The playing item's own title, as the player names it. */
+	videoTitle: string | null;
 }
 
 const initialState: YoutubePlaybackState = {
@@ -78,6 +93,8 @@ const initialState: YoutubePlaybackState = {
 	volume: 100,
 	controllable: true,
 	error: null,
+	failure: null,
+	videoTitle: null,
 };
 
 const sameItem = (a: YoutubeItem | null, b: YoutubeItem | null) =>
@@ -122,6 +139,21 @@ export const YoutubePlaybackStore = signalStore(
 			const index = store.playlistIndex();
 			return index !== null ? (album.trackNames[index] ?? null) : null;
 		}),
+		/**
+		 * A YouTube Music item cannot be played here: its owner does not let
+		 * it be embedded (101/150). The panel says so and offers YouTube
+		 * Music's own page; the player does not fall back to videos.
+		 */
+		unplayable: computed(() => {
+			const failure = store.failure();
+			return (
+				!!failure &&
+				(failure.code === 101 || failure.code === 150) &&
+				isYoutubeMusicItem(failure.item)
+			);
+		}),
+		/** Where YouTube Music opens what is selected; null for a video. */
+		musicLink: computed(() => youtubeMusicLink(store.selection())),
 		/** The player sits in the album page's slot, not floating. */
 		inSlot: computed(
 			() =>
@@ -166,12 +198,16 @@ export const YoutubePlaybackStore = signalStore(
 				const current = store.album();
 				if (current?.uid === album.uid) {
 					// Same album, maybe refreshed links or tracks.
-					const selection = album.items.some((item) =>
+					const stays = album.items.some((item) =>
 						sameItem(item, store.selection())
-					)
-						? store.selection()
-						: (album.items[0] ?? null);
-					patchState(store, { album, selection });
+					);
+					patchState(store, {
+						album,
+						selection: stays
+							? store.selection()
+							: (album.items[0] ?? null),
+						...(stays ? {} : { failure: null, videoTitle: null }),
+					});
 					return;
 				}
 				if (current && store.started()) {
@@ -212,6 +248,8 @@ export const YoutubePlaybackStore = signalStore(
 					playlistIndex: null,
 					playing: false,
 					ended: false,
+					failure: null,
+					videoTitle: null,
 				});
 
 				effect
@@ -233,9 +271,11 @@ export const YoutubePlaybackStore = signalStore(
 							ended,
 							positionMs,
 							durationMs,
+							title,
 						}) => {
 							if (current === generation) {
 								patchState(store, {
+									videoTitle: title || store.videoTitle(),
 									playlistIndex:
 										playlistIndex >= 0
 											? playlistIndex
@@ -246,6 +286,18 @@ export const YoutubePlaybackStore = signalStore(
 									positionMs,
 									durationMs,
 									positionAt: Date.now(),
+								});
+							}
+						},
+						// What the frame refused stays refused: no other item is
+						// put on in its place, so a blocked YouTube Music list
+						// never turns into a run of clips.
+						failed: (code) => {
+							const item = store.selection();
+							if (current === generation && item) {
+								patchState(store, {
+									failure: { item, code },
+									playing: false,
 								});
 							}
 						},
@@ -278,6 +330,8 @@ export const YoutubePlaybackStore = signalStore(
 
 			select(item: YoutubeItem): void {
 				patchState(store, {
+					failure: null,
+					videoTitle: null,
 					selection: item,
 					autoplay: true,
 					startIndex: 0,
@@ -297,6 +351,8 @@ export const YoutubePlaybackStore = signalStore(
 				} else {
 					// Reloads the frame at the track.
 					patchState(store, {
+						failure: null,
+						videoTitle: null,
 						selection: playlist,
 						autoplay: true,
 						startIndex: index,

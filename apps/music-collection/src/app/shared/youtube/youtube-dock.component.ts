@@ -17,6 +17,7 @@ import { I18N_IMPORTS } from '@music-collection/core/i18n';
 
 import { ExternalPlayerConsentService } from '../../data/external-player';
 import { PlayerStore } from '../player/player.store';
+import { youtubeEmbedUrl } from './youtube-embed';
 import { YoutubePlaybackStore } from './youtube-playback.store';
 
 interface Box {
@@ -212,38 +213,31 @@ export class YoutubeDockComponent {
 	protected readonly srcs = computed<{ key: string; url: SafeResourceUrl }[]>(
 		() => {
 			const item = this.youtube.selection();
-			if (!item) {
-				return [];
-			}
-			const params = new URLSearchParams({
-				rel: '0',
-				enablejsapi: '1',
-				origin: this.document.location.origin,
-			});
-			if (this.youtube.autoplay()) {
-				params.set('autoplay', '1');
-			}
-			if (item.kind === 'playlist') {
-				params.set('list', item.id);
-				params.set('index', String(this.youtube.startIndex()));
-			}
-			const path =
-				item.kind === 'playlist'
-					? 'videoseries'
-					: encodeURIComponent(item.id);
-			// The privacy-enhanced host: it holds off YouTube's tracking
-			// storage until something is actually played, instead of writing
-			// it the moment the frame loads. It does not remove it — the
-			// consent above is what answers for that.
-			const url = `https://www.youtube-nocookie.com/embed/${path}?${params}`;
+			// YouTube Music items load from www.youtube.com, where a signed-in
+			// subscriber hears them without ads; public videos stay on the
+			// privacy-enhanced host, which holds off YouTube's storage until
+			// something is played. Neither removes the storage — the consent
+			// above is what answers for that.
+			const url = item
+				? youtubeEmbedUrl(item, {
+						origin: this.document.location.origin,
+						autoplay: this.youtube.autoplay(),
+						startIndex: this.youtube.startIndex(),
+					})
+				: null;
 
-			// Only validated ids reach the trusted URL.
-			return [
-				{
-					key: url,
-					url: this.sanitizer.bypassSecurityTrustResourceUrl(url),
-				},
-			];
+			// Only validated ids reach the trusted URL: youtubeEmbedUrl gives
+			// none for an id that fails the check.
+			return url
+				? [
+						{
+							key: url,
+							url: this.sanitizer.bypassSecurityTrustResourceUrl(
+								url
+							),
+						},
+					]
+				: [];
 		}
 	);
 

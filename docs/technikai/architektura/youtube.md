@@ -148,6 +148,18 @@ a listát, `songs: null` értékkel.
 - **Előfizetőnél** a lista szól a beágyazott lejátszóban, mellette a „Megnyitás a YouTube Musicban” link
   (`https://music.youtube.com/playlist?list=<id>`). Ha az IFrame API `onError` 101/150-es kódot ad (a beágyazás
   tiltott), a lejátszó kiírja, hogy itt nem játszható, és a linket kínálja. Videókra nem vált.
+- **A YouTube Music-elemek:** a `YoutubeItem` (`shared/youtube/youtube-playback.store.ts`) harmadik fajtája a
+  `{ kind: 'track'; id }`: a szám YouTube Music-száma (a szám `youtubeMusicVideoId`-ja). A `playlist` és a `track`
+  YouTube Music-elem, a `video` nyilvános videó. A `shared/youtube/youtube-embed.ts` tiszta modul két függvénye:
+    - `youtubeEmbedUrl`: a `playlist` és a `track` elemhez `www.youtube.com`, a `video` elemhez
+      `www.youtube-nocookie.com` beágyazási címet ad (a dokk `srcs`-e ezt hívja);
+    - `youtubeMusicLink`: a „Megnyitás a YouTube Musicban” link, listánál `music.youtube.com/playlist?list=<id>`,
+      számnál `music.youtube.com/watch?v=<id>`, videónál nincs.
+- **A hiba állapota:** a `YoutubePlaybackStore` három új állapotot kap. A `failure` (`{ item; code }` vagy `null`) az
+  IFrame API `onError` eseményére íródik, és a következő betöltéskor törlődik. Az `unplayable` a `failure`-ből számolt
+  érték: a kód 101 vagy 150, és az elem YouTube Music-elem. A `videoTitle` a lejátszó `getVideoData().title`-jéből jön
+  (a legutóbbi nem üres cím). Ha egy YouTube Music-elem `unplayable`, a 101/150 az üzenetet és a linket mutatja, és a
+  store nem vált videóra: nincs videó-tartalék.
 - **A beágyazás domainje:** a dokk ma a `www.youtube-nocookie.com/embed/…` címet tölti be (`youtube-dock.component.ts`).
   Ez a domain nem használja a YouTube-bejelentkezést, ezért rajta az előfizetés (reklámmentesség) sosem érvényesül. A
   YouTube Music-forrás a `www.youtube.com/embed/…` címet tölti be; a nyilvános videók maradhatnak a `nocookie`
@@ -170,8 +182,10 @@ a listát, `songs: null` értékkel.
 - **A szövés:** a `radio-picks.ts` új tiszta függvénye (`weaveVideos`) a kész lemezlistába minden `RADIO_VIDEO_EVERY`
   (5.) helyre egy videót tesz az előző lemez előadójától, ha van neki. Egy állomáson egy videó egyszer szerepel. A
   véletlen beadható, mint a `shuffle`-nél, így a szövés unit-tesztelhető.
-- **A forrás:** a `RadioEffect` csak akkor sző, ha a lejátszó forrása a YouTube. A Spotify-forrásnál a lista
-  változatlan.
+- **A forrás:** a rádió mindenkinek sző, a forrástól függetlenül (Q-YT-011).
+- **Mi számít rádiós lemeznek:** az album csak akkor, ha van Spotify-albuma vagy YouTube Music-listája (`isPlayable`;
+  a szinkron-kapu 2026-12-30-i döntése). A csak nyilvános videós album nem rádiós lemez.
+- **A videóelem:** a lejátszó a videóelemnél törli a sessiont, és nem indít ülést (nincs hallgatási napló).
 - **Az adat:** az előadók a katalógusban vannak, a `youtubeVideoIds` a bundle-lel jön. A rádióhangolás így továbbra is
   memóriában fut, lekérdezés nélkül.
 - **Kvóta:** a beágyazott lejátszás nem a Data API-n megy, ezért a napi keretből nem fogy.
@@ -214,9 +228,14 @@ A REQ-YT-011 és a REQ-YT-012 a lejátszót érinti, a callable és az adatmodel
   albumlap az album `youtubeVideoIds`-át, a zeneszám lapja a szám `youtubeVideoId`-ját adja neki. Az előadó lapja a
   zenekar összes videóját adja, egy listában, ismétlés nélkül: az előadó `youtubeVideoIds`-a, majd az albumai (amelyeket
   a lap már betölt) diszkográfia-sorrendben, albumonként az album `youtubeVideoIds`-a és a számai `youtubeVideoId`-ja a
-  számok sorrendjében. A számokat a lap ma nem tölti be: honnan jönnek (a track-katalógus vagy az albumonkénti
-  lekérdezés), azt a #139 terve dönti el, a katalógus olvasási költségével együtt. Mindenkinek látszik, üres listánál nem jelenik meg. Kattintásra az app YouTube-lejátszója a kiválasztott videót
-  játssza, a lap egyetlen lejátszóján át.
+  számok sorrendjében. Az előadó lapja a számokat albumonként olvassa az `AlbumDetailsEffect.trackVideoIdsOf$`-on át, ugyanabból a
+  gyorsítótárazott `track?albumUid=` lekérdezésből, amelyet az albumlap is használ (#139, research.md R8). A szakasz
+  a közös `mc-videos-section` komponens, amely a `YoutubePlaybackStore.playVideos`-t hajtja (a hozzájárulás
+  `embedAllowed`-del kapuzott). Mindenkinek látszik, üres listánál nem jelenik meg. Kattintásra az app
+  YouTube-lejátszója a kiválasztott videót játssza, a lap egyetlen lejátszóján át.
+    - Kész a #139-ben: a kártya feltétele (a `playableSourcesOf` csak a mentett YouTube Music-listát számolja), és a
+      „Videók” szakasz az előadó lapján.
+    - A #143-ra marad: a panel feltétele, a `nowPlayingTitle`, az egy-forrás `effect`.
 - **A kártya:** a `playableSourcesOf` YouTube-ra csak előfizetőnek és csak a listát nézi.
 - **Teszt:** unit a `nowPlayingTitle`-re, a `playableSourcesOf`-ra, a panel feltételére és a forrásváltó `effect`-re
   (YouTube indul → Spotify megáll, és fordítva). A keret és az IFrame API valódi viselkedése `manual`.

@@ -29,6 +29,25 @@ import {
 		@if (isLoaded()) {
 			<div #slot class="slot"></div>
 
+			@if (youtube.musicLink(); as link) {
+				<p class="music" [class.blocked]="youtube.unplayable()">
+					@if (youtube.unplayable()) {
+						<span data-testid="youtube-unplayable">{{
+							'ui.youtubePanel.unplayable' | transloco
+						}}</span>
+					}
+					<a
+						data-testid="youtube-music-link"
+						[href]="link"
+						target="_blank"
+						rel="noopener"
+					>
+						<i class="pi pi-external-link" aria-hidden="true"></i>
+						{{ 'ui.youtubePanel.openInYoutubeMusic' | transloco }}
+					</a>
+				</p>
+			}
+
 			@if (items().length > 1) {
 				<ul
 					class="picker"
@@ -57,6 +76,16 @@ import {
 									</span>
 									<span class="label">{{
 										'ui.youtubePanel.full-album' | transloco
+									}}</span>
+								} @else if (item.kind === 'track') {
+									<span
+										class="thumb album"
+										aria-hidden="true"
+									>
+										<i class="pi pi-play"></i>
+									</span>
+									<span class="label">{{
+										'ui.youtubePanel.track' | transloco
 									}}</span>
 								} @else {
 									<img
@@ -159,6 +188,30 @@ import {
 			font-weight: 600;
 		}
 
+		.music {
+			display: flex;
+			flex-wrap: wrap;
+			align-items: center;
+			gap: 0.5rem 1rem;
+			margin: 0;
+			font-size: 0.875rem;
+
+			a {
+				display: inline-flex;
+				align-items: center;
+				gap: 0.4rem;
+				color: var(--mc-text);
+				font-weight: 600;
+			}
+
+			&.blocked {
+				padding: 0.75rem 1rem;
+				background: var(--mc-card-bg);
+				border: 1px solid #ff0033;
+				border-radius: var(--mc-radius-md);
+			}
+		}
+
 		.busy {
 			display: flex;
 			flex-wrap: wrap;
@@ -240,8 +293,12 @@ export class YoutubePanelComponent {
 		return selected?.kind === item.kind && selected.id === item.id;
 	}
 
-	/** 1-based number of a video, not counting the album playlist. */
+	/** 1-based number of a video, counting only the videos before it. */
 	protected videoNumber(index: number): number {
-		return this.items()[0]?.kind === 'playlist' ? index : index + 1;
+		return (
+			this.items()
+				.slice(0, index)
+				.filter((item) => item.kind === 'video').length + 1
+		);
 	}
 }
