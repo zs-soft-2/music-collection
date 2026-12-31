@@ -51,11 +51,14 @@
 	position: absolute;
 	inset: 50% auto auto 50%;
 	translate: -50% -50%;
-	padding: 0.75rem;
+	display: grid;
+	place-items: center;
+	width: var(--mc-circle-xs);
+	height: var(--mc-circle-xs);
 	border-radius: 50%;
 	background: var(--mc-youtube);
 	color: var(--mc-on-youtube);
-	font-size: 1.25rem;
+	font-size: 0.8125rem;
 }
 
 .video:focus-visible {

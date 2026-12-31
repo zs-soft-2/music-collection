@@ -299,6 +299,22 @@ import { DecadeCoverage } from '../../home.mapper';
 			color: var(--mc-text);
 		}
 
+		/*
+		 * A hidden tooltip still takes room. Centred over the first or the
+		 * last decade it reaches past the page's edge, and on a phone the
+		 * whole page then scrolls sideways. Those two sit on their own edge.
+		 */
+		.slot:first-child .tooltip {
+			left: 0;
+			transform: none;
+		}
+
+		.slot:last-child .tooltip {
+			left: auto;
+			right: 0;
+			transform: none;
+		}
+
 		.slot:hover .tooltip,
 		.slot:focus-visible .tooltip {
 			opacity: 1;

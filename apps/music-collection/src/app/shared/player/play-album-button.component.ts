@@ -62,12 +62,12 @@ import { PlayerStore } from './player.store';
 		.play {
 			display: grid;
 			place-items: center;
-			width: var(--mc-circle-lg);
-			height: var(--mc-circle-lg);
+			width: var(--mc-circle-xs);
+			height: var(--mc-circle-xs);
 			padding: 0;
 			border: 0;
 			border-radius: 50%;
-			font-size: 1rem;
+			font-size: 0.8125rem;
 			color: #fff;
 			background: var(--mc-primary);
 			box-shadow: 0 6px 18px rgb(0 0 0 / 0.45);

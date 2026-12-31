@@ -163,6 +163,35 @@ export class ArtistPageComponent {
 		});
 
 		afterNextRender(() => this.trackActiveSection());
+
+		// On a phone the links are one row that scrolls sideways; the one of
+		// the section in view is kept in that row's sight.
+		effect(() => {
+			const active = this.activeSection();
+			untracked(() => this.revealActiveLink(active));
+		});
+	}
+
+	private revealActiveLink(sectionId: string | null): void {
+		const nav =
+			this.host.nativeElement.querySelector<HTMLElement>('.section-nav');
+		const link = sectionId
+			? nav?.querySelector<HTMLElement>(`a[href="#${sectionId}"]`)
+			: null;
+
+		if (!nav || !link || nav.scrollWidth <= nav.clientWidth) {
+			return;
+		}
+		// The sticky bar is positioned, so it is the link's offset parent.
+		const start = link.offsetLeft;
+		const end = start + link.offsetWidth;
+
+		if (start < nav.scrollLeft || end > nav.scrollLeft + nav.clientWidth) {
+			nav.scrollTo({
+				left: start - (nav.clientWidth - link.offsetWidth) / 2,
+				behavior: 'smooth',
+			});
+		}
 	}
 
 	protected async scrollTo(sectionId: string): Promise<void> {
