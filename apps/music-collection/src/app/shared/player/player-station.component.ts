@@ -353,7 +353,7 @@ import { PlayerStore } from './player.store';
 		}
 
 		.badge {
-			justify-self: start;
+			align-self: flex-start;
 			padding: 0 0.35rem;
 			font-size: 0.65rem;
 			font-weight: 600;

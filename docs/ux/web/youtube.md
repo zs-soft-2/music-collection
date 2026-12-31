@@ -2,9 +2,10 @@
 
 **Követelmények:** [REQ-YT-*](../../felhasznaloi/youtube.md)
 
-A vázlatok kézzel készültek. A megvalósítás után valódi felvételre cseréljük őket, 390×844-es és 1280 px széles
-viewporttal. Telefonon (720 px alatt) minden keresőgomb csak ikon (`mc-phone-icon`), a felirat a `title`-ben marad,
-hogy a link mezőjének több hely jusson.
+Az „Előadó lap”, a „Rádió”, a „Profil: YouTube Music” és a „YouTube Music előfizetőnek” szakasz valódi felvételt
+kap: a megvalósított komponensekből készültek 2026-12-31-én, 390×844-es és 1280 px széles viewporttal. A többi
+vázlat kézzel készült, és a megvalósítás után ezeket is felvételre cseréljük. Telefonon (720 px alatt) minden
+keresőgomb csak ikon (`mc-phone-icon`), a felirat a `title`-ben marad, hogy a link mezőjének több hely jusson.
 
 ## Album űrlap
 
@@ -112,12 +113,9 @@ A bélyegkép a YouTube-é (`i.ytimg.com`), a sorra kattintva a videó új lapon
 - **Belépés:** az előadó oldala, ha a zenekarnak van legalább egy videója: az előadónak, valamelyik albumának vagy
   valamelyik albuma számának. Videó nélkül a szakasz nem jelenik meg.
 
-```
-Videók
-┌──────────┐ ┌──────────┐ ┌──────────┐
-│ [bélyeg] │ │ [bélyeg] │ │ [bélyeg] │   → vízszintesen görgethető sor
-└──────────┘ └──────────┘ └──────────┘
-```
+![Az előadó lap Videók szakasza, 1280 px](img/youtube/artist-videos-1280.webp)
+
+![Az előadó lap Videók szakasza, 390 px](img/youtube/artist-videos-390.webp)
 
 A kártyán csak a bélyegkép látszik, mert a videónak csak az azonosítója tárolódik. A kártyára kattintva a videó a
 meglévő YouTube-dokkban szól, a lapon belül. A címe a videó saját címe, ahogy a YouTube-lejátszó megnevezi; amíg
@@ -139,16 +137,19 @@ másfél kártya látszik.
 | nem előfizető                                                  | YouTube Music sehol: se forrás, se link, se piros kártya-gomb                                                               |
 | bárki, az albumnak vannak videói                               | a „Videók” szakasz, a lejátszótól függetlenül ([albumlap](#albumlap-lejátszója))                                            |
 
+A „nem játszható” állapot: a lista helyén fekete keret, alatta a hibaüzenet és a „Megnyitás a YouTube Musicban” link.
+
+![Az album YouTube-panelje, ha a lista nem játszható, 1280 px](img/youtube/panel-unplayable-1280.webp)
+
+![Az album YouTube-panelje, ha a lista nem játszható, 390 px](img/youtube/panel-unplayable-390.webp)
+
 ## Rádió
 
 - **Belépés:** a rádió lap és a lejátszó állomás-paneljének „Következik” listája, bármelyik forrással.
 
-```
-Következik
-  Opeth – Blackwater Park
-  Opeth – videó                [videó]
-  Katatonia – Brave Murder Day
-```
+![A Következik lista videós sorral, 1280 px](img/youtube/radio-up-next-1280.webp)
+
+![A Következik lista videós sorral, 390 px](img/youtube/radio-up-next-390.webp)
 
 | Állapot                 | Mit lát a hallgató                                                                                                                                                   |
 | ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -162,14 +163,9 @@ Következik
 
 - **Belépés:** a profil lejátszás-beállításai, a „Spotify” szakasz mellett (REQ-YT-007, Q-YT-009).
 
-```
-Spotify
-  …a saját app és a bejelentkezés, ahogy ma…
+![A profil YouTube Music-kapcsolója, 1280 px](img/youtube/profile-youtube-music-1280.webp)
 
-YouTube Music
-  Ha van YouTube Music-előfizetésed, a YouTube Music is forrás lesz a Spotify mellett.
-  [ ] Van YouTube Music-előfizetésem
-```
+![A profil YouTube Music-kapcsolója, 390 px](img/youtube/profile-youtube-music-390.webp)
 
 | Állapot     | Mit lát a hallgató                                                                                                                              |
 | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
