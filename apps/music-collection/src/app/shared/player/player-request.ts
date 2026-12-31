@@ -225,17 +225,22 @@ export function listeningTo(
 /**
  * A request as an album of the YouTube player: the track's YouTube Music
  * video first (on a track's page), then the track's public video, the album
- * playlist and the other videos.
+ * playlist and the other videos. The YouTube Music items — the track and the
+ * playlist — are a subscriber's alone (REQ-YT-007); without a subscription
+ * only the public videos are in it.
  */
-export function youtubeAlbumOf(request: PlayRequest): YoutubeAlbum {
+export function youtubeAlbumOf(
+	request: PlayRequest,
+	subscribed: boolean
+): YoutubeAlbum {
 	const items: YoutubeItem[] = [];
-	if (request.trackId && request.youtubeMusicVideoId) {
+	if (subscribed && request.trackId && request.youtubeMusicVideoId) {
 		items.push({ kind: 'track', id: request.youtubeMusicVideoId });
 	}
 	if (request.youtubeVideoId) {
 		items.push({ kind: 'video', id: request.youtubeVideoId });
 	}
-	if (request.youtubePlaylistId) {
+	if (subscribed && request.youtubePlaylistId) {
 		items.push({ kind: 'playlist', id: request.youtubePlaylistId });
 	}
 	for (const id of request.youtubeVideoIds) {

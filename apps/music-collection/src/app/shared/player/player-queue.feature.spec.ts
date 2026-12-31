@@ -35,7 +35,7 @@ function setup(stationItems: QueueItem[] = []) {
 		playAlbumById: jest.fn(async (albumId: string) => {
 			session.set({ albumId } as PlayRequest);
 		}),
-		playVideo: jest.fn(),
+		playVideo: jest.fn(() => true),
 	};
 	const TestStore = signalStore(withPlayerQueue(player));
 
@@ -129,6 +129,22 @@ describe('withPlayerQueue (AC-5)', () => {
 			artistUid: 'band',
 		});
 		expect(store.queue()).toEqual([{ kind: 'album', uid: 'b' }]);
+	});
+
+	it('passes over a video that could not go on, rather than waiting on it', async () => {
+		const { store, player } = setup([
+			{ kind: 'album', uid: 'a' },
+			{ kind: 'video', videoId: VIDEO, artistUid: 'band' },
+			{ kind: 'album', uid: 'b' },
+		]);
+		player.playVideo.mockReturnValue(false);
+		await store.startStation({ kind: 'new' }, 'New');
+
+		await store.playNextAlbum();
+
+		expect(player.playVideo).toHaveBeenCalled();
+		expect(player.playAlbumById).toHaveBeenLastCalledWith('b');
+		expect(store.onAir()).toEqual({ kind: 'album', uid: 'b' });
 	});
 
 	it('puts a waiting video on by its id', async () => {

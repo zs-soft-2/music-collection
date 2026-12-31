@@ -3,6 +3,8 @@ import { provideI18nTesting } from '@music-collection/core/i18n/testing';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
+import { PlayerStore } from '../player/player.store';
+
 import { VideosSectionComponent } from './videos-section.component';
 import { YoutubePlaybackStore } from './youtube-playback.store';
 
@@ -10,16 +12,15 @@ const A = 'aaaaaaaaaaa';
 const B = 'bbbbbbbbbbb';
 
 function render(videoIds: string[], embedAllowed = true) {
-	const youtube = {
-		embedAllowed: signal(embedAllowed),
-		playVideos: jest.fn(),
-	};
+	const youtube = { embedAllowed: signal(embedAllowed) };
+	const player = { playVideos: jest.fn() };
 
 	TestBed.configureTestingModule({
 		imports: [VideosSectionComponent],
 		providers: [
 			provideI18nTesting(),
 			{ provide: YoutubePlaybackStore, useValue: youtube },
+			{ provide: PlayerStore, useValue: player },
 		],
 	});
 
@@ -29,7 +30,7 @@ function render(videoIds: string[], embedAllowed = true) {
 	fixture.componentRef.setInput('label', 'Xentrix');
 	fixture.detectChanges();
 
-	return { element: fixture.nativeElement as HTMLElement, youtube };
+	return { element: fixture.nativeElement as HTMLElement, player };
 }
 
 describe('VideosSectionComponent (REQ-YT-013)', () => {
@@ -46,13 +47,13 @@ describe('VideosSectionComponent (REQ-YT-013)', () => {
 	});
 
 	it('kattintásra a lapon játssza a videót', () => {
-		const { element, youtube } = render([A, B]);
+		const { element, player } = render([A, B]);
 
 		(
 			element.querySelectorAll('button.video')[1] as HTMLButtonElement
 		).click();
 
-		expect(youtube.playVideos).toHaveBeenCalledWith([A, B], 1, 'Xentrix');
+		expect(player.playVideos).toHaveBeenCalledWith([A, B], 1, 'Xentrix');
 	});
 
 	it('a külső lejátszó engedélye nélkül a YouTube-ra linkel', () => {

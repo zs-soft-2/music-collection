@@ -1,4 +1,4 @@
-import { Observable, combineLatest, filter, map, of, tap } from 'rxjs';
+import { Observable, combineLatest, defer, filter, map, of, tap } from 'rxjs';
 
 import { Injectable, inject } from '@angular/core';
 import {
@@ -108,13 +108,19 @@ export class RadioEffect {
 			// The store says what it holds at once. A catalog of artists not
 			// there yet only means no videos: it is asked for, as the
 			// records' catalog is, and the station does not wait for it.
-			this.artistStateService.selectEntities$().pipe(
-				tap((artists) => {
-					if (!artists?.length) {
-						this.artistStateService.dispatchListEntitiesAction();
-					}
-				})
-			),
+			// Asked for once: the store may say "none" again while it loads.
+			defer(() => {
+				let asked = false;
+
+				return this.artistStateService.selectEntities$().pipe(
+					tap((artists) => {
+						if (!artists?.length && !asked) {
+							asked = true;
+							this.artistStateService.dispatchListEntitiesAction();
+						}
+					})
+				);
+			}),
 		]).pipe(
 			map(([albumIds, albums, artists]) => {
 				const bandOf = new Map(

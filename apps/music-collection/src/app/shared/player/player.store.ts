@@ -603,11 +603,15 @@ export const PlayerStore = signalStore(
 				stageShowsVideo: computed(
 					() =>
 						now()?.source === 'youtube' &&
-						youtube.selection()?.kind === 'video'
+						// A YouTube Music track is a video in the frame too.
+						(youtube.selection()?.kind === 'video' ||
+							youtube.selection()?.kind === 'track')
 				),
 				pageYoutubeAlbum: computed(() => {
 					const page = store.page();
-					return page ? youtubeAlbumOf(page) : null;
+					return page
+						? youtubeAlbumOf(page, store.youtubeMusicSubscribed())
+						: null;
 				}),
 			};
 		}
@@ -625,30 +629,23 @@ export const PlayerStore = signalStore(
 			consent = inject(ExternalPlayerConsentService)
 		) => {
 			/**
-			 * Plays one video of a band on the app's YouTube player — what
-			 * the radio puts between the records. It is no record: the
-			 * session is cleared, so no sitting is kept and the verdict
-			 * question never asks about it. Spotify is paused, so the two do
-			 * not play over each other.
+			 * Makes way for a video on the app's YouTube player. A video is
+			 * no record: the session is cleared, so no sitting is kept and
+			 * the verdict question never asks about it. Spotify is paused,
+			 * in their own app and in the page's frame alike, so the two do
+			 * not play over each other. False without leave to play.
 			 */
-			const playVideo = ({
-				videoId,
-				artistName,
-			}: {
-				videoId: string;
-				artistName: string;
-			}): void => {
-				if (
-					!consent.allowed() ||
-					!youtube.controllable() ||
-					!isYoutubeVideoId(videoId)
-				) {
-					return;
+			const makeWayForVideo = (): boolean => {
+				if (!consent.allowed()) {
+					return false;
 				}
 				const playing = spotify.nowPlaying();
 
 				if (playing && !playing.paused) {
 					void spotify.togglePlay();
+				}
+				if (embed.playing()) {
+					void embed.pause();
 				}
 				patchState(store, {
 					session: null,
@@ -656,10 +653,36 @@ export const PlayerStore = signalStore(
 					sideBreak: null,
 					sideResumedTrackId: null,
 				});
+
+				return true;
+			};
+
+			/**
+			 * Plays one video of a band on the app's YouTube player — what
+			 * the radio puts between the records. The queue moves on from it
+			 * by the player's own end or refusal, so it goes on only where
+			 * the player can say so. True when it went on.
+			 */
+			const playVideo = ({
+				videoId,
+				artistName,
+			}: {
+				videoId: string;
+				artistName: string;
+			}): boolean => {
+				if (
+					!youtube.controllable() ||
+					!isYoutubeVideoId(videoId) ||
+					!makeWayForVideo()
+				) {
+					return false;
+				}
 				youtube.playAlbum(videoAlbumOf(videoId, artistName), {
 					kind: 'video',
 					id: videoId,
 				});
+
+				return true;
 			};
 
 			/**
@@ -735,7 +758,10 @@ export const PlayerStore = signalStore(
 				// YouTube Music only: the track's own YouTube Music video on
 				// its page, else the album list. A public video is never what
 				// the play button starts.
-				const album = youtubeAlbumOf(request);
+				const album = youtubeAlbumOf(
+					request,
+					store.youtubeMusicSubscribed()
+				);
 				const track = album.items.find((item) => item.kind === 'track');
 				const playlist = album.items.find(
 					(item) => item.kind === 'playlist'
@@ -860,6 +886,9 @@ export const PlayerStore = signalStore(
 
 				/** Plays one video of a band; see `playVideo` above. */
 				playVideo,
+
+				/** See `makeWayForVideo` above. */
+				_makeWayForVideo: makeWayForVideo,
 
 				/** The full-screen player's place for the video. */
 				setStageVideoSlot(element: HTMLElement): void {
@@ -1074,6 +1103,24 @@ export const PlayerStore = signalStore(
 			playVideo: store.playVideo,
 		})
 	),
+	withMethods((store, youtube = inject(YoutubePlaybackStore)) => ({
+		/**
+		 * Plays the videos of a page's "Videók" section from the one
+		 * clicked. The listener chose it over the station, which cannot go
+		 * on from a video it did not put on, so the station ends here.
+		 */
+		playVideos(
+			videoIds: readonly string[],
+			index: number,
+			label: string
+		): void {
+			if (!store._makeWayForVideo()) {
+				return;
+			}
+			store.stopStation();
+			youtube.playVideos(videoIds, index, label);
+		},
+	})),
 	withFeature((store) =>
 		withPlayerSettings(() => store.shown().request?.context ?? 'default')
 	),

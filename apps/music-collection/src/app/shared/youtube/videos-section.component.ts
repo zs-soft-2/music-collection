@@ -8,6 +8,8 @@ import {
 import { isYoutubeVideoId } from '@music-collection/api';
 import { I18N_IMPORTS } from '@music-collection/core/i18n';
 
+import { PlayerStore } from '../player/player.store';
+
 import { YoutubePlaybackStore } from './youtube-playback.store';
 
 /**
@@ -128,6 +130,7 @@ import { YoutubePlaybackStore } from './youtube-playback.store';
 })
 export class VideosSectionComponent {
 	protected readonly youtube = inject(YoutubePlaybackStore);
+	private readonly player = inject(PlayerStore);
 
 	/** Video ids, already ordered and without repeats. */
 	public readonly videoIds = input.required<readonly string[]>();
@@ -143,6 +146,6 @@ export class VideosSectionComponent {
 	}
 
 	protected play(index: number): void {
-		this.youtube.playVideos(this.ids(), index, this.label());
+		this.player.playVideos(this.ids(), index, this.label());
 	}
 }

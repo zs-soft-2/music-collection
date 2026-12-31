@@ -138,7 +138,8 @@ describe('youtubeAlbumOf', () => {
 					youtubePlaylistId: PLAYLIST,
 					youtubeVideoIds: [VIDEO_1, VIDEO_2],
 					coverUrl: 'https://example.com/v.jpg',
-				})
+				}),
+				true
 			)
 		).toEqual({
 			uid: 'album-1',
@@ -164,7 +165,8 @@ describe('youtubeAlbumOf', () => {
 					youtubeVideoId: VIDEO_2,
 					youtubePlaylistId: PLAYLIST,
 					youtubeVideoIds: [],
-				})
+				}),
+				true
 			).items
 		).toEqual([
 			{ kind: 'track', id: VIDEO_1 },
@@ -176,13 +178,33 @@ describe('youtubeAlbumOf', () => {
 	it('has no track item for the whole album', () => {
 		expect(
 			youtubeAlbumOf(
-				request({ trackId: null, youtubeMusicVideoId: VIDEO_1 })
+				request({ trackId: null, youtubeMusicVideoId: VIDEO_1 }),
+				true
 			).items.some((item) => item.kind === 'track')
 		).toBe(false);
 	});
 
+	// AC-3: without a subscription YouTube Music is nowhere, the track's
+	// page included; the public videos stay.
+	it('leaves the YouTube Music track and playlist out for a non-subscriber', () => {
+		expect(
+			youtubeAlbumOf(
+				request({
+					trackId: 'track-1',
+					youtubeMusicVideoId: VIDEO_1,
+					youtubeVideoId: VIDEO_2,
+					youtubePlaylistId: PLAYLIST,
+					youtubeVideoIds: [VIDEO_2],
+				}),
+				false
+			).items
+		).toEqual([{ kind: 'video', id: VIDEO_2 }]);
+	});
+
 	it('names no artist as an empty one, and has nothing to play without ids', () => {
-		expect(youtubeAlbumOf(request({ artistName: null }))).toMatchObject({
+		expect(
+			youtubeAlbumOf(request({ artistName: null }), true)
+		).toMatchObject({
 			artistName: '',
 			items: [],
 		});
