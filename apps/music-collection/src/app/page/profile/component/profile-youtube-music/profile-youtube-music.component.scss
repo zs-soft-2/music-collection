@@ -1,0 +1,12 @@
+.switch {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	font-size: 0.875rem;
+	color: var(--mc-text-muted);
+	cursor: pointer;
+
+	input {
+		accent-color: var(--mc-primary);
+	}
+}

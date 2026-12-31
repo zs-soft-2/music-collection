@@ -1,0 +1,9 @@
+<label class="switch">
+	<input
+		type="checkbox"
+		data-testid="youtube-music-subscribed"
+		[checked]="player.youtubeMusicSubscribed()"
+		(change)="player.setYoutubeMusicSubscribed($any($event.target).checked)"
+	/>
+	{{ 'page.profile.youtube-music-subscribed' | transloco }}
+</label>

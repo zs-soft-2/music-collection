@@ -1,0 +1,64 @@
+/*
+ * One row that scrolls sideways, however many videos there are: a
+ * band with forty clips does not push the rest of the page down.
+ * On a phone a card and a half shows, so the row says it goes on.
+ */
+.videos {
+	display: grid;
+	grid-auto-flow: column;
+	grid-auto-columns: 14rem;
+	gap: 1rem;
+	margin: 0;
+	padding: 0 0 0.5rem;
+	list-style: none;
+	overflow-x: auto;
+	overscroll-behavior-x: contain;
+	scroll-snap-type: x proximity;
+
+	> li {
+		scroll-snap-align: start;
+	}
+}
+
+@media (max-width: 719px) {
+	.videos {
+		grid-auto-columns: 62%;
+		gap: 0.75rem;
+	}
+}
+
+.video {
+	position: relative;
+	display: block;
+	width: 100%;
+	padding: 0;
+	border: 0;
+	border-radius: var(--mc-radius-md);
+	overflow: hidden;
+	background: #000;
+	cursor: pointer;
+	aspect-ratio: 16 / 9;
+}
+
+.video img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	display: block;
+}
+
+.video i {
+	position: absolute;
+	inset: 50% auto auto 50%;
+	translate: -50% -50%;
+	padding: 0.75rem;
+	border-radius: 50%;
+	background: var(--mc-youtube);
+	color: var(--mc-on-youtube);
+	font-size: 1.25rem;
+}
+
+.video:focus-visible {
+	outline: 2px solid var(--mc-focus, currentColor);
+	outline-offset: 2px;
+}
