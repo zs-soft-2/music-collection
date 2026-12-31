@@ -2,9 +2,10 @@
 
 **Követelmények:** [REQ-YT-*](../../felhasznaloi/youtube.md)
 
-A vázlatok kézzel készültek. A megvalósítás után valódi felvételre cseréljük őket, 390×844-es és 1280 px széles
-viewporttal. Telefonon (720 px alatt) minden keresőgomb csak ikon (`mc-phone-icon`), a felirat a `title`-ben marad,
-hogy a link mezőjének több hely jusson.
+Az „Előadó lap”, a „Rádió”, a „Profil: YouTube Music” és a „YouTube Music előfizetőnek” szakasz valódi felvételt
+kap: a megvalósított komponensekből készültek 2026-12-31-én, 390×844-es és 1280 px széles viewporttal. A többi
+vázlat kézzel készült, és a megvalósítás után ezeket is felvételre cseréljük. Telefonon (720 px alatt) minden
+keresőgomb csak ikon (`mc-phone-icon`), a felirat a `title`-ben marad, hogy a link mezőjének több hely jusson.
 
 ## Album űrlap
 
@@ -112,16 +113,15 @@ A bélyegkép a YouTube-é (`i.ytimg.com`), a sorra kattintva a videó új lapon
 - **Belépés:** az előadó oldala, ha a zenekarnak van legalább egy videója: az előadónak, valamelyik albumának vagy
   valamelyik albuma számának. Videó nélkül a szakasz nem jelenik meg.
 
-```
-Videók
-┌──────────┐ ┌──────────┐ ┌──────────┐
-│ [bélyeg] │ │ [bélyeg] │ │ [bélyeg] │   → vízszintesen görgethető sor
-└──────────┘ └──────────┘ └──────────┘
-```
+![Az előadó lap Videók szakasza, 1280 px](img/youtube/artist-videos-1280.webp)
+
+![Az előadó lap Videók szakasza, 390 px](img/youtube/artist-videos-390.webp)
 
 A kártyán csak a bélyegkép látszik, mert a videónak csak az azonosítója tárolódik. A kártyára kattintva a videó a
-meglévő YouTube-dokkban szól, a lapon belül. Telefonon a sor vízszintesen görgethető,
-egyszerre másfél kártya látszik.
+meglévő YouTube-dokkban szól, a lapon belül. A címe a videó saját címe, ahogy a YouTube-lejátszó megnevezi; amíg
+nem tudja, az előadó neve áll ott. Nyitott teljes képernyős lejátszónál a videó a színpad közepén áll, nem a sarokban.
+A külső lejátszók engedélye nélkül a kártya a YouTube-ra linkel. Telefonon a sor vízszintesen görgethető, egyszerre
+másfél kártya látszik.
 
 ## YouTube Music előfizetőnek
 
@@ -132,46 +132,45 @@ egyszerre másfél kártya látszik.
 | előfizető, az albumnak van YouTube Music-listája               | a forrásválasztóban Spotify és YouTube Music; YouTube Musicnál a lista szól, mellette a „Megnyitás a YouTube Musicban” link |
 | előfizető, be van jelentkezve a YouTube-ra ebben a böngészőben | a lista reklám nélkül szól (a YouTube Music-forrás a `youtube.com` beágyazást használja)                                    |
 | előfizető, de ebben a böngészőben nincs bejelentkezve          | a lista reklámmal szól; a „Megnyitás a YouTube Musicban” link a saját appjába visz                                          |
-| előfizető, a lista beágyazva nem játszható                     | „Az album itt nem játszható.” és a „Megnyitás a YouTube Musicban” link                                                      |
+| előfizető, a lista beágyazva nem játszható                     | „Ez az album itt nem játszható.” és a „Megnyitás a YouTube Musicban” link; videóra nem vált                                 |
 | előfizető, az albumnak nincs listája                           | csak a Spotify, ahogy ma                                                                                                    |
 | nem előfizető                                                  | YouTube Music sehol: se forrás, se link, se piros kártya-gomb                                                               |
 | bárki, az albumnak vannak videói                               | a „Videók” szakasz, a lejátszótól függetlenül ([albumlap](#albumlap-lejátszója))                                            |
 
+A „nem játszható” állapot: a lista helyén fekete keret, alatta a hibaüzenet és a „Megnyitás a YouTube Musicban” link.
+
+![Az album YouTube-panelje, ha a lista nem játszható, 1280 px](img/youtube/panel-unplayable-1280.webp)
+
+![Az album YouTube-panelje, ha a lista nem játszható, 390 px](img/youtube/panel-unplayable-390.webp)
+
 ## Rádió
 
-- **Belépés:** a rádió lap és a lejátszó állomás-paneljének „Következik” listája, YouTube-forrással.
+- **Belépés:** a rádió lap és a lejátszó állomás-paneljének „Következik” listája, bármelyik forrással.
 
-```
-Következik
-  Opeth – Blackwater Park
-  Opeth – videó                [videó]
-  Katatonia – Brave Murder Day
-```
+![A Következik lista videós sorral, 1280 px](img/youtube/radio-up-next-1280.webp)
 
-| Állapot                 | Mit lát a hallgató                                                          |
-| ----------------------- | --------------------------------------------------------------------------- |
-| videó a sorban          | „<Előadó> – videó” és a „videó” jelzés; amikor szól, a videó saját címe     |
-| a videó szól            | a YouTube-dokk a videót mutatja, a „Következő” gomb a következő lemezre lép |
-| Spotify-forrás          | nincs videó a sorban, a lista csak lemezekből áll                           |
-| a videó nem beágyazható | a lejátszó magától a következő elemre lép                                   |
+![A Következik lista videós sorral, 390 px](img/youtube/radio-up-next-390.webp)
+
+| Állapot                 | Mit lát a hallgató                                                                                                                                                   |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| videó a sorban          | „<Előadó> – videó” a bélyegképével és a „videó” jelzéssel; kattintásra szól                                                                                          |
+| a videó szól            | a YouTube-dokk a videót mutatja (nyitott színpadon középen), a cím a videó saját címe, amíg nem tudni, „<Előadó> – videó”; a „Következő” gomb a következő elemre lép |
+| Spotify-forrás          | ugyanígy: a videó a sorban marad, és az app YouTube-lejátszóján szól; a Spotify közben megáll                                                                        |
+| a videó lejárt          | a lejátszó magától a következő elemre lép                                                                                                                            |
+| a videó nem beágyazható | a lejátszó magától a következő elemre lép                                                                                                                            |
 
 ## Profil: YouTube Music
 
 - **Belépés:** a profil lejátszás-beállításai, a „Spotify” szakasz mellett (REQ-YT-007, Q-YT-009).
 
-```
-Spotify
-  …a saját app és a bejelentkezés, ahogy ma…
+![A profil YouTube Music-kapcsolója, 1280 px](img/youtube/profile-youtube-music-1280.webp)
 
-YouTube Music
-  [ ] Van YouTube Music-előfizetésem
-      Bekapcsolva a lejátszó a YouTube Music-albumokat is kínálja, a Spotify mellett.
-```
+![A profil YouTube Music-kapcsolója, 390 px](img/youtube/profile-youtube-music-390.webp)
 
-| Állapot     | Mit lát a hallgató                                                                           |
-| ----------- | -------------------------------------------------------------------------------------------- |
-| kikapcsolva | a lejátszó forrásai között nincs YouTube Music; a fogaskerék-menü csak a Spotifyt kínálja    |
-| bekapcsolva | a fogaskerék-menüben: ( ) Automatikus ( ) Spotify ( ) YouTube Music; a választás a mai módon |
+| Állapot     | Mit lát a hallgató                                                                                                                              |
+| ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| kikapcsolva | a lejátszó forrásai között nincs YouTube Music; a fogaskerék-menü és a profil lejátszás-beállítása csak Automatikus és Spotify választást kínál |
+| bekapcsolva | a fogaskerék-menüben és a profilban: ( ) Automatikus ( ) Spotify ( ) YouTube Music; a választás a mai módon                                     |
 
 ## Zeneszám lejátszója
 

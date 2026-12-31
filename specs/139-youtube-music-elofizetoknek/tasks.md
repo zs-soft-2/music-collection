@@ -235,7 +235,7 @@ the pure `youtubeNowTitle` (`player-request.spec.ts`).
   Done when every command is green, or its failure is listed against the dev @ aa60b44e baseline (171 suites / 1802 tests).
 - [ ] T031 [sonnet] [AC-4b] AC-4b manual check: as a subscriber signed in to YouTube in the same browser, play a list on dev in Chrome and in Safari (quickstart.md step 5). Write the Safari result (ads or not) as one sentence into `docs/technikai/architektura/youtube.md`, section "Lejátszás", bullet "A bejelentkezés a böngészőé" (research.md D4).
 - [ ] T032 [sonnet] [AC-2, AC-3, AC-7] Manual checks AC-2/AC-3/AC-7 per quickstart.md steps 2, 3 and 6. Record them in `specs/139-youtube-music-elofizetoknek/verification.md`.
-- [ ] T033 [sonnet] [AC-1, AC-8] Replace the drafted states in `docs/ux/web/youtube.md` (Profil: YouTube Music; YouTube Music előfizetőnek; Rádió; Videók szakasz; Előadó lap) with real captures from the implemented app, made with headless Chrome and CDP viewport emulation (research.md D5).
+- [X] T033 [sonnet] [AC-1, AC-8] Replace the drafted states in `docs/ux/web/youtube.md` (Profil: YouTube Music; YouTube Music előfizetőnek; Rádió; Videók szakasz; Előadó lap) with real captures from the implemented app, made with headless Chrome and CDP viewport emulation (research.md D5).
 
 ---
 

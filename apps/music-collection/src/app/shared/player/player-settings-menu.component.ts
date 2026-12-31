@@ -62,7 +62,7 @@ interface Choice<T> {
 					<legend>
 						{{ 'ui.playerSettingsMenu.play-on' | transloco }}
 					</legend>
-					@for (choice of sources; track choice.value) {
+					@for (choice of sources(); track choice.value) {
 						<button
 							type="button"
 							[class.selected]="
@@ -488,11 +488,17 @@ export class PlayerSettingsMenuComponent {
 			]
 	);
 
-	protected readonly sources: Choice<PlayerSourceSetting>[] = [
+	/**
+	 * The sources to choose from. YouTube is one only as YouTube Music, for
+	 * a subscriber: nobody else is offered it, here or anywhere.
+	 */
+	protected readonly sources = computed((): Choice<PlayerSourceSetting>[] => [
 		{ value: 'auto', labelKey: 'ui.playback.auto' },
 		{ value: 'spotify', labelKey: 'ui.playback.spotify' },
-		{ value: 'youtube', labelKey: 'ui.playback.youtube' },
-	];
+		...(this.player.youtubeMusicSubscribed()
+			? [{ value: 'youtube' as const, labelKey: 'ui.playback.youtube' }]
+			: []),
+	]);
 	protected readonly views: Choice<PlayerView>[] = [
 		{ value: 'panel', labelKey: 'ui.playback.page' },
 		{ value: 'stage', labelKey: 'ui.playback.fullScreen' },

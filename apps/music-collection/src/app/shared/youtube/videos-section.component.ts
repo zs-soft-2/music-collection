@@ -60,13 +60,33 @@ import { YoutubePlaybackStore } from './youtube-playback.store';
 		</ul>
 	`,
 	styles: `
+		/*
+		 * One row that scrolls sideways, however many videos there are: a
+		 * band with forty clips does not push the rest of the page down.
+		 * On a phone a card and a half shows, so the row says it goes on.
+		 */
 		.videos {
 			display: grid;
-			grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+			grid-auto-flow: column;
+			grid-auto-columns: 14rem;
 			gap: 1rem;
 			margin: 0;
-			padding: 0;
+			padding: 0 0 0.5rem;
 			list-style: none;
+			overflow-x: auto;
+			overscroll-behavior-x: contain;
+			scroll-snap-type: x proximity;
+
+			> li {
+				scroll-snap-align: start;
+			}
+		}
+
+		@media (max-width: 719px) {
+			.videos {
+				grid-auto-columns: 62%;
+				gap: 0.75rem;
+			}
 		}
 
 		.video {
