@@ -99,6 +99,12 @@ export interface YoutubeVideoSearchRequest {
 	artist: string;
 	album: string | null;
 	track: string | null;
+	/**
+	 * A keresett szám hossza másodpercben, ha egyetlen számot keresünk (#151):
+	 * az ehhez közeli hosszú jelöltet a rangsor előrébb sorolja. Album- és
+	 * előadó-keresésnél `null`.
+	 */
+	durationSec: number | null;
 }
 
 export type YoutubeLookupRequest =
@@ -500,12 +506,18 @@ export function parseYoutubeLookupRequest(data: unknown): YoutubeLookupRequest {
 			throw new InvalidYoutubeRequest('Ismeretlen keresési cél.');
 		}
 
+		const durationSec = input['durationSec'];
+
 		return {
 			kind: 'video-search',
 			target: target as YoutubeLookupTarget,
 			artist: text(input['artist'], 'előadó', true),
 			album: text(input['album'], 'album címe', false),
 			track: text(input['track'], 'szám címe', false),
+			durationSec:
+				typeof durationSec === 'number' && durationSec > 0
+					? durationSec
+					: null,
 		};
 	}
 
@@ -534,8 +546,150 @@ export async function handleYoutubeLookup(
 	}
 }
 
-/** A videókeresés legfeljebb ennyi találatot ad. */
-const MAX_VIDEOS = 10;
+/** A videókeresés legfeljebb ennyi találatot ad vissza, rangsor szerint (#151). */
+const MAX_VIDEOS = 15;
+
+/**
+ * Címszavak, amelyek tipikusan nem a keresett hivatalos videót jelzik (#151):
+ * reakció, live, cover, lyrics stb. Levonást csak akkor adnak, ha a keresett
+ * szöveg maga nem kérte őket (pl. egy „Live” című szám keresésekor nincs
+ * büntetés).
+ */
+const NOISE_TERMS = [
+	'reaction',
+	'react',
+	'live',
+	'lyric',
+	'lyrics',
+	'cover',
+	'full album',
+	'instrumental',
+	'karaoke',
+	'remix',
+	'8d',
+	'slowed',
+	'nightcore',
+	'tutorial',
+	'lesson',
+	'how to play',
+	'backing track',
+	'playthrough',
+];
+
+/** Kisbetűsít, ékezetet bont, és minden nem alfanumerikus jelet szóközzé tesz. */
+function normalizeVideoText(value: string): string {
+	return value
+		.toLowerCase()
+		.normalize('NFD')
+		.replace(/[\u0300-\u036f]/g, '')
+		.replace(/[^a-z0-9]+/g, ' ')
+		.trim();
+}
+
+function videoTextTokens(value: string): string[] {
+	const normalized = normalizeVideoText(value);
+
+	return normalized ? normalized.split(' ') : [];
+}
+
+/**
+ * Egy videójelölt relevancia-pontja a keresett előadó/album/szám alapján (#151).
+ * Minél nagyobb, annál előrébb kerül. Tiszta függvény, a nyers YouTube-sorrendet
+ * nem veszi figyelembe (a holtversenyt a hívó dönti el az eredeti sorrenddel).
+ */
+export function scoreVideoResult(
+	video: YoutubeVideo,
+	request: YoutubeVideoSearchRequest
+): number {
+	const normalizedTitle = normalizeVideoText(video.title);
+	const titleWords = new Set(videoTextTokens(video.title));
+	const wantedText = normalizeVideoText(
+		[request.artist, request.album, request.track].filter(Boolean).join(' ')
+	);
+	const wantedWords = wantedText ? wantedText.split(' ') : [];
+
+	let score = 0;
+
+	// A keresett szavak hányad része szerepel a címben.
+	if (wantedWords.length) {
+		const present = wantedWords.filter((word) =>
+			titleWords.has(word)
+		).length;
+		score += (present / wantedWords.length) * 100;
+	}
+
+	// A szám neve a legfontosabb: ha minden szava megvan a címben, bónusz.
+	const trackWords = request.track ? videoTextTokens(request.track) : [];
+
+	if (
+		trackWords.length &&
+		trackWords.every((word) => titleWords.has(word))
+	) {
+		score += 40;
+	}
+
+	// A csatorna típusa: a „- Topic” a hivatalos hang, a VEVO a hivatalos videó,
+	// az előadó nevét viselő csatorna is előnyben.
+	const channel = normalizeVideoText(video.channel);
+	const artist = normalizeVideoText(request.artist);
+
+	if (channel.endsWith(' topic')) {
+		score += 50;
+	}
+
+	if (channel.includes('vevo')) {
+		score += 40;
+	}
+
+	if (artist && channel.includes(artist)) {
+		score += 25;
+	}
+
+	// Zajos címszavak levonása, kivéve amit maga a keresés kért.
+	for (const term of NOISE_TERMS) {
+		const normalizedTerm = normalizeVideoText(term);
+
+		if (
+			normalizedTitle.includes(normalizedTerm) &&
+			!wantedText.includes(normalizedTerm)
+		) {
+			score -= 30;
+		}
+	}
+
+	// A kért szám hosszához közeli videó előnyben, a nagyon eltérő hátrányban.
+	if (request.durationSec && video.durationSec) {
+		const diff = Math.abs(video.durationSec - request.durationSec);
+
+		if (diff <= 10) {
+			score += 30;
+		} else if (diff <= 30) {
+			score += 10;
+		} else if (diff > 90) {
+			score -= 20;
+		}
+	}
+
+	return score;
+}
+
+/**
+ * A jelölteket relevancia szerint rangsorolja (#151). A holtversenyt az eredeti
+ * (YouTube relevancia-) sorrend dönti el, így a rendezés stabil.
+ */
+export function rankVideoResults(
+	videos: YoutubeVideo[],
+	request: YoutubeVideoSearchRequest
+): YoutubeVideo[] {
+	return videos
+		.map((video, at) => ({
+			video,
+			at,
+			score: scoreVideoResult(video, request),
+		}))
+		.sort((left, right) => right.score - left.score || left.at - right.at)
+		.map((entry) => entry.video);
+}
 
 async function songsOf(
 	albumUid: string | null,
@@ -852,5 +1006,5 @@ async function searchYoutubeVideos(
 		.join(' ');
 	const videos = await deps.youtube.searchVideos(query);
 
-	return { videos: videos.slice(0, MAX_VIDEOS) };
+	return { videos: rankVideoResults(videos, request).slice(0, MAX_VIDEOS) };
 }

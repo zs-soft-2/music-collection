@@ -776,6 +776,7 @@ export const TrackPageStore = signalStore(
 							artist,
 							album: album?.title ?? null,
 							track: track.name,
+							durationSec: track.durationSec,
 						})
 					);
 

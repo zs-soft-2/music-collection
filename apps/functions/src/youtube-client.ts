@@ -17,8 +17,12 @@ import { normalizeTitle } from './spotify-match';
 
 const API = 'https://www.googleapis.com/youtube/v3';
 
-/** A `search.list` ennyi találatot kér (100 egység hívásonként, a darabszámtól függetlenül). */
-const SEARCH_LIMIT = 10;
+/**
+ * A `search.list` ennyi jelöltet kér (100 egység hívásonként, a darabszámtól
+ * függetlenül). A kiszolgáló rangsorol belőlük, és csak a legjobbakat adja
+ * vissza (#151), ezért a nyers keresésből bővebben olvasunk.
+ */
+const SEARCH_LIMIT = 25;
 /** A `playlistItems.list` és a `videos.list` ennyit ad egy hívásban. */
 const PAGE_SIZE = 50;
 /** Ennél több lapot nem olvasunk egy listából (2500 elem): védőkorlát a végtelen lapozás ellen. */

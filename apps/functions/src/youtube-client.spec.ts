@@ -187,7 +187,7 @@ describe('playlistItems', () => {
 });
 
 describe('searchVideos', () => {
-	it('legfeljebb 10 videót ad hosszal és évvel, a keresés sorrendjében', async () => {
+	it('legfeljebb 25 jelöltet ad hosszal és évvel, a keresés sorrendjében', async () => {
 		const { client, calls } = setup({
 			search: [
 				response(200, {
@@ -251,7 +251,8 @@ describe('searchVideos', () => {
 		expect(search.searchParams.get('type')).toBe('video');
 		// A lejátszó beágyazva játszik: a nem beágyazható videót nem ajánljuk fel (#138, T041).
 		expect(search.searchParams.get('videoEmbeddable')).toBe('true');
-		expect(search.searchParams.get('maxResults')).toBe('10');
+		// Bővebben olvasunk, a kiszolgáló rangsorol belőlük (#151).
+		expect(search.searchParams.get('maxResults')).toBe('25');
 		expect(list.searchParams.get('part')).toBe('snippet,contentDetails');
 		expect(list.searchParams.has('maxResults')).toBe(false);
 	});

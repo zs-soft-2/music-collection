@@ -64,6 +64,11 @@ export interface YoutubeVideoSearchRequest {
 	artist: string;
 	album?: string | null;
 	track?: string | null;
+	/**
+	 * The song's length in seconds, when a single track is searched (#151): the
+	 * server ranks a candidate whose length is close to it higher.
+	 */
+	durationSec?: number | null;
 }
 
 /** Request of the callable, told apart by `kind`. */
