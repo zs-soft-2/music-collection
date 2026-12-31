@@ -2650,6 +2650,10 @@
 			"play-this-album-instead": "Play this album instead",
 			"video": "Video {{number}}"
 		},
+		"videosSection": {
+			"play": "Play {{label}} video",
+			"open": "Open {{label}} video on YouTube"
+		},
 		"youtubeDock": {
 			"close-youtube-player": "Close YouTube player"
 		},
@@ -3832,6 +3836,7 @@
 		"about": "About",
 		"lineUp": "Line-up",
 		"discography": "Discography",
+		"videos": "Videos",
 		"inYourCollection": "In your collection",
 		"similarArtists": "Similar artists",
 		"bands": "Bands",

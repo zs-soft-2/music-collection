@@ -733,6 +733,58 @@ describe('AlbumYoutubeService, a Topic-csatorna albuma (#146, AC-2)', () => {
 		expect(service.message()).toBeNull();
 	});
 
+	it('a Topic-találat listáját az üres mezőbe teszi, és az összevetést is megnyitja', async () => {
+		const { service, formGroup, form, state } = setup();
+		const LIST = 'OLAK5uy_mxL2p-bGYYvf8qMQGPi2kOWNP5JoTcp3I';
+
+		state.matchYoutube$.mockReturnValue(
+			of(
+				answer({
+					status: 'matched',
+					source: TOPIC,
+					playlistId: LIST,
+					songs: SONGS,
+				})
+			)
+		);
+
+		await service.findOnYoutubeMusic();
+
+		expect(formGroup.value.youtubeMusic).toBe(
+			`https://music.youtube.com/playlist?list=${LIST}`
+		);
+		expect(form.markFormChanged).toHaveBeenCalled();
+		expect(service.songs()).toEqual(SONGS);
+	});
+
+	it('a választott Topic-jelölt listája is a mezőbe kerül', async () => {
+		const { service, formGroup, state } = setup();
+		const chosen = topicCandidate('Orchid (Remastered)');
+		const LIST = 'OLAK5uy_mPNUD1K5VQ7geFidDjrUcJ-SGxZj4FaS8';
+
+		state.matchYoutube$
+			.mockReturnValueOnce(
+				of(answer({ status: 'unsure', candidates: [chosen] }))
+			)
+			.mockReturnValueOnce(
+				of(
+					answer({
+						status: 'matched',
+						source: chosen.source,
+						playlistId: LIST,
+						songs: SONGS,
+					})
+				)
+			);
+
+		await service.findOnYoutubeMusic();
+		await service.chooseYoutubeCandidate(service.candidates()[0]);
+
+		expect(formGroup.value.youtubeMusic).toBe(
+			`https://music.youtube.com/playlist?list=${LIST}`
+		);
+	});
+
 	it('mentetlen albumnál azt mondja, hogy előbb mentse az albumot', async () => {
 		const { service, formGroup, form, state } = setup({ saved: null });
 

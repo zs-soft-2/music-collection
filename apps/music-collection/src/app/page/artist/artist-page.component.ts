@@ -27,6 +27,7 @@ import { ArtistPageStore } from './artist-page.store';
 import { ArtistLineupComponent } from './component/artist-lineup/artist-lineup.component';
 import { DiscographyTimelineComponent } from './component/discography-timeline/discography-timeline.component';
 import { PageBreadcrumbComponent } from '../../shared/page-breadcrumb';
+import { VideosSectionComponent } from '../../shared/youtube/videos-section.component';
 
 /** Paragraphs shown before "Read more". */
 const COLLAPSED_PARAGRAPHS = 2;
@@ -56,6 +57,7 @@ const SECTION_REACHED_OFFSET = 24;
 		ArtistLineupComponent,
 		AdminEditLinkComponent,
 		ProposeLinkComponent,
+		VideosSectionComponent,
 	],
 })
 export class ArtistPageComponent {
@@ -122,6 +124,11 @@ export class ArtistPageComponent {
 				shown: this.hasLineup(),
 			},
 			{ id: 'discography', labelKey: 'section.discography', shown: true },
+			{
+				id: 'videos',
+				labelKey: 'section.videos',
+				shown: this.store.videoIds().length > 0,
+			},
 			{
 				id: 'in-collection',
 				labelKey: 'section.inYourCollection',

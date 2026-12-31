@@ -26,8 +26,9 @@ Az admin az album szerkesztő űrlapján egy gombbal elindíthatja a YouTube Mus
 előadó YouTube Music-csatornáján (Topic-csatorna) keresi meg az album számait (ADR-007). Egyértelmű találatnál, mentett
 albumon, a számok összevetése nyílik meg (REQ-YT-003). Mentetlen albumon az űrlap azt kéri, hogy előbb mentsék az
 albumot. Egyértelmű az a találat, amelyik ugyanaz a cím ugyanattól az előadótól, a Spotify-párosítás szabályával
-(REQ-SPOT-002). A „YouTube Music link” mező opcionális: ha az admin beilleszt egy albumlistát, az elsőbbséget kap, de a
-keresés nem tölti, mert a YouTube hivatalos felülete az albumlistát nem adja meg.
+(REQ-SPOT-002). Egyértelmű találatnál a keresés a „YouTube Music link” mezőt is kitölti az album listájával
+(`music.youtube.com/playlist?list=OLAK5uy_…`), ha a mező üres. A listát a YouTube Music saját keresője adja, mert a
+hivatalos felület nem adja meg (ADR-007). Kitöltött mezőt a keresés nem cserél le.
 
 **Felület:** web
 **UX:** [album űrlap](../ux/web/youtube.md#album-űrlap)

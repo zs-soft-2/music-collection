@@ -26,7 +26,13 @@ vagyis a YouTube Music saját „art track” videói. A leírásuk megnevezi a 
   hasonló albumnév van (például deluxe kiadás), azok a jelöltek.
 - A számok YouTube Music-azonosítója a szám saját mezőjébe kerül (`youtubeMusicVideoId`, #145).
 - Az album `youtubePlaylistId` mezője opcionális marad. Ha az admin beilleszt egy `OLAK5uy_` linket, az a lejátszásban
-  elsőbbséget kap. A keresés ezt a mezőt nem tölti.
+  elsőbbséget kap.
+- **Módosítás (2026-12-30):** a Topic-találat után a szerver a YouTube Music saját keresőjéből (InnerTube,
+  `music.youtube.com/youtubei/v1/search`, albumszűrővel) kiolvassa az album listáját, és a válasz `playlistId`-jében
+  visszaadja; az űrlap üres mezőbe teszi. A keresés a Topic-album sorának pontos címével és az előadóval megy, és csak
+  egyértelmű találatot fogad el (azonos cím, azonos előadó, album > EP > kislemez közül pontosan egy). Egy hívás, kulcs
+  és kvóta nélkül (`apps/functions/src/youtube-music-album.ts`). A karbantartó döntése, tudva, hogy a felület nem
+  dokumentált és a YouTube feltételei nem engedik: ha megváltozik, a lista `null`, a számok párosítása ugyanúgy megy.
 - Ha két azonos nevű Topic-csatorna van, az nyer, amelyiknek a számai illeszkednek. Az első csatornát olvassa, és csak
   akkor a másodikat, ha az első nem illeszkedik.
 

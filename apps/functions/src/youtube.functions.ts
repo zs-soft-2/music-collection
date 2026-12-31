@@ -21,6 +21,10 @@ import {
 	mapYoutubeError,
 	youtubeTrackRecordOf,
 } from './youtube-lookup';
+import {
+	createYoutubeMusicAlbums,
+	YoutubeMusicFetch,
+} from './youtube-music-album';
 import { writeYoutubeTrackIds } from './youtube-track-writer';
 
 const TRACK_COLLECTION = 'track';
@@ -50,6 +54,9 @@ export const youtubeLookup = onCall(
 			writer: {
 				write: (writes) => writeYoutubeTrackIds(database(), writes),
 			},
+			youtubeMusic: createYoutubeMusicAlbums(
+				fetch as unknown as YoutubeMusicFetch
+			),
 		};
 
 		try {

@@ -37,8 +37,8 @@ export function withPlayerCatalog() {
 				 * A Spotify record counts only with the collector's own app:
 				 * Spotify's embedded frame plays on the record's own page, but a
 				 * card has no frame whose play button could be pressed. A
-				 * YouTube record counts by its playlist or its videos, and only
-				 * while YouTube's player can be driven at all.
+				 * YouTube record counts only by its saved YouTube Music list,
+				 * and only while YouTube's player can be driven at all.
 				 */
 				const playableSources = computed(() => {
 					const ownApp = spotify.hasOwnApp();

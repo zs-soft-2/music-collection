@@ -1,5 +1,5 @@
 import { provideI18nTesting } from '@music-collection/core/i18n/testing';
-import { firstValueFrom, of } from 'rxjs';
+import { firstValueFrom, last, of, throwError } from 'rxjs';
 
 import { TestBed } from '@angular/core/testing';
 import { ContributionEntity, TrackEntity } from '@music-collection/api';
@@ -100,5 +100,71 @@ describe('AlbumDetailsEffect', () => {
 		const { tracks } = await firstValueFrom(setUp().loadCopy$(ALBUM, null));
 
 		expect(tracks).toHaveLength(9);
+	});
+});
+
+describe('AlbumDetailsEffect.trackVideoIdsOf$ (REQ-YT-013)', () => {
+	const VIDEO_1 = 'aaaaaaaaaaa';
+	const VIDEO_2 = 'bbbbbbbbbbb';
+
+	function withTracks(byAlbum: Record<string, TrackEntity[] | 'fail'>) {
+		TestBed.configureTestingModule({
+			providers: [
+				AlbumDetailsEffect,
+				{
+					provide: AlbumDetailsRepository,
+					useValue: {
+						listTracks$: (albumUid: string) =>
+							byAlbum[albumUid] === 'fail'
+								? throwError(() => new Error('rules'))
+								: of(byAlbum[albumUid] ?? []),
+					},
+				},
+			],
+		});
+
+		return TestBed.inject(AlbumDetailsEffect);
+	}
+
+	const withVideo = (uid: string, index: number, video: string | null) => ({
+		...track(uid, index),
+		youtubeVideoId: video,
+	});
+
+	it('albumonként a saját számok videói, számsorrendben', async () => {
+		const effect = withTracks({
+			first: [
+				withVideo('t2', 2, VIDEO_2),
+				withVideo('t1', 1, VIDEO_1),
+				withVideo('t3', 3, null),
+			],
+			second: [{ ...withVideo('bonus', 9, VIDEO_1), releaseUid: JAPAN }],
+		});
+
+		await expect(
+			firstValueFrom(
+				effect.trackVideoIdsOf$(['first', 'second']).pipe(last())
+			)
+		).resolves.toEqual({ first: [VIDEO_1, VIDEO_2], second: [] });
+	});
+
+	it('egy hibás album a többit nem tartja vissza', async () => {
+		jest.spyOn(console, 'error').mockImplementation(() => undefined);
+		const effect = withTracks({
+			first: 'fail',
+			second: [withVideo('t1', 1, VIDEO_1)],
+		});
+
+		await expect(
+			firstValueFrom(
+				effect.trackVideoIdsOf$(['first', 'second']).pipe(last())
+			)
+		).resolves.toEqual({ first: [], second: [VIDEO_1] });
+	});
+
+	it('album nélkül üres', async () => {
+		await expect(
+			firstValueFrom(withTracks({}).trackVideoIdsOf$([]))
+		).resolves.toEqual({});
 	});
 });

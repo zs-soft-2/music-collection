@@ -2650,6 +2650,10 @@
 			"play-this-album-instead": "Inkább ez az album szóljon",
 			"video": "{{number}}. videó"
 		},
+		"videosSection": {
+			"play": "{{label}} – videó lejátszása",
+			"open": "{{label}} – videó megnyitása a YouTube-on"
+		},
 		"youtubeDock": {
 			"close-youtube-player": "YouTube-lejátszó bezárása"
 		},
@@ -3832,6 +3836,7 @@
 		"about": "Bemutatás",
 		"lineUp": "Felállás",
 		"discography": "Diszkográfia",
+		"videos": "Videók",
 		"inYourCollection": "A gyűjteményedben",
 		"similarArtists": "Hasonló előadók",
 		"bands": "Zenekarok",
