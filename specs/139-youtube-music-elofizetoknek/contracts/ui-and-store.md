@@ -10,7 +10,6 @@ the shared component. Paths are relative to `apps/music-collection/src/app/`.
 | `youtubeMusicSubscribed` | `Signal<boolean>` | the saved setting; `false` until loaded and for a guest |
 | `setYoutubeMusicSubscribed(value: boolean)` | method | saves through `UserSettingsEffect`; the signal follows the saved value |
 | `playVideo(video: { videoId; artistName })` | method | consent + `controllable` gated; pauses Spotify, clears `session`, plays the one video (nocookie) |
-| `playVideos(videoIds: string[], index: number, label: string)` | method | the Videók section's click: plays `videoIds[index]` in the app's YouTube player; no queue |
 | `playQueuedItem(key: string)` | method | the up-next list's click: puts the item with that `albumId` / `videoId` on, dropping the ones before it |
 | `queueRecords` | `Signal<QueuedEntry[]>` | was `QueuedRecord[]`; album entries keep all their fields |
 
@@ -25,6 +24,8 @@ Unchanged signatures (AC-5): `startStation(station, label)`, `playQueue(albumIds
 | `unplayable()` | true on 101/150 for a YouTube Music item |
 | `videoTitle()` | the playing item's own title, or null |
 | `musicLink()` (computed) | `youtubeMusicLink(selection())`, null for a public video |
+| `embedAllowed()` (computed) | the external-player consent (`ExternalPlayerConsentService.allowed()`) |
+| `playVideos(videoIds: string[], index: number, label: string)` | the Videók section's click: plays `videoIds[index]` on the app's one YouTube player (`uid: 'videos:<label>'`, autoplay); no queue |
 
 ## Embed URLs (`shared/youtube/youtube-embed.ts`)
 
@@ -51,8 +52,10 @@ Only ids that pass `isYoutubePlaylistId` / `isYoutubeVideoId` reach a URL. The d
 | `label` | `string` | used in the thumbnails' alt text |
 
 Behaviour: it renders nothing for an empty list. Otherwise it shows a "Videók" heading and a thumbnail per id
-(`https://i.ytimg.com/vi/<id>/mqdefault.jpg`, lazy-loaded). A click calls `PlayerStore.playVideos(videoIds, index,
-label)`. It injects nothing but `PlayerStore`.
+(`https://i.ytimg.com/vi/<id>/mqdefault.jpg`, lazy-loaded). With `YoutubePlaybackStore.embedAllowed()` a click calls
+`YoutubePlaybackStore.playVideos(videoIds, index, label)`; without consent each thumbnail links to
+`youtube.com/watch?v=<id>`. It injects nothing but `YoutubePlaybackStore` (it lives in `shared/youtube/`, next to the
+player it drives).
 
 ## `mc-profile-youtube-music` (`page/profile/component/profile-youtube-music/`)
 
@@ -74,7 +77,8 @@ New keys:
 | `player.queue.video` | {{artist}} – videó |
 | `player.queue.videoBadge` | videó |
 | `player.queue.playNow` | Lejátszás most: {{title}} |
-| `videos.heading` | Videók |
-| `videos.thumbnailAlt` | {{label}} – videó |
+| `section.videos` | Videók (the heading and the artist page's section navigation) |
+| `ui.videosSection.play` | the thumbnail button's title |
+| `ui.videosSection.open` | the thumbnail link's title, without consent |
 
 The final names follow the existing key groups in the files.

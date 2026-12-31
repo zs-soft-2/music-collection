@@ -150,9 +150,9 @@ Paths are relative to `apps/music-collection/src/app/` unless they start with `d
     `track?albumUid=<uid>`, which the album page uses too.
   - The section is a shared component, `mc-videos-section` (`shared/youtube/videos-section.component.ts`). Its inputs
     are `videoIds: string[]` and `label` (the artist name, for alt texts). It shows thumbnails from
-    `i.ytimg.com/vi/<id>/mqdefault.jpg` (already in the CSP `img-src`). A click calls `PlayerStore.playVideos(ids, index,
-    label)`, which goes through the consent and plays on the app's YouTube player (the dock floats over the page). With an
-    empty list it renders nothing.
+    `i.ytimg.com/vi/<id>/mqdefault.jpg` (already in the CSP `img-src`). A click calls `YoutubePlaybackStore.playVideos(ids,
+    index, label)` when `embedAllowed()` (the consent), otherwise it links to `youtube.com/watch?v=<id>`.
+    It plays on the app's one YouTube player (the dock floats over the page). With an empty list it renders nothing.
 - **Read cost**: the first visit to an artist reads that artist's track documents once (about 10–15 per album). Later
   visits are served from the local cache with a delta check (1 + changes per album), and an album page opened later
   reuses the same cache. Fetching the whole track bundle (7786 documents, the largest bundle) for every visitor to show

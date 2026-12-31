@@ -67,7 +67,7 @@ section costs, on the first visit, one cached per-album track query per album (R
 | III. A test proves the change | ✅ | every AC has a unit/component test or a recorded manual check (spec AC table); a fake YouTube player is planned |
 | IV. No change without a ticket | ✅ | #139; commits end with `(#139)` |
 | V. A new capability reaches every layer | ✅ | setting → `UserSettingsEffect` → `withPlayerYoutubeMusic` in `PlayerStore` → profile component; tracks for the artist section → `AlbumDetailsRepository` → `AlbumDetailsEffect.tracksOfAlbums$` → artist page store |
-| VI. Layer chain without skipping | ✅ | the new components inject `PlayerStore` only; `RadioEffect` reads `ArtistStateService` (its existing data-access pattern) |
+| VI. Layer chain without skipping | ✅ | the new components inject `PlayerStore` only, except `mc-videos-section`, which injects `YoutubePlaybackStore` (the player it drives); `RadioEffect` reads `ArtistStateService` (its existing data-access pattern) |
 | VII. Business logic in the store | ✅ | the gate, the queue turn and the video ordering are pure functions called by the stores and effects |
 | VIII. No deploy without the maintainer | ✅ | nothing to deploy (no function, rules or index change); hosting goes out only with the maintainer's go-ahead |
 | IX / X. Library boundaries | ✅ | no library changes; the app imports only what it already does |
@@ -129,7 +129,7 @@ apps/music-collection/src/app/
 │   │   ├── player-youtube-music.feature.ts        # new: withPlayerYoutubeMusic
 │   │   ├── player-queue.feature.ts                # QueueItem[], onAir, playQueuedItem, queueTurn (+ new spec)
 │   │   ├── player-catalog.feature.ts              # passes `subscribed` to playableSourcesOf
-│   │   ├── player.store.ts                        # availableFor gate, start() YouTube Music only, playVideo/playVideos, turn watcher
+│   │   ├── player.store.ts                        # availableFor gate, start() YouTube Music only, playVideo, turn watcher
 │   │   └── player-station.component.ts            # video row + badge (+ new spec)
 │   └── youtube/
 │       ├── youtube-embed.ts                       # new: youtubeEmbedUrl, youtubeMusicLink, isYoutubeMusicItem (+ spec)
