@@ -188,17 +188,24 @@ export class YoutubeDockComponent {
 	private readonly consent = inject(ExternalPlayerConsentService);
 
 	/**
-	 * In the album page's slot, or floating once something has played — and
-	 * never without the collector's leave. The shell already keeps this
-	 * component off the page then; the condition is here as well because it is
-	 * the frame below that fetches from YouTube, and that must not depend on
-	 * who remembered to check.
+	 * In the album page's slot, or floating once the listener asked for
+	 * something to play (`autoplay`) or something has played — and never
+	 * without the collector's leave. Asked-for counts too: off the album page
+	 * the frame has to be there for anything to start, so waiting for
+	 * `started` alone would never show it (a card's YouTube button, a video of
+	 * the artist page). An album page merely opened (`open`) sets no
+	 * `autoplay` and stays hidden elsewhere. The shell already keeps this
+	 * component off the page without leave; the condition is here as well
+	 * because it is the frame below that fetches from YouTube, and that must
+	 * not depend on who remembered to check.
 	 */
 	protected readonly visible = computed(
 		() =>
 			this.consent.allowed() &&
 			!!this.youtube.selection() &&
-			(this.docked() ? !!this.box() : this.youtube.started())
+			(this.docked()
+				? !!this.box()
+				: this.youtube.started() || this.youtube.autoplay())
 	);
 
 	/** The player URL of the selected item, as a one-element list. */
