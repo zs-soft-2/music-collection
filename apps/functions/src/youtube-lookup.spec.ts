@@ -686,6 +686,103 @@ describe('handleYoutubeLookup, a Topic-útvonal (#146, AC-2, AC-4)', () => {
 		});
 	});
 
+	describe('a talált lista párosít (#150)', () => {
+		const LEGACY = 'OLAK5uy_nfFXMoRXbZq8xQgQqdgjNixOZjNWlMrOs';
+		// A Testament – The Legacy esete: az 5. szám a katalógusban
+		// rövidítés, a YouTube Musicon kiírt cím.
+		const own = [
+			track('t1', 1, 'Raging Waters', { durationSec: 270 }),
+			track('t2', 2, 'C.O.T.L.O.D.', { durationSec: 148 }),
+			track('t3', 3, 'First Strike Is Deadly', { durationSec: 221 }),
+		];
+		const items = [
+			{
+				videoId: 'rrrrrrrrrrr',
+				position: 0,
+				title: 'Raging Waters',
+				durationMs: 271000,
+				playable: true,
+			},
+			{
+				videoId: 'ccccccccccc',
+				position: 1,
+				title: 'Curse of the Legions of Death',
+				durationMs: 150000,
+				playable: true,
+			},
+			{
+				videoId: 'fffffffffff',
+				position: 2,
+				title: 'First Strike Is Deadly',
+				durationMs: 222000,
+				playable: true,
+			},
+		];
+		const titles = (response: unknown) =>
+			(
+				response as { songs: { video: { title: string } | null }[] }
+			).songs.map((song) => song.video?.title ?? null);
+
+		function withList() {
+			const all = xentrix();
+			all.ofAlbum.mockResolvedValue(own);
+			const albumPlaylist = jest.fn().mockResolvedValue(LEGACY);
+
+			return {
+				...all,
+				albumPlaylist,
+				deps: { ...all.deps, youtubeMusic: { albumPlaylist } },
+			};
+		}
+
+		it('a címeltérő szám a helye és a hossza alapján párt kap (AC-1)', async () => {
+			const { deps, playlistItems } = withList();
+			playlistItems.mockResolvedValue(items);
+
+			const response = await handleYoutubeLookup(
+				{ ...MATCH, albumUid: 'album-1' },
+				deps
+			);
+
+			expect(playlistItems).toHaveBeenCalledWith(LEGACY);
+			expect(titles(response)).toEqual([
+				'Raging Waters',
+				'Curse of the Legions of Death',
+				'First Strike Is Deadly',
+			]);
+		});
+
+		it('olvashatatlan listánál a Topic-számok cím szerinti párosítása marad (AC-2)', async () => {
+			const { deps, playlistItems } = withList();
+			playlistItems.mockRejectedValue(
+				new YoutubeRequestError(404, 'playlistNotFound')
+			);
+
+			const response = await handleYoutubeLookup(
+				{ ...MATCH, albumUid: 'album-1' },
+				deps
+			);
+
+			expect(response).toMatchObject({
+				status: 'matched',
+				playlistId: LEGACY,
+			});
+			// A Topic-albumban nincs ilyen című szám: cím szerint egy sem párosul.
+			expect(titles(response)).toEqual([null, null, null]);
+		});
+
+		it('a lista olvasásakor kimerült kvóta hiba marad', async () => {
+			const { deps, playlistItems } = withList();
+			playlistItems.mockRejectedValue(
+				new YoutubeRequestError(403, 'quotaExceeded')
+			);
+
+			await expect(
+				handleYoutubeLookup({ ...MATCH, albumUid: 'album-1' }, deps)
+			).rejects.toBeInstanceOf(YoutubeRequestError);
+		});
+	});
+
 	it('ha a YouTube Music keresője hibázik, a találat lista nélkül megmarad', async () => {
 		const { deps } = xentrix();
 		const albumPlaylist = jest.fn().mockRejectedValue(new Error('down'));

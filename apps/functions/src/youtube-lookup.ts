@@ -264,6 +264,12 @@ const QUOTA_REASONS = new Set(['quotaExceeded', 'dailyLimitExceeded']);
  * A hiba, amit a callable a hívónak visszaad. Az üzenet fix szöveg: a YouTube
  * saját hibaüzenete és a kulcs sosem kerül bele.
  */
+/** Elfogyott a YouTube napi kerete. */
+const isQuotaError = (error: unknown): boolean =>
+	error instanceof YoutubeRequestError &&
+	!!error.reason &&
+	QUOTA_REASONS.has(error.reason);
+
 export function mapYoutubeError(error: unknown): {
 	code: YoutubeErrorCode;
 	message: string;
@@ -615,8 +621,60 @@ async function matchYoutubeAlbumRequest(
 	const tracks: YoutubeTrackRecord[] | null | undefined = request.albumUid
 		? await deps.tracks.ofAlbum(request.albumUid).catch(() => undefined)
 		: null;
-	const songsFor = (album: TopicAlbum) =>
-		tracks ? pairTopicSongs(tracks, album) : null;
+	/**
+	 * Egy Topic-album számai. Ha megvan az album saját YouTube Music-listája,
+	 * az párosít: a sorrendje az albumé, így az eltérő című szám
+	 * (`C.O.T.L.O.D.` és `Curse of the Legions of Death`) a helye és a hossza
+	 * alapján is párt kap (#150). A Topic-számok keresési sorrendben jönnek,
+	 * ezért csak cím szerint párosíthatók; ezek csak akkor maradnak, ha
+	 * nincs lista, vagy nem olvasható. A kimerült kvóta nem olvashatatlan
+	 * lista: hiba marad.
+	 */
+	const songsFor = async (
+		album: TopicAlbum,
+		playlistId: string | null
+	): Promise<YoutubeSongPair[] | null> => {
+		if (!tracks) return null;
+
+		if (playlistId) {
+			const items = await deps.youtube
+				.playlistItems(playlistId)
+				.catch((error: unknown) => {
+					if (isQuotaError(error)) throw error;
+
+					return null;
+				});
+
+			if (items?.some((item) => item.playable && item.videoId)) {
+				return pairYoutubeSongs(tracks, items);
+			}
+		}
+
+		return pairTopicSongs(tracks, album);
+	};
+
+	/** A biztos Topic-album mint válasz, a listájával, ha van. */
+	const matchedTopic = async (
+		album: TopicAlbum
+	): Promise<YoutubeAlbumMatchResponse> => {
+		const playlistId = await albumPlaylistOf(
+			deps,
+			request.artist,
+			album.album
+		);
+
+		return {
+			status: 'matched',
+			source: {
+				kind: 'topic',
+				channelId: album.channelId,
+				album: album.album,
+			},
+			playlistId,
+			candidates: [],
+			songs: await songsFor(album, playlistId),
+		};
+	};
 
 	// A választott Topic-album: csak az album sorát olvassuk újra.
 	if (source?.kind === 'topic') {
@@ -638,21 +696,7 @@ async function matchYoutubeAlbumRequest(
 			);
 		}
 
-		return {
-			status: 'matched',
-			source: {
-				kind: 'topic',
-				channelId: chosen.channelId,
-				album: chosen.album,
-			},
-			playlistId: await albumPlaylistOf(
-				deps,
-				request.artist,
-				chosen.album
-			),
-			candidates: [],
-			songs: songsFor(chosen),
-		};
+		return matchedTopic(chosen);
 	}
 
 	const ownCount = tracks ? ownSongs(tracks).length : null;
@@ -694,21 +738,7 @@ async function matchYoutubeAlbumRequest(
 		}
 
 		if (match.status === 'matched' && match.album) {
-			return {
-				status: 'matched',
-				source: {
-					kind: 'topic',
-					channelId: match.album.channelId,
-					album: match.album.album,
-				},
-				playlistId: await albumPlaylistOf(
-					deps,
-					request.artist,
-					match.album.album
-				),
-				candidates: [],
-				songs: songsFor(match.album),
-			};
+			return matchedTopic(match.album);
 		}
 
 		candidates.push(...match.candidates);
