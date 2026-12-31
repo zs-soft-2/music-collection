@@ -14,6 +14,9 @@ function render(entries: QueuedEntry[]) {
 		stationLabel: signal('New'),
 		queue: signal(entries),
 		queueRecords: signal(entries),
+		queuedRecordCount: signal(
+			entries.filter((entry) => entry.kind === 'album').length
+		),
 		shuffled: signal(false),
 		setShuffled: jest.fn(),
 		playNextAlbum: jest.fn(),
@@ -93,5 +96,35 @@ describe('PlayerStationComponent, the videos waiting (AC-7)', () => {
 
 		row.click();
 		expect(player.playQueuedItem).toHaveBeenCalledWith('a');
+	});
+});
+
+describe('PlayerStationComponent, the waiting count (AC-7)', () => {
+	const album = (albumId: string): QueuedEntry => ({
+		kind: 'album',
+		albumId,
+		albumTitle: albumId,
+		artistName: 'Havok',
+		coverUrl: null,
+	});
+	const video: QueuedEntry = {
+		kind: 'video',
+		videoId: VIDEO,
+		artistName: 'Havok',
+		thumbnailUrl: `https://i.ytimg.com/vi/${VIDEO}/mqdefault.jpg`,
+	};
+	const label = (element: HTMLElement) =>
+		element.querySelector('[aria-expanded]')?.textContent?.trim();
+
+	it('counts the records waiting, not the videos between them', () => {
+		const { element } = render([album('a'), video, album('b')]);
+
+		expect(label(element)).toBe('2 more records waiting');
+	});
+
+	it('names the video when only a video is left', () => {
+		const { element } = render([video]);
+
+		expect(label(element)).toBe('1 more video waiting');
 	});
 });

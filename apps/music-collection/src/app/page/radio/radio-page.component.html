@@ -38,8 +38,12 @@
 				<p class="on-air-queue">
 					@if (player.queue().length) {
 						{{
-							player.queue().length
-								| mcPlural: 'ui.playerStation.waiting'
+							player.queuedRecordCount()
+								? (player.queuedRecordCount()
+									| mcPlural: 'ui.playerStation.waiting')
+								: (player.queue().length
+									| mcPlural
+										: 'ui.playerStation.waitingVideos')
 						}}
 					} @else {
 						{{ 'ui.playerStation.last-record-of-the' | transloco }}

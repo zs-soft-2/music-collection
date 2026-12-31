@@ -42,8 +42,13 @@ import { PlayerStore } from './player.store';
 								(click)="open.set(!open())"
 							>
 								{{
-									player.queue().length
-										| mcPlural: 'ui.playerStation.waiting'
+									player.queuedRecordCount()
+										? (player.queuedRecordCount()
+											| mcPlural
+												: 'ui.playerStation.waiting')
+										: (player.queue().length
+											| mcPlural
+												: 'ui.playerStation.waitingVideos')
 								}}
 								<i
 									class="pi"

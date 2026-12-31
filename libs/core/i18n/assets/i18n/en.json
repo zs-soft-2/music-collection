@@ -2731,6 +2731,10 @@
 				"one": "{{count}} more record waiting",
 				"other": "{{count}} more records waiting"
 			},
+			"waitingVideos": {
+				"one": "{{count}} more video waiting",
+				"other": "{{count}} more videos waiting"
+			},
 			"video": "{{artist}} – video",
 			"videoBadge": "video",
 			"playNow": "Play {{title}} now"

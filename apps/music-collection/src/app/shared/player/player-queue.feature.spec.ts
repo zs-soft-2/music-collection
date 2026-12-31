@@ -60,6 +60,20 @@ function setup(stationItems: QueueItem[] = []) {
 }
 
 describe('withPlayerQueue (AC-5)', () => {
+	it('counts only the records waiting, not the videos woven in', async () => {
+		const { store } = setup([
+			{ kind: 'album', uid: 'a' },
+			{ kind: 'album', uid: 'b' },
+			{ kind: 'video', videoId: VIDEO, artistUid: 'band' },
+			{ kind: 'album', uid: 'c' },
+		]);
+
+		await store.startStation({ kind: 'new' }, 'New');
+
+		expect(store.queue()).toHaveLength(3);
+		expect(store.queuedRecordCount()).toBe(2);
+	});
+
 	it('plays a run of records one after another, as before', async () => {
 		const { store, player } = setup();
 

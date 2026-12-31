@@ -143,6 +143,14 @@ export function withPlayerQueue(player: QueuePlayer) {
 			queueRecords: computed((): QueuedEntry[] =>
 				queuedEntriesOf(store.queue(), player.albums() ?? [])
 			),
+			/**
+			 * How many records wait to go on. The videos woven between them
+			 * are not records, so the "records waiting" line leaves them out.
+			 */
+			queuedRecordCount: computed(
+				() =>
+					store.queue().filter((item) => item.kind === 'album').length
+			),
 		})),
 		withMethods(
 			(

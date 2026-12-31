@@ -2731,6 +2731,10 @@
 				"one": "még {{count}} lemez várakozik",
 				"other": "még {{count}} lemez várakozik"
 			},
+			"waitingVideos": {
+				"one": "még {{count}} videó várakozik",
+				"other": "még {{count}} videó várakozik"
+			},
 			"video": "{{artist}} – videó",
 			"videoBadge": "videó",
 			"playNow": "Lejátszás most: {{title}}"
