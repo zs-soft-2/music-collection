@@ -1,0 +1,80 @@
+# Contracts: #139
+
+No callable and no HTTP endpoint change. The contracts are the store surface that components read, the embed URLs and
+the shared component. Paths are relative to `apps/music-collection/src/app/`.
+
+## PlayerStore (additions)
+
+| member | kind | contract |
+|---|---|---|
+| `youtubeMusicSubscribed` | `Signal<boolean>` | the saved setting; `false` until loaded and for a guest |
+| `setYoutubeMusicSubscribed(value: boolean)` | method | saves through `UserSettingsEffect`; the signal follows the saved value |
+| `playVideo(video: { videoId; artistName })` | method | consent + `controllable` gated; pauses Spotify, clears `session`, plays the one video (nocookie) |
+| `playVideos(videoIds: string[], index: number, label: string)` | method | the Videók section's click: plays `videoIds[index]` in the app's YouTube player; no queue |
+| `playQueuedItem(key: string)` | method | the up-next list's click: puts the item with that `albumId` / `videoId` on, dropping the ones before it |
+| `queueRecords` | `Signal<QueuedEntry[]>` | was `QueuedRecord[]`; album entries keep all their fields |
+
+Unchanged signatures (AC-5): `startStation(station, label)`, `playQueue(albumIds, label)`, `playQueuedAlbum(albumId)`,
+`playNextAlbum()`, `stopStation()`, `setShuffled()`.
+
+## YoutubePlaybackStore (additions)
+
+| member | contract |
+|---|---|
+| `failure()` | `{ item, code } \| null`, as the player reported it |
+| `unplayable()` | true on 101/150 for a YouTube Music item |
+| `videoTitle()` | the playing item's own title, or null |
+| `musicLink()` (computed) | `youtubeMusicLink(selection())`, null for a public video |
+
+## Embed URLs (`shared/youtube/youtube-embed.ts`)
+
+| item | URL |
+|---|---|
+| playlist | `https://www.youtube.com/embed/videoseries?list=<id>&index=<n>&rel=0&enablejsapi=1&origin=<origin>[&autoplay=1]` |
+| track | `https://www.youtube.com/embed/<id>?rel=0&enablejsapi=1&origin=<origin>[&autoplay=1]` |
+| video | `https://www.youtube-nocookie.com/embed/<id>?rel=0&enablejsapi=1&origin=<origin>[&autoplay=1]` |
+
+| item | YouTube Music link |
+|---|---|
+| playlist | `https://music.youtube.com/playlist?list=<id>` |
+| track | `https://music.youtube.com/watch?v=<id>` |
+| video | none |
+
+Only ids that pass `isYoutubePlaylistId` / `isYoutubeVideoId` reach a URL. The dock keeps passing the URL through
+`bypassSecurityTrustResourceUrl` only after that check.
+
+## `mc-videos-section` (`shared/youtube/videos-section.component.ts`)
+
+| input | type | notes |
+|---|---|---|
+| `videoIds` | `string[]` (required) | already ordered and unique; invalid ids are not rendered |
+| `label` | `string` | used in the thumbnails' alt text |
+
+Behaviour: it renders nothing for an empty list. Otherwise it shows a "Videók" heading and a thumbnail per id
+(`https://i.ytimg.com/vi/<id>/mqdefault.jpg`, lazy-loaded). A click calls `PlayerStore.playVideos(videoIds, index,
+label)`. It injects nothing but `PlayerStore`.
+
+## `mc-profile-youtube-music` (`page/profile/component/profile-youtube-music/`)
+
+It is a switch labelled "Van YouTube Music-előfizetésem", reading `PlayerStore.youtubeMusicSubscribed` and calling
+`setYoutubeMusicSubscribed`. It is mounted in `profile-page.component.html` in the `playback` tab, as a
+`mc-profile-section` directly after the Spotify one.
+
+## Translations (hu / en / de)
+
+New keys:
+
+| key | hu |
+|---|---|
+| `page.profile.youtube-music` | YouTube Music |
+| `page.profile.youtube-music-intro` | the section's intro |
+| `page.profile.youtube-music-subscribed` | Van YouTube Music-előfizetésem |
+| `youtubePanel.unplayable` | Ez az album itt nem játszható. |
+| `youtubePanel.openInYoutubeMusic` | Megnyitás a YouTube Musicban |
+| `player.queue.video` | {{artist}} – videó |
+| `player.queue.videoBadge` | videó |
+| `player.queue.playNow` | Lejátszás most: {{title}} |
+| `videos.heading` | Videók |
+| `videos.thumbnailAlt` | {{label}} – videó |
+
+The final names follow the existing key groups in the files.
