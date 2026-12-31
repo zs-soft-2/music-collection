@@ -19,6 +19,8 @@ function render(state: {
 	started: boolean;
 	inSlot?: boolean;
 	selection?: YoutubeItem;
+	stageOpen?: boolean;
+	stageSlot?: HTMLElement | null;
 }) {
 	const youtube = {
 		selection: signal<YoutubeItem | null>(state.selection ?? PLAYLIST),
@@ -26,6 +28,7 @@ function render(state: {
 		started: signal(state.started),
 		inSlot: signal(state.inSlot ?? false),
 		slot: signal(null),
+		stageSlot: signal<HTMLElement | null>(state.stageSlot ?? null),
 		startIndex: signal(0),
 		album: signal({ uid: 'album-1', title: 'Allied with the Enemy' }),
 		nowPlayingTitle: signal<string | null>(null),
@@ -39,7 +42,10 @@ function render(state: {
 			provideI18nTesting(),
 			provideRouter([]),
 			{ provide: YoutubePlaybackStore, useValue: youtube },
-			{ provide: PlayerStore, useValue: { stageOpen: signal(false) } },
+			{
+				provide: PlayerStore,
+				useValue: { stageOpen: signal(state.stageOpen ?? false) },
+			},
 			{
 				provide: ExternalPlayerConsentService,
 				useValue: { allowed: signal(true) },
@@ -122,5 +128,42 @@ describe('YoutubeDockComponent, the embed host (AC-2)', () => {
 		});
 
 		expect(element.querySelector('iframe')).toBeNull();
+	});
+});
+
+describe('YoutubeDockComponent, on the full-screen player', () => {
+	const stageSlot = () => {
+		const element = document.createElement('div');
+		element.getBoundingClientRect = () =>
+			({ top: 100, left: 50, width: 640, height: 360 }) as DOMRect;
+		return element;
+	};
+
+	it('stands over the stage’s place for the video, without the corner bar', () => {
+		const element = render({
+			autoplay: true,
+			started: true,
+			selection: { kind: 'video', id: 'dQw4w9WgXcQ' },
+			stageOpen: true,
+			stageSlot: stageSlot(),
+		});
+		const dock = element.querySelector('.dock') as HTMLElement;
+
+		expect(dock.classList).toContain('staged');
+		expect(dock.classList).not.toContain('floating');
+		expect(dock.querySelector('.bar')).toBeNull();
+		expect(dock.style.top).toBe('100px');
+		expect(dock.style.width).toBe('640px');
+	});
+
+	it('floats in the corner while the stage offers no place', () => {
+		const element = render({
+			autoplay: true,
+			started: true,
+			stageOpen: true,
+			stageSlot: null,
+		});
+
+		expect(element.querySelector('.dock')?.classList).toContain('floating');
 	});
 });

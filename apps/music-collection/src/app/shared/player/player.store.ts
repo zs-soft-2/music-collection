@@ -596,6 +596,15 @@ export const PlayerStore = signalStore(
 				pageSource: computed(() =>
 					pageActive() ? now()!.source : sourceFor(store.page())
 				),
+				/**
+				 * A video plays on YouTube: the full-screen player shows the
+				 * video itself in place of the music's backdrop.
+				 */
+				stageShowsVideo: computed(
+					() =>
+						now()?.source === 'youtube' &&
+						youtube.selection()?.kind === 'video'
+				),
 				pageYoutubeAlbum: computed(() => {
 					const page = store.page();
 					return page ? youtubeAlbumOf(page) : null;
@@ -851,6 +860,16 @@ export const PlayerStore = signalStore(
 
 				/** Plays one video of a band; see `playVideo` above. */
 				playVideo,
+
+				/** The full-screen player's place for the video. */
+				setStageVideoSlot(element: HTMLElement): void {
+					youtube.setStageSlot(element);
+				},
+
+				/** The full-screen player let go of its place for the video. */
+				clearStageVideoSlot(element: HTMLElement): void {
+					youtube.clearStageSlot(element);
+				},
 
 				/** Lets the record play on from the side it was held at. */
 				continueSide,

@@ -128,4 +128,41 @@ describe('YoutubePlaybackStore, when the frame refuses (AC-4, AC-7)', () => {
 
 		expect(store.failure()).toBeNull();
 	});
+
+	it('names a video by its own title, never by its place', async () => {
+		const events = await attached([{ kind: 'video', id: VIDEO }]);
+
+		expect(store.nowPlayingTitle()).toBeNull();
+
+		events.stateChanged({
+			playlistIndex: -1,
+			playing: true,
+			ended: false,
+			positionMs: 0,
+			durationMs: 0,
+			title: 'Xentrix – Bleeding Out',
+		});
+
+		expect(store.nowPlayingTitle()).toBe('Xentrix – Bleeding Out');
+	});
+
+	it('names a playlist track by the album’s tracklist', async () => {
+		store.switchTo({
+			...album([{ kind: 'playlist', id: LIST }]),
+			trackNames: ['Questions', 'Bleeding Out'],
+		});
+		store.attach(document.createElement('iframe'));
+		await Promise.resolve();
+
+		effect.events?.stateChanged({
+			playlistIndex: 1,
+			playing: true,
+			ended: false,
+			positionMs: 0,
+			durationMs: 0,
+			title: 'Bleeding Out (Official Audio)',
+		});
+
+		expect(store.nowPlayingTitle()).toBe('Bleeding Out');
+	});
 });

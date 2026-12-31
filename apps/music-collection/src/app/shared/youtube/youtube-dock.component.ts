@@ -41,13 +41,14 @@ interface Box {
 		@if (visible()) {
 			<div
 				class="dock"
-				[class.floating]="!docked()"
-				[style.top.px]="docked() ? box()?.top : null"
-				[style.left.px]="docked() ? box()?.left : null"
-				[style.width.px]="docked() ? box()?.width : null"
-				[style.height.px]="docked() ? box()?.height : null"
+				[class.floating]="!placed()"
+				[class.staged]="staged()"
+				[style.top.px]="placed() ? box()?.top : null"
+				[style.left.px]="placed() ? box()?.left : null"
+				[style.width.px]="placed() ? box()?.width : null"
+				[style.height.px]="placed() ? box()?.height : null"
 			>
-				@if (!docked()) {
+				@if (!placed()) {
 					<div class="bar">
 						@if (youtube.album(); as album) {
 							<a
@@ -112,6 +113,12 @@ interface Box {
 			width: min(22rem, calc(100vw - 2rem));
 			border: 1px solid var(--mc-border);
 			box-shadow: 0 0.75rem 2rem rgb(0 0 0 / 45%);
+		}
+
+		/* Over the full-screen player's place for the video. */
+		.dock.staged {
+			position: fixed;
+			z-index: 1000;
 		}
 
 		.bar {
@@ -182,6 +189,18 @@ export class YoutubeDockComponent {
 		() => this.youtube.inSlot() && !this.player.stageOpen()
 	);
 
+	/**
+	 * Over the full-screen player's place for a video: the stage offers one
+	 * while a video plays, so the video stands where the music's backdrop
+	 * would, instead of in the corner above it.
+	 */
+	protected readonly staged = computed(
+		() => this.player.stageOpen() && !!this.youtube.stageSlot()
+	);
+
+	/** Covers a place (the album page's or the stage's), not floating. */
+	protected readonly placed = computed(() => this.staged() || this.docked());
+
 	private readonly frame = viewChild<ElementRef<HTMLIFrameElement>>('frame');
 	/** Page position of the slot the player covers. */
 	protected readonly box = signal<Box | null>(null);
@@ -204,7 +223,7 @@ export class YoutubeDockComponent {
 		() =>
 			this.consent.allowed() &&
 			!!this.youtube.selection() &&
-			(this.docked()
+			(this.placed()
 				? !!this.box()
 				: this.youtube.started() || this.youtube.autoplay())
 	);
@@ -256,16 +275,25 @@ export class YoutubeDockComponent {
 	/** Keeps the player over the slot while the page around it changes. */
 	private followSlot(): void {
 		const view = this.document.defaultView;
+		/** The place the player covers: the stage's first, then the page's. */
+		const target = computed(() =>
+			this.staged()
+				? this.youtube.stageSlot()
+				: (this.youtube.slot()?.element ?? null)
+		);
 		const measure = () => {
-			const slot = this.youtube.slot();
-			if (!slot || !view) {
+			const element = target();
+			if (!element || !view) {
 				this.box.set(null);
 				return;
 			}
-			const rect = slot.element.getBoundingClientRect();
+			const rect = element.getBoundingClientRect();
+			// The stage is fixed to the screen, and so is the player over it;
+			// the album page's slot scrolls with the page.
+			const staged = untracked(this.staged);
 			this.box.set({
-				top: rect.top + view.scrollY,
-				left: rect.left + view.scrollX,
+				top: rect.top + (staged ? 0 : view.scrollY),
+				left: rect.left + (staged ? 0 : view.scrollX),
 				width: rect.width,
 				height: rect.height,
 			});
@@ -276,10 +304,10 @@ export class YoutubeDockComponent {
 				? null
 				: new ResizeObserver(() => measure());
 		effect((onCleanup) => {
-			const slot = this.youtube.slot();
+			const element = target();
 			untracked(measure);
-			if (slot && observer) {
-				observer.observe(slot.element);
+			if (element && observer) {
+				observer.observe(element);
 				// Content above the slot (e.g. a loading tracklist) moves it.
 				observer.observe(this.document.body);
 				onCleanup(() => observer.disconnect());

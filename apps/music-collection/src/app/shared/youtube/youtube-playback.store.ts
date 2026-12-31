@@ -114,6 +114,12 @@ export const YoutubePlaybackStore = signalStore(
 		 * must not go into the (frozen) store state.
 		 */
 		slot: signal<{ albumUid: string; element: HTMLElement } | null>(null),
+		/**
+		 * The full-screen player's place for a video: while it is open and
+		 * a video plays, the player covers it instead of floating in the
+		 * corner over the stage.
+		 */
+		stageSlot: signal<HTMLElement | null>(null),
 	})),
 	withComputed((store, consent = inject(ExternalPlayerConsentService)) => ({
 		/**
@@ -121,20 +127,19 @@ export const YoutubePlaybackStore = signalStore(
 		 * players in. Without it a video is only linked to.
 		 */
 		embedAllowed: computed(() => consent.allowed()),
-		/** Name of what plays: the track of the playlist or the video. */
+		/**
+		 * Name of what plays: a video or a track by its own title, as the
+		 * player names it; a track of the playlist by the album's tracklist.
+		 * Null until it is known, for the caller to fall back on the album.
+		 */
 		nowPlayingTitle: computed(() => {
 			const album = store.album();
 			const selection = store.selection();
 			if (!album || !selection) {
 				return null;
 			}
-			if (selection.kind === 'video') {
-				const videos = album.items.filter(
-					(item) => item.kind === 'video'
-				);
-				const number =
-					videos.findIndex((item) => item.id === selection.id) + 1;
-				return `Video ${number}`;
+			if (selection.kind !== 'playlist') {
+				return store.videoTitle() || null;
 			}
 			const index = store.playlistIndex();
 			return index !== null ? (album.trackNames[index] ?? null) : null;
@@ -442,6 +447,17 @@ export const YoutubePlaybackStore = signalStore(
 
 			setSlot(albumUid: string, element: HTMLElement): void {
 				store.slot.set({ albumUid, element });
+			},
+
+			setStageSlot(element: HTMLElement): void {
+				store.stageSlot.set(element);
+			},
+
+			/** Leaves the stage's place, unless another one took it already. */
+			clearStageSlot(element: HTMLElement): void {
+				if (store.stageSlot() === element) {
+					store.stageSlot.set(null);
+				}
 			},
 
 			/** Leaves the slot, unless another page took it already. */

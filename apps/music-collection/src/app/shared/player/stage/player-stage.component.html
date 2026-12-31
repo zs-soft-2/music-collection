@@ -82,39 +82,51 @@
 	</div>
 </header>
 
-<div
-	#scroller
-	class="lyrics"
-	(wheel)="onManualScroll()"
-	(touchmove)="onManualScroll()"
->
-	@if (synced()) {
-		<div class="spacer"></div>
-		@for (line of lines(); track $index) {
-			<p
-				#line
-				class="line"
-				[class.active]="$index === activeIndex()"
-				[class.past]="$index < activeIndex()"
-				[class.gap]="!line.text"
-				role="button"
-				tabindex="0"
-				(click)="seekTo(line.timeMs)"
-				(keydown.enter)="seekTo(line.timeMs)"
-				(keydown.space)="$event.preventDefault(); seekTo(line.timeMs)"
-			>
-				{{ line.text || '♪' }}
-			</p>
+@if (player.stageShowsVideo()) {
+	<!--
+		A video plays: the app's one YouTube player stands here, over this
+		place, instead of floating in the corner over the backdrop.
+	-->
+	<div class="video-area">
+		<div #videoSlot class="video-slot"></div>
+	</div>
+} @else {
+	<div
+		#scroller
+		class="lyrics"
+		(wheel)="onManualScroll()"
+		(touchmove)="onManualScroll()"
+	>
+		@if (synced()) {
+			<div class="spacer"></div>
+			@for (line of lines(); track $index) {
+				<p
+					#line
+					class="line"
+					[class.active]="$index === activeIndex()"
+					[class.past]="$index < activeIndex()"
+					[class.gap]="!line.text"
+					role="button"
+					tabindex="0"
+					(click)="seekTo(line.timeMs)"
+					(keydown.enter)="seekTo(line.timeMs)"
+					(keydown.space)="
+						$event.preventDefault(); seekTo(line.timeMs)
+					"
+				>
+					{{ line.text || '♪' }}
+				</p>
+			}
+			<div class="spacer"></div>
+		} @else if (plainLines().length) {
+			@for (line of plainLines(); track $index) {
+				<p #line class="plain">{{ line || ' ' }}</p>
+			}
+		} @else if (coverUrl(); as cover) {
+			<img mcCoverFallback class="hero-cover" [src]="cover" alt="" />
 		}
-		<div class="spacer"></div>
-	} @else if (plainLines().length) {
-		@for (line of plainLines(); track $index) {
-			<p #line class="plain">{{ line || ' ' }}</p>
-		}
-	} @else if (coverUrl(); as cover) {
-		<img mcCoverFallback class="hero-cover" [src]="cover" alt="" />
-	}
-</div>
+	</div>
+}
 
 <footer class="controls">
 	<mc-player-station />
