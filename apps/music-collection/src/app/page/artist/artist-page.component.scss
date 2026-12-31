@@ -550,3 +550,24 @@ mc-discography-timeline {
 		transition: none;
 	}
 }
+
+/*
+ * On a phone the section links stay one row and scroll sideways: wrapped
+ * onto two lines, the sticky bar took twice the height it needs.
+ */
+@media (max-width: 720px) {
+	.section-nav {
+		flex-wrap: nowrap;
+		overflow-x: auto;
+		scrollbar-width: none;
+
+		&::-webkit-scrollbar {
+			display: none;
+		}
+
+		a {
+			flex: none;
+			white-space: nowrap;
+		}
+	}
+}

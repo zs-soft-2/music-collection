@@ -398,84 +398,102 @@
 				</p>
 			</header>
 
-			<table class="board">
-				<thead>
-					<tr>
-						<th scope="col" class="is-rank">
-							{{
-								'page.daily-question.leaderboard.rank'
-									| transloco
-							}}
-						</th>
-						<th scope="col">
-							{{
-								'page.daily-question.leaderboard.collector'
-									| transloco
-							}}
-						</th>
-						<th scope="col" class="is-number">
-							{{ 'page.daily-question.stat.points' | transloco }}
-						</th>
-						<th scope="col" class="is-number">
-							{{ 'page.daily-question.stat.streak' | transloco }}
-						</th>
-						<th scope="col" class="is-number">
-							{{ 'page.daily-question.stat.best' | transloco }}
-						</th>
-						<th scope="col" class="is-number">
-							{{
-								'page.daily-question.stat.hit-rate' | transloco
-							}}
-						</th>
-					</tr>
-				</thead>
-				<tbody>
-					@for (row of board.rows; track row.rank + '-' + row.name) {
-						<tr [class.is-me]="row.isMe">
-							<td class="is-rank">{{ row.rank }}</td>
-							<td>
+			<div class="board-scroll">
+				<table class="board">
+					<thead>
+						<tr>
+							<th scope="col" class="is-rank">
 								{{
-									row.name ||
-										('page.daily-question.leaderboard.anonymous'
-											| transloco)
-								}}
-								@if (row.isMe) {
-									<span class="you">{{
-										'page.daily-question.leaderboard.you'
-											| transloco
-									}}</span>
-								}
-							</td>
-							<td class="is-number">{{ row.points }}</td>
-							<td class="is-number">{{ row.streak }}</td>
-							<td class="is-number">{{ row.longestStreak }}</td>
-							<td class="is-number">{{ row.accuracy }}%</td>
-						</tr>
-					}
-
-					@if (board.me; as me) {
-						<tr class="is-me is-apart">
-							<td class="is-rank">
-								{{
-									me.rank ||
-										('page.daily-question.leaderboard.unplaced'
-											| transloco)
-								}}
-							</td>
-							<td>
-								{{
-									'page.daily-question.leaderboard.you'
+									'page.daily-question.leaderboard.rank'
 										| transloco
 								}}
-							</td>
-							<td class="is-number">{{ me.points }}</td>
-							<td class="is-number">{{ me.streak }}</td>
-							<td class="is-number">{{ me.longestStreak }}</td>
-							<td class="is-number">{{ me.accuracy }}%</td>
+							</th>
+							<th scope="col">
+								{{
+									'page.daily-question.leaderboard.collector'
+										| transloco
+								}}
+							</th>
+							<th scope="col" class="is-number">
+								{{
+									'page.daily-question.stat.points'
+										| transloco
+								}}
+							</th>
+							<th scope="col" class="is-number">
+								{{
+									'page.daily-question.stat.streak'
+										| transloco
+								}}
+							</th>
+							<th scope="col" class="is-number">
+								{{
+									'page.daily-question.stat.best' | transloco
+								}}
+							</th>
+							<th scope="col" class="is-number">
+								{{
+									'page.daily-question.stat.hit-rate'
+										| transloco
+								}}
+							</th>
 						</tr>
-					}
-				</tbody>
-			</table>
+					</thead>
+					<tbody>
+						@for (
+							row of board.rows;
+							track row.rank + '-' + row.name
+						) {
+							<tr [class.is-me]="row.isMe">
+								<td class="is-rank">{{ row.rank }}</td>
+								<td>
+									{{
+										row.name ||
+											('page.daily-question.leaderboard.anonymous'
+												| transloco)
+									}}
+									@if (row.isMe) {
+										<span class="you">{{
+											'page.daily-question.leaderboard.you'
+												| transloco
+										}}</span>
+									}
+								</td>
+								<td class="is-number">{{ row.points }}</td>
+								<td class="is-number">{{ row.streak }}</td>
+								<td class="is-number">
+									{{ row.longestStreak }}
+								</td>
+								<td class="is-number">{{ row.accuracy }}%</td>
+							</tr>
+						}
+
+						@if (board.me; as me) {
+							<tr class="is-me is-apart">
+								<td class="is-rank">
+									{{
+										me.rank ||
+											('page.daily-question.leaderboard.unplaced'
+												| transloco)
+									}}
+								</td>
+								<td>
+									{{
+										'page.daily-question.leaderboard.you'
+											| transloco
+									}}
+								</td>
+								<td class="is-number">{{ me.points }}</td>
+								<td class="is-number">{{ me.streak }}</td>
+								<td class="is-number">
+									{{ me.longestStreak }}
+								</td>
+								<td class="is-number">{{ me.accuracy }}%</td>
+							</tr>
+						}
+					</tbody>
+				</table>
+			</div>
 
 			@if (board.updatedAt) {
 				<p class="board-note">
