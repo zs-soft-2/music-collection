@@ -57,8 +57,12 @@ a listát, `songs: null` értékkel.
        `Provided to YouTube by …` sor után a `<szám> · <előadó>` és az `<album>` sort hordozza;
     4. az albumsorok a Spotify-pontozással rangsorolódnak (`matchAlbum`), a számok a `matchTracks`-szel párosulnak.
 
-    A számok sorrendje a leírásból nem derül ki, ezért a pozíció szerinti lépés nem fut: a `matchTracks` egy
-    `positional: false` opcióval csak a normalizált cím szerint párosít. A címet a `videos.list` adja, mert a
+    Ha a YouTube Music keresője megadja az album saját listáját (`OLAK5uy_…`), a számokat az a lista párosítja
+    (`pairYoutubeSongs`, egy `playlistItems` hívás): a sorrendje az albumé, így a címeltérő szám (a katalógusban
+    `C.O.T.L.O.D.`, a YouTube Musicon `Curse of the Legions of Death`) a helye és a hossza alapján is párt kap (#150).
+    Lista nélkül, vagy ha a lista nem olvasható, a Topic-számok párosítanak. Ezek sorrendje a leírásból nem derül ki,
+    ezért a pozíció szerinti lépés nem fut: a `matchTracks` egy `positional: false` opcióval csak a normalizált cím
+    szerint párosít. A kimerült kvóta a lista olvasásakor is hiba marad. A címet a `videos.list` adja, mert a
     `search.list` címe HTML-entitásokkal jön (`&#39;`). A lejátszás sorrendjét az album saját számainak sorrendje adja. A
     megadott `playlist` forrás (beillesztett `OLAK5uy_` lista, vagy a régi `playlistId` mező) útja változatlan. A
     megadott `topic` forrás nem keres csatornát, csak az album sorát olvassa újra; ha a sor eltűnt, `not-found` a válasz.
