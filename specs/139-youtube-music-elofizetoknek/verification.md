@@ -34,3 +34,22 @@ Component SCSS over the 8 kB budget (album-page, release-picker, collection-page
 ```
 
 The `firebase` CLI is not installed (not in `node_modules/.bin`, not in `package.json`, not on PATH). Java is present (openjdk 21.0.11). Not caused by this branch: it changes no rules or `apps/firestore-rules` files. Nothing was installed, per the task limits.
+
+## AC-8 manual
+
+### Guest view (2026-12-31, local `npm start` against dev, headless Chrome 1280 px)
+
+| Artist | URL | Result |
+|---|---|---|
+| Xentrix | `/artist/RyHcYoWHrcX2r5xI8wSI` | "Videos" section after the discography, and a "Videos" entry in the section navigation. One tile (`IOesVcLjMaQ`). For a guest the tile is a link to `https://www.youtube.com/watch?v=IOesVcLjMaQ` (new tab, `aria-label` "Open Xentrix video on YouTube"), not a play button: guests get no external player. No console errors. |
+| Acid Reign | `/artist/6QG9jT9EHIAwygsthPt1` | No section, no navigation entry. |
+| Angel Witch | `/artist/discogs-294173` | No section, no navigation entry. |
+| Agent Steel | `/artist/TSVSgXegIjLQXVXlL6R5` | No section, no navigation entry. |
+| Annihilator | `/artist/Adgi03qOqRdkHTHuqCrG` | No section, no navigation entry. |
+
+Labels: `section.videos` = Videók / Videos / Videos; `ui.videosSection.play` and `.open` exist in hu, en and de. Only the English page was rendered.
+
+### Still open: signed-in check
+
+- **Click plays the video**: a signed-in user who consented to the external player. Clicking a tile should play it in the dock, not open YouTube.
+- **Order** (own → album → track videos): Xentrix has a single video, so its page cannot show the order. Use an artist with videos from more than one source. The order is covered by `page/artist/artist-videos.spec.ts` (merging the sources) and `videos-section.component.spec.ts` (tiles in the given order).
