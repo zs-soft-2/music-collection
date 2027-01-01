@@ -80,6 +80,7 @@ describe('toReleaseRequestRow', () => {
 			id: 'rr1',
 			status: 'pending',
 			entityType: 'Release',
+			entityTypeLabelKey: 'page.my-request.entity.release',
 			subject: 'Presence — Led Zeppelin',
 			operationLabelKey: 'page.my-request.new-release',
 			summary: 'Vinyl, LP · Swan Song (SS 8416) · UK · 1976',
@@ -97,7 +98,7 @@ describe('toMyRequestRows', () => {
 			statusLabelKey: 'page.my-request.status-pending',
 			operationLabelKey: 'page.my-request.change',
 			subject: 'Pozvakowski',
-			answeredOn: null,
+			answeredAt: null,
 		});
 		expect(row.fields[0]).toMatchObject({
 			before: 'Hungary',
@@ -115,7 +116,7 @@ describe('toMyRequestRows', () => {
 		);
 
 		expect(row.statusLabelKey).toBe('page.my-request.status-rejected');
-		expect(row.answeredOn).toMatch(/^20 Sept? 2026$/);
+		expect(row.answeredAt).toBe(Date.UTC(2026, 8, 20));
 		expect(row.fields[0]).toMatchObject({
 			verdict: 'rejected',
 			reason: 'A lemez hátulján más áll.',

@@ -26,10 +26,12 @@ import { ArtistTileView } from '@music-collection/ui/music-view';
 				<span class="name">{{ item.name }}</span>
 				<span class="details">
 					@if (item.releaseCount) {
-						{{ item.releaseCount }}
-						{{ item.releaseCount === 1 ? 'release' : 'releases' }}
+						{{
+							item.releaseCount
+								| mcPlural: 'ui.artistTile.releases'
+						}}
 					} @else {
-						{{ item.country }}
+						{{ item.country | mcCatalog: 'country' }}
 					}
 					@if (item.styles.length) {
 						· {{ item.styles[0] }}

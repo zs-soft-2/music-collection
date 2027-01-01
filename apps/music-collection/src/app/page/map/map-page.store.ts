@@ -2,6 +2,7 @@ import { of, pipe, switchMap, tap } from 'rxjs';
 
 import { computed, inject } from '@angular/core';
 import { AuthenticationStateService } from '@music-collection/api';
+import { LanguageService, TextService } from '@music-collection/core/i18n';
 import { FeatureCollection } from 'geojson';
 import { tapResponse } from '@ngrx/operators';
 import {
@@ -47,31 +48,41 @@ const initialState: MapPageState = {
  */
 export const MapPageStore = signalStore(
 	withState(initialState),
-	withComputed((store) => {
-		const countries = computed(() => toMapCountries(store.locations()));
+	withComputed(
+		(
+			store,
+			text = inject(TextService),
+			language = inject(LanguageService)
+		) => {
+			const countries = computed(() =>
+				toMapCountries(store.locations(), language.locale())
+			);
 
-		return {
-			countries,
-			collectorCount: computed(() => store.locations().length),
-			countryCount: computed(() => countries().length),
-			pins: computed<WorldMapPin[]>(() =>
-				countries().map((country) => ({
-					id: country.code,
-					position: country.position,
-					label: `${country.name}: ${country.count} ${
-						country.count === 1 ? 'collector' : 'collectors'
-					}`,
-					count: country.count,
-				}))
-			),
-			selected: computed<MapCountry | null>(
-				() =>
-					countries().find(
-						(country) => country.code === store.selectedCode()
-					) ?? null
-			),
-		};
-	}),
+			return {
+				countries,
+				collectorCount: computed(() => store.locations().length),
+				countryCount: computed(() => countries().length),
+				pins: computed<WorldMapPin[]>(() => {
+					const plural = text.pluralizer();
+
+					return countries().map((country) => ({
+						id: country.code,
+						position: country.position,
+						label: plural('page.map.pinLabel', country.count, {
+							country: country.name,
+						}),
+						count: country.count,
+					}));
+				}),
+				selected: computed<MapCountry | null>(
+					() =>
+						countries().find(
+							(country) => country.code === store.selectedCode()
+						) ?? null
+				),
+			};
+		}
+	),
 	withMethods(
 		(
 			store,

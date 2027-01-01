@@ -459,7 +459,9 @@ export const TrackPageStore = signalStore(
 						imageError:
 							error instanceof Error
 								? error.message
-								: 'A kép feltöltése nem sikerült.',
+								: text.translator()(
+										'page.track.image-upload-failed'
+									),
 					});
 				}
 			},
@@ -485,7 +487,9 @@ export const TrackPageStore = signalStore(
 					console.error(error);
 					patchState(store, {
 						storingImage: false,
-						imageError: 'A kép törlése nem sikerült.',
+						imageError: text.translator()(
+							'page.track.image-remove-failed'
+						),
 					});
 				}
 			},
@@ -512,7 +516,9 @@ export const TrackPageStore = signalStore(
 					console.error(error);
 					patchState(store, {
 						storingImage: false,
-						imageError: 'A sorrend mentése nem sikerült.',
+						imageError: text.translator()(
+							'page.track.image-order-failed'
+						),
 					});
 				}
 			},
@@ -549,7 +555,7 @@ export const TrackPageStore = signalStore(
 						loadingModels: false,
 						imageError: clipMessage(
 							error,
-							'A modell-listát nem tudtuk lekérni.',
+							'page.track.models-failed',
 							text.translator()
 						),
 					});
@@ -596,7 +602,7 @@ export const TrackPageStore = signalStore(
 						drawingImage: false,
 						imageError: clipMessage(
 							error,
-							'A kép generálása nem sikerült.',
+							'page.track.image-generate-failed',
 							text.translator()
 						),
 					});
@@ -631,7 +637,7 @@ export const TrackPageStore = signalStore(
 						clipBusy: false,
 						clipError: clipMessage(
 							error,
-							'Az árat nem tudtuk megkérdezni.',
+							'page.track.price-failed',
 							text.translator()
 						),
 					});
@@ -661,7 +667,7 @@ export const TrackPageStore = signalStore(
 						clipBusy: false,
 						clipError: clipMessage(
 							error,
-							'A videó-generálás nem indult el.',
+							'page.track.clip-start-failed',
 							text.translator()
 						),
 					});
@@ -686,7 +692,7 @@ export const TrackPageStore = signalStore(
 									patchState(store, {
 										clipError: clipMessage(
 											error,
-											'Nem sikerült megkérdezni, hol tart a videó.',
+											'page.track.clip-status-failed',
 											text.translator()
 										),
 									}),
@@ -724,7 +730,7 @@ export const TrackPageStore = signalStore(
 									patchState(store, {
 										clipError: clipMessage(
 											error,
-											'Nem sikerült megkérdezni, hol tart a videó.',
+											'page.track.clip-status-failed',
 											text.translator()
 										),
 									}),
@@ -871,7 +877,7 @@ export const TrackPageStore = signalStore(
 					console.error(error);
 					patchState(store, {
 						saving: false,
-						saveError: 'Saving failed. Please try again.',
+						saveError: text.translator()('page.track.save-failed'),
 					});
 					return false;
 				}
@@ -950,11 +956,12 @@ function read(state: TrackClipState): {
  * What to show about a failed clip call. The callable's own message is
  * written for the person who pressed the button — the daily allowance, a song
  * with no pictures — so it is shown rather than swallowed, and the sentence
- * here is only for an error that never reached the function.
+ * named by `fallbackKey` is only for an error that never reached the
+ * function.
  */
 function clipMessage(
 	error: unknown,
-	fallback: string,
+	fallbackKey: string,
 	translate: Translator
 ): string {
 	console.error(error);
@@ -969,5 +976,5 @@ function clipMessage(
 
 	const message = (error as { message?: string } | null)?.message?.trim();
 
-	return message || fallback;
+	return message || translate(fallbackKey);
 }

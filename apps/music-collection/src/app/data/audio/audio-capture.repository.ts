@@ -42,9 +42,7 @@ export class AudioCaptureRepository {
 	public async start(): Promise<AudioCapture> {
 		const mediaDevices = this.document.defaultView?.navigator.mediaDevices;
 		if (!mediaDevices?.getDisplayMedia) {
-			throw new AudioCaptureError(
-				'This browser cannot capture tab audio. Try Chrome or Edge.'
-			);
+			throw new AudioCaptureError('ui.audioCapture.error.unsupported');
 		}
 		const stream = await mediaDevices.getDisplayMedia({
 			// Chrome asks for video too; it is dropped at once.
@@ -64,9 +62,7 @@ export class AudioCaptureRepository {
 		const [audioTrack] = stream.getAudioTracks();
 		if (!audioTrack) {
 			stream.getTracks().forEach((track) => track.stop());
-			throw new AudioCaptureError(
-				'No sound was shared. Pick this tab and tick "Share tab audio".'
-			);
+			throw new AudioCaptureError('ui.audioCapture.error.no-sound');
 		}
 
 		const context = new AudioContext();

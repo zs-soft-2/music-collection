@@ -57,11 +57,7 @@ import {
 } from '../music-collection-admin.errors';
 import { basePoints } from '@music-collection/domain/music-collection/engine';
 
-import {
-	toCriteria,
-	toDraft,
-	toForm,
-} from '../music-collection-admin.mapper';
+import { toCriteria, toDraft, toForm } from '../music-collection-admin.mapper';
 import { PickerOption } from '../component/entity-picker.component';
 import { LibraryImage } from '../component/image-library.component';
 import {
@@ -368,43 +364,48 @@ export const MusicCollectionEditStore = signalStore(
 						})
 					),
 					exhaustMap((image) =>
-						effect.adoptBadgeDocument$(
-							store.uid() as string,
-							image.uid
-						).pipe(
-							tapResponse({
-								next: (image: BadgeImage) => {
-									// Ugyanaz a sorrend, amit a szerver
-									// írt: ami már bent volt, marad a
-									// helyén.
-									const gallery = store
-										.badgeGallery()
-										.some(
-											({ documentUid }) =>
-												documentUid ===
-												image.documentUid
-										)
-										? store.badgeGallery()
-										: [...store.badgeGallery(), image];
+						effect
+							.adoptBadgeDocument$(
+								store.uid() as string,
+								image.uid
+							)
+							.pipe(
+								tapResponse({
+									next: (image: BadgeImage) => {
+										// Ugyanaz a sorrend, amit a szerver
+										// írt: ami már bent volt, marad a
+										// helyén.
+										const gallery = store
+											.badgeGallery()
+											.some(
+												({ documentUid }) =>
+													documentUid ===
+													image.documentUid
+											)
+											? store.badgeGallery()
+											: [...store.badgeGallery(), image];
 
-									patchState(store, {
-										badgeGallery: gallery,
-										badgeImageUrl: image.filePath,
-										badgeImageUid: image.documentUid,
-										isPickingBadge: false,
-										libraryTarget: null,
-									});
-									offerGallery(of(gallery));
-								},
-								error: (error: unknown) => {
-									console.error(error);
-									patchState(store, {
-										isPickingBadge: false,
-										error: describeWriteError(error),
-									});
-								},
-							})
-						)
+										patchState(store, {
+											badgeGallery: gallery,
+											badgeImageUrl: image.filePath,
+											badgeImageUid: image.documentUid,
+											isPickingBadge: false,
+											libraryTarget: null,
+										});
+										offerGallery(of(gallery));
+									},
+									error: (error: unknown) => {
+										console.error(error);
+										patchState(store, {
+											isPickingBadge: false,
+											error: describeWriteError(
+												error,
+												text.translator()
+											),
+										});
+									},
+								})
+							)
 					)
 				)
 			);
@@ -428,7 +429,7 @@ export const MusicCollectionEditStore = signalStore(
 				console.error(error);
 				patchState(store, {
 					isSaving: false,
-					error: describeWriteError(error),
+					error: describeWriteError(error, text.translator()),
 				});
 			};
 
@@ -487,7 +488,10 @@ export const MusicCollectionEditStore = signalStore(
 										console.error(error);
 										patchState(store, {
 											isLoading: false,
-											error: describeWriteError(error),
+											error: describeWriteError(
+												error,
+												text.translator()
+											),
 										});
 									},
 								})
@@ -616,7 +620,10 @@ export const MusicCollectionEditStore = signalStore(
 											error:
 												error instanceof Error
 													? error.message
-													: describeWriteError(error),
+													: describeWriteError(
+															error,
+															text.translator()
+														),
 										});
 									},
 								})
@@ -693,7 +700,10 @@ export const MusicCollectionEditStore = signalStore(
 											error:
 												error instanceof Error
 													? error.message
-													: describeWriteError(error),
+													: describeWriteError(
+															error,
+															text.translator()
+														),
 										});
 									},
 								})
@@ -769,44 +779,46 @@ export const MusicCollectionEditStore = signalStore(
 							})
 						),
 						exhaustMap(() =>
-							effect.generateBadge$(
-								store.uid() as string,
-								store.derivedPoints(),
-								store.badgeModel().trim() || null
-							).pipe(
-								tapResponse({
-									next: (draw: GenerateBadgeResult) => {
-										// A szerver már beírta őket a
-										// galériába; itt csak a végére
-										// fűzzük, hogy ne kelljen
-										// újratölteni a definíciót.
-										const badgeGallery = [
-											...store.badgeGallery(),
-											...draw.candidates,
-										];
+							effect
+								.generateBadge$(
+									store.uid() as string,
+									store.derivedPoints(),
+									store.badgeModel().trim() || null
+								)
+								.pipe(
+									tapResponse({
+										next: (draw: GenerateBadgeResult) => {
+											// A szerver már beírta őket a
+											// galériába; itt csak a végére
+											// fűzzük, hogy ne kelljen
+											// újratölteni a definíciót.
+											const badgeGallery = [
+												...store.badgeGallery(),
+												...draw.candidates,
+											];
 
-										patchState(store, {
-											badgeGallery,
-											isGeneratingBadge: false,
-										});
-										offerGallery(of(badgeGallery));
-									},
-									error: (error: unknown) => {
-										console.error(error);
-										patchState(store, {
-											isGeneratingBadge: false,
-											// A rajzolás hibájából a szerver
-											// mondata a hasznos: az mondja
-											// meg, mit felelt a modell a kép
-											// helyett.
-											error: describeDrawError(
-												error,
-												text.translator()
-											).message,
-										});
-									},
-								})
-							)
+											patchState(store, {
+												badgeGallery,
+												isGeneratingBadge: false,
+											});
+											offerGallery(of(badgeGallery));
+										},
+										error: (error: unknown) => {
+											console.error(error);
+											patchState(store, {
+												isGeneratingBadge: false,
+												// A rajzolás hibájából a szerver
+												// mondata a hasznos: az mondja
+												// meg, mit felelt a modell a kép
+												// helyett.
+												error: describeDrawError(
+													error,
+													text.translator()
+												).message,
+											});
+										},
+									})
+								)
 						)
 					)
 				),
@@ -844,7 +856,8 @@ export const MusicCollectionEditStore = signalStore(
 											patchState(store, {
 												isPickingBadge: false,
 												error: describeWriteError(
-													error
+													error,
+													text.translator()
 												),
 											});
 										},
@@ -890,7 +903,8 @@ export const MusicCollectionEditStore = signalStore(
 											patchState(store, {
 												isPickingBadge: false,
 												error: describeWriteError(
-													error
+													error,
+													text.translator()
 												),
 											});
 										},

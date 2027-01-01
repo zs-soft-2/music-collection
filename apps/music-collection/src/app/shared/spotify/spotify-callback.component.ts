@@ -2,12 +2,14 @@ import {
 	ChangeDetectionStrategy,
 	Component,
 	OnInit,
+	computed,
 	inject,
 	signal,
 } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { I18N_IMPORTS } from '@music-collection/core/i18n';
+import { I18N_IMPORTS, TextService } from '@music-collection/core/i18n';
 
+import { shownMessage } from '../player/shown-message';
 import { SpotifyIconComponent } from './spotify-icon.component';
 import { SpotifyPlaybackStore } from './spotify-playback.store';
 
@@ -24,7 +26,7 @@ import { SpotifyPlaybackStore } from './spotify-playback.store';
 						'ui.spotifyCallback.spotify-sign-in-failed' | transloco
 					}}
 				</h1>
-				<p role="alert">{{ error }}</p>
+				<p role="alert">{{ shownError() }}</p>
 				<a routerLink="/home">{{
 					'ui.spotifyCallback.back-to-home' | transloco
 				}}</a>
@@ -60,7 +62,13 @@ export class SpotifyCallbackComponent implements OnInit {
 	private readonly router = inject(Router);
 	private readonly spotify = inject(SpotifyPlaybackStore);
 
+	private readonly text = inject(TextService);
+
 	protected readonly error = signal<string | null>(null);
+	/** Our own messages are keys; Spotify's own text is shown as it came. */
+	protected readonly shownError = computed(() =>
+		shownMessage(this.error(), this.text.translator())
+	);
 
 	public async ngOnInit(): Promise<void> {
 		const params = this.route.snapshot.queryParamMap;
@@ -70,8 +78,8 @@ export class SpotifyCallbackComponent implements OnInit {
 		if (params.get('error') || !code || !state) {
 			this.error.set(
 				params.get('error') === 'access_denied'
-					? 'Access to Spotify was not allowed.'
-					: 'Spotify did not complete the sign-in.'
+					? 'ui.spotifyCallback.access-denied'
+					: 'ui.spotifyCallback.not-completed'
 			);
 			return;
 		}

@@ -185,7 +185,10 @@
 				(onClick)="closeExternal()"
 			></p-button>
 			<p-button
-				[label]="'Create ' + selectedCount() + ' albums'"
+				[label]="
+					'ui.artistAlbums.create-selected'
+						| transloco: { count: selectedCount() }
+				"
 				icon="pi pi-check"
 				[disabled]="!selectedCount()"
 				(onClick)="applyExternal()"

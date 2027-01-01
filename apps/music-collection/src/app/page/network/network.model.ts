@@ -11,11 +11,19 @@ export type NetworkNodeKind = 'musician' | ArtistType;
 /** member = current member, former = left the group, guest = played on records. */
 export type NetworkEdgeKind = 'member' | 'former' | 'guest';
 
+/** Translation keys of the node kinds; translate where they are shown. */
 export const NETWORK_KIND_LABELS: Record<NetworkNodeKind, string> = {
-	musician: 'Musician',
-	band: 'Band',
-	project: 'Project',
-	formation: 'Formation',
+	musician: 'page.network.kind.musician',
+	band: 'page.network.kind.band',
+	project: 'page.network.kind.project',
+	formation: 'page.network.kind.formation',
+};
+
+/** Translation keys of the edge kinds, as the edge labels say them. */
+export const NETWORK_EDGE_LABELS: Record<NetworkEdgeKind, string> = {
+	member: 'page.network.edge.member',
+	former: 'page.network.edge.former',
+	guest: 'page.network.edge.guest',
 };
 
 export interface NetworkNode {

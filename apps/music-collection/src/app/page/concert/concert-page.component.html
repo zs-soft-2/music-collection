@@ -79,14 +79,19 @@
 		}
 
 		@for (month of store.months(); track month.key) {
-			<section class="month" [attr.aria-label]="month.label">
-				<h2 class="month-label">{{ month.label }}</h2>
+			@let monthLabel =
+				month.key + '-01'
+					| mcDate: ('common.monthYearFormat' | transloco);
+			<section class="month" [attr.aria-label]="monthLabel">
+				<h2 class="month-label">{{ monthLabel }}</h2>
 
 				@for (day of month.days; track day.key) {
 					<div class="day">
 						<div class="day-mark">
 							<span class="day-number">{{ day.day }}</span>
-							<span class="day-weekday">{{ day.weekday }}</span>
+							<span class="day-weekday">{{
+								day.key | mcDate: 'EEEE'
+							}}</span>
 							<span class="day-countdown">{{
 								day.countdown
 									| transloco

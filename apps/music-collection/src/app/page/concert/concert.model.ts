@@ -49,20 +49,19 @@ export interface ConcertActView {
 
 /** One day of the timeline, with every concert on it. */
 export interface ConcertDayView {
-	/** `Ma`, `Holnap`, `9 nap múlva`. */
+	/** Translation key: `Ma`, `Holnap`, `9 nap múlva`. */
 	countdown: string;
 	day: string;
+	/** `YYYY-MM-DD`; the weekday is written from it in the reader's language. */
 	key: string;
 	concerts: ConcertView[];
-	weekday: string;
 }
 
 /** The days of one month, as the timeline breaks them up. */
 export interface ConcertMonthView {
 	days: ConcertDayView[];
+	/** `YYYY-MM`; the month's name is written from it in the reader's language. */
 	key: string;
-	/** The month's name, written by Intl in the reader's own locale. */
-	label: string;
 }
 
 /** Which nights the page is showing. */

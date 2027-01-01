@@ -97,137 +97,143 @@ export const SceneGeneratorStore = signalStore(
 			() => !store.isProbing() && store.subject().trim().length > 0
 		),
 	})),
-	withMethods((
-		store,
-		effect = inject(MusicCollectionEffect),
-		images = inject(CollectionImageEffect),
-		text = inject(TextService)
-	) => ({
-		/**
-		 * One probe picture, kept.
-		 *
-		 * The bench stores nothing by itself — three quarters of what it
-		 * draws is born to be thrown away — but the one that works has to
-		 * survive the page, and downloading it only to upload it again is a
-		 * silly way to spend somebody's evening. This is the same path the
-		 * editor's own upload takes: the file goes to Storage and a
-		 * `document` is filed over it, which is what puts it in the picture
-		 * library every collection can pick from.
-		 */
-		async keep(index: number): Promise<string | null> {
-			const result = store.result();
-			const image = result?.images[index];
+	withMethods(
+		(
+			store,
+			effect = inject(MusicCollectionEffect),
+			images = inject(CollectionImageEffect),
+			text = inject(TextService)
+		) => ({
+			/**
+			 * One probe picture, kept.
+			 *
+			 * The bench stores nothing by itself — three quarters of what it
+			 * draws is born to be thrown away — but the one that works has to
+			 * survive the page, and downloading it only to upload it again is a
+			 * silly way to spend somebody's evening. This is the same path the
+			 * editor's own upload takes: the file goes to Storage and a
+			 * `document` is filed over it, which is what puts it in the picture
+			 * library every collection can pick from.
+			 */
+			async keep(index: number): Promise<string | null> {
+				const result = store.result();
+				const image = result?.images[index];
 
-			if (!image || store.keeping() !== null) {
-				return null;
-			}
+				if (!image || store.keeping() !== null) {
+					return null;
+				}
 
-			patchState(store, { keeping: index, error: null });
+				patchState(store, { keeping: index, error: null });
 
-			try {
-				const name = `jelenet-${result.draft}-${Date.now()}`;
-				// A `data:` url-t a böngésző maga bontja vissza bájtokra;
-				// kézi base64-dekódolás nélkül, és a típus is megmarad.
-				const blob = await (await fetch(image)).blob();
+				try {
+					const name = `jelenet-${result.draft}-${Date.now()}`;
+					// A `data:` url-t a böngésző maga bontja vissza bájtokra;
+					// kézi base64-dekódolás nélkül, és a típus is megmarad.
+					const blob = await (await fetch(image)).blob();
 
-				const stored = await images.storeDrawnAsDocument(
-					name,
-					blob,
-					// Ami itt készül, az háttér: a dokumentum ezt mondja ki,
-					// mert a bájtokból senki nem olvassa ki. Enélkül a
-					// besorolatlan feltöltések közé esne, holott a padnak épp
-					// az a dolga, hogy jelenetet rajzoljon.
-					DocumentCategoryEnum.Scene
-				);
+					const stored = await images.storeDrawnAsDocument(
+						name,
+						blob,
+						// Ami itt készül, az háttér: a dokumentum ezt mondja ki,
+						// mert a bájtokból senki nem olvassa ki. Enélkül a
+						// besorolatlan feltöltések közé esne, holott a padnak épp
+						// az a dolga, hogy jelenetet rajzoljon.
+						DocumentCategoryEnum.Scene
+					);
 
+					patchState(store, {
+						keeping: null,
+						kept: [...store.kept(), index],
+					});
+
+					return stored.url;
+				} catch (error) {
+					console.error(error);
+					patchState(store, {
+						keeping: null,
+						error: describeWriteError(error, text.translator()),
+						errorReason: null,
+					});
+
+					return null;
+				}
+			},
+			set(change: Partial<SceneGeneratorState>): void {
 				patchState(store, {
-					keeping: null,
-					kept: [...store.kept(), index],
-				});
-
-				return stored.url;
-			} catch (error) {
-				console.error(error);
-				patchState(store, {
-					keeping: null,
-					error: describeWriteError(error),
+					...change,
+					error: null,
 					errorReason: null,
 				});
+			},
+			setCount(value: string): void {
+				const parsed = Number.parseInt(value, 10);
 
-				return null;
-			}
-		},
-		set(change: Partial<SceneGeneratorState>): void {
-			patchState(store, { ...change, error: null, errorReason: null });
-		},
-		setCount(value: string): void {
-			const parsed = Number.parseInt(value, 10);
-
-			patchState(store, {
-				count: Number.isFinite(parsed)
-					? Math.min(Math.max(parsed, 1), MAX_IMAGES)
-					: store.count(),
-				error: null,
-				errorReason: null,
-			});
-		},
-		run: rxMethod<void>(
-			pipe(
-				tap(() =>
-					patchState(store, {
-						isProbing: true,
-						error: null,
-						errorReason: null,
-						// The old pictures go the moment a new draw starts:
-						// a grid that still shows the previous lock's work
-						// while the next is drawing is how two of them end
-						// up being compared to each other by mistake.
-						result: null,
-					})
-				),
-				switchMap(() =>
-					effect
-						.probeScene$({
-							subject: store.subject().trim(),
-							draft: store.draft(),
-							size: store.size(),
-							count: store.count(),
-							model: store.model().trim() || null,
+				patchState(store, {
+					count: Number.isFinite(parsed)
+						? Math.min(Math.max(parsed, 1), MAX_IMAGES)
+						: store.count(),
+					error: null,
+					errorReason: null,
+				});
+			},
+			run: rxMethod<void>(
+				pipe(
+					tap(() =>
+						patchState(store, {
+							isProbing: true,
+							error: null,
+							errorReason: null,
+							// The old pictures go the moment a new draw starts:
+							// a grid that still shows the previous lock's work
+							// while the next is drawing is how two of them end
+							// up being compared to each other by mistake.
+							result: null,
 						})
-						/*
-						 * A hibakezelés a *belső* folyamon ül, nem a külsőn.
-						 * A `tapResponse` a hibát `EMPTY`-vel zárja le, és ha
-						 * ez a külső pipe-ra kerül, azzal az rxMethod
-						 * feliratkozása is végleg lezárul: egy elhasalt
-						 * rajzolás után a gomb néma marad, hiába vált az
-						 * admin modellt vagy promptot. Idebent csak ezt az
-						 * egy kérést temeti el.
-						 */
-						.pipe(
-							tapResponse({
-								next: (result: SceneProbeResult) =>
-									patchState(store, {
-										result,
-										isProbing: false,
-									}),
-								error: (error: unknown) => {
-									console.error(error);
-
-									const failure = describeDrawError(
-										error,
-										text.translator()
-									);
-
-									patchState(store, {
-										isProbing: false,
-										error: failure.message,
-										errorReason: failure.reason,
-									});
-								},
+					),
+					switchMap(() =>
+						effect
+							.probeScene$({
+								subject: store.subject().trim(),
+								draft: store.draft(),
+								size: store.size(),
+								count: store.count(),
+								model: store.model().trim() || null,
 							})
-						)
+							/*
+							 * A hibakezelés a *belső* folyamon ül, nem a külsőn.
+							 * A `tapResponse` a hibát `EMPTY`-vel zárja le, és ha
+							 * ez a külső pipe-ra kerül, azzal az rxMethod
+							 * feliratkozása is végleg lezárul: egy elhasalt
+							 * rajzolás után a gomb néma marad, hiába vált az
+							 * admin modellt vagy promptot. Idebent csak ezt az
+							 * egy kérést temeti el.
+							 */
+							.pipe(
+								tapResponse({
+									next: (result: SceneProbeResult) =>
+										patchState(store, {
+											result,
+											isProbing: false,
+										}),
+									error: (error: unknown) => {
+										console.error(error);
+
+										const failure = describeDrawError(
+											error,
+											text.translator()
+										);
+
+										patchState(store, {
+											isProbing: false,
+											error: failure.message,
+											errorReason: failure.reason,
+										});
+									},
+								})
+							)
+					)
 				)
-			)
-		),
-	}))
+			),
+		})
+	)
 );

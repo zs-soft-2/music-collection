@@ -3,6 +3,7 @@ import { EntityTypeEnum, UpcomingReleaseEntity } from '@music-collection/api';
 import {
 	hasVinyl,
 	toCountdown,
+	toCountdownValue,
 	toKind,
 	toMonths,
 	toTypeLabel,
@@ -116,17 +117,31 @@ describe('toUpcomingRelease', () => {
 
 describe('toCountdown', () => {
 	it.each([
-		['2026-09-22', 'Today'],
-		['2026-09-23', 'Tomorrow'],
-		['2026-09-25', 'in 3 days'],
-		['2026-09-30', 'next week'],
-		['2026-10-20', 'in 4 weeks'],
+		['2026-09-22', 'page.upcoming.countdown.today'],
+		['2026-09-23', 'page.upcoming.countdown.tomorrow'],
+		['2026-09-25', 'page.upcoming.countdown.days'],
+		['2026-09-30', 'page.upcoming.countdown.nextWeek'],
+		['2026-10-20', 'page.upcoming.countdown.weeks'],
 	])('%s → %s', (day, expected) => {
 		expect(toCountdown(day, '2026-09-22')).toBe(expected);
 	});
 
 	it('a már elmúlt napot is mainak mondja', () => {
-		expect(toCountdown('2026-09-21', '2026-09-22')).toBe('Today');
+		expect(toCountdown('2026-09-21', '2026-09-22')).toBe(
+			'page.upcoming.countdown.today'
+		);
+	});
+});
+
+describe('toCountdownValue', () => {
+	it.each([
+		['2026-09-22', null],
+		['2026-09-23', null],
+		['2026-09-25', 3],
+		['2026-09-30', null],
+		['2026-10-20', 4],
+	])('%s → %s', (day, expected) => {
+		expect(toCountdownValue(day, '2026-09-22')).toBe(expected);
 	});
 });
 
@@ -142,19 +157,18 @@ describe('toMonths', () => {
 		);
 
 		expect(months).toHaveLength(2);
-		expect(months[0].label).toBe('September 2026');
+		expect(months[0].key).toBe('2026-09');
 		expect(months[0].days).toHaveLength(1);
 		expect(months[0].days[0]).toMatchObject({
-			countdown: 'in 3 days',
+			countdown: 'page.upcoming.countdown.days',
 			day: '25',
 			key: '2026-09-25',
-			weekday: 'Friday',
 		});
 		expect(months[0].days[0].releases.map((view) => view.uid)).toEqual([
 			'a',
 			'b',
 		]);
-		expect(months[1].label).toBe('October 2026');
+		expect(months[1].key).toBe('2026-10');
 	});
 
 	it('üres listára üres idővonal', () => {

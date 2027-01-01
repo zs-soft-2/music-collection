@@ -42,8 +42,8 @@ describe('decadeCoverage', () => {
 		] as ReleaseView[];
 
 		expect(decadeCoverage(albums, releases)).toEqual([
-			{ label: '1970s', catalog: 2, collected: 1 },
-			{ label: '1980s', catalog: 1, collected: 1 },
+			{ label: '1970s', decade: 1970, catalog: 2, collected: 1 },
+			{ label: '1980s', decade: 1980, catalog: 1, collected: 1 },
 		]);
 	});
 });

@@ -89,9 +89,13 @@ export function overlapOf(a: Span, b: Span): Span | null {
 	return from <= to ? { from, to, active: a.active && b.active } : null;
 }
 
-export function formatSpan(span: Span): string {
+/**
+ * "1981–1993", or "1999–present" while still active. `present` is the word
+ * for the open end, in the language in force; the default is for the tests.
+ */
+export function formatSpan(span: Span, present = 'present'): string {
 	if (span.active) {
-		return `${span.from}–present`;
+		return `${span.from}–${present}`;
 	}
 	return span.from === span.to
 		? String(span.from)
@@ -100,14 +104,15 @@ export function formatSpan(span: Span): string {
 
 export function membershipYears(
 	membership: MembershipEntity,
-	currentYear: number
+	currentYear: number,
+	present = 'present'
 ): string | null {
 	const span = spanOf(membership, currentYear);
 
 	if (span) {
-		return formatSpan(span);
+		return formatSpan(span, present);
 	}
-	return isCurrentMember(membership) ? 'present' : null;
+	return isCurrentMember(membership) ? present : null;
 }
 
 /** Members before guests, current before former, then by joining year. */
@@ -318,7 +323,8 @@ export function buildNetwork(
 function toMembershipView(
 	membership: MembershipEntity,
 	of: 'musician' | 'artist',
-	currentYear: number
+	currentYear: number,
+	present: string
 ): NetworkMembershipView {
 	return {
 		nodeId:
@@ -329,7 +335,7 @@ function toMembershipView(
 			of === 'musician' ? membership.musicianName : membership.artistName,
 		kind: membership.kind === 'member' ? 'member' : 'guest',
 		instruments: [...new Set(membership.instruments ?? [])],
-		years: membershipYears(membership, currentYear),
+		years: membershipYears(membership, currentYear, present),
 		active: isCurrentMember(membership),
 	};
 }
@@ -338,7 +344,8 @@ function toMembershipView(
 function togetherWith(
 	index: NetworkIndex,
 	own: MembershipEntity[],
-	currentYear: number
+	currentYear: number,
+	present: string
 ): NetworkTogetherView[] {
 	const together = new Map<string, NetworkTogetherView>();
 
@@ -367,7 +374,7 @@ function togetherWith(
 				nodeId: musicianNodeId(other.musicianUid),
 				name: other.musicianName,
 				via: membership.artistName,
-				years: formatSpan(overlap),
+				years: formatSpan(overlap, present),
 				active: overlap.active,
 			});
 		}
@@ -384,7 +391,8 @@ function togetherWith(
 /** Bands a musician was in at the same time (at least a year, or still). */
 function parallelBands(
 	own: MembershipEntity[],
-	currentYear: number
+	currentYear: number,
+	present: string
 ): NetworkParallelView[] {
 	const members = own.filter((m) => m.kind === 'member');
 	const parallel: NetworkParallelView[] = [];
@@ -405,7 +413,7 @@ function parallelBands(
 			parallel.push({
 				first: members[i].artistName,
 				second: members[j].artistName,
-				years: formatSpan(overlap),
+				years: formatSpan(overlap, present),
 				active: overlap.active,
 			});
 		}
@@ -418,7 +426,9 @@ export function buildNetworkDetails(
 	index: NetworkIndex,
 	graph: NetworkGraph,
 	nodeId: string,
-	currentYear: number
+	currentYear: number,
+	/** The open end of a span ("1999–present"), in the language in force. */
+	present = 'present'
 ): NetworkDetailsView | null {
 	const node =
 		graph.nodes.find((candidate) => candidate.id === nodeId) ??
@@ -444,10 +454,10 @@ export function buildNetworkDetails(
 		return {
 			...base,
 			memberships: own.map((m) =>
-				toMembershipView(m, 'artist', currentYear)
+				toMembershipView(m, 'artist', currentYear, present)
 			),
-			together: togetherWith(index, own, currentYear),
-			parallel: parallelBands(own, currentYear),
+			together: togetherWith(index, own, currentYear, present),
+			parallel: parallelBands(own, currentYear, present),
 			albums: [...albumIds]
 				.map((id) => index.albumsById.get(id))
 				.filter((album) => !!album)
@@ -458,7 +468,7 @@ export function buildNetworkDetails(
 	return {
 		...base,
 		memberships: (index.membershipsByArtist.get(node.uid) ?? []).map((m) =>
-			toMembershipView(m, 'musician', currentYear)
+			toMembershipView(m, 'musician', currentYear, present)
 		),
 		albums: index.albumsByArtist.get(node.uid) ?? [],
 	};

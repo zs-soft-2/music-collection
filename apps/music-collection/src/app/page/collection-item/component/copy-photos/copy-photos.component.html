@@ -5,7 +5,12 @@
 		[class.turned]="turned()"
 		[attr.role]="canTurn() ? 'button' : null"
 		[attr.tabindex]="canTurn() ? 0 : null"
-		[attr.aria-label]="canTurn() ? 'Turn ' + albumTitle() + ' over' : null"
+		[attr.aria-label]="
+			canTurn()
+				? ('ui.copyPhotos.turn-over'
+					| transloco: { title: albumTitle() })
+				: null
+		"
 		(click)="toggle()"
 		(keydown.enter)="toggle()"
 		(keydown.space)="toggle(); $event.preventDefault()"
@@ -24,7 +29,14 @@
 						[src]="url"
 						[width]="photo.width"
 						[height]="photo.height"
-						[alt]="photo.side + ' of ' + albumTitle()"
+						[alt]="
+							'ui.copyPhotos.side-of'
+								| transloco
+									: {
+											side: (photo.side | transloco),
+											title: albumTitle(),
+									  }
+						"
 					/>
 				}
 			}
@@ -35,7 +47,14 @@
 						[src]="url"
 						[width]="photo.width"
 						[height]="photo.height"
-						[alt]="photo.side + ' of ' + albumTitle()"
+						[alt]="
+							'ui.copyPhotos.side-of'
+								| transloco
+									: {
+											side: (photo.side | transloco),
+											title: albumTitle(),
+									  }
+						"
 					/>
 				}
 			}
@@ -44,7 +63,10 @@
 		@if (canTurn()) {
 			<span class="hint" aria-hidden="true">
 				<i class="pi pi-replay"></i>
-				{{ turned() ? 'Back' : 'Front' }}
+				{{
+					(turned() ? 'ui.copyPhotos.back' : 'ui.copyPhotos.front')
+						| transloco
+				}}
 			</span>
 		}
 	</div>
@@ -56,7 +78,7 @@
 	<div class="controls">
 		@for (photo of photos(); track $index) {
 			<div class="control">
-				<span class="control-label">{{ photo.side }}</span>
+				<span class="control-label">{{ photo.side | transloco }}</span>
 				<label class="button">
 					<input
 						type="file"
@@ -88,9 +110,14 @@
 					(change)="choose(nextSlot(), $event)"
 				/>
 				@if (busy()) {
-					Uploading…
+					{{ 'ui.copyPhotos.uploading' | transloco }}
 				} @else {
-					{{ photos().length ? 'Add the back' : 'Add a photo' }}
+					{{
+						(photos().length
+							? 'ui.copyPhotos.add-the-back'
+							: 'ui.copyPhotos.add-a-photo'
+						) | transloco
+					}}
 				}
 			</label>
 		}

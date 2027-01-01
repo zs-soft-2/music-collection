@@ -2,9 +2,10 @@ import {
 	ChangeDetectionStrategy,
 	Component,
 	computed,
+	inject,
 	input,
 } from '@angular/core';
-import { I18N_IMPORTS } from '@music-collection/core/i18n';
+import { I18N_IMPORTS, TextService } from '@music-collection/core/i18n';
 
 import { DecadeCoverage } from '../../home.mapper';
 
@@ -57,14 +58,7 @@ import { DecadeCoverage } from '../../home.mapper';
 					<li
 						class="slot"
 						tabindex="0"
-						[attr.aria-label]="
-							column.label +
-							': ' +
-							column.catalog +
-							' albums in the catalog, ' +
-							column.collected +
-							' collected'
-						"
+						[attr.aria-label]="column.ariaLabel"
 					>
 						<span class="bar-area" aria-hidden="true">
 							<span
@@ -90,7 +84,7 @@ import { DecadeCoverage } from '../../home.mapper';
 						}}</span>
 						<span class="tooltip" aria-hidden="true">
 							<span class="tooltip-title">{{
-								column.label
+								column.title
 							}}</span>
 							<span
 								><strong>{{ column.catalog }}</strong>
@@ -101,7 +95,10 @@ import { DecadeCoverage } from '../../home.mapper';
 							>
 							<span
 								><strong>{{ column.collected }}</strong>
-								collected ({{ column.share }}%)</span
+								{{
+									'ui.catalogCoverageChart.collected-share'
+										| transloco: { share: column.share }
+								}}</span
 							>
 						</span>
 					</li>
@@ -332,6 +329,8 @@ export class CatalogCoverageChartComponent {
 	public readonly heading = input.required<string>();
 	public readonly data = input.required<DecadeCoverage[]>();
 
+	private readonly text = inject(TextService);
+
 	protected readonly total = computed(() => {
 		const catalog = this.data().reduce((sum, d) => sum + d.catalog, 0);
 		const collected = this.data().reduce((sum, d) => sum + d.collected, 0);
@@ -342,15 +341,29 @@ export class CatalogCoverageChartComponent {
 	protected readonly columns = computed(() => {
 		const data = this.data();
 		const max = Math.max(1, ...data.map((datum) => datum.catalog));
+		const t = this.text.translator();
+		const catalog = this.text.catalog();
 
-		return data.map((datum) => ({
-			...datum,
-			rest: datum.catalog - datum.collected,
-			/** "1980s" → "’80s" keeps the ticks short. */
-			shortLabel: `’${datum.label.slice(2)}`,
-			height: (datum.catalog / max) * 100,
-			share: percent(datum.collected, datum.catalog),
-		}));
+		return data.map((datum) => {
+			const title = catalog('decade', String(datum.decade));
+
+			return {
+				...datum,
+				title,
+				rest: datum.catalog - datum.collected,
+				/** "1980s" → "’80s" keeps the ticks short. */
+				shortLabel: t('ui.catalogCoverageChart.short-decade', {
+					year: String(datum.decade).slice(2),
+				}),
+				height: (datum.catalog / max) * 100,
+				share: percent(datum.collected, datum.catalog),
+				ariaLabel: t('ui.catalogCoverageChart.column', {
+					decade: title,
+					catalog: datum.catalog,
+					collected: datum.collected,
+				}),
+			};
+		});
 	});
 }
 

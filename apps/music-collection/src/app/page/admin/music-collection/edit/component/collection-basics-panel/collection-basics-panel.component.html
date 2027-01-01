@@ -86,7 +86,10 @@
 						[value]="option"
 						[selected]="form.status === option"
 					>
-						{{ option }}
+						{{
+							'ui.musicCollectionEdit.statusValue.' + option
+								| transloco
+						}}
 					</option>
 				}
 			</select>

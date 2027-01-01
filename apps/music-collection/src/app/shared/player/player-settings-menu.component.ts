@@ -54,7 +54,8 @@ interface Choice<T> {
 				<p class="scope">
 					{{
 						'ui.playerSettingsMenu.scope'
-							| transloco: { context: contextLabel() }
+							| transloco
+								: { context: (contextLabel() | transloco) }
 					}}
 				</p>
 

@@ -1,5 +1,6 @@
 import { TranslocoService } from '@jsverse/transloco';
 
+import { formatDate } from '@angular/common';
 import { Injectable, computed, inject } from '@angular/core';
 
 import { CatalogGroup } from './catalog/catalog';
@@ -13,6 +14,11 @@ export type CatalogLabeller = (group: CatalogGroup, value: string) => string;
 export type Translator = (
 	key: string,
 	params?: Record<string, unknown>
+) => string;
+
+export type DateFormatter = (
+	value: Date | string | number,
+	format?: string
 ) => string;
 
 export type Pluralizer = (
@@ -77,5 +83,38 @@ export class TextService {
 		this.language.language();
 
 		return (group, value) => catalogLabel(this.transloco, group, value);
+	});
+
+	/**
+	 * A date in the language in force, as the `mcDate` pipe writes it — for
+	 * the facts a component builds as strings. Angular's own `DatePipe`
+	 * reads `LOCALE_ID`, settled at bootstrap, and would stay in English.
+	 */
+	public readonly date = computed<DateFormatter>(() => {
+		const locale = this.language.locale();
+
+		return (value, format = 'mediumDate') =>
+			formatDate(value, format, locale);
+	});
+
+	/**
+	 * A catalog date: the year alone when only the year is known. The
+	 * catalog keeps a year-only date as local midnight of January 1st, so
+	 * "January 1, 1983" would claim a day nobody recorded.
+	 */
+	public readonly catalogDate = computed<DateFormatter>(() => {
+		const format = this.date();
+
+		return (value, longFormat = 'longDate') => {
+			const date = value instanceof Date ? value : new Date(value);
+
+			if (Number.isNaN(date.getTime())) {
+				return '';
+			}
+
+			return date.getMonth() === 0 && date.getDate() === 1
+				? String(date.getFullYear())
+				: format(date, longFormat);
+		};
 	});
 }

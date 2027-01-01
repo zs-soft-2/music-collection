@@ -1,10 +1,11 @@
-import { I18N_IMPORTS } from '@music-collection/core/i18n';
+import { I18N_IMPORTS, TextService } from '@music-collection/core/i18n';
 import { Observable } from 'rxjs';
 
 import {
 	ChangeDetectionStrategy,
 	Component,
 	OnInit,
+	computed,
 	inject,
 } from '@angular/core';
 import { CollectionItemFormParams, BaseComponent } from '@music-collection/api';
@@ -46,14 +47,25 @@ export class CollectionItemFormComponent
 	implements OnInit
 {
 	private componentService = inject(CollectionItemFormService);
+	private readonly text = inject(TextService);
 
 	public params$!: Observable<CollectionItemFormParams>;
 
 	/** The two walls of a compartment a copy can lean on. */
-	public readonly sideOptions = [
-		{ value: 'left', label: 'Left wall' },
-		{ value: 'right', label: 'Right wall' },
-	];
+	public readonly sideOptions = computed(() => {
+		const translate = this.text.translator();
+
+		return [
+			{
+				value: 'left',
+				label: translate('ui.collectionItemForm.left-wall'),
+			},
+			{
+				value: 'right',
+				label: translate('ui.collectionItemForm.right-wall'),
+			},
+		];
+	});
 
 	public cancel(): void {
 		this.componentService.cancel();

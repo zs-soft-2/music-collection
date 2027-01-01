@@ -11,11 +11,6 @@ import {
 	UpcomingReleaseView,
 } from './upcoming.model';
 
-const MONTH_FORMAT = new Intl.DateTimeFormat('en-GB', {
-	month: 'long',
-	year: 'numeric',
-});
-const WEEKDAY_FORMAT = new Intl.DateTimeFormat('en-GB', { weekday: 'long' });
 const MILLISECONDS_A_DAY = 24 * 60 * 60 * 1000;
 
 /** A stored `YYYY-MM-DD` as a date, read as noon UTC so no zone shifts it. */
@@ -71,18 +66,34 @@ export function toUpcomingRelease(
 	};
 }
 
-/** How far off the day is, in the words the page uses for it. */
+/**
+ * How far off the day is: the translation key of the words the page uses for
+ * it. The number it names comes from {@link toCountdownValue}.
+ */
 export function toCountdown(day: string, from: string): string {
 	const days = Math.round(
 		(toDate(day).getTime() - toDate(from).getTime()) / MILLISECONDS_A_DAY
 	);
 
-	if (days <= 0) return 'Today';
-	if (days === 1) return 'Tomorrow';
-	if (days < 7) return `in ${days} days`;
-	if (days < 14) return 'next week';
+	if (days <= 0) return 'page.upcoming.countdown.today';
+	if (days === 1) return 'page.upcoming.countdown.tomorrow';
+	if (days < 7) return 'page.upcoming.countdown.days';
+	if (days < 14) return 'page.upcoming.countdown.nextWeek';
 
-	return `in ${Math.round(days / 7)} weeks`;
+	return 'page.upcoming.countdown.weeks';
+}
+
+/** The number the countdown sentence needs; null when it names no number. */
+export function toCountdownValue(day: string, from: string): number | null {
+	const days = Math.round(
+		(toDate(day).getTime() - toDate(from).getTime()) / MILLISECONDS_A_DAY
+	);
+
+	if (days <= 1) return null;
+	if (days < 7) return days;
+	if (days < 14) return null;
+
+	return Math.round(days / 7);
 }
 
 /**
@@ -115,7 +126,6 @@ export function toMonths(
 			day: `${date.getUTCDate()}`,
 			key,
 			releases: [toUpcomingRelease(release)],
-			weekday: WEEKDAY_FORMAT.format(date),
 		});
 	}
 
@@ -134,7 +144,6 @@ export function toMonths(
 		months.set(key, {
 			days: [day],
 			key,
-			label: MONTH_FORMAT.format(toDate(day.key)),
 		});
 	}
 

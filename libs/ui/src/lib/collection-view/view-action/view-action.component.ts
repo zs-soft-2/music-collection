@@ -2,10 +2,11 @@ import {
 	ChangeDetectionStrategy,
 	Component,
 	computed,
+	inject,
 	input,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { I18N_IMPORTS } from '@music-collection/core/i18n';
+import { I18N_IMPORTS, TextService } from '@music-collection/core/i18n';
 
 /**
  * The eye on a collection row and card: it opens the entity's own page —
@@ -73,7 +74,21 @@ export class ViewActionComponent {
 	/** Which one it is — the name the row shows. */
 	public readonly name = input<string>('');
 
-	protected readonly ariaLabel = computed(() =>
-		['View', this.entity(), this.name()].filter(Boolean).join(' ')
-	);
+	private readonly text = inject(TextService);
+
+	protected readonly ariaLabel = computed(() => {
+		const translate = this.text.translator();
+		const entity = this.entity();
+		const key = `ui.viewAction.entity.${entity.replace(/\s+/g, '-')}`;
+		const word = entity ? translate(key) : '';
+
+		return translate('ui.viewAction.view', {
+			entity: word === key ? entity : word,
+			name: this.name(),
+		})
+			.replace(/\s+/g, ' ')
+			.replace(/\s+:/, ':')
+			.trim()
+			.replace(/:$/, '');
+	});
 }

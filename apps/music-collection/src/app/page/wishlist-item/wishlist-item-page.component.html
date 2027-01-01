@@ -39,7 +39,9 @@
 					<img
 						mcCoverFallback
 						[src]="cover"
-						[alt]="album.name + ' cover'"
+						[alt]="
+							'common.coverOf' | transloco: { title: album.name }
+						"
 					/>
 				} @else {
 					<span aria-hidden="true">♪</span>
@@ -105,7 +107,13 @@
 										<img
 											mcCoverFallback
 											[src]="pressing.coverUrl"
-											[alt]="pressing.name + ' cover'"
+											[alt]="
+												'common.coverOf'
+													| transloco
+														: {
+																title: pressing.name,
+														  }
+											"
 											loading="lazy"
 										/>
 									} @else {
@@ -118,7 +126,8 @@
 									<span>
 										{{
 											pressing.labelName ??
-												'Unknown label'
+												('catalog.unknownLabel'
+													| transloco)
 										}}
 										@if (pressing.country) {
 											· {{ pressing.country }}

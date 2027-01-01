@@ -63,7 +63,13 @@ export const WishlistItemPageStore = signalStore(
 			/** Still wanted, or already struck off the list. */
 			isActive: computed(() => store.item()?.isActive ?? false),
 			pressingRows: computed<PressingRow[]>(() =>
-				newestPressingFirst(store.pressings().map(toPressingRow))
+				newestPressingFirst(
+					store
+						.pressings()
+						.map((release) =>
+							toPressingRow(release, text.translator())
+						)
+				)
 			),
 			notFound: computed(() => !store.loading() && !store.item()),
 			/** Home › the wishlist › this wish. */
@@ -73,7 +79,11 @@ export const WishlistItemPageStore = signalStore(
 						label: text.translator()('nav.wishlist'),
 						link: '/wishlist',
 					},
-					{ label: album()?.name ?? 'Wish' },
+					{
+						label:
+							album()?.name ??
+							text.translator()('page.wishlist-item.wish'),
+					},
 				])
 			),
 		};

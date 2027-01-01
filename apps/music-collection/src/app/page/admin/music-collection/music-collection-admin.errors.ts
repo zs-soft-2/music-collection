@@ -3,23 +3,28 @@ import { Translator } from '@music-collection/core/i18n';
 import { gatewayFailureKey } from '../../../shared/gateway-failure';
 
 /**
- * What the write callables can refuse, in the admin's words. The code comes
+ * What the write callables can refuse, in the admin's words (as keys). The code comes
  * back as `functions/<code>`; anything unlisted is a failure the admin can do
  * nothing about, so it gets the general sentence.
  */
 const ERRORS: Record<string, string> = {
-	'already-exists': 'Another collection already uses this slug.',
-	'failed-precondition':
-		'Refused: a collection with no rule cannot be published, a parent cannot be a descendant, and a collection with children cannot be deleted.',
-	'invalid-argument': 'The definition is not valid.',
-	'not-found': 'This collection no longer exists.',
-	'permission-denied': 'You may not change the collections.',
+	'already-exists': 'ui.musicCollectionAdmin.error.already-exists',
+	'failed-precondition': 'ui.musicCollectionAdmin.error.failed-precondition',
+	'invalid-argument': 'ui.musicCollectionAdmin.error.invalid-argument',
+	'not-found': 'ui.musicCollectionAdmin.error.not-found',
+	'permission-denied': 'ui.musicCollectionAdmin.error.permission-denied',
 	// A badge generation runs on our bill, so the day has a ceiling.
-	'resource-exhausted': "Today's badge allowance is used up.",
-	internal: 'The image model refused the request. Try again later.',
+	'resource-exhausted': 'ui.musicCollectionAdmin.error.resource-exhausted',
+	internal: 'ui.musicCollectionAdmin.error.internal',
 };
 
-export function describeWriteError(error: unknown): string {
+/** Without a translator the key itself comes back — only a test asks so. */
+const asKey: Translator = (key) => key;
+
+export function describeWriteError(
+	error: unknown,
+	translate: Translator = asKey
+): string {
 	const code = ((error as { code?: string })?.code ?? '').replace(
 		/^functions\//,
 		''
@@ -34,7 +39,7 @@ export function describeWriteError(error: unknown): string {
 		return message;
 	}
 
-	return ERRORS[code] ?? 'Something went wrong. Try again later.';
+	return translate(ERRORS[code] ?? 'ui.musicCollectionAdmin.error.unknown');
 }
 
 /**
@@ -70,5 +75,5 @@ export function describeDrawError(
 
 	return typeof reason === 'string' && message
 		? { message, reason }
-		: { message: describeWriteError(error), reason: null };
+		: { message: describeWriteError(error, translate), reason: null };
 }

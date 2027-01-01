@@ -72,11 +72,12 @@ import {
 	WishlistItemStateService,
 } from '@music-collection/api';
 import { toDescriptions } from '@music-collection/common/engine';
+import { TextService } from '@music-collection/core/i18n';
 import {
 	MusicCollectionEffect,
 	MusicCollectionStanding,
 } from '@music-collection/domain/music-collection/core';
-import { ReleaseView, toReleaseView } from '../../shared/music-ui';
+import { ReleaseView, toReleaseViewIn } from '../../shared/music-ui';
 import {
 	patchState,
 	signalStore,
@@ -616,7 +617,8 @@ export const ProfilePageStore = signalStore(
 			store,
 			authentication = inject(AuthenticationStateService),
 			settings = inject(UserSettingsEffect),
-			collectionItems = inject(CollectionItemStateService)
+			collectionItems = inject(CollectionItemStateService),
+			text = inject(TextService)
 		) => {
 			/**
 			 * Keeps the drawn room, and writes it back to the account. The
@@ -708,7 +710,12 @@ export const ProfilePageStore = signalStore(
 						...units,
 						{
 							id: crypto.randomUUID(),
-							name: `Shelf ${standing.length + 1}`,
+							name: text.translator()(
+								'ui.profileShelves.default-name',
+								{
+									number: standing.length + 1,
+								}
+							),
 							rows: last?.rows ?? DEFAULT_SHELF.rows,
 							columns: last?.columns ?? DEFAULT_SHELF.columns,
 							cubby: last?.cubby ?? DEFAULT_SHELF.cubby,
@@ -759,7 +766,9 @@ export const ProfilePageStore = signalStore(
 						...units,
 						{
 							id: crypto.randomUUID(),
-							name: 'CD tower',
+							name: text.translator()(
+								'ui.profileShelves.default-insert-name'
+							),
 							rows: 1,
 							columns: clampShelfSide(
 								Math.max(
@@ -1076,7 +1085,8 @@ export const ProfilePageStore = signalStore(
 			collections = inject(MusicCollectionEffect),
 			wishlistItems = inject(WishlistItemStateService),
 			authentication = inject(AuthenticationStateService),
-			userSettings = inject(UserSettingsEffect)
+			userSettings = inject(UserSettingsEffect),
+			releaseText = inject(TextService)
 		) => {
 			return {
 				/**
@@ -1119,7 +1129,9 @@ export const ProfilePageStore = signalStore(
 						),
 						tap((items: CollectionItemEntity[]) =>
 							patchState(store, {
-								profileReleases: items.map(toReleaseView),
+								profileReleases: items.map(
+									toReleaseViewIn(releaseText.translator())
+								),
 							})
 						)
 					)

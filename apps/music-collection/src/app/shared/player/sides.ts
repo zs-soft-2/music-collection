@@ -6,13 +6,16 @@
  * detection: where the positions name sides, the album has sides and can be
  * turned over; where they do not, there is nothing to turn.
  */
+import type { Translator } from '@music-collection/core/i18n';
 
 /** One side of a record: "A", or "1-B" on a boxed set. */
 export interface TrackSide {
 	/** Sides compare by this; it is the disc and the letter together. */
 	key: string;
-	/** "Side B", or "Disc 2 · Side B" where the release has several. */
-	label: string;
+	/** The disc number where the release has several, else null. */
+	disc: string | null;
+	/** The side letter: "B", or "AA" on a 12". */
+	side: string;
 }
 
 /**
@@ -37,8 +40,16 @@ export function trackSide(
 
 	return {
 		key: disc ? `${disc}-${side}` : side,
-		label: disc ? `Disc ${disc} · Side ${side}` : `Side ${side}`,
+		disc: disc ?? null,
+		side,
 	};
+}
+
+/** "Side B", or "Disc 2 · Side B" where the release has several. */
+export function sideLabel(side: TrackSide, t: Translator): string {
+	return side.disc
+		? t('ui.playerSideBreak.discSide', { disc: side.disc, side: side.side })
+		: t('ui.playerSideBreak.side', { side: side.side });
 }
 
 /** A track as the side break reads it. */

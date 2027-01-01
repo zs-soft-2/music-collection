@@ -50,7 +50,9 @@ export class SpotifyEmbedEffect {
 		// take ours for it, the frame's own play button is still there, so
 		// what it refuses is said rather than swallowed.
 		controller.addListener('error', ({ data }) =>
-			events.error(data.message || 'Spotify would not play this.')
+			events.error(
+				data.message || 'ui.spotifyPlayback.error.would-not-play'
+			)
 		);
 
 		return controller;

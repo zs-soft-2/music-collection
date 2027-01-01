@@ -68,7 +68,7 @@ export const ENUM_CRITERIA: {
 		'styles' | 'artistStyles' | 'albumFormats' | 'artistCountries'
 	>;
 	labelKey: string;
-	hint: string;
+	hintKey: string;
 	/**
 	 * The values to choose from, where the code knows them. Null for the two
 	 * style criteria: which styles exist is the taxonomy's answer now, so the
@@ -79,25 +79,25 @@ export const ENUM_CRITERIA: {
 	{
 		key: 'styles',
 		labelKey: 'admin.criterion.albumStyles',
-		hint: 'The style the record was written in.',
+		hintKey: 'admin.criterion.albumStylesHint',
 		options: null,
 	},
 	{
 		key: 'artistStyles',
 		labelKey: 'admin.criterion.artistStyles',
-		hint: 'What the artist is known for — it may be decades from the album.',
+		hintKey: 'admin.criterion.artistStylesHint',
 		options: null,
 	},
 	{
 		key: 'albumFormats',
 		labelKey: 'admin.criterion.albumFormats',
-		hint: '`lp` for studio albums; take in `ep` or `live` deliberately.',
+		hintKey: 'admin.criterion.albumFormatsHint',
 		options: FormatList,
 	},
 	{
 		key: 'artistCountries',
 		labelKey: 'admin.criterion.artistCountries',
-		hint: 'Where the artist is from, not where the pressing was made.',
+		hintKey: 'admin.criterion.artistCountriesHint',
 		options: CountryList,
 	},
 ];

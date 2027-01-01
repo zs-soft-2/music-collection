@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { I18N_IMPORTS } from '@music-collection/core/i18n';
 
-import { hasVinyl } from './upcoming.mapper';
+import { hasVinyl, toCountdownValue } from './upcoming.mapper';
 import { UpcomingPageStore } from './upcoming-page.store';
 import { UPCOMING_FILTER_OPTIONS, UpcomingFilter } from './upcoming.model';
 
@@ -31,6 +31,11 @@ export class UpcomingPageComponent {
 
 	protected onFilter(filter: UpcomingFilter): void {
 		this.store.setFilter(filter);
+	}
+
+	/** The number the countdown sentence names, when it names one. */
+	protected countdownValue(day: string): number | null {
+		return toCountdownValue(day, new Date().toISOString().slice(0, 10));
 	}
 
 	/** The vinyl pressings are picked out of the format chips. */

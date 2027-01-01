@@ -43,7 +43,9 @@
 			}}</small>
 		}
 		@if (error()) {
-			<small class="album-tracks-error">{{ error() }}</small>
+			<small class="album-tracks-error">{{
+				error() ?? '' | transloco
+			}}</small>
 		}
 		@if (params.tracks.length || adding()) {
 			<ol class="album-tracks-list">
@@ -248,7 +250,9 @@
 			</p>
 		}
 		@if (error()) {
-			<small class="album-tracks-error">{{ error() }}</small>
+			<small class="album-tracks-error">{{
+				error() ?? '' | transloco
+			}}</small>
 		}
 		<ng-template #footer>
 			<p-button

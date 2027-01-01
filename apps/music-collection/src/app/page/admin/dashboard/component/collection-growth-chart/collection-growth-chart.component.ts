@@ -26,11 +26,17 @@ const MAX_TICKS = 6;
 			<figcaption class="head">
 				<span class="title">{{ heading() }}</span>
 				<span class="summary">
-					<strong>{{ latest().total }}</strong> releases
+					<strong>{{ latest().total }}</strong>
+					{{ 'ui.collectionGrowthChart.releases' | transloco }}
 					@if (latest().added) {
-						<span class="delta"
-							>+{{ latest().added }} in {{ latest().label }}</span
-						>
+						<span class="delta">{{
+							'ui.collectionGrowthChart.delta'
+								| transloco
+									: {
+											count: latest().added,
+											label: latest().label,
+									  }
+						}}</span>
 					}
 				</span>
 			</figcaption>
@@ -52,12 +58,13 @@ const MAX_TICKS = 6;
 							class="slot"
 							tabindex="0"
 							[attr.aria-label]="
-								point.label +
-								': ' +
-								point.added +
-								' added, ' +
-								point.total +
-								' in total'
+								'ui.collectionGrowthChart.point'
+									| transloco
+										: {
+												label: point.label,
+												added: point.added,
+												total: point.total,
+										  }
 							"
 						>
 							<span class="crosshair" aria-hidden="true"></span>

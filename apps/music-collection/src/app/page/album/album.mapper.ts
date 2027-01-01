@@ -17,6 +17,7 @@ import {
 	isYoutubePlaylistId,
 	isYoutubeVideoId,
 } from '@music-collection/api';
+import type { Translator } from '@music-collection/core/i18n';
 import { MusicCollectionStanding } from '@music-collection/domain/music-collection/core';
 
 import {
@@ -108,16 +109,6 @@ export interface ReleaseRequestDraft {
 	pressing: ReleaseRequestPressing | null;
 	note: string | null;
 }
-
-/** What the collector wants the wanted album on. */
-export const WISHLIST_MEDIA_LABELS: Record<MediaEnum, string> = {
-	[MediaEnum.all]: 'Any format',
-	[MediaEnum.vinyl]: 'Vinyl',
-	[MediaEnum.cd]: 'CD',
-	[MediaEnum.cassette]: 'Cassette',
-	[MediaEnum.dvd]: 'DVD',
-	[MediaEnum.boxset]: 'Box set',
-};
 
 /** What the collector adds to their wishlist. */
 export interface WishlistDraft {
@@ -261,7 +252,8 @@ const roleLabel = (contribution: ContributionEntity) =>
 /** Groups tracks by release heading, vinyl side or disc number. */
 export function groupTracks(
 	tracks: TrackEntity[],
-	contributions: ContributionEntity[]
+	contributions: ContributionEntity[],
+	t: Translator
 ): TrackGroup[] {
 	const positions = tracks.map((track) => track.position ?? '');
 	/** position → person → roles, in credit order. */
@@ -298,11 +290,11 @@ export function groupTracks(
 		const position = track.position ?? '';
 		const side = position.match(/^([A-Z])\d*$/i);
 		if (side) {
-			return `Side ${side[1].toUpperCase()}`;
+			return t('page.album.side', { side: side[1].toUpperCase() });
 		}
 		const disc = position.match(/^(\d+)[-.]\d+$/);
 		if (disc) {
-			return `Disc ${Number(disc[1])}`;
+			return t('page.album.disc', { disc: Number(disc[1]) });
 		}
 		return '';
 	};
@@ -343,7 +335,8 @@ function performerRank(person: CreditPerson): number {
 
 /** Credits grouped by category, one entry per person with all their roles. */
 export function groupCredits(
-	contributions: ContributionEntity[]
+	contributions: ContributionEntity[],
+	t: Translator
 ): CreditGroup[] {
 	const groups = new Map<CreditCategory, Map<string, CreditPerson>>();
 
@@ -389,7 +382,7 @@ export function groupCredits(
 
 			return {
 				key,
-				label: CREDIT_CATEGORY_LABELS[key],
+				label: t(`common.creditCategory.${key}`),
 				people:
 					key === 'performers'
 						? people.sort(
@@ -539,7 +532,8 @@ function pressingSummary(pressing: ReleaseRequestPressing | null): string {
 }
 
 export function toPendingRequestView(
-	request: ReleaseRequest
+	request: ReleaseRequest,
+	t: Translator
 ): PendingRequestView {
 	const summary = pressingSummary(request.pressing);
 
@@ -548,8 +542,10 @@ export function toPendingRequestView(
 		summary:
 			summary ||
 			(request.discogsReleaseId
-				? `Discogs release ${request.discogsReleaseId}`
-				: 'Described pressing'),
+				? t('page.album.discogs-release', {
+						id: request.discogsReleaseId,
+					})
+				: t('page.album.described-pressing')),
 		note: request.note,
 		discogsUrl: request.discogsReleaseId
 			? discogsReleaseUrl(request.discogsReleaseId)

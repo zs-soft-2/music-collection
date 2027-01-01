@@ -60,7 +60,7 @@ export const MyRequestPageStore = signalStore(
 			[
 				...toMyRequestRows(store.requests(), store.responses()),
 				...store.releaseRequests().map(toReleaseRequestRow),
-			].sort((one, other) => other.askedOn.localeCompare(one.askedOn))
+			].sort((one, other) => (other.askedAt ?? 0) - (one.askedAt ?? 0))
 		),
 		isEmpty: computed(
 			() =>

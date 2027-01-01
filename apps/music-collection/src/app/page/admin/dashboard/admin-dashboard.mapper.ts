@@ -241,11 +241,14 @@ export function collectionGrowth(
 }
 
 /** Catalog albums per album type (LP, EP, live, …), most frequent first. */
-export function albumTypeDistribution(albums: AlbumEntity[]): CountDatum[] {
+export function albumTypeDistribution(
+	albums: AlbumEntity[],
+	unknownLabel = 'Unknown'
+): CountDatum[] {
 	const counts = new Map<string, number>();
 
 	for (const album of albums) {
-		const type = toAlbumView(album).albumType ?? 'Unknown';
+		const type = toAlbumView(album).albumType ?? unknownLabel;
 		counts.set(type, (counts.get(type) ?? 0) + 1);
 	}
 

@@ -22,7 +22,7 @@ import {
 	untracked,
 	viewChild,
 } from '@angular/core';
-import { I18N_IMPORTS } from '@music-collection/core/i18n';
+import { I18N_IMPORTS, TextService } from '@music-collection/core/i18n';
 
 import { NetworkEdge, NetworkNode } from '../../network.model';
 import {
@@ -77,6 +77,7 @@ export class NetworkGraphComponent {
 	private readonly svg = viewChild.required<ElementRef<SVGSVGElement>>('svg');
 	private readonly destroyRef = inject(DestroyRef);
 	private readonly layoutService = inject(NetworkLayoutService);
+	private readonly text = inject(TextService);
 
 	/** Simulated positions, before they are stretched to the canvas. */
 	private readonly simulated = signal<ReadonlyMap<string, Point>>(new Map());
@@ -90,7 +91,11 @@ export class NetworkGraphComponent {
 			this.nodes(),
 			this.edges(),
 			this.simulated(),
-			width && height ? width / height : 1
+			width && height ? width / height : 1,
+			{
+				translate: this.text.translator(),
+				plural: this.text.pluralizer(),
+			}
 		);
 	});
 
@@ -136,7 +141,10 @@ export class NetworkGraphComponent {
 	protected readonly summary = computed(() => {
 		const { nodes, edges } = this.layout();
 
-		return `Relationship network: ${nodes.length} nodes, ${edges.length} connections. Use Tab to move between nodes, Enter to show details, F to focus on a node.`;
+		return this.text.translator()('ui.networkGraph.summary', {
+			nodes: nodes.length,
+			connections: edges.length,
+		});
 	});
 
 	/** The first layout of these nodes has not come back yet. */

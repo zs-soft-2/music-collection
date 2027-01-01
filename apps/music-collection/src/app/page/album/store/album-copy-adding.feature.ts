@@ -31,6 +31,8 @@ import {
 } from '@ngrx/signals';
 import { rxMethod } from '@ngrx/signals/rxjs-interop';
 
+import { TextService } from '@music-collection/core/i18n';
+
 import { CopySerialEffect } from '../../../data/copy-serial';
 import { ReleaseRequestEffect } from '../../../data/release-request';
 import type { ReleaseView } from '../../../shared/music-ui';
@@ -146,7 +148,8 @@ export function withAlbumCopyAdding() {
 				collectionItemStateService = inject(CollectionItemStateService),
 				releaseStateService = inject(ReleaseStateService),
 				releaseRequestEffect = inject(ReleaseRequestEffect),
-				serialEffect = inject(CopySerialEffect)
+				serialEffect = inject(CopySerialEffect),
+				text = inject(TextService)
 			) => ({
 				loadCatalogReleases: rxMethod<void>(
 					pipe(
@@ -227,8 +230,9 @@ export function withAlbumCopyAdding() {
 					}
 					if (ownsRelease(store.ownedItems(), pick.releaseId)) {
 						patchState(store, {
-							addError:
-								'This release is already in your collection.',
+							addError: text.translator()(
+								'page.album.error-already-owned-release'
+							),
 						});
 						return;
 					}
@@ -255,7 +259,10 @@ export function withAlbumCopyAdding() {
 						} catch (error) {
 							patchState(store, {
 								claiming: false,
-								addError: toSerialError(error),
+								addError: toSerialError(
+									error,
+									text.translator()
+								),
 							});
 							return;
 						}
@@ -313,8 +320,9 @@ export function withAlbumCopyAdding() {
 						)
 					) {
 						patchState(store, {
-							addError:
-								'This album is already in your collection on this format.',
+							addError: text.translator()(
+								'page.album.error-already-owned-format'
+							),
 						});
 						return;
 					}
@@ -343,8 +351,10 @@ export function withAlbumCopyAdding() {
 							// Here it is the album the server did not find, not
 							// a Discogs one.
 							addError: code.endsWith('not-found')
-								? 'This album is no longer in the catalog.'
-								: describeError(error),
+								? text.translator()(
+										'page.album.error-album-gone'
+									)
+								: describeError(error, text.translator()),
 						});
 						return;
 					}

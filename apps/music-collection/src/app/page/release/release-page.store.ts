@@ -68,7 +68,7 @@ export const ReleasePageStore = signalStore(
 		const pressing = computed<PressingRow | null>(() => {
 			const release = store.release();
 
-			return release ? toPressingRow(release) : null;
+			return release ? toPressingRow(release, text.translator()) : null;
 		});
 
 		return {
@@ -79,7 +79,9 @@ export const ReleasePageStore = signalStore(
 					store
 						.pressings()
 						.filter((other) => other.uid !== store.releaseId())
-						.map(toPressingRow)
+						.map((sibling) =>
+							toPressingRow(sibling, text.translator())
+						)
 				)
 			),
 			/** The date as stored, for the page to format. */
@@ -103,11 +105,17 @@ export const ReleasePageStore = signalStore(
 						: null,
 					row?.albumUid
 						? {
-								label: row.albumName ?? 'Album',
+								label:
+									row.albumName ??
+									text.translator()('page.album.album'),
 								link: ['/album', row.albumUid],
 							}
 						: null,
-					{ label: row?.name ?? 'Pressing' },
+					{
+						label:
+							row?.name ??
+							text.translator()('page.release.pressing'),
+					},
 				]);
 			}),
 		};

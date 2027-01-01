@@ -14,7 +14,7 @@ import {
 import { computed, inject } from '@angular/core';
 import { toObservable } from '@angular/core/rxjs-interop';
 import { measure } from '@music-collection/common/engine';
-import { TextService } from '@music-collection/core/i18n';
+import { LanguageService, TextService } from '@music-collection/core/i18n';
 import {
 	AlbumStateService,
 	AnalyticsService,
@@ -62,7 +62,7 @@ import {
 	ReleaseView,
 	toAlbumView,
 	toArtistView,
-	toReleaseView,
+	toReleaseViewIn,
 } from '../../shared/music-ui';
 import {
 	sortCollectionCards,
@@ -655,7 +655,9 @@ export const HomePageStore = signalStore(
 			musicCollectionEffect = inject(MusicCollectionEffect),
 			bandOfTheWeekEffect = inject(BandOfTheWeekEffect),
 			collectorProfiles = inject(CollectorProfileEffect),
-			ratingEffect = inject(RatingEffect)
+			ratingEffect = inject(RatingEffect),
+			language = inject(LanguageService),
+			releaseText = inject(TextService)
 		) => {
 			/**
 			 * Turns the big card to one of the collections it can show. It
@@ -828,7 +830,11 @@ export const HomePageStore = signalStore(
 													'home.mapReleases',
 													{ releases: items.length },
 													() =>
-														items.map(toReleaseView)
+														items.map(
+															toReleaseViewIn(
+																releaseText.translator()
+															)
+														)
 												),
 												releasesLoading: false,
 											});
@@ -919,7 +925,10 @@ export const HomePageStore = signalStore(
 								tapResponse({
 									next: (cards: CollectorCardDocument[]) =>
 										patchState(store, {
-											wall: toWallEntries(cards),
+											wall: toWallEntries(
+												cards,
+												language.locale()
+											),
 											wallLoading: false,
 										}),
 									error: (error) => {

@@ -34,7 +34,9 @@
 						mcCoverFallback
 						class="cover"
 						[src]="album.coverUrl"
-						[alt]="album.title + ' cover'"
+						[alt]="
+							'common.coverOf' | transloco: { title: album.title }
+						"
 						fetchpriority="high"
 					/>
 				} @else {
@@ -42,7 +44,13 @@
 				}
 
 				<div class="identity">
-					<p class="eyebrow">{{ album.albumType ?? 'Album' }}</p>
+					<p class="eyebrow">
+						{{
+							album.albumType
+								? (album.albumType | mcCatalog: 'format')
+								: ('page.album.album' | transloco)
+						}}
+					</p>
 					<h1>{{ album.title }}</h1>
 
 					<a
@@ -254,7 +262,7 @@
 							{{ 'page.album.original-release' | transloco }}
 						</button>
 					} @else {
-						Original release
+						{{ 'page.album.original-release' | transloco }}
 					}
 				</h2>
 				@if (isOpen('original')) {
@@ -320,7 +328,7 @@
 							{{ 'page.album.listen' | transloco }}
 						</button>
 					} @else {
-						Listen
+						{{ 'page.album.listen' | transloco }}
 					}
 				</h2>
 				@if (isOpen('listen')) {
@@ -485,7 +493,7 @@
 							{{ 'page.album.tracklist' | transloco }}
 						</button>
 					} @else {
-						Tracklist
+						{{ 'page.album.tracklist' | transloco }}
 					}
 				</h2>
 				@if (!isOpen('tracklist')) {
@@ -509,10 +517,11 @@
 				} @else {
 					<p class="empty">
 						@if (store.detailsFailed()) {
-							The tracklist could not be loaded.
+							{{ 'page.album.tracklist-failed' | transloco }}
 						} @else {
-							The tracklist of this album has not been imported
-							yet.
+							{{
+								'page.album.tracklist-not-imported' | transloco
+							}}
 						}
 					</p>
 				}
@@ -536,7 +545,7 @@
 							{{ 'page.album.credits' | transloco }}
 						</button>
 					} @else {
-						Credits
+						{{ 'page.album.credits' | transloco }}
 					}
 				</h2>
 				@if (!isOpen('credits')) {
@@ -585,7 +594,7 @@
 						{{ 'page.album.in-your-collection' | transloco }}
 					</button>
 				} @else {
-					In your collection
+					{{ 'page.album.in-your-collection' | transloco }}
 				}
 			</h2>
 			@if (!isOpen('copies')) {
@@ -756,7 +765,7 @@
 										copy.disposedAt | date: 'yyyy-MM-dd'
 									"
 									>{{
-										copy.disposedAt | date: 'mediumDate'
+										copy.disposedAt | mcDate: 'mediumDate'
 									}}</time
 								>
 							</span>
@@ -817,7 +826,10 @@
 								}}
 							</button>
 						} @else {
-							More from {{ album.artistName }}
+							{{
+								'page.album.moreFrom'
+									| transloco: { artist: album.artistName }
+							}}
 						}
 					</h2>
 					<a class="more" [routerLink]="['/artist', album.artistId]">

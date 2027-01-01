@@ -11,6 +11,7 @@ import {
 	WishlistItemStateService,
 } from '@music-collection/api';
 import { toAlbumCoverUrl } from '@music-collection/common/engine';
+import { TextService, type Translator } from '@music-collection/core/i18n';
 import { tapResponse } from '@ngrx/operators';
 import {
 	patchState,
@@ -88,7 +89,8 @@ function safeUrl(url: string | undefined | null): string | null {
 }
 
 export function toWishlistEntryView(
-	item: WishlistItemEntity
+	item: WishlistItemEntity,
+	t: Translator
 ): WishlistEntryView {
 	const formats = (item.medias ?? [])
 		.filter((media) => media !== 'all')
@@ -104,9 +106,10 @@ export function toWishlistEntryView(
 			id: item.uid,
 			albumId: item.albumReference?.uid ?? '',
 			releaseId: null,
-			title: item.albumReference?.name ?? 'Unknown album',
+			title: item.albumReference?.name ?? t('catalog.unknownAlbum'),
 			artistId: item.artistReference?.uid ?? '',
-			artistName: item.artistReference?.name ?? 'Unknown artist',
+			artistName:
+				item.artistReference?.name ?? t('catalog.unknownArtist'),
 			coverUrl: toAlbumCoverUrl(item.albumReference),
 			format: formats[0] ?? 'other',
 			albumType: null,
@@ -131,8 +134,12 @@ export function toWishlistEntryView(
 /** Wishlist page state: the wanted albums with search and format filter. */
 export const WishlistPageStore = signalStore(
 	withState(initialState),
-	withComputed((store) => {
-		const entries = computed(() => store.items().map(toWishlistEntryView));
+	withComputed((store, text = inject(TextService)) => {
+		const entries = computed(() => {
+			const t = text.translator();
+
+			return store.items().map((item) => toWishlistEntryView(item, t));
+		});
 
 		const searched = computed(() => {
 			const query = store.query().trim().toLowerCase();

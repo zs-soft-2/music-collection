@@ -31,7 +31,7 @@ describe('describeWriteError', () => {
 			describeWriteError(
 				failure('functions/internal', 'A gateway nem válaszolt: …')
 			)
-		).toBe('The image model refused the request. Try again later.');
+		).toBe('ui.musicCollectionAdmin.error.internal');
 	});
 });
 
@@ -91,7 +91,7 @@ describe('describeDrawError', () => {
 		expect(
 			describeDrawError(failure('functions/internal', 'valami baj'))
 		).toStrictEqual({
-			message: 'The image model refused the request. Try again later.',
+			message: 'ui.musicCollectionAdmin.error.internal',
 			reason: null,
 		});
 	});
@@ -101,6 +101,6 @@ describe('describeDrawError', () => {
 			describeDrawError(
 				failure('functions/resource-exhausted', 'elfogyott')
 			).message
-		).toBe("Today's badge allowance is used up.");
+		).toBe('ui.musicCollectionAdmin.error.resource-exhausted');
 	});
 });

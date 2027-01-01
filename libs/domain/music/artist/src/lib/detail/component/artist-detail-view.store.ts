@@ -85,10 +85,15 @@ export const ArtistDetailViewStore = signalStore(
 			activeItemChange: (activeMenuItem: MenuItem): void => {
 				patchState(store, { activeMenuItem });
 				patchState(store, {
-					selectedContent: activeMenuItem?.label?.toLowerCase(),
+					selectedContent: activeMenuItem?.['labelKey']
+						?.split('.')
+						.pop(),
 				});
 
-				if (activeMenuItem?.label === 'Discography') {
+				if (
+					activeMenuItem?.['labelKey'] ===
+					'ui.artistDetailView.discography'
+				) {
 					artistDetailViewService.dispatchListAlbumsByIdAction(
 						store.artist()?.uid || ''
 					);

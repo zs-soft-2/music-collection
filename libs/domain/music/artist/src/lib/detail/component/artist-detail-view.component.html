@@ -11,13 +11,16 @@
 
 				<div class="tab-menu">
 					<p-tabs
-						[value]="store.activeMenuItem().label"
+						[value]="store.activeMenuItem()['labelKey']"
 						(valueChange)="selectMenuItem($event)"
 					>
 						<p-tablist>
-							@for (item of store.menuItems(); track item.label) {
-								<p-tab [value]="item.label">{{
-									item.label
+							@for (
+								item of store.menuItems();
+								track item['labelKey']
+							) {
+								<p-tab [value]="item['labelKey']">{{
+									item['labelKey'] | transloco
 								}}</p-tab>
 							}
 						</p-tablist>

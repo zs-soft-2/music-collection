@@ -21,12 +21,19 @@ import {
  * which record it is a pressing of.
  */
 
-export function toCatalogAlbum(album: AlbumEntity): CatalogAlbum {
+/**
+ * `unknownArtist` is the word shown for an album without an artist; the
+ * effect hands in the reader's language.
+ */
+export function toCatalogAlbum(
+	album: AlbumEntity,
+	unknownArtist = 'Unknown artist'
+): CatalogAlbum {
 	return {
 		uid: album.uid,
 		name: album.name,
 		artistUid: album.artist?.uid ?? '',
-		artistName: album.artist?.name ?? 'Unknown artist',
+		artistName: album.artist?.name ?? unknownArtist,
 		year: toYear(album.year),
 		styles: album.styles ?? [],
 		format: album.format ?? null,

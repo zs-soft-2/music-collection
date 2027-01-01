@@ -33,7 +33,10 @@
 					<img
 						mcCoverFallback
 						[src]="pressing.coverUrl"
-						[alt]="pressing.name + ' cover'"
+						[alt]="
+							'common.coverOf'
+								| transloco: { title: pressing.name }
+						"
 						fetchpriority="high"
 					/>
 				} @else {
@@ -119,7 +122,13 @@
 										<img
 											mcCoverFallback
 											[src]="sibling.coverUrl"
-											[alt]="sibling.name + ' cover'"
+											[alt]="
+												'common.coverOf'
+													| transloco
+														: {
+																title: sibling.name,
+														  }
+											"
 											loading="lazy"
 										/>
 									} @else {
@@ -135,7 +144,8 @@
 												? ('catalog.genericPressing'
 													| transloco)
 												: (sibling.labelName ??
-													'Unknown label')
+													('catalog.unknownLabel'
+														| transloco))
 										}}
 										@if (sibling.country) {
 											· {{ sibling.country }}

@@ -9,6 +9,7 @@ import {
 } from 'rxjs';
 
 import { Injectable, inject, signal } from '@angular/core';
+import { TextService, Translator } from '@music-collection/core/i18n';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FunctionsError } from '@angular/fire/functions';
 import { ActivatedRoute } from '@angular/router';
@@ -72,21 +73,22 @@ function formatValue(value: unknown): string {
 	return typeof value === 'string' ? value.trim() : '';
 }
 
-function loadErrorMessage(error: unknown): string {
+function loadErrorMessage(error: unknown, translate: Translator): string {
 	const code = error instanceof FunctionsError ? error.code : null;
 
 	if (code === 'functions/not-found') {
-		return 'Discogs does not know this label.';
+		return translate('ui.labelForm.discogs-unknown');
 	}
 	if (code === 'functions/resource-exhausted') {
-		return 'Discogs is busy, try again in a minute.';
+		return translate('ui.labelForm.discogs-busy');
 	}
 
-	return 'Loading label data failed.';
+	return translate('ui.labelForm.load-failed');
 }
 
 @Injectable()
 export class LabelFormService {
+	private readonly text = inject(TextService);
 	private activatedRoute = inject(ActivatedRoute);
 	private labelStateService = inject(LabelStateService);
 	private labelUtilService = inject(LabelUtilService);
@@ -229,7 +231,9 @@ export class LabelFormService {
 			} else if (candidates.length === 1) {
 				await this.loadProfile(candidates[0].discogsId);
 			} else {
-				this.externalError.set(`No Discogs label found for "${name}".`);
+				this.externalError.set(
+					this.text.translator()('ui.labelForm.not-found', { name })
+				);
 			}
 		});
 	}
@@ -320,7 +324,9 @@ export class LabelFormService {
 			await step();
 		} catch (error) {
 			console.error(error);
-			this.externalError.set(loadErrorMessage(error));
+			this.externalError.set(
+				loadErrorMessage(error, this.text.translator())
+			);
 		} finally {
 			this.externalLoading.set(false);
 		}

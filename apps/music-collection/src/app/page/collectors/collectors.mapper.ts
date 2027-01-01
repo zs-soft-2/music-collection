@@ -101,7 +101,7 @@ function toRecords(entry: CollectorCardDocument): WallRecord[] {
 		.filter((record) => !!record.title);
 }
 
-function toPlace(entry: CollectorCardDocument): string | null {
+function toPlace(entry: CollectorCardDocument, locale?: string): string | null {
 	const code = clipText(entry.countryCode, 2);
 	const city = clipText(entry.city, 60);
 
@@ -109,11 +109,15 @@ function toPlace(entry: CollectorCardDocument): string | null {
 		return city || null;
 	}
 
-	return city ? `${city}, ${countryName(code)}` : countryName(code);
+	return city
+		? `${city}, ${countryName(code, locale)}`
+		: countryName(code, locale);
 }
 
+/** `locale`: the app's language, which names the countries. */
 export function toWallEntries(
-	documents: readonly CollectorCardDocument[]
+	documents: readonly CollectorCardDocument[],
+	locale?: string
 ): WallEntry[] {
 	return (
 		documents
@@ -126,7 +130,7 @@ export function toWallEntries(
 					displayName,
 					photoURL: pictureUrl(entry.photoURL),
 					initial: (displayName ?? '?').charAt(0).toUpperCase(),
-					place: toPlace(entry),
+					place: toPlace(entry, locale),
 					copies: wholeNumber(entry.copies) ?? 0,
 					points: positiveNumber(entry.points) ?? 0,
 					badges: toBadges(entry),

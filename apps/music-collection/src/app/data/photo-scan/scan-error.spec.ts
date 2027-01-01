@@ -1,5 +1,8 @@
 import { scanQuotaMessage } from './scan-error';
 
+/** Hands the key back, so the test names the sentence without the words. */
+const t = (key: string) => key;
+
 /** A callable error as `@angular/fire` hands it over. */
 const failure = (code: string, source?: string) => ({
 	code,
@@ -9,14 +12,20 @@ const failure = (code: string, source?: string) => ({
 describe('scanQuotaMessage', () => {
 	it('speaks up when the collector has spent their day', () => {
 		expect(
-			scanQuotaMessage(failure('functions/resource-exhausted', 'quota'))
-		).toContain('allowance');
+			scanQuotaMessage(
+				failure('functions/resource-exhausted', 'quota'),
+				t
+			)
+		).toBe('page.scan.quota-spent');
 	});
 
 	it('says it is off when scanning is switched off', () => {
 		expect(
-			scanQuotaMessage(failure('functions/failed-precondition', 'quota'))
-		).toContain('switched off');
+			scanQuotaMessage(
+				failure('functions/failed-precondition', 'quota'),
+				t
+			)
+		).toBe('page.scan.quota-off');
 	});
 
 	/**
@@ -26,16 +35,22 @@ describe('scanQuotaMessage', () => {
 	 */
 	it('leaves a busy service to the page', () => {
 		expect(
-			scanQuotaMessage(failure('functions/resource-exhausted', 'discogs'))
+			scanQuotaMessage(
+				failure('functions/resource-exhausted', 'discogs'),
+				t
+			)
 		).toBeNull();
 		expect(
-			scanQuotaMessage(failure('functions/resource-exhausted', 'vision'))
+			scanQuotaMessage(
+				failure('functions/resource-exhausted', 'vision'),
+				t
+			)
 		).toBeNull();
-		expect(scanQuotaMessage(failure('functions/internal'))).toBeNull();
+		expect(scanQuotaMessage(failure('functions/internal'), t)).toBeNull();
 	});
 
 	it('survives an error that is not one of ours', () => {
-		expect(scanQuotaMessage(null)).toBeNull();
-		expect(scanQuotaMessage(new Error('offline'))).toBeNull();
+		expect(scanQuotaMessage(null, t)).toBeNull();
+		expect(scanQuotaMessage(new Error('offline'), t)).toBeNull();
 	});
 });

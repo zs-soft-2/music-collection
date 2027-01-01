@@ -117,7 +117,7 @@
 					<span
 						class="badge"
 						[class.is-box]="edition === 'box set'"
-						>{{ edition }}</span
+						>{{ edition | mcCatalog: 'formatDescription' }}</span
 					>
 				}
 			</div>
@@ -129,7 +129,7 @@
 			<mc-format-badge [format]="item.format" [weight]="item.weight" />
 			@if (item.albumType || item.year) {
 				<span class="meta-extra">
-					{{ item.albumType }}
+					{{ item.albumType | mcCatalog: 'format' }}
 					@if (item.albumType && item.year) {
 						·
 					}
@@ -170,9 +170,17 @@
 		class="mc-card-place"
 		[attr.data-place-copy]="item.id"
 		[attr.aria-label]="
-			(item.placement ? 'Move ' : 'Place ') + item.title + ' on the shelf'
+			(item.placement
+				? 'ui.releaseCard.move-title'
+				: 'ui.releaseCard.place-title'
+			) | transloco: { title: item.title }
 		"
-		[title]="item.placement ? 'Move on the shelf' : 'Place on the shelf'"
+		[title]="
+			(item.placement
+				? 'ui.releaseCard.move-on-the-shelf'
+				: 'ui.releaseCard.place-on-the-shelf'
+			) | transloco
+		"
 		(click)="place.emit(item.id)"
 	>
 		<i class="pi pi-bookmark" aria-hidden="true"></i>

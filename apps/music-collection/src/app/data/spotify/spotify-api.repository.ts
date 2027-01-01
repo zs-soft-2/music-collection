@@ -254,6 +254,6 @@ export class SpotifyApiError extends Error {
 		public readonly status: number,
 		detail?: string
 	) {
-		super(detail ?? `Spotify request failed (${status}).`);
+		super(detail ?? 'ui.spotifyPlayback.error.request-failed');
 	}
 }

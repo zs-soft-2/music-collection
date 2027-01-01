@@ -94,7 +94,10 @@
 	<p class="summary" aria-live="polite">
 		@if (!store.isLoading()) {
 			@if (store.hasFilter()) {
-				Showing {{ store.visible().length }} albums
+				{{
+					store.visible().length
+						| mcPlural: 'ui.wishlistPage.showing-albums'
+				}}
 				<button
 					type="button"
 					class="link-button"
@@ -103,7 +106,9 @@
 					{{ 'ui.wishlistPage.clear-filters' | transloco }}
 				</button>
 			} @else {
-				{{ store.visible().length }} albums
+				{{
+					store.visible().length | mcPlural: 'ui.wishlistPage.albums'
+				}}
 			}
 		}
 	</p>
@@ -237,11 +242,14 @@
 									target="_blank"
 									rel="noopener noreferrer"
 									[attr.aria-label]="
-										'Shop: ' +
-										entry.release.artistName +
-										' — ' +
-										entry.release.title +
-										' (opens in a new tab)'
+										'ui.wishlistPage.shop-aria'
+											| transloco
+												: {
+														artist: entry.release
+															.artistName,
+														title: entry.release
+															.title,
+												  }
 									"
 								>
 									{{ 'ui.wishlistPage.shop' | transloco }}
@@ -257,9 +265,9 @@
 									class="got-it"
 									[disabled]="store.changingId() === entry.id"
 									[attr.aria-label]="
-										'I have ' +
-										entry.release.title +
-										' — mark it found'
+										'ui.wishlistPage.mark-found'
+											| transloco
+												: { title: entry.release.title }
 									"
 									(click)="store.setFound(entry.id, true)"
 								>
@@ -268,9 +276,10 @@
 										aria-hidden="true"
 									></i>
 									{{
-										store.changingId() === entry.id
-											? 'Saving…'
-											: 'I have it'
+										(store.changingId() === entry.id
+											? 'common.saving'
+											: 'ui.wishlistPage.i-have-it'
+										) | transloco
 									}}
 								</button>
 							}

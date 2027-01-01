@@ -27,6 +27,7 @@ import {
 	ShelfScanSpine,
 	SpineField,
 } from '@music-collection/api';
+import { TextService, type Translator } from '@music-collection/core/i18n';
 import { tapResponse } from '@ngrx/operators';
 import {
 	patchState,
@@ -97,29 +98,29 @@ const initialState: ShelfScanPageState = {
 };
 
 /** What the collector reads when the scan fails. */
-function describeError(error: unknown): string {
+function describeError(error: unknown, t: Translator): string {
 	const code = (error as { code?: string })?.code ?? '';
 	// Two photos, two model requests — and the allowance they came out of is
 	// the same one the single-record scan spends.
-	const quota = scanQuotaMessage(error);
+	const quota = scanQuotaMessage(error, t);
 
 	if (quota) {
 		return quota;
 	}
 	if (code.endsWith('resource-exhausted')) {
-		return 'The reading is busy right now. Try again in a minute.';
+		return t('page.shelf-scan.error-busy');
 	}
 	if (code.endsWith('invalid-argument')) {
-		return 'These photos could not be used. Try another one.';
+		return t('page.shelf-scan.error-photos-unusable');
 	}
 	if (code.endsWith('permission-denied')) {
-		return 'You are not allowed to do this.';
+		return t('page.album.error-not-allowed');
 	}
 	if (code.endsWith('unavailable')) {
-		return 'The lookup is unavailable right now. Try again later.';
+		return t('page.scan.error-unavailable');
 	}
 
-	return 'Something went wrong. Try again later.';
+	return t('page.album.error-generic');
 }
 
 /** Selects a feature's entities and requests the list while it is empty. */
@@ -204,7 +205,8 @@ export const ShelfScanPageStore = signalStore(
 			releaseStateService = inject(ReleaseStateService),
 			collectionItemStateService = inject(CollectionItemStateService),
 			authenticationStateService = inject(AuthenticationStateService),
-			permissionsService = inject(NgxPermissionsService)
+			permissionsService = inject(NgxPermissionsService),
+			text = inject(TextService)
 		) => ({
 			/** Sends the photos and keeps what the server read. */
 			identify: rxMethod<void>(
@@ -241,7 +243,10 @@ export const ShelfScanPageStore = signalStore(
 										patchState(store, {
 											scanning: false,
 											scanned: true,
-											error: describeError(error),
+											error: describeError(
+												error,
+												text.translator()
+											),
 										});
 									},
 								})
@@ -293,7 +298,10 @@ export const ShelfScanPageStore = signalStore(
 									console.error(error);
 									patchState(store, {
 										submitting: false,
-										submitError: describeError(error),
+										submitError: describeError(
+											error,
+											text.translator()
+										),
 									});
 								},
 							})
@@ -377,115 +385,126 @@ export const ShelfScanPageStore = signalStore(
 			},
 		})
 	),
-	withMethods((store, scanEffect = inject(ShelfScanEffect)) => ({
-		/** Scales the picked file and keeps it; the scan starts separately. */
-		addPhoto: rxMethod<Blob>(
-			pipe(
-				filter(
-					() =>
-						!store.scanning() &&
-						store.photos().length < MAX_SHELF_PHOTOS
-				),
-				tap(() => patchState(store, { error: null })),
-				switchMap((file) =>
-					from(scanEffect.prepare(file)).pipe(
-						tapResponse({
-							next: (photo) =>
-								patchState(store, {
-									photos: [...store.photos(), photo],
-								}),
-							error: (error: unknown) => {
-								console.error(error);
-								patchState(store, {
-									error: 'This photo could not be read. Try another one.',
-								});
-							},
-						})
+	withMethods(
+		(
+			store,
+			scanEffect = inject(ShelfScanEffect),
+			text = inject(TextService)
+		) => ({
+			/** Scales the picked file and keeps it; the scan starts separately. */
+			addPhoto: rxMethod<Blob>(
+				pipe(
+					filter(
+						() =>
+							!store.scanning() &&
+							store.photos().length < MAX_SHELF_PHOTOS
+					),
+					tap(() => patchState(store, { error: null })),
+					switchMap((file) =>
+						from(scanEffect.prepare(file)).pipe(
+							tapResponse({
+								next: (photo) =>
+									patchState(store, {
+										photos: [...store.photos(), photo],
+									}),
+								error: (error: unknown) => {
+									console.error(error);
+									patchState(store, {
+										error: text.translator()(
+											'page.scan.error-photo-unreadable'
+										),
+									});
+								},
+							})
+						)
 					)
 				)
-			)
-		),
+			),
 
-		removePhoto(index: number): void {
-			const photos = store.photos();
-			const removed = photos[index];
+			removePhoto(index: number): void {
+				const photos = store.photos();
+				const removed = photos[index];
 
-			if (removed) {
-				URL.revokeObjectURL(removed.previewUrl);
-			}
-			patchState(store, {
-				photos: photos.filter((_, at) => at !== index),
-			});
-		},
+				if (removed) {
+					URL.revokeObjectURL(removed.previewUrl);
+				}
+				patchState(store, {
+					photos: photos.filter((_, at) => at !== index),
+				});
+			},
 
-		setMedia(media: PhotoMedia | null): void {
-			patchState(store, { media });
-		},
+			setMedia(media: PhotoMedia | null): void {
+				patchState(store, { media });
+			},
 
-		/** A corrected field on one row. */
-		edit(position: number, field: SpineField, value: string): void {
-			const trimmed = value.trim();
-			const edit: SpineEdit =
-				field === 'year'
-					? { year: Number(trimmed) || null }
-					: { [field]: trimmed || null };
+			/** A corrected field on one row. */
+			edit(position: number, field: SpineField, value: string): void {
+				const trimmed = value.trim();
+				const edit: SpineEdit =
+					field === 'year'
+						? { year: Number(trimmed) || null }
+						: { [field]: trimmed || null };
 
-			patchState(store, {
-				edits: {
-					...store.edits(),
-					[position]: { ...(store.edits()[position] ?? {}), ...edit },
-				},
-			});
-		},
-
-		/** Takes the other photo's reading for a field in dispute. */
-		takeAlternative(position: number, field: SpineField): void {
-			const spine = store
-				.spines()
-				.find((item) => item.position === position);
-			const value = spine?.alternatives[field];
-
-			if (value === undefined) return;
-
-			patchState(store, {
-				edits: {
-					...store.edits(),
-					[position]: {
-						...(store.edits()[position] ?? {}),
-						[field]: value,
+				patchState(store, {
+					edits: {
+						...store.edits(),
+						[position]: {
+							...(store.edits()[position] ?? {}),
+							...edit,
+						},
 					},
-				},
-			});
-		},
+				});
+			},
 
-		toggleSkipped(position: number): void {
-			const skipped = store.skipped();
+			/** Takes the other photo's reading for a field in dispute. */
+			takeAlternative(position: number, field: SpineField): void {
+				const spine = store
+					.spines()
+					.find((item) => item.position === position);
+				const value = spine?.alternatives[field];
 
-			patchState(store, {
-				skipped: skipped.includes(position)
-					? skipped.filter((item) => item !== position)
-					: [...skipped, position],
-			});
-		},
+				if (value === undefined) return;
 
-		/** Back to the empty state, ready for the next compartment. */
-		reset(): void {
-			store
-				.photos()
-				.forEach((photo) => URL.revokeObjectURL(photo.previewUrl));
-			patchState(store, {
-				photos: [],
-				spines: [],
-				spineCounts: [],
-				edits: {},
-				skipped: [],
-				requestedPositions: [],
-				scanned: false,
-				error: null,
-				submitError: null,
-			});
-		},
-	})),
+				patchState(store, {
+					edits: {
+						...store.edits(),
+						[position]: {
+							...(store.edits()[position] ?? {}),
+							[field]: value,
+						},
+					},
+				});
+			},
+
+			toggleSkipped(position: number): void {
+				const skipped = store.skipped();
+
+				patchState(store, {
+					skipped: skipped.includes(position)
+						? skipped.filter((item) => item !== position)
+						: [...skipped, position],
+				});
+			},
+
+			/** Back to the empty state, ready for the next compartment. */
+			reset(): void {
+				store
+					.photos()
+					.forEach((photo) => URL.revokeObjectURL(photo.previewUrl));
+				patchState(store, {
+					photos: [],
+					spines: [],
+					spineCounts: [],
+					edits: {},
+					skipped: [],
+					requestedPositions: [],
+					scanned: false,
+					error: null,
+					submitError: null,
+				});
+			},
+		})
+	),
 	withHooks({
 		onInit(store) {
 			store.loadCollector();

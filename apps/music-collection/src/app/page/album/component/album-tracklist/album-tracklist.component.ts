@@ -41,7 +41,10 @@ import { TrackGroup } from '../../album.mapper';
 								<button
 									type="button"
 									class="position play"
-									[attr.aria-label]="'Play ' + track.name"
+									[attr.aria-label]="
+										'ui.albumTracklist.play'
+											| transloco: { name: track.name }
+									"
 									(click)="playTrack.emit(track.id)"
 								>
 									<span class="position-text">{{

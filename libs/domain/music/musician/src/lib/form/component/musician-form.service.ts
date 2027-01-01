@@ -9,6 +9,7 @@ import {
 } from 'rxjs';
 
 import { Injectable, inject, signal } from '@angular/core';
+import { TextService, Translator } from '@music-collection/core/i18n';
 import { FunctionsError } from '@angular/fire/functions';
 import { ActivatedRoute } from '@angular/router';
 import {
@@ -60,21 +61,26 @@ function formatValue(value: unknown): string {
 	return typeof value === 'string' ? value.trim() : '';
 }
 
-function loadErrorMessage(error: unknown, discogsId: number): string {
+function loadErrorMessage(
+	error: unknown,
+	discogsId: number,
+	translate: Translator
+): string {
 	const code = error instanceof FunctionsError ? error.code : null;
 
 	if (code === 'functions/not-found') {
-		return `No Discogs artist with id ${discogsId}.`;
+		return translate('ui.musicianForm.discogs-unknown', { id: discogsId });
 	}
 	if (code === 'functions/resource-exhausted') {
-		return 'Discogs is busy, try again in a minute.';
+		return translate('ui.musicianForm.discogs-busy');
 	}
 
-	return 'Loading musician data failed.';
+	return translate('ui.musicianForm.load-failed');
 }
 
 @Injectable()
 export class MusicianFormService {
+	private readonly text = inject(TextService);
 	private activatedRoute = inject(ActivatedRoute);
 	private musicianStateService = inject(MusicianStateService);
 	private musicianUtilService = inject(MusicianUtilService);
@@ -156,7 +162,9 @@ export class MusicianFormService {
 			this.externalComparison.set(this.compare(profile));
 		} catch (error) {
 			console.error(error);
-			this.externalError.set(loadErrorMessage(error, discogsId));
+			this.externalError.set(
+				loadErrorMessage(error, discogsId, this.text.translator())
+			);
 		} finally {
 			this.externalLoading.set(false);
 		}

@@ -123,9 +123,10 @@ import { PlayerStore } from '../../../../shared/player';
 						(click)="player.connectSpotify()"
 					>
 						{{
-							player.spotifyConnecting()
-								? 'Connecting…'
-								: 'Connect Spotify (Premium)'
+							(player.spotifyConnecting()
+								? 'ui.profileSpotify.connecting'
+								: 'ui.profileSpotify.connect'
+							) | transloco
 						}}
 					</button>
 				}

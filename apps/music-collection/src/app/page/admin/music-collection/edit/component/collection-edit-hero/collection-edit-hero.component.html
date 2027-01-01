@@ -15,7 +15,11 @@
 
 		<h1>
 			{{
-				form().name || (isNew() ? 'Add collection' : 'Edit collection')
+				form().name ||
+					((isNew()
+						? 'ui.musicCollectionEdit.add-collection'
+						: 'ui.musicCollectionEdit.edit-collection'
+					) | transloco)
 			}}
 		</h1>
 
@@ -34,7 +38,10 @@
 					"
 				>
 					<i class="pi pi-circle-fill" aria-hidden="true"></i>
-					{{ form().status }}
+					{{
+						'ui.musicCollectionEdit.statusValue.' + form().status
+							| transloco
+					}}
 				</span>
 
 				<span class="pill" [style.--pill]="'var(--mc-info)'">

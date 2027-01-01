@@ -13,11 +13,6 @@ import {
 	ConcertView,
 } from './concert.model';
 
-const MONTH_FORMAT = new Intl.DateTimeFormat('hu-HU', {
-	month: 'long',
-	year: 'numeric',
-});
-const WEEKDAY_FORMAT = new Intl.DateTimeFormat('hu-HU', { weekday: 'long' });
 const MILLISECONDS_A_DAY = 24 * 60 * 60 * 1000;
 
 /** A stored `YYYY-MM-DD` as a date, read as noon UTC so no zone shifts it. */
@@ -143,7 +138,6 @@ export function toMonths(
 			countdown: toCountdown(key, today),
 			day: `${date.getUTCDate()}`,
 			key,
-			weekday: WEEKDAY_FORMAT.format(date),
 		});
 	}
 
@@ -162,7 +156,6 @@ export function toMonths(
 		months.set(key, {
 			days: [day],
 			key,
-			label: MONTH_FORMAT.format(toDate(day.key)),
 		});
 	}
 

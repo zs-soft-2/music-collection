@@ -18,6 +18,7 @@ import {
 	untracked,
 } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
+import { TextService } from '@music-collection/core/i18n';
 import {
 	AlbumStateService,
 	isYoutubeVideoId,
@@ -82,7 +83,8 @@ import {
 } from './player-sources';
 import { withPlayerSpotifyAccount } from './player-spotify-account.feature';
 import { withPlayerYoutubeMusic } from './player-youtube-music.feature';
-import { type TrackSide, sideBreaks } from './sides';
+import { shownMessage } from './shown-message';
+import { type TrackSide, sideBreaks, sideLabel } from './sides';
 
 export type { PlayerSource };
 export * from './player-request';
@@ -157,7 +159,8 @@ export const PlayerStore = signalStore(
 			youtube = inject(YoutubePlaybackStore),
 			consent = inject(ExternalPlayerConsentService),
 			mediaVolume = inject(MediaVolumeEffect),
-			transloco = inject(TranslocoService)
+			transloco = inject(TranslocoService),
+			text = inject(TextService)
 		) => {
 			const albums = store._albums;
 			/** The active language, so a translated title follows a switch. */
@@ -585,9 +588,17 @@ export const PlayerStore = signalStore(
 				 * has nothing better to report.
 				 */
 				error: computed(() =>
-					(now()?.source ?? sourceFor(shown().request)) === 'spotify'
-						? (spotify.error() ?? embed.error())
-						: youtube.error()
+					shownMessage(
+						(now()?.source ?? sourceFor(shown().request)) ===
+							'spotify'
+							? (spotify.error() ?? embed.error())
+							: youtube.error(),
+						text.translator()
+					)
+				),
+				/** The tab-audio capture's last error, in the reader's words. */
+				audioErrorText: computed(() =>
+					shownMessage(store.audioError(), text.translator())
 				),
 				sourceFor: computed(() => sourceFor),
 				/** Which sources a record could be played on at all. */
@@ -1155,7 +1166,8 @@ export const PlayerStore = signalStore(
 			youtube = inject(YoutubePlaybackStore),
 			playLog = inject(PlayLogEffect),
 			document = inject(DOCUMENT),
-			destroyRef = inject(DestroyRef)
+			destroyRef = inject(DestroyRef),
+			text = inject(TextService)
 		) {
 			store.loadSettings(of(undefined));
 			store.loadShuffled(of(undefined));
@@ -1187,7 +1199,9 @@ export const PlayerStore = signalStore(
 				) {
 					return;
 				}
-				untracked(() => void store.holdAtSide(trackId, side.label));
+				const label = sideLabel(side, text.translator());
+
+				untracked(() => void store.holdAtSide(trackId, label));
 			});
 
 			// The album being listened to now; one document per sitting.

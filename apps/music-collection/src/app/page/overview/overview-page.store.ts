@@ -27,7 +27,7 @@ import {
 	MediaFormat,
 	ReleaseView,
 	decadeDistribution,
-	toReleaseView,
+	toReleaseViewIn,
 	topStyles,
 } from '../../shared/music-ui';
 import { withCollectionFollowing } from '../collections/collection-following.feature';
@@ -45,11 +45,7 @@ import {
 	monthlyGrowth,
 	topArtists,
 } from './overview.mapper';
-import {
-	OverviewStat,
-	RECENT_COUNT,
-	TOP_ARTIST_COUNT,
-} from './overview.model';
+import { OverviewStat, RECENT_COUNT, TOP_ARTIST_COUNT } from './overview.model';
 
 /**
  * Styles the ring is given. More than the six it can colour: the ones past
@@ -105,8 +101,7 @@ export const OverviewPageStore = signalStore(
 
 			/** Albums the collector has said something about. */
 			const ratedAlbums = computed(
-				() =>
-					new Set(store.ratings().map((rating) => rating.albumId))
+				() => new Set(store.ratings().map((rating) => rating.albumId))
 			);
 
 			return {
@@ -165,8 +160,9 @@ export const OverviewPageStore = signalStore(
 				formats: computed(() => {
 					const label = text.catalog();
 
-					return formatCounts(stats().byFormat, (format: MediaFormat) =>
-						label('media', format)
+					return formatCounts(
+						stats().byFormat,
+						(format: MediaFormat) => label('media', format)
 					);
 				}),
 				topArtists: computed(() =>
@@ -221,7 +217,8 @@ export const OverviewPageStore = signalStore(
 			authentication = inject(AuthenticationStateService),
 			collectionItemStateService = inject(CollectionItemStateService),
 			musicCollectionEffect = inject(MusicCollectionEffect),
-			ratingEffect = inject(RatingEffect)
+			ratingEffect = inject(RatingEffect),
+			releaseText = inject(TextService)
 		) => ({
 			/**
 			 * Who the overview is of. `authenticatedGuard` keeps a guest off
@@ -244,12 +241,15 @@ export const OverviewPageStore = signalStore(
 				pipe(
 					tap(() => patchState(store, { isLoading: true })),
 					switchMap(() =>
-						(collectionItemStateService.selectLoadedEntities$()
-						).pipe(
+						collectionItemStateService.selectLoadedEntities$().pipe(
 							tapResponse({
 								next: (entities: CollectionItemEntity[]) =>
 									patchState(store, {
-										releases: entities.map(toReleaseView),
+										releases: entities.map(
+											toReleaseViewIn(
+												releaseText.translator()
+											)
+										),
 										isLoading: false,
 									}),
 								error: (error: unknown) => {

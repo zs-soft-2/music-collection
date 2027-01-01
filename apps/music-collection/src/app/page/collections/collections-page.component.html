@@ -116,10 +116,15 @@
 		@if (!store.visible().length) {
 			<p class="empty">
 				@if (store.query().trim()) {
-					No collection matches “{{ store.query().trim() }}”.
+					{{
+						'page.collections.no-match'
+							| transloco: { query: store.query().trim() }
+					}}
 				} @else {
-					Nothing you follow is published any more — the All tab has
-					what there is.
+					{{
+						'page.collections.nothing-you-follow-published'
+							| transloco
+					}}
 				}
 			</p>
 		} @else {
@@ -184,9 +189,13 @@
 													"
 													[alt]="
 														collection.badgeName
-															? collection.badgeName +
-																' badge'
-															: 'Badge'
+															? ('page.collections.badge-named'
+																| transloco
+																	: {
+																			name: collection.badgeName,
+																	  })
+															: ('page.collections.badge'
+																| transloco)
 													"
 												/>
 											}
@@ -199,7 +208,8 @@
 													></i>
 													{{
 														collection.badgeName ||
-															'Complete'
+															('page.collections.complete'
+																| transloco)
 													}}
 												</span>
 											}
@@ -224,8 +234,11 @@
 													aria-valuemin="0"
 													aria-valuemax="100"
 													[attr.aria-label]="
-														'Progress on ' +
-														collection.name
+														'page.collections.progress-on'
+															| transloco
+																: {
+																		name: collection.name,
+																  }
 													"
 												>
 													<span
@@ -239,7 +252,10 @@
 													<strong>{{
 														collection.owned
 													}}</strong>
-													of
+													{{
+														'page.collections.of'
+															| transloco
+													}}
 													{{ collection.total }}
 													<span class="percentage"
 														>·
@@ -300,8 +316,11 @@
 										"
 										[attr.aria-label]="
 											(collection.followed
-												? 'Stop following '
-												: 'Follow ') + collection.name
+												? 'page.collections.stop-following-name'
+												: 'page.collections.follow-name'
+											)
+												| transloco
+													: { name: collection.name }
 										"
 										(click)="onToggleFollow(collection.uid)"
 									>

@@ -33,7 +33,10 @@ const MATCH_LIMIT = 12;
 						<button
 							type="button"
 							class="chip"
-							[attr.aria-label]="'Remove ' + chip.name"
+							[attr.aria-label]="
+								'ui.entityPicker.remove'
+									| transloco: { name: chip.name }
+							"
 							(click)="remove(chip.uid)"
 						>
 							{{ chip.name }}
@@ -47,7 +50,9 @@ const MATCH_LIMIT = 12;
 		<input
 			type="search"
 			[id]="inputId()"
-			[placeholder]="placeholder()"
+			[placeholder]="
+				placeholder() || ('ui.entityPicker.search' | transloco)
+			"
 			[value]="query()"
 			(input)="onQuery($event)"
 		/>
@@ -154,7 +159,8 @@ export class EntityPickerComponent {
 	public readonly options = input.required<PickerOption[]>();
 	public readonly selected = input.required<string[]>();
 	public readonly inputId = input('');
-	public readonly placeholder = input('Search…');
+	/** Empty: the picker's own "Search…". */
+	public readonly placeholder = input('');
 	public readonly selectedChange = output<string[]>();
 
 	protected readonly query = signal('');

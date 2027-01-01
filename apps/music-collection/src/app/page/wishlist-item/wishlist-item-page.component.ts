@@ -1,4 +1,3 @@
-import { DatePipe } from '@angular/common';
 import {
 	ChangeDetectionStrategy,
 	Component,
@@ -6,7 +5,7 @@ import {
 	inject,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { I18N_IMPORTS } from '@music-collection/core/i18n';
+import { I18N_IMPORTS, TextService } from '@music-collection/core/i18n';
 
 import {
 	AdminEditLinkComponent,
@@ -20,7 +19,7 @@ import { CoverFallbackDirective } from '../../shared/image';
 /** The wish page: one record someone is after, and what would answer it. */
 @Component({
 	changeDetection: ChangeDetectionStrategy.OnPush,
-	providers: [DatePipe, WishlistItemPageStore],
+	providers: [WishlistItemPageStore],
 	selector: 'mc-wishlist-item-page',
 	templateUrl: './wishlist-item-page.component.html',
 	styleUrls: ['./wishlist-item-page.component.scss'],
@@ -35,7 +34,7 @@ import { CoverFallbackDirective } from '../../shared/image';
 	],
 })
 export class WishlistItemPageComponent {
-	private readonly datePipe = inject(DatePipe);
+	private readonly text = inject(TextService);
 
 	protected readonly store = inject(WishlistItemPageStore);
 
@@ -44,6 +43,9 @@ export class WishlistItemPageComponent {
 		const artist = this.store.artist();
 		const item = this.store.item();
 		const medias = this.store.medias();
+		const t = this.text.translator();
+		const label = this.text.catalog();
+		const date = this.text.date();
 
 		return [
 			{
@@ -58,19 +60,19 @@ export class WishlistItemPageComponent {
 			},
 			{
 				labelKey: 'fact.wantedOn',
-				value: medias.length ? medias.join(', ') : 'Any format',
+				value: medias.length
+					? medias.map((media) => label('media', media)).join(', ')
+					: t('fact.anyFormat'),
 			},
 			{ labelKey: 'fact.collector', value: this.store.collector() },
 			{
 				labelKey: 'fact.whereSeen',
-				value: item?.sourceLink ? 'Open the offer' : null,
+				value: item?.sourceLink ? t('fact.openTheOffer') : null,
 				href: item?.sourceLink ?? null,
 			},
 			{
 				labelKey: 'fact.lastChange',
-				value: item?.updatedAt
-					? this.datePipe.transform(item.updatedAt, 'medium')
-					: null,
+				value: item?.updatedAt ? date(item.updatedAt, 'medium') : null,
 			},
 		];
 	});

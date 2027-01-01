@@ -10,7 +10,7 @@ import {
 	EntityCounts,
 	EntityQuantityStateService,
 } from '@music-collection/api';
-import { LanguageService } from '@music-collection/core/i18n';
+import { LanguageService, TextService } from '@music-collection/core/i18n';
 import { tapResponse } from '@ngrx/operators';
 import {
 	patchState,
@@ -26,7 +26,7 @@ import { ArtistLineupEffect } from '../../../data/artist-lineup';
 import { TrackStats, TrackStatsEffect } from '../../../data/track-stats';
 import {
 	ReleaseView,
-	toReleaseView,
+	toReleaseViewIn,
 	topStyles,
 } from '../../../shared/music-ui';
 import { ADMIN_NAV, AdminNavItem } from '../admin-nav';
@@ -107,45 +107,58 @@ function entities$<T>(
  */
 export const AdminDashboardStore = signalStore(
 	withState(initialState),
-	withComputed((store, language = inject(LanguageService)) => ({
-		tiles: computed<AdminDashboardTile[]>(() =>
-			COUNTED_ITEMS.map((item) => ({
-				...item,
-				count: store.counts()[item.countType ?? ''] ?? null,
-			}))
-		),
-		quickActions: computed(() =>
-			ADMIN_NAV.flatMap((group) => group.items).filter(
-				(item) => !!item.createLabelKey
-			)
-		),
-		catalogLoading: computed(
-			() => store.albumsLoading() || store.artistsLoading()
-		),
-		completeness: computed(() => {
-			const trackStats = store.trackStats();
+	withComputed(
+		(
+			store,
+			language = inject(LanguageService),
+			text = inject(TextService)
+		) => ({
+			tiles: computed<AdminDashboardTile[]>(() =>
+				COUNTED_ITEMS.map((item) => ({
+					...item,
+					count: store.counts()[item.countType ?? ''] ?? null,
+				}))
+			),
+			quickActions: computed(() =>
+				ADMIN_NAV.flatMap((group) => group.items).filter(
+					(item) => !!item.createLabelKey
+				)
+			),
+			catalogLoading: computed(
+				() => store.albumsLoading() || store.artistsLoading()
+			),
+			completeness: computed(() => {
+				const trackStats = store.trackStats();
 
-			return [
-				...catalogCompleteness(
+				return [
+					...catalogCompleteness(
+						store.albums(),
+						store.artists(),
+						trackStats?.albumUids ?? null,
+						store.artistUidsWithLineup()
+					),
+					...(trackStats ? [trackCompleteness(trackStats)] : []),
+				];
+			}),
+			growth: computed(() =>
+				collectionGrowth(store.releases(), language.locale())
+			),
+			albumTypes: computed(() =>
+				albumTypeDistribution(
 					store.albums(),
-					store.artists(),
-					trackStats?.albumUids ?? null,
-					store.artistUidsWithLineup()
-				),
-				...(trackStats ? [trackCompleteness(trackStats)] : []),
-			];
-		}),
-		growth: computed(() =>
-			collectionGrowth(store.releases(), language.locale())
-		),
-		albumTypes: computed(() => albumTypeDistribution(store.albums())),
-		styles: computed(() =>
-			topStyles(
-				store.albums().map((album) => ({ styles: album.styles ?? [] })),
-				STYLE_COUNT
-			)
-		),
-	})),
+					text.translator()('common.unknown')
+				)
+			),
+			styles: computed(() =>
+				topStyles(
+					store
+						.albums()
+						.map((album) => ({ styles: album.styles ?? [] })),
+					STYLE_COUNT
+				)
+			),
+		})
+	),
 	withMethods(
 		(
 			store,
@@ -154,7 +167,8 @@ export const AdminDashboardStore = signalStore(
 			artistState = inject(ArtistStateService),
 			collectionItemState = inject(CollectionItemStateService),
 			trackStatsEffect = inject(TrackStatsEffect),
-			artistLineupEffect = inject(ArtistLineupEffect)
+			artistLineupEffect = inject(ArtistLineupEffect),
+			releaseText = inject(TextService)
 		) => ({
 			load: rxMethod<void>(
 				pipe(
@@ -257,7 +271,11 @@ export const AdminDashboardStore = signalStore(
 							tapResponse({
 								next: (items) =>
 									patchState(store, {
-										releases: items.map(toReleaseView),
+										releases: items.map(
+											toReleaseViewIn(
+												releaseText.translator()
+											)
+										),
 										releasesLoading: false,
 									}),
 								error: (error) => {

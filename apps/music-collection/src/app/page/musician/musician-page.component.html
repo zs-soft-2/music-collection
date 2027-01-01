@@ -204,7 +204,12 @@
 						[attr.aria-expanded]="bioExpanded()"
 						(click)="bioExpanded.set(!bioExpanded())"
 					>
-						{{ bioExpanded() ? 'Show less' : 'Read more' }}
+						{{
+							(bioExpanded()
+								? 'common.showLess'
+								: 'common.readMore'
+							) | transloco
+						}}
 					</button>
 				}
 			</section>
@@ -260,18 +265,22 @@
 
 								<div class="when">
 									<span class="years">{{
-										band.years ?? 'Years unknown'
+										band.years ??
+											('common.yearsUnknown' | transloco)
 									}}</span>
 									<span class="meta">
 										@if (band.type) {
-											{{ typeLabels[band.type] }}
+											{{
+												band.type
+													| mcCatalog: 'artistType'
+											}}
 										}
 										@if (band.albumCount) {
-											· {{ band.albumCount }}
+											·
 											{{
-												band.albumCount === 1
-													? 'album'
-													: 'albums'
+												band.albumCount
+													| mcPlural
+														: 'page.musician.albumCount'
 											}}
 										}
 										@if (band.collectedReleases) {
@@ -304,7 +313,11 @@
 					@if (span(); as all) {
 						<div class="axis" aria-hidden="true">
 							<span>{{ all.from }}</span>
-							<span>{{ all.active ? 'Now' : all.to }}</span>
+							<span>{{
+								all.active
+									? ('page.musician.now' | transloco)
+									: all.to
+							}}</span>
 						</div>
 					}
 				} @placeholder {
@@ -365,11 +378,11 @@
 										{{ band.years }}
 									}
 									@if (band.albumCount) {
-										· {{ band.albumCount }}
+										·
 										{{
-											band.albumCount === 1
-												? 'album'
-												: 'albums'
+											band.albumCount
+												| mcPlural
+													: 'page.musician.albumCount'
 										}}
 									}
 								</span>
@@ -445,7 +458,10 @@
 									"
 									(click)="store.setAlbumRole(entry.category)"
 								>
-									{{ roleLabels[entry.category] }}
+									{{
+										'page.musician.creditCategory.' +
+											entry.category | transloco
+									}}
 									<span class="chip-count">{{
 										entry.count
 									}}</span>
@@ -546,10 +562,11 @@
 					>
 						{{
 							showAllBandmates()
-								? 'Show fewer bandmates'
-								: 'Show all ' +
-									store.bandmates().length +
-									' bandmates'
+								? ('page.musician.show-fewer-bandmates'
+									| transloco)
+								: ('page.musician.show-all-bandmates'
+									| transloco
+										: { count: store.bandmates().length })
 						}}
 					</button>
 				}

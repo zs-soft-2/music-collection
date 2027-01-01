@@ -20,9 +20,13 @@ const release = (overrides: Partial<ReleaseEntity> = {}): ReleaseEntity =>
 		...overrides,
 	}) as ReleaseEntity;
 
+/** Hands the key back: the words are the dictionary's to test. */
+const pressingRow = (entity: ReleaseEntity) =>
+	toPressingRow(entity, (key) => key);
+
 describe('pressing rows', () => {
 	it('reads a pressing as one line: the record, who made it, what it is', () => {
-		expect(toPressingRow(release())).toEqual(
+		expect(pressingRow(release())).toEqual(
 			expect.objectContaining({
 				uid: '1',
 				name: 'Nevermind — UK press',
@@ -42,7 +46,7 @@ describe('pressing rows', () => {
 	});
 
 	it('tells the album on a format apart from a pressing of it', () => {
-		const row = toPressingRow(
+		const row = pressingRow(
 			release({ generic: true, label: null, country: null })
 		);
 
@@ -54,24 +58,30 @@ describe('pressing rows', () => {
 				country: null,
 			})
 		);
-		expect(toPressingRow(release()).generic).toBe(false);
+		expect(pressingRow(release()).generic).toBe(false);
 	});
 
 	it('falls back to the album name when the pressing was left unnamed', () => {
-		expect(toPressingRow(release({ name: '' })).name).toBe('Nevermind');
+		expect(pressingRow(release({ name: '' })).name).toBe('Nevermind');
+	});
+
+	it('names a pressing with no name and no album as untitled', () => {
+		expect(pressingRow(release({ name: '', album: undefined })).name).toBe(
+			'common.untitledPressing'
+		);
 	});
 
 	it('says nothing about a year it has no date for', () => {
 		expect(
-			toPressingRow(release({ date: undefined as never })).year
+			pressingRow(release({ date: undefined as never })).year
 		).toBeNull();
 	});
 
 	it('puts the newest pressing first and the undated ones last', () => {
 		const rows = [
-			toPressingRow(release({ uid: 'a', date: undefined as never })),
-			toPressingRow(release({ uid: 'b' })),
-			toPressingRow(
+			pressingRow(release({ uid: 'a', date: undefined as never })),
+			pressingRow(release({ uid: 'b' })),
+			pressingRow(
 				release({ uid: 'c', date: new Date('2011-01-01').getTime() })
 			),
 		];
@@ -86,7 +96,7 @@ describe('pressing rows', () => {
 	/** AC-4 of #79: the stored album's entered address wins over its attachment. */
 	it('draws the cover from the entered address over the attached one', () => {
 		expect(
-			toPressingRow(
+			pressingRow(
 				release({
 					album: {
 						uid: 'album-1',

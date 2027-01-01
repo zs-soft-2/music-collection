@@ -2,6 +2,7 @@ import { Observable, filter, tap } from 'rxjs';
 
 import type { Signal } from '@angular/core';
 import type { AlbumEntity, CollectionItemEntity } from '@music-collection/api';
+import type { Translator } from '@music-collection/core/i18n';
 import { WritableStateSource, patchState } from '@ngrx/signals';
 
 import { CopySerialTakenError } from '../../../data/copy-serial';
@@ -27,34 +28,34 @@ export function ownsRelease(
 }
 
 /** What the collector reads when the number is already spoken for. */
-export function toSerialError(error: unknown): string {
+export function toSerialError(error: unknown, t: Translator): string {
 	if (error instanceof CopySerialTakenError) {
 		return error.conflict === 'mine'
-			? 'You have already registered this number on another copy.'
-			: 'Another collector has registered this copy. If it is the one in your hands, check the number on it.';
+			? t('page.collection-item.serial-mine')
+			: t('page.collection-item.serial-theirs');
 	}
 	console.error(error);
 
-	return 'The number could not be checked just now. Try again.';
+	return t('page.collection-item.serial-check-failed');
 }
 
 /** What the collector reads when a request or a Discogs lookup fails. */
-export function describeError(error: unknown): string {
+export function describeError(error: unknown, t: Translator): string {
 	const code = (error as { code?: string })?.code ?? '';
 
 	if (code.endsWith('resource-exhausted')) {
-		return 'Discogs is busy right now. Try again in a minute.';
+		return t('page.album.error-discogs-busy');
 	}
 	if (code.endsWith('not-found')) {
-		return 'This album was not found on Discogs.';
+		return t('page.album.error-not-on-discogs');
 	}
 	if (code.endsWith('permission-denied')) {
-		return 'You are not allowed to do this.';
+		return t('page.album.error-not-allowed');
 	}
 	if (code.endsWith('unavailable')) {
-		return 'Discogs cannot be reached right now.';
+		return t('page.album.error-discogs-unreachable');
 	}
-	return 'Something went wrong. Try again later.';
+	return t('page.album.error-generic');
 }
 
 /**
@@ -62,23 +63,23 @@ export function describeError(error: unknown): string {
  * busy photo reader is not an unreachable Discogs, and only one of the two
  * is worth retrying with the same picture.
  */
-export function describeScanError(error: unknown): string {
+export function describeScanError(error: unknown, t: Translator): string {
 	const { code = '', details } = (error ?? {}) as {
 		code?: string;
 		details?: { source?: string };
 	};
-	const quota = scanQuotaMessage(error);
+	const quota = scanQuotaMessage(error, t);
 
 	if (quota) {
 		return quota;
 	}
 	if (details?.source === 'vision') {
 		return code.endsWith('resource-exhausted')
-			? 'The photo reader is busy right now. Try again in a moment.'
-			: 'This photo could not be read. Try another one, or describe the pressing.';
+			? t('page.album.error-reader-busy')
+			: t('page.album.error-photo-unreadable');
 	}
 
-	return describeError(error);
+	return describeError(error, t);
 }
 
 type PhotoState = { photo: PreparedPhoto | null };

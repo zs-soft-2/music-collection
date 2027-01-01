@@ -23,6 +23,7 @@ import {
 	RoleNames,
 	ScanCandidate,
 } from '@music-collection/api';
+import { TextService, type Translator } from '@music-collection/core/i18n';
 import { tapResponse } from '@ngrx/operators';
 import {
 	patchState,
@@ -87,29 +88,29 @@ const initialState: ScanPageState = {
 };
 
 /** What the collector reads when the scan fails. */
-function describeError(error: unknown): string {
+function describeError(error: unknown, t: Translator): string {
 	const code = (error as { code?: string })?.code ?? '';
 	// The daily allowance comes back as `resource-exhausted` too, and for that
 	// one "try again in a minute" would send the collector back for nothing.
-	const quota = scanQuotaMessage(error);
+	const quota = scanQuotaMessage(error, t);
 
 	if (quota) {
 		return quota;
 	}
 	if (code.endsWith('resource-exhausted')) {
-		return 'Discogs is busy right now. Try again in a minute.';
+		return t('page.album.error-discogs-busy');
 	}
 	if (code.endsWith('invalid-argument')) {
-		return 'This photo could not be used. Try another one.';
+		return t('page.scan.error-photo-unusable');
 	}
 	if (code.endsWith('permission-denied')) {
-		return 'You are not allowed to do this.';
+		return t('page.album.error-not-allowed');
 	}
 	if (code.endsWith('unavailable')) {
-		return 'The lookup is unavailable right now. Try again later.';
+		return t('page.scan.error-unavailable');
 	}
 
-	return 'Something went wrong. Try again later.';
+	return t('page.album.error-generic');
 }
 
 /** Selects a feature's entities and requests the list while it is empty. */
@@ -162,7 +163,8 @@ export const ScanPageStore = signalStore(
 			releaseStateService = inject(ReleaseStateService),
 			collectionItemStateService = inject(CollectionItemStateService),
 			authenticationStateService = inject(AuthenticationStateService),
-			permissionsService = inject(NgxPermissionsService)
+			permissionsService = inject(NgxPermissionsService),
+			text = inject(TextService)
 		) => ({
 			/** Sends the photo and keeps what the server found. */
 			identify: rxMethod<PreparedPhoto>(
@@ -193,7 +195,10 @@ export const ScanPageStore = signalStore(
 									patchState(store, {
 										scanning: false,
 										scanned: true,
-										error: describeError(error),
+										error: describeError(
+											error,
+											text.translator()
+										),
 									});
 								},
 							})
@@ -241,7 +246,10 @@ export const ScanPageStore = signalStore(
 										console.error(error);
 										patchState(store, {
 											requesting: false,
-											requestError: describeError(error),
+											requestError: describeError(
+												error,
+												text.translator()
+											),
 										});
 									},
 								})
@@ -255,8 +263,7 @@ export const ScanPageStore = signalStore(
 					switchMap(() =>
 						entities$(
 							() => albumStateService.selectEntities$(),
-							() =>
-								albumStateService.dispatchListEntitiesAction()
+							() => albumStateService.dispatchListEntitiesAction()
 						).pipe(
 							tapResponse({
 								next: (albums) => patchState(store, { albums }),
@@ -289,8 +296,7 @@ export const ScanPageStore = signalStore(
 			loadOwnedItems: rxMethod<void>(
 				pipe(
 					switchMap(() =>
-						(collectionItemStateService.selectLoadedEntities$()
-						).pipe(
+						collectionItemStateService.selectLoadedEntities$().pipe(
 							tapResponse({
 								next: (ownedItems) =>
 									patchState(store, { ownedItems }),
@@ -333,49 +339,57 @@ export const ScanPageStore = signalStore(
 			},
 		})
 	),
-	withMethods((store, scanEffect = inject(PhotoScanEffect)) => ({
-		/**
-		 * Scales the picked file, then scans it. The scaling happens here and
-		 * not in the browser's upload: a phone photo is ten times larger than
-		 * what the recognition needs.
-		 */
-		scan: rxMethod<Blob>(
-			pipe(
-				filter(() => !store.scanning()),
-				tap(() => patchState(store, { error: null })),
-				switchMap((file) =>
-					from(scanEffect.prepare(file)).pipe(
-						tapResponse({
-							next: (photo) => store.identify(photo),
-							error: (error: unknown) => {
-								console.error(error);
-								patchState(store, {
-									error: 'This photo could not be read. Try another one.',
-								});
-							},
-						})
+	withMethods(
+		(
+			store,
+			scanEffect = inject(PhotoScanEffect),
+			text = inject(TextService)
+		) => ({
+			/**
+			 * Scales the picked file, then scans it. The scaling happens here and
+			 * not in the browser's upload: a phone photo is ten times larger than
+			 * what the recognition needs.
+			 */
+			scan: rxMethod<Blob>(
+				pipe(
+					filter(() => !store.scanning()),
+					tap(() => patchState(store, { error: null })),
+					switchMap((file) =>
+						from(scanEffect.prepare(file)).pipe(
+							tapResponse({
+								next: (photo) => store.identify(photo),
+								error: (error: unknown) => {
+									console.error(error);
+									patchState(store, {
+										error: text.translator()(
+											'page.scan.error-photo-unreadable'
+										),
+									});
+								},
+							})
+						)
 					)
 				)
-			)
-		),
+			),
 
-		/** Back to the empty state, ready for the next record. */
-		reset(): void {
-			const photo = store.photo();
+			/** Back to the empty state, ready for the next record. */
+			reset(): void {
+				const photo = store.photo();
 
-			if (photo) {
-				URL.revokeObjectURL(photo.previewUrl);
-			}
-			patchState(store, {
-				photo: null,
-				candidates: [],
-				signals: null,
-				scanned: false,
-				error: null,
-				requestError: null,
-			});
-		},
-	})),
+				if (photo) {
+					URL.revokeObjectURL(photo.previewUrl);
+				}
+				patchState(store, {
+					photo: null,
+					candidates: [],
+					signals: null,
+					scanned: false,
+					error: null,
+					requestError: null,
+				});
+			},
+		})
+	),
 	withHooks({
 		onInit(store) {
 			store.loadCollector();

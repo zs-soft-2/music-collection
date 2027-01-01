@@ -71,6 +71,24 @@
 			"exact": "Genaue Übereinstimmung",
 			"likely": "Wahrscheinlich",
 			"possible": "Möglich"
+		},
+		"present": "heute",
+		"showLess": "Weniger anzeigen",
+		"showAll": "Alle anzeigen",
+		"readMore": "Weiterlesen",
+		"yearsUnknown": "Jahre unbekannt",
+		"other": "Sonstige",
+		"monthYearFormat": "LLLL y",
+		"pts": "Pkt.",
+		"shelf": "Regal",
+		"coverOf": "Cover von {{title}}",
+		"untitledPressing": "Unbenannte Pressung",
+		"creditCategory": {
+			"performers": "Mitwirkende",
+			"songwriting": "Songwriting",
+			"production": "Produktion",
+			"artwork": "Artwork & Design",
+			"other": "Weitere Credits"
 		}
 	},
 	"catalog": {
@@ -232,7 +250,11 @@
 			"2020": "2020er",
 			"2030": "2030er"
 		},
-		"genericPressing": "Pressung nicht angegeben"
+		"genericPressing": "Pressung nicht angegeben",
+		"unknownLabel": "Unbekanntes Label",
+		"unknownArtist": "Unbekannter Künstler",
+		"unknownAlbum": "Unbekanntes Album",
+		"untitled": "Ohne Titel"
 	},
 	"dailyQuestion": {
 		"template": {
@@ -585,7 +607,16 @@
 			"youtube-already-filled": "Der YouTube-Link ist bereits ausgefüllt; die Treffer werden nur angeboten.",
 			"youtube-quota": "Das tägliche YouTube-Suchkontingent ist aufgebraucht, versuche es morgen noch einmal.",
 			"youtube-error": "Die YouTube-Suche ist fehlgeschlagen. Versuche es noch einmal.",
-			"youtube-not-found": "Keine Treffer auf YouTube."
+			"youtube-not-found": "Keine Treffer auf YouTube.",
+			"image-upload-failed": "Das Bild konnte nicht hochgeladen werden.",
+			"image-remove-failed": "Das Bild konnte nicht entfernt werden.",
+			"image-order-failed": "Die Reihenfolge konnte nicht gespeichert werden.",
+			"models-failed": "Die Modellliste konnte nicht abgerufen werden.",
+			"image-generate-failed": "Das Bild konnte nicht erzeugt werden.",
+			"price-failed": "Der Preis konnte nicht abgefragt werden.",
+			"clip-start-failed": "Die Videoerzeugung ist nicht gestartet.",
+			"clip-status-failed": "Der Stand des Videos konnte nicht abgefragt werden.",
+			"save-failed": "Speichern fehlgeschlagen. Versuch es noch mal."
 		},
 		"label": {
 			"looking-for-this-label": "Label wird gesucht…",
@@ -605,6 +636,10 @@
 			"showAllPressings": {
 				"one": "Alle {{count}} Pressungen zeigen",
 				"other": "Alle {{count}} Pressungen zeigen"
+			},
+			"pressing-count": {
+				"one": "{{count}} Pressung",
+				"other": "{{count}} Pressungen"
 			}
 		},
 		"document": {
@@ -677,7 +712,26 @@
 			"communityAverage": "{{average}} im Schnitt von {{count}} Sammlern",
 			"aboveTheCrowd": "du liegst {{stars}} darüber",
 			"belowTheCrowd": "du liegst {{stars}} darunter",
-			"verdict-not-kept": "Dein Urteil wurde nicht gespeichert. Versuch die Sterne erneut."
+			"verdict-not-kept": "Dein Urteil wurde nicht gespeichert. Versuch die Sterne erneut.",
+			"album": "Album",
+			"tracklist-failed": "Die Titelliste konnte nicht geladen werden.",
+			"tracklist-not-imported": "Die Titelliste dieses Albums wurde noch nicht importiert.",
+			"error-discogs-busy": "Discogs ist gerade ausgelastet. Versuch es in einer Minute noch mal.",
+			"error-not-on-discogs": "Dieses Album wurde auf Discogs nicht gefunden.",
+			"error-not-allowed": "Das darfst du nicht.",
+			"error-discogs-unreachable": "Discogs ist gerade nicht erreichbar.",
+			"error-generic": "Etwas ist schiefgelaufen. Versuch es später noch mal.",
+			"error-reader-busy": "Die Fotoerkennung ist gerade ausgelastet. Versuch es gleich noch mal.",
+			"error-photo-unreadable": "Dieses Foto konnte nicht gelesen werden. Versuch ein anderes oder beschreib die Pressung.",
+			"error-image-unreadable": "Dieses Bild konnte nicht gelesen werden. Versuch ein JPEG oder PNG — ein iPhone-Foto musst du eventuell erst als Bild teilen.",
+			"error-already-owned-release": "Diese Pressung ist schon in deiner Sammlung.",
+			"error-already-owned-format": "Dieses Album ist in diesem Format schon in deiner Sammlung.",
+			"error-album-gone": "Dieses Album ist nicht mehr im Katalog.",
+			"error-already-wished": "Dieses Album steht schon auf deiner Wunschliste.",
+			"discogs-release": "Discogs-Release {{id}}",
+			"described-pressing": "Beschriebene Pressung",
+			"side": "Seite {{side}}",
+			"disc": "Disc {{disc}}"
 		},
 		"artist": {
 			"artist": "Künstler",
@@ -748,7 +802,21 @@
 			"what-you-think": "Was du von der Platte hältst",
 			"another-release": "Andere Ausgabe",
 			"filed-on-format-alone": "Dieses Exemplar ist nur nach Format eingeordnet — der Katalog weiß nicht, welche Pressung du besitzt. Findest du sie in der Liste, ordne das Exemplar ihr zu.",
-			"moveFailed": "Die Ausgabe konnte nicht geändert werden: {{error}}"
+			"moveFailed": "Die Ausgabe konnte nicht geändert werden: {{error}}",
+			"exclusive-tracks": {
+				"one": "{{ count }} Titel",
+				"other": "{{ count }} Titel"
+			},
+			"serial-mine": "Diese Nummer hast du schon bei einem anderen Exemplar eingetragen.",
+			"serial-theirs": "Ein anderer Sammler hat dieses Exemplar schon eingetragen. Wenn es das in deinen Händen ist, prüf die Nummer darauf.",
+			"serial-check-failed": "Die Nummer konnte gerade nicht geprüft werden. Versuch es noch mal.",
+			"serial-needs-pressing": "Dieses Exemplar ist keiner Pressung zugeordnet, daher kann seine Nummer nicht eingetragen werden.",
+			"releases-unreadable": "Die Pressungen des Albums konnten gerade nicht gelesen werden.",
+			"photo-save-failed": "Das Foto konnte nicht gespeichert werden. Versuch es noch mal.",
+			"photo-upload-failed": "Das Foto konnte nicht hochgeladen werden. Versuch es noch mal.",
+			"release-gone": "Diese Pressung ist nicht mehr im Katalog.",
+			"release-taken": "Ein anderes deiner Exemplare ist schon unter dieser Pressung eingeordnet.",
+			"copy": "Exemplar"
 		},
 		"collectors": {
 			"title": "Sammlungen und Sammler",
@@ -852,7 +920,16 @@
 			"pointsBase": {
 				"one": "Grundwert: {{count}} Punkt",
 				"other": "Grundwert: {{count}} Punkte"
-			}
+			},
+			"no-match": "Keine Challenge passt zu „{{query}}“.",
+			"nothing-you-follow-published": "Nichts, dem du folgst, ist noch veröffentlicht — unter „Alle“ findest du, was es gibt.",
+			"badge-named": "Abzeichen {{name}}",
+			"badge": "Abzeichen",
+			"complete": "Vollständig",
+			"progress-on": "Fortschritt bei {{name}}",
+			"of": "von",
+			"stop-following-name": "{{name}} nicht mehr folgen",
+			"follow-name": "{{name}} folgen"
 		},
 		"daily-question": {
 			"question-of-the-day": "Frage des Tages",
@@ -935,7 +1012,11 @@
 			"drag-to-move-scroll": "Ziehen zum Bewegen, scrollen zum Zoomen, und wähle eine Nadel, um zu sehen, wer dort ist.",
 			"back-to-all": "Zurück zu allen",
 			"where-they-are": "Wo sie sind",
-			"no-one-on-the": "Noch niemand auf der Karte."
+			"no-one-on-the": "Noch niemand auf der Karte.",
+			"pinLabel": {
+				"one": "{{country}}: {{count}} Sammler",
+				"other": "{{country}}: {{count}} Sammler"
+			}
 		},
 		"musician": {
 			"musician": "Musiker",
@@ -970,6 +1051,21 @@
 			"collectedReleases": {
 				"one": "{{count}} in deiner Sammlung",
 				"other": "{{count}} in deiner Sammlung"
+			},
+			"now": "Jetzt",
+			"show-fewer-bandmates": "Weniger Bandkollegen anzeigen",
+			"show-all-bandmates": "Alle {{count}} Bandkollegen anzeigen",
+			"albumCount": {
+				"one": "{{count}} Album",
+				"other": "{{count}} Alben"
+			},
+			"current-members": "Aktuelle Mitglieder",
+			"creditCategory": {
+				"performers": "Mitwirkende",
+				"songwriting": "Songwriting",
+				"production": "Produktion",
+				"artwork": "Artwork & Design",
+				"other": "Weitere Credits"
 			}
 		},
 		"network": {
@@ -991,7 +1087,18 @@
 			"member": "Mitglied",
 			"former-member": "Ehemaliges Mitglied",
 			"guest": "Gast",
-			"details": "Details"
+			"details": "Details",
+			"kind": {
+				"musician": "Musiker",
+				"band": "Band",
+				"project": "Projekt",
+				"formation": "Formation"
+			},
+			"edge": {
+				"member": "Mitglied",
+				"former": "ehemaliges Mitglied",
+				"guest": "Gast"
+			}
 		},
 		"radio": {
 			"radio": "Radio",
@@ -1011,7 +1118,11 @@
 				"consentBefore": "Das Radio spielt Platten über YouTube und Spotify. Jede Einbettung schreibt in den Speicher ihres Betreibers und meldet ihm, dass du hier warst, darum fragt sie vorher — die Leiste unten fragt, und die",
 				"consentAfter": "nimmt die Antwort jederzeit zurück."
 			},
-			"andMore": "und {{count}} weitere"
+			"andMore": "und {{count}} weitere",
+			"recordCount": {
+				"one": "{{count}} Platte",
+				"other": "{{count}} Platten"
+			}
 		},
 		"release": {
 			"looking-for-this-pressing": "Pressung wird gesucht…",
@@ -1053,7 +1164,12 @@
 			"label": "Label",
 			"catalogue-number": "Katalognummer",
 			"barcode": "Barcode",
-			"year": "Jahr"
+			"year": "Jahr",
+			"quota-off": "Die Fotoerkennung ist gerade ausgeschaltet.",
+			"quota-spent": "Du hast dein Foto-Kontingent für heute aufgebraucht. Morgen geht es von vorn los.",
+			"error-photo-unusable": "Dieses Foto konnte nicht verwendet werden. Versuch ein anderes.",
+			"error-unavailable": "Die Suche ist gerade nicht verfügbar. Versuch es später noch mal.",
+			"error-photo-unreadable": "Dieses Foto konnte nicht gelesen werden. Versuch ein anderes."
 		},
 		"shelf-scan": {
 			"scan-a-shelf": "Regal einlesen",
@@ -1093,7 +1209,9 @@
 				"cd": "CD",
 				"cassette": "Kassette",
 				"dvd": "DVD"
-			}
+			},
+			"error-busy": "Die Erkennung ist gerade ausgelastet. Versuch es in einer Minute noch mal.",
+			"error-photos-unusable": "Diese Fotos konnten nicht verwendet werden. Versuch ein anderes."
 		},
 		"upcoming": {
 			"coming-out": "Erscheint",
@@ -1118,7 +1236,15 @@
 				"other": "In den nächsten Wochen passt nichts dazu. Es kommen noch {{count}} Platten."
 			},
 			"reissue": "Wiederveröffentlichung",
-			"reissueOf": "Wiederveröffentlichung von {{year}}"
+			"reissueOf": "Wiederveröffentlichung von {{year}}",
+			"countdown": {
+				"today": "Heute",
+				"tomorrow": "Morgen",
+				"days": "in {{value}} Tagen",
+				"nextWeek": "nächste Woche",
+				"weeks": "in {{value}} Wochen"
+			},
+			"cover-alt": "{{title}} von {{artist}}"
 		},
 		"wishlist-item": {
 			"looking-for-this-wish": "Wunsch wird gesucht…",
@@ -1129,7 +1255,8 @@
 			"on-the-wishlist": "Auf der Wunschliste",
 			"open-the-album": "Album öffnen",
 			"pressings-that-would-do": "Pressungen, die es täten",
-			"the-catalog-knows-no": "Der Katalog kennt noch keine Pressung dieses Albums."
+			"the-catalog-knows-no": "Der Katalog kennt noch keine Pressung dieses Albums.",
+			"wish": "Wunsch"
 		},
 		"owned-artist": {
 			"title": "Meine Bands",
@@ -1196,7 +1323,14 @@
 			"add-album": "Neues Album",
 			"add-release": "Neue Pressung",
 			"add-label": "Neues Label",
-			"add-musician": "Neuer Musiker"
+			"add-musician": "Neuer Musiker",
+			"entity": {
+				"artist": "Künstler",
+				"album": "Album",
+				"release": "Pressung",
+				"label": "Label",
+				"musician": "Musiker"
+			}
 		},
 		"concert": {
 			"title": "Konzerte",
@@ -1277,7 +1411,10 @@
 			"browse-move-up": "Nach vorn",
 			"browse-move-down": "Nach hinten",
 			"browse-keys-arrange": "Alt + ↑ ↓ oder ziehen: verschieben",
-			"browse-saving": "Speichern…"
+			"browse-saving": "Speichern…",
+			"play-what-stands-in": "Abspielen, was hier steht: {{where}}",
+			"this-unit": "dieses Möbel",
+			"your-shelf": "Dein Regal"
 		},
 		"networkDetails": {
 			"connections-in-view": "Sichtbare Verbindungen",
@@ -1289,13 +1426,26 @@
 			"parallel-groups": "Parallele Gruppen",
 			"played-together-with": "Spielte zusammen mit",
 			"related-albums": "Verwandte Alben",
-			"owned": "Vorhanden"
+			"owned": "Vorhanden",
+			"bands-projects-formations": "Bands, Projekte & Formationen",
+			"line-up": "Besetzung",
+			"currently-in": "Derzeit in",
+			"current-members": "Aktuelle Mitglieder",
+			"guest": "Gast"
 		},
 		"networkGraph": {
 			"view": "Ansicht",
 			"zoom-in": "Vergrößern",
 			"zoom-out": "Verkleinern",
-			"fit-to-screen": "An Bildschirm anpassen"
+			"fit-to-screen": "An Bildschirm anpassen",
+			"in-your-collection": "in deiner Sammlung",
+			"connections": {
+				"one": "{{count}} Verbindung",
+				"other": "{{count}} Verbindungen"
+			},
+			"summary": "Beziehungsnetz: {{nodes}} Knoten, {{connections}} Verbindungen. Mit Tab wechselst du zwischen den Knoten, Enter zeigt die Details, F setzt den Fokus auf einen Knoten.",
+			"exit-full-screen": "Vollbild verlassen",
+			"open-full-screen": "Vollbild öffnen"
 		},
 		"admin": {
 			"close-admin-menu": "Admin-Menü schließen",
@@ -1320,7 +1470,8 @@
 			"album-types-in-the": "Albumtypen im Katalog",
 			"top-styles": "Häufigste Stile",
 			"top-styles-in-the": "Häufigste Stile im Katalog",
-			"quick-actions": "Schnellaktionen"
+			"quick-actions": "Schnellaktionen",
+			"albums-unit": "Alben"
 		},
 		"collectionDetailPage": {
 			"this-collection-is-not": "Diese Sammlung ist nicht veröffentlicht oder existiert nicht mehr.",
@@ -1398,7 +1549,14 @@
 			"no-photos-of-this": "Keine Fotos von diesem Exemplar.",
 			"replace": "Ersetzen",
 			"remove": "Entfernen",
-			"at-most-two-pictures": "Höchstens zwei Bilder — Vorder- und Rückseite. Sie werden im Browser verkleinert, bevor etwas hochgeladen wird."
+			"at-most-two-pictures": "Höchstens zwei Bilder — Vorder- und Rückseite. Sie werden im Browser verkleinert, bevor etwas hochgeladen wird.",
+			"front": "Vorderseite",
+			"back": "Rückseite",
+			"uploading": "Wird hochgeladen…",
+			"add-a-photo": "Foto hinzufügen",
+			"add-the-back": "Rückseite hinzufügen",
+			"turn-over": "{{title}} umdrehen",
+			"side-of": "{{title}} – {{side}}"
 		},
 		"copyDetailsForm": {
 			"how-you-came-by": "Wie du sie bekommen hast",
@@ -1439,7 +1597,10 @@
 			"paste-a-full-address": "Füge eine vollständige Adresse ein, beginnend mit http:// oder https://.",
 			"it-lands-on-your": "Er landet auf deiner eigenen Wunschliste. Markiere ihn dort als gefunden, sobald du ihn hast.",
 			"cancel": "Abbrechen",
-			"addFailed": "Konnte nicht hinzugefügt werden: {{error}}"
+			"addFailed": "Konnte nicht hinzugefügt werden: {{error}}",
+			"any-format": "Beliebiges Format",
+			"adding": "Wird hinzugefügt…",
+			"submit": "Auf die Wunschliste"
 		},
 		"copyRemoval": {
 			"remove-from-collection": "Aus der Sammlung entfernen",
@@ -1538,7 +1699,9 @@
 			"releases-over-time": "Veröffentlichungen im Zeitverlauf",
 			"in-your-collection": "In deiner Sammlung",
 			"not-collected": "Nicht gesammelt",
-			"in-your-collection2": "In deiner Sammlung"
+			"in-your-collection2": "In deiner Sammlung",
+			"marker": "{{title}}, {{year}}",
+			"marker-owned": "{{title}}, {{year}}, in deiner Sammlung"
 		},
 		"wishlistPage": {
 			"wishlist": "Wunschliste",
@@ -1565,10 +1728,25 @@
 			"found2": "Gefunden",
 			"want-again": "Wieder suchen",
 			"shop": "Shop",
-			"saveFailed": "Konnte nicht gespeichert werden: {{error}}"
+			"saveFailed": "Konnte nicht gespeichert werden: {{error}}",
+			"showing-albums": {
+				"one": "{{ count }} Album angezeigt",
+				"other": "{{ count }} Alben angezeigt"
+			},
+			"albums": {
+				"one": "{{ count }} Album",
+				"other": "{{ count }} Alben"
+			},
+			"i-have-it": "Hab ich",
+			"mark-found": "Ich habe {{ title }} — als gefunden markieren",
+			"shop-aria": "Shop: {{artist}} — {{title}} (öffnet sich in einem neuen Tab)"
 		},
 		"releaseCard": {
-			"dvd": "DVD"
+			"dvd": "DVD",
+			"move-title": "{{title}} im Regal umstellen",
+			"place-title": "{{title}} ins Regal stellen",
+			"move-on-the-shelf": "Im Regal umstellen",
+			"place-on-the-shelf": "Ins Regal stellen"
 		},
 		"copyPlacement": {
 			"place-on-the-shelf": "Ins Regal stellen",
@@ -1584,7 +1762,13 @@
 			"cancel": "Abbrechen",
 			"placeFailed": "Konnte nicht eingeräumt werden: {{error}}",
 			"against-the-left-wall": "Linke Seite",
-			"against-the-right-wall": "Rechte Seite"
+			"against-the-right-wall": "Rechte Seite",
+			"spot": "Reihe {{row}} · Platz {{slot}}",
+			"cell-filed": "{{spot}}, {{count}} hier eingeordnet",
+			"cell-empty": "{{spot}}, leer",
+			"pick-a-compartment": "Wähl ein Fach.",
+			"placing": "Wird eingeordnet…",
+			"place-it-here": "Hier einordnen"
 		},
 		"collectionViewToggle": {
 			"view": "Ansicht",
@@ -1592,7 +1776,8 @@
 			"cards": "Karten"
 		},
 		"errorToast": {
-			"close": "Schließen"
+			"close": "Schließen",
+			"unknown": "Unbekannter Fehler"
 		},
 		"wishlistItemAdmin": {
 			"wishlist-items": "Wunschlisteneinträge",
@@ -1669,7 +1854,11 @@
 			"the-loaded-data-matches": "Die geladenen Daten stimmen mit dem Formular überein.",
 			"cancel3": "Abbrechen",
 			"apply-to-form": "Auf das Formular anwenden",
-			"parentOnDiscogs": "Mutterlabel auf Discogs: {{name}}. Wähle es von Hand — der Katalog hat es womöglich noch nicht."
+			"parentOnDiscogs": "Mutterlabel auf Discogs: {{name}}. Wähle es von Hand — der Katalog hat es womöglich noch nicht.",
+			"discogs-unknown": "Discogs kennt dieses Label nicht.",
+			"discogs-busy": "Discogs ist gerade ausgelastet, versuch es in einer Minute noch einmal.",
+			"load-failed": "Die Labeldaten konnten nicht geladen werden.",
+			"not-found": "Kein Discogs-Label namens „{{ name }}“ gefunden."
 		},
 		"labelTable": {
 			"no-labels-found": "Keine Labels gefunden.",
@@ -1709,7 +1898,11 @@
 			"length": "Länge",
 			"cancel": "Abbrechen",
 			"albumHeading": "Das Album ({{count}})",
-			"ownHeading": "Nur auf dieser Pressung ({{count}})"
+			"ownHeading": "Nur auf dieser Pressung ({{count}})",
+			"save-the-track": "Titel speichern",
+			"add-the-track": "Titel hinzufügen",
+			"save-failed": "Der Titel konnte nicht gespeichert werden.",
+			"remove-failed": "Der Titel konnte nicht entfernt werden."
 		},
 		"releaseForm": {
 			"details": "Details",
@@ -1758,7 +1951,12 @@
 			"cancel3": "Abbrechen",
 			"apply-to-form": "Ins Formular übernehmen",
 			"edition-size": "Auflage",
-			"edition-size-hint": "Wie viele Exemplare dieser Pressung hergestellt wurden, sofern die Platte es angibt (nummerierte oder limitierte Auflage). Die Seltenheitsstufe rechnet damit."
+			"edition-size-hint": "Wie viele Exemplare dieser Pressung hergestellt wurden, sofern die Platte es angibt (nummerierte oder limitierte Auflage). Die Seltenheitsstufe rechnet damit.",
+			"discogs-unknown": "Discogs kennt dieses Album nicht.",
+			"discogs-busy": "Discogs ist gerade ausgelastet, versuch es in einer Minute noch einmal.",
+			"load-failed": "Die Pressungen konnten nicht geladen werden.",
+			"no-pressing": "Discogs führt keine Pressung dieses Albums.",
+			"album-not-found": "Kein Discogs-Album „{{ artist }} – {{ album }}“ gefunden."
 		},
 		"releaseTable": {
 			"no-releases-found": "Keine Veröffentlichungen gefunden.",
@@ -1813,7 +2011,13 @@
 			"take-the-place-back": "Platz zurücknehmen",
 			"no-shelf-drawn-yet": "Noch kein Regal gezeichnet. Zeichne die Elemente in deinem Profil, dann lassen sich die Exemplare hier einräumen.",
 			"cancel": "Abbrechen",
-			"save": "Speichern"
+			"save": "Speichern",
+			"left-wall": "Linke Wand",
+			"right-wall": "Rechte Wand",
+			"placement-lost": "Dieses Exemplar steht in einem Fach, das nicht mehr gezeichnet ist. Wähl ein anderes oder gib den Platz zurück — bis dahin behält es seinen.",
+			"placement-right": "Von der rechten Wand des Fachs aus gezählt, sodass das hintere Ende bleibt, wie auch immer die linke Reihe wächst.",
+			"placement-left": "Von links im Fach gezählt; das Regal ordnet den Rest darum herum.",
+			"placement-auto": "Nicht von Hand eingeordnet: Das Regal stellt dieses Exemplar dorthin, wo die Lesereihenfolge es hinführt."
 		},
 		"collectionItemTable": {
 			"no-collection-items-found": "Keine Sammlungseinträge gefunden.",
@@ -1923,7 +2127,13 @@
 			"apply-to-form": "Auf das Formular anwenden",
 			"filled-in-from": "Ergänzt aus:",
 			"load-failed": "Die Albumdaten konnten nicht geladen werden.",
-			"not-found": "Kein Album gefunden für „{{artist}} – {{name}}“."
+			"not-found": "Kein Album gefunden für „{{artist}} – {{name}}“.",
+			"spotify-invalid": "Das ist kein Spotify-Albumlink. In Spotify: Teilen → Albumlink kopieren.",
+			"spotify-help": "Optional. Füge den Albumlink aus Spotify ein (Teilen → Albumlink kopieren), dann zeigt die Albumseite den Player.",
+			"youtube-music-invalid": "Das ist kein YouTube-Playlist-Link. In YouTube Music: Album öffnen, Teilen → Link kopieren.",
+			"youtube-music-help": "Optional. Füge den Albumlink aus YouTube Music ein (Teilen → Link kopieren), dann lässt sich das Album auf der Albumseite abspielen.",
+			"youtube-videos-invalid": "Jede Zeile muss ein YouTube-Videolink sein.",
+			"youtube-videos-help": "Optional. Ein YouTube-Videolink pro Zeile (Musikvideos, Live-Auftritte)."
 		},
 		"youtubeVideoPicker": {
 			"title": "Videos: {{query}}",
@@ -1963,7 +2173,10 @@
 			"removeNote": "Der Text des Titels wird mit entfernt. Ein erneutes Laden der Titelliste bringt den Titel zurück, den Text nicht.",
 			"load-failed": "Die Titelliste konnte nicht geladen werden.",
 			"not-found": "Keine Titelliste gefunden für „{{artist}} – {{name}}“.",
-			"save-failed": "Die Titelliste konnte nicht gespeichert werden."
+			"save-failed": "Die Titelliste konnte nicht gespeichert werden.",
+			"add-failed": "Der Titel konnte nicht hinzugefügt werden.",
+			"remove-failed": "Der Titel konnte nicht entfernt werden.",
+			"save-track-failed": "Der Titel konnte nicht gespeichert werden."
 		},
 		"albumTable": {
 			"no-albums-found": "Keine Alben gefunden.",
@@ -2111,7 +2324,8 @@
 			"heading": "Alben ({{count}})",
 			"note": "Studioalben und EPs von MusicBrainz, die noch nicht im Katalog sind. Die ausgewählten werden angelegt.",
 			"load-failed": "Die Alben konnten nicht geladen werden.",
-			"not-found": "Keine Alben gefunden für „{{name}}“."
+			"not-found": "Keine Alben gefunden für „{{name}}“.",
+			"create-selected": "{{ count }} Alben anlegen"
 		},
 		"artistTable": {
 			"no-artists-found": "Keine Künstler gefunden.",
@@ -2182,7 +2396,10 @@
 			"the-loaded-data-matches": "Die geladenen Daten stimmen mit dem Formular überein.",
 			"cancel2": "Abbrechen",
 			"apply-to-form": "Auf das Formular anwenden",
-			"nameVariations": "Namensvarianten"
+			"nameVariations": "Namensvarianten",
+			"discogs-unknown": "Kein Discogs-Künstler mit der ID {{ id }}.",
+			"discogs-busy": "Discogs ist gerade ausgelastet, versuch es in einer Minute noch einmal.",
+			"load-failed": "Die Musikerdaten konnten nicht geladen werden."
 		},
 		"musicianTable": {
 			"no-musicians-found": "Keine Musiker gefunden.",
@@ -2195,7 +2412,9 @@
 			"updated": "Geändert",
 			"actions": "Aktionen",
 			"biography": "Biografie",
-			"discogs": "Discogs"
+			"discogs": "Discogs",
+			"edit-name": "{{ name }} bearbeiten",
+			"links": "{{ count }} Links"
 		},
 		"documentAdmin": {
 			"documents": "Dokumente",
@@ -2311,7 +2530,15 @@
 			"spotify": "Spotify",
 			"youtube": "YouTube",
 			"lyricsEarlierBy": "· Text {{seconds}} s früher",
-			"lyricsLaterBy": "· Text {{seconds}} s später"
+			"lyricsLaterBy": "· Text {{seconds}} s später",
+			"time-of": "{{position}} von {{duration}}",
+			"pause": "Pause",
+			"play": "Abspielen",
+			"stop-following-the-music": "Der Musik nicht mehr folgen",
+			"share-audio-to-follow": "Teile den Ton dieses Tabs, damit die Visuals der Musik folgen",
+			"following-the-music": "Folgt der Musik",
+			"follow-the-music": "Der Musik folgen",
+			"dialog-label": "Player: {{title}}"
 		},
 		"joinPrompt": {
 			"make-it-your-collection": "Mach sie zu deiner Sammlung",
@@ -2322,20 +2549,31 @@
 			"in-my-collection": "In meiner Sammlung",
 			"rest-of-the-catalog": "Rest des Katalogs",
 			"in-the-catalog": "im Katalog",
-			"summary": "{{collected}} von {{catalog}} Katalogalben gesammelt"
+			"summary": "{{collected}} von {{catalog}} Katalogalben gesammelt",
+			"collected-share": "gesammelt ({{share}} %)",
+			"short-decade": "’{{year}}er",
+			"column": "{{decade}}: {{catalog}} Alben im Katalog, {{collected}} gesammelt"
 		},
 		"networkSearch": {
 			"search-the-network": "Im Netzwerk suchen",
 			"search-the-network2": "Im Netzwerk suchen…",
-			"search-results": "Suchergebnisse"
+			"search-results": "Suchergebnisse",
+			"results": {
+				"one": "{{count}} Treffer",
+				"other": "{{count}} Treffer"
+			}
 		},
 		"collectionGrowthChart": {
 			"added": "hinzugefügt",
-			"in-total": "insgesamt"
+			"in-total": "insgesamt",
+			"releases": "Veröffentlichungen",
+			"delta": "+{{ count }} in {{ label }}",
+			"point": "{{ label }}: {{ added }} neu, {{ total }} insgesamt"
 		},
 		"completenessMeters": {
 			"open-list": "Liste öffnen",
-			"complete": "vollständig"
+			"complete": "vollständig",
+			"missing": "{{ count }} fehlen"
 		},
 		"releaseRequestRow": {
 			"not-in-the-catalog": "Nicht im Katalog — die Freigabe legt auch das Album an",
@@ -2350,7 +2588,9 @@
 			"reject": "Ablehnen",
 			"add-the-release-to": "Nimm die Veröffentlichung im Admin zum Album auf und verknüpfe sie dann hier.",
 			"importing": "Läuft…",
-			"import-from-discogs": "Von Discogs importieren"
+			"import-from-discogs": "Von Discogs importieren",
+			"discogs-release": "Discogs-Veröffentlichung {{ id }}",
+			"described-pressing": "Beschriebene Pressung"
 		},
 		"releaseRequestAdmin": {
 			"error-not-found": "Nicht gefunden: die Anfrage, ihr Album, die Veröffentlichung oder die Discogs-Veröffentlichung.",
@@ -2375,7 +2615,20 @@
 			"whoever-earned-its-badge": "? Wer ihr Abzeichen verdient hat, verliert es, und das lässt sich hier nicht rückgängig machen.",
 			"cancel": "Abbrechen",
 			"add-discography": "Diskografie anlegen",
-			"suspended": "Ruht"
+			"suspended": "Ruht",
+			"error": {
+				"already-exists": "Eine andere Kollektion verwendet diesen Slug schon.",
+				"failed-precondition": "Abgelehnt: Eine Kollektion ohne Regel kann nicht veröffentlicht werden, ein Elternteil kann kein Nachkomme sein, und eine Kollektion mit Kindern kann nicht gelöscht werden.",
+				"invalid-argument": "Die Definition ist nicht gültig.",
+				"not-found": "Diese Kollektion gibt es nicht mehr.",
+				"permission-denied": "Du darfst die Kollektionen nicht ändern.",
+				"resource-exhausted": "Das heutige Abzeichen-Kontingent ist aufgebraucht.",
+				"internal": "Das Bildmodell hat die Anfrage abgelehnt. Versuch es später noch einmal.",
+				"unknown": "Etwas ist schiefgelaufen. Versuch es später noch einmal."
+			},
+			"under": "· unter {{ name }}",
+			"badge": "· Abzeichen: {{ name }}",
+			"deleting": "Wird gelöscht…"
 		},
 		"musicCollectionEdit": {
 			"a-collection-is-a": "Eine Kollektion ist eine Regel, keine Liste: was zu ihr gehört, wird bei jedem Lesen gegen den Katalog aufgelöst.",
@@ -2455,7 +2708,23 @@
 			"badge": "Abzeichen",
 			"the-look": "Das Aussehen",
 			"the-cover-stands-behind": "Das Titelbild steht hinter der Sammlung, wo immer sie gezeigt wird: auf ihrer Karte und über ihrer eigenen Seite.",
-			"tooFewAlbums": "Auf die Filter passen {{count}} Platte(n). Eine Kollektion lässt sich ab 2 Platten veröffentlichen; als Entwurf kann sie trotzdem gespeichert werden."
+			"tooFewAlbums": "Auf die Filter passen {{count}} Platte(n). Eine Kollektion lässt sich ab 2 Platten veröffentlichen; als Entwurf kann sie trotzdem gespeichert werden.",
+			"pin-model": "Modell des Pins",
+			"gateway-picks": "Das Gateway soll wählen",
+			"drawing": "Wird gezeichnet…",
+			"draw-again": "Neu zeichnen",
+			"generate": "Erzeugen",
+			"add-collection": "Kollektion hinzufügen",
+			"edit-collection": "Kollektion bearbeiten",
+			"statusValue": {
+				"published": "veröffentlicht",
+				"draft": "Entwurf"
+			},
+			"visibilityValue": {
+				"public": "öffentlich",
+				"link": "per Link",
+				"private": "privat"
+			}
 		},
 		"profileSharing": {
 			"page": "Öffentliche Sammlerseite",
@@ -2498,6 +2767,18 @@
 				"country": "Mein Land",
 				"city": "Mein Land und meine Stadt",
 				"profile": "Mein Land, meine Stadt und ich"
+			},
+			"placeHint": {
+				"off": "Nichts darüber, wo du bist, verlässt deine eigenen Einstellungen.",
+				"country": "Du wirst deinem Land zugezählt, ohne dass etwas auf dich zurückweist.",
+				"city": "Eine Nadel auf deiner Stadt, ohne Namen.",
+				"profile": "Die Nadel trägt deinen Namen und dein Bild und führt zu deinem Profil."
+			},
+			"preview": {
+				"off": "Du bist nicht auf der Karte, und nichts davon wird veröffentlicht.",
+				"no-country": "Wähle ein Land — erst dann wird etwas veröffentlicht.",
+				"profile": "Andere sehen eine Nadel auf {{place}} mit deinem Namen und Bild darauf.",
+				"anonymous": "Andere sehen eine Nadel auf {{place}}. Nichts darauf verrät, wer du bist."
 			}
 		},
 		"profilePlayback": {
@@ -2506,7 +2787,12 @@
 			"opens": "Öffnet als",
 			"visuals": "Visuals",
 			"show-the-lyrics-when": "Den Songtext zeigen, wenn es einen gibt",
-			"play-on-to-the": "Weiter zum nächsten Titel"
+			"play-on-to-the": "Weiter zum nächsten Titel",
+			"heading": {
+				"default": "Auf anderen Seiten",
+				"album": "Auf Albumseiten",
+				"track": "Auf Titelseiten"
+			}
 		},
 		"profileShelves": {
 			"draw-the-shelving-you": "Zeichne das Regal, das du wirklich hast. Ein Element ist ein Raster aus Fächern, und ein Fach hat zwei Maße: die Höhe entscheidet, was hineinpasst (eine LP braucht 32 cm, eine DVD 20, eine CD 12, eine Kassette 8), die Länge, wie viel. Platten werden vom ersten Element bis zum letzten eingeräumt — was ein Fach nicht aufnehmen kann, wartet auf das nächste.",
@@ -2555,7 +2841,10 @@
 				"cd": "CD",
 				"cdbox": "Mehr-CD-Ausgabe",
 				"cassette": "Kassette"
-			}
+			},
+			"default-name": "Regal {{number}}",
+			"default-insert-name": "CD-Turm",
+			"rows-by-columns": "{{rows}} × {{columns}}"
 		},
 		"profileSpotify": {
 			"your-own-app-explained": "Mit deiner eigenen Spotify-App steuert dieser Player Spotify: Warteschlange, Radio, nächster Titel, deine eigenen Lautsprecher. Ohne sie bleibt Spotifys eingebetteter Rahmen auf der Albumseite — er spielt vollständig, wenn du bei Spotify angemeldet bist, gesteuert wird er von hier aus aber nicht. Spotify zählt, wer sich über eine App anmeldet — eine App fasst fünfundzwanzig Leute —, deshalb muss es deine eigene sein.",
@@ -2579,7 +2868,9 @@
 			"refresh-device-list2": "Geräteliste aktualisieren",
 			"speakers-show-up-when": "Lautsprecher tauchen auf, wenn sie Spotify Connect unterstützen und eingeschaltet sind. Fehlt einer? Spiel einmal etwas darauf aus der Spotify-App ab und aktualisiere dann.",
 			"volume-in-this-browser": "Lautstärke in diesem Browser",
-			"what-the-browser-player": "Womit der Browser-Player startet. Dies bleibt im Browser statt am Konto — die Lautsprecher unterscheiden sich von Rechner zu Rechner."
+			"what-the-browser-player": "Womit der Browser-Player startet. Dies bleibt im Browser statt am Konto — die Lautsprecher unterscheiden sich von Rechner zu Rechner.",
+			"connecting": "Verbinde…",
+			"connect": "Spotify verbinden (Premium)"
 		},
 		"profileAppearance": {
 			"theme": "Design",
@@ -2622,16 +2913,26 @@
 		"profileAccount": {
 			"display-name": "Anzeigename",
 			"saved": "Gespeichert.",
-			"note": "Dieser Name steht neben dem, was du in den Katalog aufnimmst."
+			"note": "Dieser Name steht neben dem, was du in den Katalog aufnimmst.",
+			"nameless-collector": "Namenloser Sammler"
 		},
 		"nextAlbums": {
 			"the-moment-it-is": "in dem Moment, in dem sie im Regal steht",
 			"moves": "bringt",
 			"closer": "näher",
-			"completes": "Vervollständigt {{collections}}"
+			"completes": "Vervollständigt {{collections}}",
+			"wanted-by": {
+				"one": "Von {{ count }} Challenge gesucht",
+				"other": "Von {{ count }} Challenges gesucht"
+			},
+			"to-go": {
+				"one": "noch {{ count }}",
+				"other": "noch {{ count }}"
+			}
 		},
 		"albumTracklist": {
-			"total-length": "Gesamtlänge"
+			"total-length": "Gesamtlänge",
+			"play": "{{name}} abspielen"
 		},
 		"albumCollections": {
 			"part-of": "Teil von",
@@ -2639,12 +2940,23 @@
 		},
 		"artistLineup": {
 			"former-members": "Ehemalige Mitglieder",
-			"guest-musicians": "Gastmusiker"
+			"guest-musicians": "Gastmusiker",
+			"current-member": "Aktuelles Mitglied",
+			"hide-former-members": "Ehemalige Mitglieder ausblenden",
+			"show-former-members": "Ehemalige Mitglieder anzeigen",
+			"hide-guest-musicians": "Gastmusiker ausblenden",
+			"show-guest-musicians": "Gastmusiker anzeigen",
+			"albums": {
+				"one": "{{count}} Album",
+				"other": "{{count}} Alben"
+			}
 		},
 		"spotifyCallback": {
 			"spotify-sign-in-failed": "Spotify-Anmeldung fehlgeschlagen",
 			"back-to-home": "Zurück zur Startseite",
-			"connecting-to-spotify": "Verbindung zu Spotify…"
+			"connecting-to-spotify": "Verbindung zu Spotify…",
+			"access-denied": "Der Zugriff auf Spotify wurde nicht erlaubt.",
+			"not-completed": "Spotify hat die Anmeldung nicht abgeschlossen."
 		},
 		"youtubePanel": {
 			"choose-what-to-play": "Wähle, was laufen soll",
@@ -2661,7 +2973,9 @@
 			"open": "Video von {{label}} auf YouTube öffnen"
 		},
 		"youtubeDock": {
-			"close-youtube-player": "YouTube-Player schließen"
+			"close-youtube-player": "YouTube-Player schließen",
+			"open-album": "Album öffnen: {{title}}",
+			"player-title": "YouTube-Player: {{title}}"
 		},
 		"consentBar": {
 			"your-choices": "Deine Entscheidungen",
@@ -2684,7 +2998,19 @@
 			"not-in-your-collection": "Nicht in deiner Sammlung"
 		},
 		"adminEditLink": {
-			"edit-in-admin": "Im Admin bearbeiten"
+			"edit-in-admin": "Im Admin bearbeiten",
+			"edit-entity": "{{entity}} im Admin bearbeiten",
+			"edit-entity-named": "{{entity}} {{name}} im Admin bearbeiten",
+			"entity": {
+				"artist": "Künstler",
+				"album": "Album",
+				"release": "Pressung",
+				"label": "Label",
+				"musician": "Musiker",
+				"collection-item": "Sammlungsexemplar",
+				"wishlist-item": "Wunschlisteneintrag",
+				"document": "Dokument"
+			}
 		},
 		"playAlbumButton": {
 			"play-on-spotify": "{{title}} auf Spotify abspielen",
@@ -2701,7 +3027,14 @@
 			"volume-on-device": "Lautstärke mit den Tasten des Geräts regeln",
 			"volume2": "Lautstärke",
 			"open-the-full-screen": "Vollbild-Player öffnen",
-			"full-screen": "Vollbild"
+			"full-screen": "Vollbild",
+			"open-album": "Album öffnen: {{title}}",
+			"pause": "Pause",
+			"play": "Abspielen",
+			"waiting": {
+				"one": "{{count}} wartet",
+				"other": "{{count}} warten"
+			}
 		},
 		"playerPanel": {
 			"previous-track": "Vorheriger Titel",
@@ -2716,7 +3049,9 @@
 		"playerSideBreak": {
 			"turn-the-record-over": "Dreh die Platte um",
 			"play": "{{side}} abspielen",
-			"upNext": "Als Nächstes: {{side}}"
+			"upNext": "Als Nächstes: {{side}}",
+			"side": "Seite {{side}}",
+			"discSide": "Disc {{disc}} · Seite {{side}}"
 		},
 		"playerStation": {
 			"station": "Sender",
@@ -2781,7 +3116,9 @@
 			"savingKeepsBoth": "Das Speichern behält beide — führe eines davon im Katalog zusammen."
 		},
 		"entityPicker": {
-			"noMatch": "Nichts passt zu „{{query}}“."
+			"noMatch": "Nichts passt zu „{{query}}“.",
+			"search": "Suchen…",
+			"remove": "{{ name }} entfernen"
 		},
 		"profileLanguage": {
 			"legend": "Sprache",
@@ -3287,6 +3624,130 @@
 			"access": "Der KI-Dienst nimmt keine Anfragen dieser App an. Sag dem Admin Bescheid.",
 			"provider-error": "Der KI-Dienst hat einen Fehler gemeldet. Versuch es später noch einmal.",
 			"unknown": "Der KI-Dienst hat die Anfrage nicht ausgeführt."
+		},
+		"sceneGenerator": {
+			"title": "Hintergrundbild zeichnen",
+			"by": "Bildmodell",
+			"subject": "Was auf dem Bild sein soll",
+			"subject-placeholder": "ein Ort, auf Englisch — ohne Stilsperre ist das der ganze Prompt",
+			"subject-note": "Ein Ort, keine Band: Der Name ist eine Marke, und das Modell zeichnet ihn ohnehin schlecht.",
+			"start-from-brief": "Startvorlage",
+			"start-from-title": "Ausgehend von {{ title }}",
+			"model": "Modell",
+			"gateway-picks": "Das Gateway soll wählen",
+			"style-lock": "Stilsperre",
+			"size": "Größe",
+			"count": "Bilder",
+			"outgoing": "Das wird gesendet",
+			"wrapped-in-lock": "— in die Sperre {{ lock }} eingebettet",
+			"drawing": "Zeichnet…",
+			"draw": "Zeichne",
+			"kept-hint": "Ein Bild bleibt nur, wenn du es der Kollektion gibst.",
+			"refused": "Der Aufruf hat geklappt, ein Bild kam trotzdem nicht — meist verweigert das Modell. Der häufigste Grund ist ein echter Künstler-, Band- oder Personenname im Text; dann zeichnet das Modell nicht, und im Gateway bleibt ein erfolgreicher Aufruf zu null Dollar. Beschreib den Ort ohne Namen und versuch es noch einmal.",
+			"candidate-alt": "Hintergrund-Kandidat {{ index }}",
+			"title-placeholder": "NAME DER KOLLEKTION",
+			"this-is-the-backdrop": "Das ist der Hintergrund",
+			"saving": "Wird gespeichert…",
+			"use-as-backdrop": "Als Hintergrund nehmen",
+			"download": "Herunterladen",
+			"dropped": "{{ count }} Bild(er) passten nicht in die Antwort — fordere weniger oder kleinere an.",
+			"drawn-by": "Gezeichnet von:",
+			"requested-size": "gewünschte Größe:",
+			"draft": {
+				"none": "Keine Sperre — der Text geht unverändert raus",
+				"nocturne": "Nocturne — Nacht, mit einem warmen Licht",
+				"weathered": "Weathered — kalt, neblig, ohne Sonne",
+				"interior": "Interior — Innenraum, mit einer Lampe"
+			}
+		},
+		"entityCard": {
+			"edit-name": "{{ name }} bearbeiten"
+		},
+		"viewAction": {
+			"view": "Ansehen: {{ entity }} {{ name }}",
+			"entity": {
+				"album": "Album",
+				"artist": "Künstler",
+				"collection-item": "Exemplar",
+				"copy": "Exemplar",
+				"document": "Dokument",
+				"label": "Label",
+				"musician": "Musiker",
+				"release": "Veröffentlichung",
+				"wishlist-item": "Wunschlisteneintrag"
+			}
+		},
+		"carousel": {
+			"earlier": "{{label}}: früher",
+			"further": "{{label}}: weiter",
+			"scroll-back": "Zurückblättern",
+			"scroll-on": "Weiterblättern"
+		},
+		"worldMap": {
+			"label": "Weltkarte"
+		},
+		"artistTile": {
+			"releases": {
+				"one": "{{count}} Veröffentlichung",
+				"other": "{{count}} Veröffentlichungen"
+			}
+		},
+		"releaseRow": {
+			"move-title-on-the-shelf": "{{title}} im Regal umstellen",
+			"place-title-on-the-shelf": "{{title}} ins Regal stellen",
+			"move-on-the-shelf": "Im Regal umstellen",
+			"place-on-the-shelf": "Ins Regal stellen"
+		},
+		"playerContext": {
+			"default": "andere Seiten",
+			"album": "Albumseiten",
+			"track": "Titelseiten"
+		},
+		"pagePlayButton": {
+			"pause": "Pause",
+			"play": "Abspielen"
+		},
+		"spotifyPlayback": {
+			"error": {
+				"sign-in-again": "Melde dich erneut bei Spotify an.",
+				"device-unavailable": "Das ausgewählte Gerät ist nicht verfügbar. Aktualisiere die Geräteliste oder wähle ein anderes.",
+				"refused-premium": "Spotify hat die Anfrage abgelehnt. Für die volle Wiedergabe brauchst du Spotify Premium.",
+				"not-ready": "Der Spotify-Player ist noch nicht bereit.",
+				"track-not-found": "Dieser Titel ist in der Spotify-Version des Albums nicht zu finden.",
+				"no-app": "Gib zuerst eine Spotify-App an, bevor du dich damit anmeldest.",
+				"premium-needed": "Für die volle Wiedergabe brauchst du ein Spotify-Premium-Konto.",
+				"browser-cannot-play": "Dieser Browser kann Spotify nicht abspielen.",
+				"could-not-connect": "Der Spotify-Player konnte sich nicht verbinden.",
+				"sign-in-unverified": "Die Spotify-Anmeldung konnte nicht bestätigt werden.",
+				"token-request-failed": "Die Token-Anfrage bei Spotify ist fehlgeschlagen.",
+				"request-failed": "Die Spotify-Anfrage ist fehlgeschlagen.",
+				"permission-first": "Der Spotify-Player braucht zuerst deine Erlaubnis.",
+				"could-not-load": "Der Spotify-Player konnte nicht geladen werden.",
+				"would-not-play": "Spotify wollte das nicht abspielen."
+			}
+		},
+		"audioCapture": {
+			"error": {
+				"unsupported": "Dieser Browser kann den Ton des Tabs nicht aufnehmen. Versuch es mit Chrome oder Edge.",
+				"no-sound": "Es wurde kein Ton geteilt. Wähle diesen Tab und setze das Häkchen bei „Tab-Audio teilen“."
+			}
+		},
+		"youtubePlayback": {
+			"error": {
+				"not-controllable": "YouTube lässt sich von hier aus nicht steuern — wahrscheinlich blockiert eine Erweiterung sein Player-Skript. Seine eigenen Schaltflächen funktionieren weiterhin."
+			}
+		},
+		"decadeChart": {
+			"column": {
+				"one": "{{label}}: {{count}} Veröffentlichung",
+				"other": "{{label}}: {{count}} Veröffentlichungen"
+			}
+		},
+		"styleBars": {
+			"releases-unit": "Veröffentlichungen"
+		},
+		"spotifyPlayer": {
+			"title": "Spotify-Player: {{title}}"
 		}
 	},
 	"admin": {
@@ -3373,7 +3834,11 @@
 			"artistStyles": "Künstler-Stile",
 			"albumFormats": "Album-Formate",
 			"artistCountries": "Künstler-Länder",
-			"operatorFor": "{{field}} — Operator"
+			"operatorFor": "{{field}} — Operator",
+			"albumStylesHint": "Der Stil, in dem die Platte entstand.",
+			"artistStylesHint": "Wofür der Künstler bekannt ist — das kann Jahrzehnte vom Album entfernt sein.",
+			"albumFormatsHint": "`lp` für Studioalben; `ep` oder `live` nimm bewusst dazu.",
+			"artistCountriesHint": "Woher der Künstler stammt, nicht wo die Pressung gefertigt wurde."
 		},
 		"visibility": {
 			"public": "Öffentlich — für alle gelistet",
@@ -3843,7 +4308,12 @@
 		"subLabels": "Sublabels",
 		"pressings": "Pressungen",
 		"artists": "Künstler",
-		"years": "Jahre"
+		"years": "Jahre",
+		"openThePressing": "Pressung öffnen",
+		"anyFormat": "Beliebiges Format",
+		"openTheOffer": "Angebot öffnen",
+		"uploadedByHand": "Von Hand hochgeladen",
+		"openInANewTab": "In neuem Tab öffnen"
 	},
 	"section": {
 		"about": "Über",

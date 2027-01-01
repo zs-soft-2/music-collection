@@ -1,5 +1,4 @@
 import {
-	COLLECTION_ITEM_GRADE_LABELS,
 	CollectionItemEntity,
 	CollectionItemGrade,
 	CollectionItemPhoto,
@@ -36,8 +35,8 @@ export interface CopyPhotoView {
 	url: string | null;
 	width: number;
 	height: number;
-	/** "Front" or "Back" — what the card is showing. */
-	side: string;
+	/** The key of "Front" or "Back" — what the card is showing. */
+	side: 'ui.copyPhotos.front' | 'ui.copyPhotos.back';
 }
 
 /** The pressing this copy is of: what the release adds to the album. */
@@ -138,8 +137,8 @@ export function toPressingOptions(
 
 /** How the copy was come by, ready to read. */
 export interface CopyProvenanceView {
-	/** "12 March 2019", or null when only the place is known. */
-	date: string | null;
+	/** When it was bought, in ms; null when only the place is known. */
+	date: number | null;
 	place: string | null;
 	/** "4 500 HUF", already formatted. */
 	price: string | null;
@@ -147,10 +146,10 @@ export interface CopyProvenanceView {
 	empty: boolean;
 }
 
-/** The grades, spelled out. */
+/** The grades, as codes: the page spells them out in the language in force. */
 export interface CopyConditionView {
-	media: string | null;
-	sleeve: string | null;
+	media: CollectionItemGrade | null;
+	sleeve: CollectionItemGrade | null;
 	empty: boolean;
 }
 
@@ -163,9 +162,6 @@ export interface CopyTrackView {
 	/** Only on this pressing — a bonus cut, a side the reissue added. */
 	exclusive: boolean;
 }
-
-const GRADE_LABEL = (grade: CollectionItemGrade | null): string | null =>
-	grade ? `${grade} — ${COLLECTION_ITEM_GRADE_LABELS[grade]}` : null;
 
 /**
  * The pictures the copy points at, with the URLs Storage has given back for
@@ -180,7 +176,7 @@ export function toCopyPhotos(
 		url: urls[photo.path] ?? null,
 		width: photo.width,
 		height: photo.height,
-		side: index === 0 ? 'Front' : 'Back',
+		side: index === 0 ? 'ui.copyPhotos.front' : 'ui.copyPhotos.back',
 	}));
 }
 
@@ -221,7 +217,7 @@ export function toCopyProvenance(
 	item: CollectionItemEntity
 ): CopyProvenanceView {
 	const purchase = item.purchase ?? null;
-	const date = purchase?.date ? formatDate(purchase.date) : null;
+	const date = purchase?.date || null;
 	const place = purchase?.place || null;
 	const price =
 		purchase?.price != null
@@ -232,8 +228,8 @@ export function toCopyProvenance(
 }
 
 export function toCopyCondition(item: CollectionItemEntity): CopyConditionView {
-	const media = GRADE_LABEL(item.condition?.media ?? null);
-	const sleeve = GRADE_LABEL(item.condition?.sleeve ?? null);
+	const media = item.condition?.media ?? null;
+	const sleeve = item.condition?.sleeve ?? null;
 
 	return { media, sleeve, empty: !media && !sleeve };
 }
@@ -269,14 +265,6 @@ export function toCopyTracks(
 		duration: track.duration,
 		exclusive: !!releaseUid && track.releaseUid === releaseUid,
 	}));
-}
-
-function formatDate(epochMs: number): string {
-	return new Date(epochMs).toLocaleDateString(undefined, {
-		year: 'numeric',
-		month: 'long',
-		day: 'numeric',
-	});
 }
 
 /**

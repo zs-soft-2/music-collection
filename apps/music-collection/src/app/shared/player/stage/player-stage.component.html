@@ -158,9 +158,14 @@
 					[attr.aria-valuemax]="player.durationMs()"
 					[attr.aria-valuenow]="positionMs()"
 					[attr.aria-valuetext]="
-						formatTime(positionMs()) +
-						' of ' +
-						formatTime(player.durationMs())
+						'ui.playerStage.time-of'
+							| transloco
+								: {
+										position: formatTime(positionMs()),
+										duration: formatTime(
+											player.durationMs()
+										),
+								  }
 					"
 					(click)="seekFromBar($event)"
 					(keydown.arrowleft)="seekBy(-5000)"
@@ -214,7 +219,12 @@
 					<button
 						type="button"
 						class="play"
-						[attr.aria-label]="player.playing() ? 'Pause' : 'Play'"
+						[attr.aria-label]="
+							(player.playing()
+								? 'ui.playerStage.pause'
+								: 'ui.playerStage.play'
+							) | transloco
+						"
 						(click)="player.togglePlay()"
 					>
 						<i
@@ -290,17 +300,19 @@
 					[disabled]="player.audioStatus() === 'starting'"
 					[attr.aria-pressed]="player.audioStatus() === 'on'"
 					[title]="
-						player.audioStatus() === 'on'
-							? 'Stop following the music'
-							: 'Share this tab\'s audio so the visuals follow the music'
+						(player.audioStatus() === 'on'
+							? 'ui.playerStage.stop-following-the-music'
+							: 'ui.playerStage.share-audio-to-follow'
+						) | transloco
 					"
 					(click)="toggleAudioCapture()"
 				>
 					<i class="pi pi-chart-bar" aria-hidden="true"></i>
 					<span>{{
-						player.audioStatus() === 'on'
-							? 'Following the music'
-							: 'Follow the music'
+						(player.audioStatus() === 'on'
+							? 'ui.playerStage.following-the-music'
+							: 'ui.playerStage.follow-the-music'
+						) | transloco
 					}}</span>
 				</button>
 				@if (player.audioStatus() === 'starting') {
@@ -330,7 +342,7 @@
 					</p>
 				}
 			}
-			@if (player.audioError(); as audioError) {
+			@if (player.audioErrorText(); as audioError) {
 				<p class="hint error">{{ audioError }}</p>
 			}
 			<p class="source">

@@ -118,24 +118,34 @@ import {
 											>/{{ row.slug }}</span
 										>
 										@if (row.parentName) {
-											<span
-												>· under
-												{{ row.parentName }}</span
-											>
+											<span>{{
+												'ui.musicCollectionAdmin.under'
+													| transloco
+														: {
+																name: row.parentName,
+														  }
+											}}</span>
 										}
 										@if (row.badgeName) {
-											<span
-												>· badge:
-												{{ row.badgeName }}</span
-											>
+											<span>{{
+												'ui.musicCollectionAdmin.badge'
+													| transloco
+														: {
+																name: row.badgeName,
+														  }
+											}}</span>
 										}
 									</p>
 								</div>
 
 								<div class="side">
-									<span class="tag">{{ row.status }}</span>
 									<span class="tag">{{
-										row.visibility
+										'ui.musicCollectionEdit.statusValue.' +
+											row.status | transloco
+									}}</span>
+									<span class="tag">{{
+										'ui.musicCollectionEdit.visibilityValue.' +
+											row.visibility | transloco
 									}}</span>
 									<span class="total">
 										<strong>{{ row.total }}</strong>
@@ -215,7 +225,12 @@ import {
 						[disabled]="store.busyUid() !== null"
 						(click)="store.confirmDeletion()"
 					>
-						{{ store.busyUid() ? 'Deleting…' : 'Delete' }}
+						{{
+							(store.busyUid()
+								? 'ui.musicCollectionAdmin.deleting'
+								: 'ui.musicCollectionAdmin.delete'
+							) | transloco
+						}}
 					</button>
 				</div>
 			</div>

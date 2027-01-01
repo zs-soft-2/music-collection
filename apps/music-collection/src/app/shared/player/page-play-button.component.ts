@@ -42,7 +42,12 @@ import { PlayerStore } from './player.store';
 						<i class="pi pi-play" aria-hidden="true"></i>
 					}
 				}
-				<span>{{ player.pagePlaying() ? 'Pause' : 'Play' }}</span>
+				<span>{{
+					(player.pagePlaying()
+						? 'ui.pagePlayButton.pause'
+						: 'ui.pagePlayButton.play'
+					) | transloco
+				}}</span>
 			</button>
 		}
 	`,

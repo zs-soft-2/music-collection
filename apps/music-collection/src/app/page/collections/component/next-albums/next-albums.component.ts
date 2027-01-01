@@ -1,4 +1,3 @@
-import { DecimalPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { I18N_IMPORTS } from '@music-collection/core/i18n';
@@ -21,7 +20,7 @@ import { NextAlbumView } from '../../collections.model';
 @Component({
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	selector: 'mc-next-albums',
-	imports: [...I18N_IMPORTS, RouterLink, DecimalPipe],
+	imports: [...I18N_IMPORTS, RouterLink],
 	template: `
 		<ul class="hunt">
 			@for (album of albums(); track album.albumUid) {
@@ -79,10 +78,8 @@ import { NextAlbumView } from '../../collections.model';
 								</span>
 								<span class="hunt-points">
 									<strong
-										>{{
-											album.unlockedPoints | number
-										}}
-										pts</strong
+										>{{ album.unlockedPoints | mcNumber }}
+										{{ 'common.pts' | transloco }}</strong
 									>
 									{{
 										'ui.nextAlbums.the-moment-it-is'
@@ -92,20 +89,25 @@ import { NextAlbumView } from '../../collections.model';
 							} @else {
 								<span class="hunt-worth">
 									@if (album.wantedBy.length > 1) {
-										Wanted by
-										{{ album.wantedBy.length }} collections
+										{{
+											album.wantedBy.length
+												| mcPlural
+													: 'ui.nextAlbums.wanted-by'
+										}}
 									} @else {
 										{{ album.wantedBy[0].name }} —
-										{{ album.wantedBy[0].missing }} to go
+										{{
+											album.wantedBy[0].missing
+												| mcPlural
+													: 'ui.nextAlbums.to-go'
+										}}
 									}
 								</span>
 								<span class="hunt-points">
 									{{ 'ui.nextAlbums.moves' | transloco }}
 									<strong
-										>{{
-											album.potentialPoints | number
-										}}
-										pts</strong
+										>{{ album.potentialPoints | mcNumber }}
+										{{ 'common.pts' | transloco }}</strong
 									>
 									{{ 'ui.nextAlbums.closer' | transloco }}
 								</span>

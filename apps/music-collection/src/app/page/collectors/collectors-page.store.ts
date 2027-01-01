@@ -1,6 +1,7 @@
 import { pipe, switchMap, tap } from 'rxjs';
 
 import { computed, inject } from '@angular/core';
+import { LanguageService } from '@music-collection/core/i18n';
 import { tapResponse } from '@ngrx/operators';
 import {
 	patchState,
@@ -101,7 +102,8 @@ export const CollectorsPageStore = signalStore(
 		(
 			store,
 			profiles = inject(CollectorProfileEffect),
-			definitions = inject(MusicCollectionEffect)
+			definitions = inject(MusicCollectionEffect),
+			language = inject(LanguageService)
 		) => ({
 			load: rxMethod<void>(
 				pipe(
@@ -111,7 +113,10 @@ export const CollectorsPageStore = signalStore(
 							tapResponse({
 								next: (cards: CollectorCardDocument[]) =>
 									patchState(store, {
-										entries: toWallEntries(cards),
+										entries: toWallEntries(
+											cards,
+											language.locale()
+										),
 										loading: false,
 									}),
 								error: (error) => {

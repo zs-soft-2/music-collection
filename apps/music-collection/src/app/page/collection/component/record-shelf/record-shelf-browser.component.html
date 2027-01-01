@@ -93,9 +93,13 @@
 						@if (record.release.year) {
 							<span>{{ record.release.year }}</span>
 						}
-						<span>{{ record.release.format }}</span>
+						<span>{{
+							record.release.format | mcCatalog: 'media'
+						}}</span>
 						@if (record.release.albumType) {
-							<span>{{ record.release.albumType }}</span>
+							<span>{{
+								record.release.albumType | mcCatalog: 'format'
+							}}</span>
 						}
 						@if (record.release.labelName) {
 							<span>{{ record.release.labelName }}</span>

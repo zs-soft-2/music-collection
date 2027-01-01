@@ -2,10 +2,11 @@ import {
 	ChangeDetectionStrategy,
 	Component,
 	computed,
+	inject,
 	input,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { I18N_IMPORTS } from '@music-collection/core/i18n';
+import { I18N_IMPORTS, TextService } from '@music-collection/core/i18n';
 
 import { DiscographyAlbum } from '../../../../shared/music-ui';
 import { CoverFallbackDirective } from '../../../../shared/image';
@@ -41,6 +42,8 @@ const LEVEL_STEP = 22;
 export class DiscographyTimelineComponent {
 	public readonly albums = input.required<DiscographyAlbum[]>();
 
+	private readonly text = inject(TextService);
+
 	private readonly range = computed(() => {
 		const years = this.albums()
 			.map((album) => album.year)
@@ -57,6 +60,7 @@ export class DiscographyTimelineComponent {
 	protected readonly markers = computed<Marker[]>(() => {
 		const { start, end } = this.range();
 		const levels = new Map<number, number>();
+		const t = this.text.translator();
 
 		return this.albums()
 			.filter((album) => album.year !== null)
@@ -75,9 +79,12 @@ export class DiscographyTimelineComponent {
 					left,
 					align: left < 35 ? 'start' : left > 65 ? 'end' : 'center',
 					level,
-					label: `${album.title}, ${year}${
-						owned ? ', in your collection' : ''
-					}`,
+					label: t(
+						owned
+							? 'ui.discographyTimeline.marker-owned'
+							: 'ui.discographyTimeline.marker',
+						{ title: album.title, year }
+					),
 				};
 			});
 	});

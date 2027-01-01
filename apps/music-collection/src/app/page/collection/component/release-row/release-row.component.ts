@@ -61,12 +61,14 @@ import {
 
 			<span class="tags">
 				@for (edition of item.editions; track edition) {
-					<span class="tag">{{ edition }}</span>
+					<span class="tag">{{
+						edition | mcCatalog: 'formatDescription'
+					}}</span>
 				}
 			</span>
 
 			<span class="year">{{ item.year ?? '—' }}</span>
-			<span class="type">{{ item.albumType ?? '' }}</span>
+			<span class="type">{{ item.albumType | mcCatalog: 'format' }}</span>
 			<mc-format-badge
 				class="format"
 				[format]="item.format"
@@ -98,14 +100,16 @@ import {
 					class="row-action"
 					[attr.data-place-copy]="item.id"
 					[attr.aria-label]="
-						(item.placement ? 'Move ' : 'Place ') +
-						item.title +
-						' on the shelf'
+						(item.placement
+							? 'ui.releaseRow.move-title-on-the-shelf'
+							: 'ui.releaseRow.place-title-on-the-shelf'
+						) | transloco: { title: item.title }
 					"
 					[title]="
-						item.placement
-							? 'Move on the shelf'
-							: 'Place on the shelf'
+						(item.placement
+							? 'ui.releaseRow.move-on-the-shelf'
+							: 'ui.releaseRow.place-on-the-shelf'
+						) | transloco
 					"
 					(click)="place.emit(item.id)"
 				>

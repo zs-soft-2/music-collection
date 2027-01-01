@@ -1,6 +1,7 @@
 import { Subject, of, throwError } from 'rxjs';
 
 import { TestBed } from '@angular/core/testing';
+import { provideI18nTesting } from '@music-collection/core/i18n/testing';
 
 import {
 	CatalogBundleEffect,
@@ -59,6 +60,7 @@ describe('CatalogBundleAdminStore', () => {
 
 		TestBed.configureTestingModule({
 			providers: [
+				provideI18nTesting(),
 				CatalogBundleAdminStore,
 				{
 					provide: CatalogBundleEffect,

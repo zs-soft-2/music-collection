@@ -41,7 +41,11 @@
 							[checked]="isPicked(option)"
 							(change)="toggleMedia(option)"
 						/>
-						{{ labels[option] }}
+						{{
+							option === 'all'
+								? ('ui.wishlistDialog.any-format' | transloco)
+								: (option | mcCatalog: 'media')
+						}}
 					</label>
 				}
 			</div>
@@ -93,7 +97,12 @@
 				class="primary-button"
 				[disabled]="linkInvalid() || busy()"
 			>
-				{{ busy() ? 'Adding…' : 'Add to wishlist' }}
+				{{
+					(busy()
+						? 'ui.wishlistDialog.adding'
+						: 'ui.wishlistDialog.submit'
+					) | transloco
+				}}
 			</button>
 		</div>
 	</form>

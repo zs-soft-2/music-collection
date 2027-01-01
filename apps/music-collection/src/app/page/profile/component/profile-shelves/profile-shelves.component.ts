@@ -259,7 +259,11 @@ const DRAWING = { width: 132, height: 120, minCell: 4 };
 					[style.--cols]="shelf.columns"
 					[style.--cell-w.px]="shelf.cell.width"
 					[style.--cell-h.px]="shelf.cell.height"
-					[attr.aria-label]="shelf.rows + ' by ' + shelf.columns"
+					[attr.aria-label]="
+						'ui.profileShelves.rows-by-columns'
+							| transloco
+								: { rows: shelf.rows, columns: shelf.columns }
+					"
 				>
 					@for (cell of shelf.cells; track $index) {
 						<span
@@ -280,7 +284,9 @@ const DRAWING = { width: 132, height: 120, minCell: 4 };
 					[placeholder]="'ui.profileShelves.shelf-name' | transloco"
 					[value]="shelf.name"
 					[attr.maxlength]="limits.maxNameLength"
-					[attr.aria-label]="'Shelf name'"
+					[attr.aria-label]="
+						'ui.profileShelves.shelf-name' | transloco
+					"
 					(change)="store.renameShelf(shelf.id, name.value)"
 				/>
 

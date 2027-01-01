@@ -245,7 +245,10 @@ function toFavourites(
 }
 
 /** The place, as much of it as was shared. */
-function toPlace(document: CollectorProfileDocument): string | null {
+function toPlace(
+	document: CollectorProfileDocument,
+	locale?: string
+): string | null {
 	const code = clip(document.countryCode, 2);
 	const city = clip(document.city, 60);
 
@@ -253,11 +256,15 @@ function toPlace(document: CollectorProfileDocument): string | null {
 		return city || null;
 	}
 
-	return city ? `${city}, ${countryName(code)}` : countryName(code);
+	return city
+		? `${city}, ${countryName(code, locale)}`
+		: countryName(code, locale);
 }
 
+/** `locale`: the app's language, which names the country. */
 export function toCollectorView(
-	document: CollectorProfileDocument | null
+	document: CollectorProfileDocument | null,
+	locale?: string
 ): CollectorView | null {
 	if (!document) {
 		return null;
@@ -271,7 +278,7 @@ export function toCollectorView(
 			displayName,
 			photoURL: picture(document.photoURL),
 			initial: (displayName ?? '?').charAt(0).toUpperCase(),
-			place: toPlace(document),
+			place: toPlace(document, locale),
 			updatedAt: count(document.updatedAt),
 		},
 		numbers: toNumbers(document),

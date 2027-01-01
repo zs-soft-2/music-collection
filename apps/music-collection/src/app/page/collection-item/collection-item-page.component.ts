@@ -1,4 +1,3 @@
-import { DatePipe } from '@angular/common';
 import {
 	ChangeDetectionStrategy,
 	Component,
@@ -58,7 +57,6 @@ import { PagePlayButtonComponent } from '../../shared/player';
 		PagePlayButtonComponent,
 		PressingSwitchComponent,
 		StarRatingComponent,
-		DatePipe,
 	],
 })
 export class CollectionItemPageComponent {
@@ -74,7 +72,11 @@ export class CollectionItemPageComponent {
 				label: this.text.translator()('nav.collection'),
 				link: '/collection',
 			},
-			{ label: album?.title ?? 'Copy' },
+			{
+				label:
+					album?.title ??
+					this.text.translator()('page.collection-item.copy'),
+			},
 		]);
 	});
 

@@ -41,7 +41,7 @@ import {
 	ReleaseView,
 	toArtistView,
 	toDiscography,
-	toReleaseView,
+	toReleaseViewIn,
 } from '../../shared/music-ui';
 import { Crumb, pageTrail } from '../../shared/page-breadcrumb';
 import { withCopyDisposal } from '../../shared/copy-disposal/copy-disposal.feature';
@@ -237,11 +237,15 @@ function withAlbumPage() {
 						.filter((copy) => copy.albumId === store.albumId())
 				),
 				trackGroups: computed(() =>
-					groupTracks(store.tracks(), store.contributions())
+					groupTracks(
+						store.tracks(),
+						store.contributions(),
+						text.translator()
+					)
 				),
 				totalDuration: computed(() => totalDuration(store.tracks())),
 				creditGroups: computed(() =>
-					groupCredits(store.contributions())
+					groupCredits(store.contributions(), text.translator())
 				),
 				/** Other albums of the same artist, nearest release years first. */
 				moreAlbums: computed(() => {
@@ -305,7 +309,8 @@ export const AlbumPageStore = signalStore(
 			permissionsService = inject(NgxPermissionsService),
 			albumDetailsEffect = inject(AlbumDetailsEffect),
 			musicCollectionEffect = inject(MusicCollectionEffect),
-			playLogEffect = inject(PlayLogEffect)
+			playLogEffect = inject(PlayLogEffect),
+			releaseText = inject(TextService)
 		) => {
 			let catalogRequested = false;
 
@@ -487,8 +492,11 @@ export const AlbumPageStore = signalStore(
 										next: (items) =>
 											patchState(store, {
 												ownedItems: items,
-												releases:
-													items.map(toReleaseView),
+												releases: items.map(
+													toReleaseViewIn(
+														releaseText.translator()
+													)
+												),
 												releasesLoading: false,
 											}),
 										error: (error) => {

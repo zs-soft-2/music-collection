@@ -1,4 +1,3 @@
-import { DatePipe } from '@angular/common';
 import {
 	ChangeDetectionStrategy,
 	Component,
@@ -6,7 +5,7 @@ import {
 	inject,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { I18N_IMPORTS } from '@music-collection/core/i18n';
+import { I18N_IMPORTS, TextService } from '@music-collection/core/i18n';
 
 import {
 	AdminAccessService,
@@ -26,7 +25,7 @@ import { CoverFallbackDirective } from '../../shared/image';
  */
 @Component({
 	changeDetection: ChangeDetectionStrategy.OnPush,
-	providers: [DatePipe, ReleasePageStore],
+	providers: [ReleasePageStore],
 	selector: 'mc-release-page',
 	templateUrl: './release-page.component.html',
 	styleUrls: ['./release-page.component.scss'],
@@ -44,7 +43,7 @@ import { CoverFallbackDirective } from '../../shared/image';
 	],
 })
 export class ReleasePageComponent {
-	private readonly datePipe = inject(DatePipe);
+	private readonly text = inject(TextService);
 
 	protected readonly store = inject(ReleasePageStore);
 	protected readonly admin = inject(AdminAccessService);
@@ -52,6 +51,8 @@ export class ReleasePageComponent {
 	protected readonly facts = computed<EntityFact[]>(() => {
 		const pressing = this.store.pressing();
 		const releasedAt = this.store.releasedAt();
+		const t = this.text.translator();
+		const catalogDate = this.text.catalogDate();
 
 		return [
 			{
@@ -78,13 +79,13 @@ export class ReleasePageComponent {
 			},
 			{
 				labelKey: 'fact.released',
-				value: releasedAt
-					? this.datePipe.transform(releasedAt, 'longDate')
-					: null,
+				value: releasedAt ? catalogDate(releasedAt) : null,
 			},
 			{
 				labelKey: 'fact.discogs',
-				value: this.store.discogsUrl() ? 'Open the pressing' : null,
+				value: this.store.discogsUrl()
+					? t('fact.openThePressing')
+					: null,
 				href: this.store.discogsUrl(),
 			},
 		];

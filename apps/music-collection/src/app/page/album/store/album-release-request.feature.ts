@@ -7,6 +7,7 @@ import {
 	DiscogsVersion,
 	ReleaseRequest,
 } from '@music-collection/api';
+import { TextService } from '@music-collection/core/i18n';
 import { tapResponse } from '@ngrx/operators';
 import {
 	patchState,
@@ -75,7 +76,7 @@ export function withAlbumReleaseRequest() {
 			}>(),
 		},
 		withState(initialState),
-		withComputed((store) => {
+		withComputed((store, text = inject(TextService)) => {
 			const albumEntity = computed(
 				() => albumOf(store.albums(), store.albumId()) ?? null
 			);
@@ -94,7 +95,9 @@ export function withAlbumReleaseRequest() {
 								request.status === 'pending' &&
 								request.album?.uid === store.albumId()
 						)
-						.map(toPendingRequestView)
+						.map((request) =>
+							toPendingRequestView(request, text.translator())
+						)
 				),
 				/** The collector's rejected requests for this album, with the reason. */
 				rejectedRequests: computed(() =>
@@ -105,7 +108,9 @@ export function withAlbumReleaseRequest() {
 								request.status === 'rejected' &&
 								request.album?.uid === store.albumId()
 						)
-						.map(toPendingRequestView)
+						.map((request) =>
+							toPendingRequestView(request, text.translator())
+						)
 				),
 				discogsOptions: computed(() => {
 					const masterId = albumEntity()?.discogs?.masterId ?? null;
@@ -123,7 +128,8 @@ export function withAlbumReleaseRequest() {
 			(
 				store,
 				authenticationStateService = inject(AuthenticationStateService),
-				releaseRequestEffect = inject(ReleaseRequestEffect)
+				releaseRequestEffect = inject(ReleaseRequestEffect),
+				text = inject(TextService)
 			) => {
 				/** The Discogs pressings of the album's master, once per master. */
 				const loadDiscogsVersions = rxMethod<number>(
@@ -154,8 +160,10 @@ export function withAlbumReleaseRequest() {
 											console.error(error);
 											patchState(store, {
 												discogsLoading: false,
-												discogsError:
-													describeError(error),
+												discogsError: describeError(
+													error,
+													text.translator()
+												),
 											});
 										},
 									})
@@ -246,8 +254,10 @@ export function withAlbumReleaseRequest() {
 											console.error(error);
 											patchState(store, {
 												requesting: false,
-												requestError:
-													describeError(error),
+												requestError: describeError(
+													error,
+													text.translator()
+												),
 											});
 										},
 									})

@@ -327,7 +327,7 @@ export const YoutubePlaybackStore = signalStore(
 							// on it, and every button that stood for it.
 							patchState(store, {
 								controllable: false,
-								error: 'YouTube could not be controlled from here — an extension is most likely blocking its player script. Its own buttons still work.',
+								error: 'ui.youtubePlayback.error.not-controllable',
 							});
 						}
 					});

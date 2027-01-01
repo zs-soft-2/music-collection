@@ -47,7 +47,11 @@
 								<span>
 									{{ marker.album.year }}
 									@if (marker.album.albumType) {
-										· {{ marker.album.albumType }}
+										·
+										{{
+											marker.album.albumType
+												| mcCatalog: 'format'
+										}}
 									}
 								</span>
 								@if (marker.owned) {

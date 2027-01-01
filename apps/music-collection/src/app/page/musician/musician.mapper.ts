@@ -169,7 +169,9 @@ export function toMusicianBands(
 	memberships: MembershipEntity[],
 	artists: ArtistView[],
 	releases: ReleaseView[],
-	currentYear: number
+	currentYear: number,
+	/** The open end of a span ("1983–present"), in the language in force. */
+	present = 'present'
 ): MusicianBandView[] {
 	const artistsById = new Map(artists.map((artist) => [artist.id, artist]));
 
@@ -191,7 +193,7 @@ export function toMusicianBands(
 				type: artist?.type ?? null,
 				kind: membership.kind === 'member' ? 'member' : 'guest',
 				instruments: sortInstruments(membership.instruments ?? []),
-				years: membershipYears(membership, currentYear),
+				years: membershipYears(membership, currentYear, present),
 				span: spanOf(membership, currentYear),
 				active: isCurrentMember(membership),
 				albumCount: membership.albumCount ?? 0,
@@ -262,6 +264,19 @@ export function albumRoleCounts(
 		.filter((entry) => entry.count > 0);
 }
 
+/** The words of the shared years, in the language in force. */
+export interface BandmateWords {
+	/** The open end of a span: "1983–present". */
+	present: string;
+	/** Both are current members, years unknown. */
+	currentMembers: string;
+}
+
+const ENGLISH_BANDMATE_WORDS: BandmateWords = {
+	present: 'present',
+	currentMembers: 'Current members',
+};
+
 /**
  * Musicians who were members of the same band at the same time, current
  * ones first; `lineups` are the full line-ups of the musician's bands.
@@ -270,7 +285,8 @@ export function toBandmates(
 	musicianUid: string,
 	memberships: MembershipEntity[],
 	lineups: MembershipEntity[][],
-	currentYear: number
+	currentYear: number,
+	words: BandmateWords = ENGLISH_BANDMATE_WORDS
 ): BandmateView[] {
 	const byArtist = new Map<string, MembershipEntity[]>();
 
@@ -313,7 +329,9 @@ export function toBandmates(
 			bandmate.together.push({
 				band: own.artistName,
 				years:
-					span && otherSpan ? formatSpan(overlap) : 'Current members',
+					span && otherSpan
+						? formatSpan(overlap, words.present)
+						: words.currentMembers,
 				active: overlap.active,
 			});
 			bandmate.active ||= overlap.active;
@@ -332,7 +350,8 @@ export function toBandmates(
 export function toMusicianSummary(
 	memberships: MembershipEntity[],
 	contributions: ContributionEntity[],
-	currentYear: number
+	currentYear: number,
+	present = 'present'
 ): MusicianSummary {
 	const counts = new Map<string, number>();
 	const count = (instrument: string) =>
@@ -363,11 +382,14 @@ export function toMusicianSummary(
 			.slice(0, 4)
 			.map(([instrument]) => instrument),
 		span: spans.length
-			? formatSpan({
-					from: Math.min(...spans.map((span) => span.from)),
-					to: Math.max(...spans.map((span) => span.to)),
-					active: spans.some((span) => span.active),
-				})
+			? formatSpan(
+					{
+						from: Math.min(...spans.map((span) => span.from)),
+						to: Math.max(...spans.map((span) => span.to)),
+						active: spans.some((span) => span.active),
+					},
+					present
+				)
 			: null,
 		bands: new Set(
 			memberships

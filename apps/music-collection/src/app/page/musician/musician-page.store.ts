@@ -30,7 +30,7 @@ import {
 	ReleaseView,
 	toAlbumView,
 	toArtistView,
-	toReleaseView,
+	toReleaseViewIn,
 } from '../../shared/music-ui';
 import { Crumb, pageTrail } from '../../shared/page-breadcrumb';
 import {
@@ -109,7 +109,8 @@ export const MusicianPageStore = signalStore(
 				store.memberships(),
 				store.artists(),
 				store.releases(),
-				currentYear
+				currentYear,
+				text.translator()('common.present')
 			)
 		);
 
@@ -141,7 +142,8 @@ export const MusicianPageStore = signalStore(
 				toMusicianSummary(
 					store.memberships(),
 					store.contributions(),
-					currentYear
+					currentYear,
+					text.translator()('common.present')
 				)
 			),
 			members: computed(() =>
@@ -170,7 +172,13 @@ export const MusicianPageStore = signalStore(
 					store.musicianId() ?? '',
 					store.memberships(),
 					store.lineups(),
-					currentYear
+					currentYear,
+					{
+						present: text.translator()('common.present'),
+						currentMembers: text.translator()(
+							'page.musician.current-members'
+						),
+					}
 				)
 			),
 			/** Nothing is known about the musician (once loaded). */
@@ -191,7 +199,8 @@ export const MusicianPageStore = signalStore(
 			albumStateService = inject(AlbumStateService),
 			artistStateService = inject(ArtistStateService),
 			collectionItemStateService = inject(CollectionItemStateService),
-			ratingEffect = inject(RatingEffect)
+			ratingEffect = inject(RatingEffect),
+			releaseText = inject(TextService)
 		) => ({
 			/** The collector's own verdicts; follows sign-in. */
 			loadRatings: rxMethod<void>(
@@ -289,7 +298,11 @@ export const MusicianPageStore = signalStore(
 							tapResponse({
 								next: (items) =>
 									patchState(store, {
-										releases: items.map(toReleaseView),
+										releases: items.map(
+											toReleaseViewIn(
+												releaseText.translator()
+											)
+										),
 									}),
 								error: (error) => console.error(error),
 							})
