@@ -65,7 +65,7 @@ const initialState: CollectorsPageState = {
  */
 export const CollectorsPageStore = signalStore(
 	withState(initialState),
-	withComputed((store) => {
+	withComputed((store, language = inject(LanguageService)) => {
 		/**
 		 * The rows on show: filtered, sorted, and with the hunts dressed out
 		 * of the catalog this page already holds.
@@ -73,7 +73,12 @@ export const CollectorsPageStore = signalStore(
 		const shown = computed(() =>
 			dressHunts(
 				sortWall(
-					filterWall(store.entries(), store.slug(), store.query()),
+					filterWall(
+						store.entries(),
+						store.slug(),
+						store.query(),
+						language.locale()
+					),
 					store.sort()
 				),
 				store.definitions()
@@ -102,8 +107,7 @@ export const CollectorsPageStore = signalStore(
 		(
 			store,
 			profiles = inject(CollectorProfileEffect),
-			definitions = inject(MusicCollectionEffect),
-			language = inject(LanguageService)
+			definitions = inject(MusicCollectionEffect)
 		) => ({
 			load: rxMethod<void>(
 				pipe(
@@ -113,10 +117,7 @@ export const CollectorsPageStore = signalStore(
 							tapResponse({
 								next: (cards: CollectorCardDocument[]) =>
 									patchState(store, {
-										entries: toWallEntries(
-											cards,
-											language.locale()
-										),
+										entries: toWallEntries(cards),
 										loading: false,
 									}),
 								error: (error) => {

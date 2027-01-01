@@ -235,7 +235,7 @@
 									<dd>{{ provenance.place }}</dd>
 								</div>
 							}
-							@if (provenance.price) {
+							@if (provenance.price !== null) {
 								<div>
 									<dt>
 										{{
@@ -243,7 +243,16 @@
 												| transloco
 										}}
 									</dt>
-									<dd>{{ provenance.price }}</dd>
+									<!-- The code, not a symbol: a collection crosses
+									     borders, and "4 500 HUF" cannot be misread. -->
+									<dd>
+										{{
+											provenance.price | mcNumber: '1.0-2'
+										}}
+										@if (provenance.currency) {
+											{{ provenance.currency }}
+										}
+									</dd>
 								</div>
 							}
 						}

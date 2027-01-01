@@ -7,6 +7,7 @@ import { I18N_IMPORTS } from '@music-collection/core/i18n';
 import { StarRatingComponent } from '../../shared/music-ui';
 import { CollectorPageStore } from './collector-page.store';
 import { CoverFallbackDirective } from '../../shared/image';
+import { McPlacePipe } from '../../shared/place';
 
 /**
  * One collector's shelf, as anybody who was given the link sees it — signed
@@ -28,6 +29,7 @@ import { CoverFallbackDirective } from '../../shared/image';
 	templateUrl: './collector-page.component.html',
 	styleUrls: ['./collector-page.component.scss'],
 	imports: [
+		McPlacePipe,
 		CoverFallbackDirective,
 		...I18N_IMPORTS,
 		RouterLink,

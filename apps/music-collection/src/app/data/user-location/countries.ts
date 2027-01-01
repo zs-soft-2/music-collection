@@ -65,3 +65,33 @@ export function countries(locale?: string): Country[] {
 export function isCountryCode(code: unknown): code is string {
 	return typeof code === 'string' && code in COUNTRY_POSITIONS;
 }
+
+/**
+ * Where a collector said they are, as stored: the name is put together on
+ * the page, so it follows the language the reader switches to.
+ */
+export interface Place {
+	city: string | null;
+	/** ISO 3166-1 alpha-2; null when only a city was shared. */
+	countryCode: string | null;
+}
+
+/** "Budapest, Hungary" in `locale`, as much of it as is known. */
+export function placeName(
+	place: Place | null | undefined,
+	locale?: string
+): string | null {
+	if (!place) {
+		return null;
+	}
+
+	const country = place.countryCode
+		? countryName(place.countryCode, locale)
+		: null;
+
+	if (place.city && country) {
+		return `${place.city}, ${country}`;
+	}
+
+	return place.city || country;
+}

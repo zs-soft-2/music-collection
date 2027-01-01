@@ -6,6 +6,7 @@ import { I18N_IMPORTS } from '@music-collection/core/i18n';
 
 import { CollectorsPageStore } from './collectors-page.store';
 import { WALL_SORTS, WallSort } from './collectors.model';
+import { McPlacePipe } from '../../shared/place';
 
 /**
  * Everything the collectors here have finished, under the faces of whoever
@@ -22,7 +23,7 @@ import { WALL_SORTS, WallSort } from './collectors.model';
 	selector: 'mc-collectors-page',
 	templateUrl: './collectors-page.component.html',
 	styleUrls: ['./collectors-page.component.scss'],
-	imports: [...I18N_IMPORTS, RouterLink],
+	imports: [...I18N_IMPORTS, RouterLink, McPlacePipe],
 })
 export class CollectorsPageComponent {
 	protected readonly store = inject(CollectorsPageStore);

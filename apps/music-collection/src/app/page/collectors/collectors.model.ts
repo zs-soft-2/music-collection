@@ -1,3 +1,5 @@
+import type { Place } from '../../data/user-location';
+
 /**
  * The wall of finished collections.
  *
@@ -49,7 +51,8 @@ export interface WallEntry {
 	photoURL: string | null;
 	/** Stands in for a missing picture. */
 	initial: string;
-	place: string | null;
+	/** Put into words on the page (`mcPlace`), in the reader's language. */
+	place: Place | null;
 	copies: number;
 	points: number;
 	badges: WallBadge[];

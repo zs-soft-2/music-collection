@@ -10,6 +10,7 @@ import { I18N_IMPORTS } from '@music-collection/core/i18n';
 import { CoverFallbackDirective } from '../../../../shared/image';
 import { WallEntry } from '../../../collectors/collectors.model';
 import { HOME_COLLECTOR_PINS } from '../../home.model';
+import { McPlacePipe } from '../../../../shared/place';
 
 /**
  * One collector, as the home page introduces them: the face, where they are
@@ -28,7 +29,7 @@ import { HOME_COLLECTOR_PINS } from '../../home.model';
 @Component({
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	selector: 'mc-collector-card',
-	imports: [...I18N_IMPORTS, RouterLink, CoverFallbackDirective],
+	imports: [...I18N_IMPORTS, RouterLink, CoverFallbackDirective, McPlacePipe],
 	template: `
 		@let who = collector();
 
@@ -49,7 +50,7 @@ import { HOME_COLLECTOR_PINS } from '../../home.model';
 					}}</b>
 					<span class="meta">
 						@if (who.place) {
-							{{ who.place }}
+							{{ who.place | mcPlace }}
 						}
 						@if (who.copies) {
 							<span class="copies">
