@@ -237,7 +237,10 @@
 										edition of record.editions;
 										track $index
 									) {
-										<em>{{ edition }}</em>
+										<em>{{
+											edition
+												| mcCatalog: 'formatDescription'
+										}}</em>
 									}
 								</span>
 							}

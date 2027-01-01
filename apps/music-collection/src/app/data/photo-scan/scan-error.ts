@@ -11,8 +11,10 @@
  * "Discogs is busy" and "the reading is busy" are not the same sentence.
  */
 
+import type { Translator } from '@music-collection/core/i18n';
+
 /** The daily photo allowance, as the server sends it (`photo-scan-quota.ts`). */
-export function scanQuotaMessage(error: unknown): string | null {
+export function scanQuotaMessage(error: unknown, t: Translator): string | null {
 	const { code = '', details } = (error ?? {}) as {
 		code?: string;
 		details?: { source?: string };
@@ -21,6 +23,6 @@ export function scanQuotaMessage(error: unknown): string | null {
 	if (details?.source !== 'quota') return null;
 
 	return code.endsWith('failed-precondition')
-		? 'Photo scanning is switched off right now.'
-		: "You have used up today's photo allowance. It starts over tomorrow.";
+		? t('page.scan.quota-off')
+		: t('page.scan.quota-spent');
 }

@@ -34,7 +34,11 @@ interface Choice<T> {
 		@for (context of contexts; track context) {
 			<article class="context">
 				<header>
-					<h3>On {{ labels[context] }}</h3>
+					<h3>
+						{{
+							'ui.profilePlayback.heading.' + context | transloco
+						}}
+					</h3>
 					@if (overridden(context)) {
 						<button
 							type="button"
@@ -254,7 +258,6 @@ interface Choice<T> {
 export class ProfilePlaybackComponent {
 	protected readonly player = inject(PlayerStore);
 
-	protected readonly labels = PLAYER_CONTEXT_LABELS;
 	protected readonly contexts = Object.keys(
 		PLAYER_CONTEXT_LABELS
 	) as PlayerContext[];

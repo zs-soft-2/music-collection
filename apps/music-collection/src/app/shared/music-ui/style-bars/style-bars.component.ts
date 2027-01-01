@@ -25,7 +25,12 @@ import { CountDatum } from '../count-stats';
 					<li
 						class="row"
 						[attr.aria-label]="
-							row.label + ': ' + row.count + ' ' + unit()
+							row.label +
+							': ' +
+							row.count +
+							' ' +
+							(unit() ||
+								('ui.styleBars.releases-unit' | transloco))
 						"
 					>
 						<span class="label" aria-hidden="true">{{
@@ -110,8 +115,11 @@ import { CountDatum } from '../count-stats';
 export class StyleBarsComponent {
 	public readonly heading = input.required<string>();
 	public readonly data = input.required<CountDatum[]>();
-	/** What is counted, read out by screen readers after each value. */
-	public readonly unit = input('releases');
+	/**
+	 * What is counted, read out by screen readers after each value;
+	 * "releases" when not given.
+	 */
+	public readonly unit = input('');
 
 	protected readonly rows = computed(() => {
 		const data = this.data();

@@ -11,7 +11,7 @@ import {
 	ReleaseStateService,
 	User,
 } from '@music-collection/api';
-import { TextService } from '@music-collection/core/i18n';
+import { DateFormatter, TextService } from '@music-collection/core/i18n';
 import { tapResponse } from '@ngrx/operators';
 import {
 	patchState,
@@ -125,6 +125,11 @@ function releaseErrorKeyOf(error: unknown): string {
  * a filter click — or by the list arriving again from Firestore — would take
  * the unsent decision with it.
  */
+/** A request's day, written the reader's way. */
+function requestDate(format: DateFormatter): (ms: number) => string {
+	return (ms) => format(ms, 'mediumDate');
+}
+
 export const RequestAdminStore = signalStore(
 	withState(initialState),
 	withComputed((store, text = inject(TextService)) => {
@@ -133,7 +138,8 @@ export const RequestAdminStore = signalStore(
 				store.requests(),
 				store.responses(),
 				store.users(),
-				text.translator()
+				text.translator(),
+				requestDate(text.date())
 			)
 		);
 		const releaseRows = computed(() =>
@@ -141,7 +147,9 @@ export const RequestAdminStore = signalStore(
 				store.releaseRequests(),
 				store.users(),
 				store.releases(),
-				text.catalog()
+				text.catalog(),
+				text.translator(),
+				requestDate(text.date())
 			)
 		);
 		const feed = computed(() =>

@@ -1,21 +1,22 @@
-import { sideBreaks, trackSide } from './sides';
+import { sideBreaks, sideLabel, trackSide } from './sides';
 
 describe('trackSide', () => {
 	it('reads the side off a vinyl position', () => {
-		expect(trackSide('A1')).toEqual({ key: 'A', label: 'Side A' });
-		expect(trackSide('b3')).toEqual({ key: 'B', label: 'Side B' });
-		expect(trackSide('D')).toEqual({ key: 'D', label: 'Side D' });
+		expect(trackSide('A1')).toEqual({ key: 'A', disc: null, side: 'A' });
+		expect(trackSide('b3')).toEqual({ key: 'B', disc: null, side: 'B' });
+		expect(trackSide('D')).toEqual({ key: 'D', disc: null, side: 'D' });
 	});
 
 	it('keeps the disc apart on a boxed set', () => {
 		expect(trackSide('2-B1')).toEqual({
 			key: '2-B',
-			label: 'Disc 2 · Side B',
+			disc: '2',
+			side: 'B',
 		});
 	});
 
 	it('reads a doubled side letter', () => {
-		expect(trackSide('AA2')).toEqual({ key: 'AA', label: 'Side AA' });
+		expect(trackSide('AA2')).toEqual({ key: 'AA', disc: null, side: 'AA' });
 	});
 
 	it('finds no side where the positions are numbers', () => {
@@ -24,6 +25,20 @@ describe('trackSide', () => {
 		expect(trackSide('CD1-1')).toBeNull();
 		expect(trackSide('')).toBeNull();
 		expect(trackSide(null)).toBeNull();
+	});
+});
+
+describe('sideLabel', () => {
+	const t = (key: string, params?: Record<string, unknown>) =>
+		`${key}:${JSON.stringify(params)}`;
+
+	it('names the disc only where the release has several', () => {
+		expect(sideLabel({ key: 'B', disc: null, side: 'B' }, t)).toBe(
+			'ui.playerSideBreak.side:{"side":"B"}'
+		);
+		expect(sideLabel({ key: '2-B', disc: '2', side: 'B' }, t)).toBe(
+			'ui.playerSideBreak.discSide:{"disc":"2","side":"B"}'
+		);
 	});
 });
 
@@ -40,7 +55,7 @@ describe('sideBreaks', () => {
 		]);
 
 		expect([...breaks.keys()]).toEqual(['3', '5']);
-		expect(breaks.get('3')?.label).toBe('Side B');
+		expect(breaks.get('3')?.side).toBe('B');
 	});
 
 	it('leaves a release without sides alone', () => {

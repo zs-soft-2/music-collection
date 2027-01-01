@@ -1,4 +1,7 @@
+import type { Pluralizer, Translator } from '@music-collection/core/i18n';
+
 import {
+	NETWORK_EDGE_LABELS,
 	NETWORK_KIND_LABELS,
 	NetworkEdge,
 	NetworkEdgeKind,
@@ -65,13 +68,23 @@ function initialsOf(name: string): string {
 		.join('');
 }
 
-function ariaLabelOf(node: NetworkNode, edgeCount: number): string {
-	const parts = [node.label, NETWORK_KIND_LABELS[node.kind]];
+/** The words of the drawing, in the language in force. */
+export interface NetworkWords {
+	translate: Translator;
+	plural: Pluralizer;
+}
+
+function ariaLabelOf(
+	node: NetworkNode,
+	edgeCount: number,
+	{ translate, plural }: NetworkWords
+): string {
+	const parts = [node.label, translate(NETWORK_KIND_LABELS[node.kind])];
 
 	if (node.owned) {
-		parts.push('in your collection');
+		parts.push(translate('ui.networkGraph.in-your-collection'));
 	}
-	parts.push(edgeCount === 1 ? '1 connection' : `${edgeCount} connections`);
+	parts.push(plural('ui.networkGraph.connections', edgeCount));
 
 	return parts.join(', ');
 }
@@ -141,7 +154,8 @@ export function placeNetwork(
 	nodes: NetworkNode[],
 	edges: NetworkEdge[],
 	simulated: ReadonlyMap<string, Point>,
-	aspect: number
+	aspect: number,
+	words: NetworkWords
 ): NetworkLayout {
 	const positions = stretchToAspect(simulated, aspect);
 	const edgeCounts = new Map<string, number>();
@@ -155,10 +169,10 @@ export function placeNetwork(
 		...node,
 		...(positions.get(node.id) ?? { x: 0, y: 0 }),
 		shortLabel: clip(node.label),
-		captionText: NETWORK_KIND_LABELS[node.kind],
+		captionText: words.translate(NETWORK_KIND_LABELS[node.kind]),
 		initials: initialsOf(node.label),
 		labelY: NODE_RADIUS[node.kind] + 20,
-		ariaLabel: ariaLabelOf(node, edgeCounts.get(node.id) ?? 0),
+		ariaLabel: ariaLabelOf(node, edgeCounts.get(node.id) ?? 0, words),
 	}));
 	const kinds = new Map(nodes.map((node) => [node.id, node.kind]));
 
@@ -182,6 +196,7 @@ export function placeNetwork(
 		return [
 			{
 				...edge,
+				label: words.translate(NETWORK_EDGE_LABELS[edge.kind]),
 				x1: from.x + ux * start,
 				y1: from.y + uy * start,
 				x2: to.x - ux * end,

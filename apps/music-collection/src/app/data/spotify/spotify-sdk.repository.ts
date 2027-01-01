@@ -18,14 +18,14 @@ export class SpotifySdkRepository {
 		// so this is the floor rather than the door.
 		if (!this.consent.allowed()) {
 			return Promise.reject(
-				new Error('The Spotify player needs your permission first.')
+				new Error('ui.spotifyPlayback.error.permission-first')
 			);
 		}
 
 		return this.load().then(() => {
 			const Player = this.window.Spotify?.Player;
 			if (!Player) {
-				throw new Error('The Spotify player could not be loaded.');
+				throw new Error('ui.spotifyPlayback.error.could-not-load');
 			}
 			return new Player(options);
 		});
@@ -47,7 +47,7 @@ export class SpotifySdkRepository {
 			script.async = true;
 			script.onerror = () => {
 				this.loading = null;
-				reject(new Error('The Spotify player could not be loaded.'));
+				reject(new Error('ui.spotifyPlayback.error.could-not-load'));
 			};
 			this.document.body.appendChild(script);
 		});

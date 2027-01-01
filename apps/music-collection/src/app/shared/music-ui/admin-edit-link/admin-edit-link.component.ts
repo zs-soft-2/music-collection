@@ -1,4 +1,4 @@
-import { I18N_IMPORTS } from '@music-collection/core/i18n';
+import { I18N_IMPORTS, TextService } from '@music-collection/core/i18n';
 import { filter, map } from 'rxjs';
 
 import {
@@ -25,15 +25,16 @@ export type AdminEditEntity =
 	| 'wishlist-item'
 	| 'document';
 
+/** Az entitás neve a képernyőolvasó szövegében — fordítási kulcs. */
 const ENTITY_NAMES: Record<AdminEditEntity, string> = {
-	artist: 'artist',
-	album: 'album',
-	release: 'release',
-	label: 'label',
-	musician: 'musician',
-	'collection-item': 'collection item',
-	'wishlist-item': 'wishlist item',
-	document: 'document',
+	artist: 'ui.adminEditLink.entity.artist',
+	album: 'ui.adminEditLink.entity.album',
+	release: 'ui.adminEditLink.entity.release',
+	label: 'ui.adminEditLink.entity.label',
+	musician: 'ui.adminEditLink.entity.musician',
+	'collection-item': 'ui.adminEditLink.entity.collection-item',
+	'wishlist-item': 'ui.adminEditLink.entity.wishlist-item',
+	document: 'ui.adminEditLink.entity.document',
 };
 
 /**
@@ -141,6 +142,7 @@ const ENTITY_NAMES: Record<AdminEditEntity, string> = {
 export class AdminEditLinkComponent {
 	private readonly adminAccess = inject(AdminAccessService);
 	private readonly router = inject(Router);
+	private readonly text = inject(TextService);
 
 	private readonly currentUrl = toSignal(
 		this.router.events.pipe(
@@ -165,11 +167,12 @@ export class AdminEditLinkComponent {
 	}));
 
 	protected readonly ariaLabel = computed(() => {
+		const t = this.text.translator();
 		const name = this.name();
-		const entity = ENTITY_NAMES[this.entity()];
+		const entity = t(ENTITY_NAMES[this.entity()]);
 
 		return name
-			? `Edit ${entity} ${name} in admin`
-			: `Edit ${entity} in admin`;
+			? t('ui.adminEditLink.edit-entity-named', { entity, name })
+			: t('ui.adminEditLink.edit-entity', { entity });
 	});
 }

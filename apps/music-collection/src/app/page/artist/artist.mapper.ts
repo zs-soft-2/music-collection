@@ -103,7 +103,9 @@ export function toArtistProfile(artist: ArtistEntity): ArtistProfileView {
 		genre: formatGenre(artist.genre),
 		paragraphs: toParagraphs(cleanDescription(artist.description)),
 		sites: toSiteLinks(artist.sites),
-		youtubeVideoIds: (artist.youtubeVideoIds ?? []).filter(isYoutubeVideoId),
+		youtubeVideoIds: (artist.youtubeVideoIds ?? []).filter(
+			isYoutubeVideoId
+		),
 	};
 }
 
@@ -183,10 +185,26 @@ const SECONDARY_ROLE = /backing|harmony|gang|additional|choir|chorus|^voice$/i;
 const instrumentOrder = (role: string) =>
 	performerOrder(role) + (SECONDARY_ROLE.test(role) ? 10 : 0);
 
-function toLineupMember(membership: MembershipEntity): LineupMember {
+/** The words of the years column, in the language in force. */
+export interface LineupWords {
+	/** The open end of a span: "1983–present". */
+	present: string;
+	/** A current member whose start year is unknown. */
+	currentMember: string;
+}
+
+const ENGLISH_LINEUP_WORDS: LineupWords = {
+	present: 'present',
+	currentMember: 'Current member',
+};
+
+function toLineupMember(
+	membership: MembershipEntity,
+	words: LineupWords
+): LineupMember {
 	const { from, to } = membership;
 	const active = isCurrentMember(membership);
-	const end = active ? 'present' : to !== from ? to : null;
+	const end = active ? words.present : to !== from ? to : null;
 
 	return {
 		musicianUid: membership.musicianUid,
@@ -203,7 +221,7 @@ function toLineupMember(membership: MembershipEntity): LineupMember {
 				? `${from}–${end}`
 				: String(from)
 			: active
-				? 'Current member'
+				? words.currentMember
 				: null,
 		albumCount: membership.albumCount ?? 0,
 	};
@@ -218,9 +236,12 @@ const instrumentRank = (member: LineupMember) =>
  */
 export function toLineup(
 	memberships: MembershipEntity[],
-	currentYear: number
+	currentYear: number,
+	words: LineupWords = ENGLISH_LINEUP_WORDS
 ): LineupView {
-	const all = memberships.map(toLineupMember);
+	const all = memberships.map((membership) =>
+		toLineupMember(membership, words)
+	);
 	const members = all
 		.filter((_, index) => memberships[index].kind === 'member')
 		.sort(

@@ -53,7 +53,11 @@ function byPresence(one: MapCollector, other: MapCollector): number {
  * because that is all we are told: a city is a label the collector typed,
  * never a place we looked up, so it is never turned into a point of its own.
  */
-export function toMapCountries(locations: PublicUserLocation[]): MapCountry[] {
+/** `locale`: the app's language, which names the countries. */
+export function toMapCountries(
+	locations: PublicUserLocation[],
+	locale?: string
+): MapCountry[] {
 	const collectors = new Map<string, MapCollector[]>();
 
 	for (const location of locations) {
@@ -76,7 +80,7 @@ export function toMapCountries(locations: PublicUserLocation[]): MapCountry[] {
 	return [...collectors.entries()]
 		.map(([code, here]) => ({
 			code,
-			name: countryName(code),
+			name: countryName(code, locale),
 			// Checked above: the country is in the atlas.
 			position: countryPosition(code) as [number, number],
 			collectors: [...here].sort(byPresence),

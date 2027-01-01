@@ -77,7 +77,7 @@
 		} @else {
 			<mc-style-bars
 				[heading]="'ui.adminDashboard.album-types-in-the' | transloco"
-				unit="albums"
+				[unit]="'ui.adminDashboard.albums-unit' | transloco"
 				[data]="store.albumTypes()"
 			/>
 		}
@@ -92,7 +92,7 @@
 		} @else {
 			<mc-style-bars
 				[heading]="'ui.adminDashboard.top-styles-in-the' | transloco"
-				unit="albums"
+				[unit]="'ui.adminDashboard.albums-unit' | transloco"
 				[data]="store.styles()"
 			/>
 		}

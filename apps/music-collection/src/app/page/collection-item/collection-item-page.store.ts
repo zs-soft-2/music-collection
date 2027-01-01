@@ -27,6 +27,7 @@ import {
 	TrackEntity,
 	toCollectionItemSerial,
 } from '@music-collection/api';
+import { TextService, type Translator } from '@music-collection/core/i18n';
 import { tapResponse } from '@ngrx/operators';
 import {
 	patchState,
@@ -285,15 +286,15 @@ function toDetails(draft: CopyDraft): CollectionItemDetails {
 }
 
 /** What to tell the collector when the number is already spoken for. */
-function toSerialError(error: unknown): string {
+function toSerialError(error: unknown, t: Translator): string {
 	if (error instanceof CopySerialTakenError) {
 		return error.conflict === 'mine'
-			? 'You have already registered this number on another copy.'
-			: 'Another collector has registered this copy. If it is the one in your hands, check the number on it.';
+			? t('page.collection-item.serial-mine')
+			: t('page.collection-item.serial-theirs');
 	}
 	console.error(error);
 
-	return 'The number could not be checked just now. Try again.';
+	return t('page.collection-item.serial-check-failed');
 }
 
 /**
@@ -440,7 +441,8 @@ export const CollectionItemPageStore = signalStore(
 			albumDetailsEffect = inject(AlbumDetailsEffect),
 			photoEffect = inject(CopyPhotoEffect),
 			serialEffect = inject(CopySerialEffect),
-			ratingEffect = inject(RatingEffect)
+			ratingEffect = inject(RatingEffect),
+			text = inject(TextService)
 		) => ({
 			/** The collector's own verdicts; follows sign-in. */
 			loadRatings: rxMethod<void>(
@@ -627,8 +629,9 @@ export const CollectionItemPageStore = signalStore(
 									console.error(error);
 									patchState(store, {
 										catalogReleasesLoading: false,
-										releaseError:
-											'The album\u2019s releases could not be read just now.',
+										releaseError: text.translator()(
+											'page.collection-item.releases-unreadable'
+										),
 									});
 								},
 							})
@@ -776,7 +779,9 @@ export const CollectionItemPageStore = signalStore(
 
 							patchState(store, {
 								photoError: error
-									? 'A kép mentése nem sikerült. Próbáld újra.'
+									? text.translator()(
+											'page.collection-item.photo-save-failed'
+										)
 									: null,
 								pendingDiscard: [],
 								savingKind: null,
@@ -846,8 +851,9 @@ export const CollectionItemPageStore = signalStore(
 				if (next && !releaseId) {
 					patchState(store, {
 						draft,
-						saveError:
-							'This copy is not tied to a pressing, so its number cannot be registered.',
+						saveError: text.translator()(
+							'page.collection-item.serial-needs-pressing'
+						),
 					});
 					return;
 				}
@@ -865,7 +871,7 @@ export const CollectionItemPageStore = signalStore(
 					} catch (error) {
 						patchState(store, {
 							claiming: false,
-							saveError: toSerialError(error),
+							saveError: toSerialError(error, text.translator()),
 						});
 						return;
 					}
@@ -930,8 +936,9 @@ export const CollectionItemPageStore = signalStore(
 				} catch (error) {
 					console.error(error);
 					patchState(store, {
-						photoError:
-							'A kép feltöltése nem sikerült. Próbáld újra.',
+						photoError: text.translator()(
+							'page.collection-item.photo-upload-failed'
+						),
 					});
 				} finally {
 					patchState(store, { photoBusy: null });
@@ -977,7 +984,8 @@ export const CollectionItemPageStore = signalStore(
 		(
 			store,
 			collectionItemStateService = inject(CollectionItemStateService),
-			serialEffect = inject(CopySerialEffect)
+			serialEffect = inject(CopySerialEffect),
+			text = inject(TextService)
 		) => {
 			let catalogRequested = false;
 
@@ -1053,8 +1061,9 @@ export const CollectionItemPageStore = signalStore(
 
 					if (!release) {
 						patchState(store, {
-							releaseError:
-								'That release is not in the catalog any more.',
+							releaseError: text.translator()(
+								'page.collection-item.release-gone'
+							),
 						});
 						return;
 					}
@@ -1067,8 +1076,9 @@ export const CollectionItemPageStore = signalStore(
 					}
 					if (store.ownedReleaseIds().includes(release.uid)) {
 						patchState(store, {
-							releaseError:
-								'Another of your copies is already filed under that release.',
+							releaseError: text.translator()(
+								'page.collection-item.release-taken'
+							),
 						});
 						return;
 					}
@@ -1089,7 +1099,10 @@ export const CollectionItemPageStore = signalStore(
 						} catch (error) {
 							patchState(store, {
 								claiming: false,
-								releaseError: toSerialError(error),
+								releaseError: toSerialError(
+									error,
+									text.translator()
+								),
 							});
 							return;
 						}

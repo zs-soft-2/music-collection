@@ -142,7 +142,9 @@
 			</div>
 
 			@if (error()) {
-				<small class="release-tracks-error">{{ error() }}</small>
+				<small class="release-tracks-error">{{
+					error() ?? '' | transloco
+				}}</small>
 			}
 
 			<div class="mc-form-actions">
@@ -156,7 +158,12 @@
 					></p-button>
 				}
 				<p-button
-					[label]="editing() ? 'Save the track' : 'Add the track'"
+					[label]="
+						(editing()
+							? 'ui.releaseTracks.save-the-track'
+							: 'ui.releaseTracks.add-the-track'
+						) | transloco
+					"
 					icon="pi pi-check"
 					[loading]="saving()"
 					[disabled]="!name().trim()"

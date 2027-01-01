@@ -10,7 +10,7 @@ import {
 	signal,
 	viewChild,
 } from '@angular/core';
-import { I18N_IMPORTS } from '@music-collection/core/i18n';
+import { I18N_IMPORTS, TextService } from '@music-collection/core/i18n';
 
 /**
  * A row of cards that scrolls sideways: swiped on a phone, stepped through
@@ -212,15 +212,25 @@ export class CarouselComponent {
 	/** Names the row for a screen reader: the style, the decade, the act. */
 	public readonly label = input<string>('');
 
+	private readonly text = inject(TextService);
+
 	protected readonly canScrollBack = signal(false);
 	protected readonly canScrollAhead = signal(false);
 
-	protected readonly backLabel = computed(() =>
-		this.label() ? `${this.label()}: earlier` : 'Scroll back'
-	);
-	protected readonly aheadLabel = computed(() =>
-		this.label() ? `${this.label()}: further` : 'Scroll on'
-	);
+	protected readonly backLabel = computed(() => {
+		const t = this.text.translator();
+
+		return this.label()
+			? t('ui.carousel.earlier', { label: this.label() })
+			: t('ui.carousel.scroll-back');
+	});
+	protected readonly aheadLabel = computed(() => {
+		const t = this.text.translator();
+
+		return this.label()
+			? t('ui.carousel.further', { label: this.label() })
+			: t('ui.carousel.scroll-on');
+	});
 
 	private readonly track =
 		viewChild.required<ElementRef<HTMLElement>>('track');

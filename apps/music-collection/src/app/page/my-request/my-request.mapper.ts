@@ -3,6 +3,7 @@ import {
 	EntityRequestStatus,
 	EntityRequestVerdictKind,
 	EntityResponse,
+	EntityTypeEnum,
 	ReleaseRequest,
 } from '@music-collection/api';
 
@@ -29,10 +30,12 @@ export interface MyRequestRow {
 	/** `create` or `update`, for the one-word label beside the name. */
 	operationLabelKey: string;
 	entityType: string;
+	/** The word for the entity type, where there is one; else `entityType`. */
+	entityTypeLabelKey: string | null;
 	subject: string;
-	/** e.g. "19 Sep 2026". */
-	askedOn: string;
-	answeredOn: string | null;
+	/** When it was asked, in ms — the page writes it in the language in force. */
+	askedAt: number | null;
+	answeredAt: number | null;
 	note: string | null;
 	adminNote: string | null;
 	/** What was asked for in one line, where there are no fields to show. */
@@ -45,11 +48,14 @@ export interface MyRequestRow {
 	refused: MyRequestFieldRow[];
 }
 
-const DATE_FORMAT = new Intl.DateTimeFormat('en-GB', {
-	day: 'numeric',
-	month: 'short',
-	year: 'numeric',
-});
+/** The entity types a collector can ask about, as the page names them. */
+const ENTITY_TYPE_LABELS: Partial<Record<string, string>> = {
+	[EntityTypeEnum.Artist]: 'page.my-request.entity.artist',
+	[EntityTypeEnum.Album]: 'page.my-request.entity.album',
+	[EntityTypeEnum.Release]: 'page.my-request.entity.release',
+	[EntityTypeEnum.Label]: 'page.my-request.entity.label',
+	[EntityTypeEnum.Musician]: 'page.my-request.entity.musician',
+};
 
 const STATUS_LABELS: Record<EntityRequestStatus, string> = {
 	pending: 'page.my-request.status-pending',
@@ -58,8 +64,8 @@ const STATUS_LABELS: Record<EntityRequestStatus, string> = {
 	rejected: 'page.my-request.status-rejected',
 };
 
-function formatDate(ms: number | undefined): string | null {
-	return ms ? DATE_FORMAT.format(new Date(ms)) : null;
+function dateOf(ms: number | undefined): number | null {
+	return ms || null;
 }
 
 function subjectOf(request: EntityRequest): string {
@@ -100,10 +106,11 @@ export function toReleaseRequestRow(request: ReleaseRequest): MyRequestRow {
 		status: request.status,
 		statusLabelKey: STATUS_LABELS[request.status],
 		operationLabelKey: 'page.my-request.new-release',
-		entityType: 'Release',
+		entityType: EntityTypeEnum.Release,
+		entityTypeLabelKey: ENTITY_TYPE_LABELS[EntityTypeEnum.Release] ?? null,
 		subject: [request.album?.name, artist].filter(Boolean).join(' — '),
-		askedOn: formatDate(request.createdAt) ?? '',
-		answeredOn: formatDate(request.decidedAt),
+		askedAt: dateOf(request.createdAt),
+		answeredAt: dateOf(request.decidedAt),
 		note: request.note ?? null,
 		adminNote: request.adminNote ?? null,
 		summary: pressingSummary(request),
@@ -152,9 +159,11 @@ export function toMyRequestRows(
 					? 'page.my-request.new-entity'
 					: 'page.my-request.change',
 			entityType: request.target?.entityType ?? '',
+			entityTypeLabelKey:
+				ENTITY_TYPE_LABELS[request.target?.entityType ?? ''] ?? null,
 			subject: subjectOf(request),
-			askedOn: formatDate(request.createdAt) ?? '',
-			answeredOn: formatDate(request.decidedAt),
+			askedAt: dateOf(request.createdAt),
+			answeredAt: dateOf(request.decidedAt),
 			note: request.note,
 			adminNote: response?.adminNote ?? null,
 			isNew: request.operation === 'create',

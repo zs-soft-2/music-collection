@@ -12,7 +12,7 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { unitTitle } from '@music-collection/api';
-import { I18N_IMPORTS } from '@music-collection/core/i18n';
+import { I18N_IMPORTS, TextService } from '@music-collection/core/i18n';
 
 import {
 	AdminEditLinkComponent,
@@ -84,6 +84,7 @@ export class AlbumPageComponent {
 	protected readonly store = inject(AlbumPageStore);
 	private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 	private readonly injector = inject(Injector);
+	private readonly text = inject(TextService);
 
 	/** Compact view: sections show only their titles until opened. Kept for
 	 * the user, so it follows them to the next browser. */
@@ -190,7 +191,9 @@ export class AlbumPageComponent {
 		const units = this.store.shelfUnits();
 		const unit = units.find((drawn) => drawn.id === unitId);
 
-		return unit ? unitTitle(unit, units, 'Shelf') : 'Shelf';
+		const fallback = this.text.translator()('common.shelf');
+
+		return unit ? unitTitle(unit, units, fallback) : fallback;
 	}
 
 	protected isOpen(section: AlbumSection): boolean {

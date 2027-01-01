@@ -58,7 +58,11 @@ export const LabelPageStore = signalStore(
 	withState(initialState),
 	withComputed((store, text = inject(TextService)) => {
 		const pressings = computed<PressingRow[]>(() =>
-			newestPressingFirst(store.releases().map(toPressingRow))
+			newestPressingFirst(
+				store
+					.releases()
+					.map((release) => toPressingRow(release, text.translator()))
+			)
 		);
 
 		/** The name the label document gives, else what its records say. */
@@ -135,7 +139,9 @@ export const LabelPageStore = signalStore(
 								link: ['/label', parentLabel.uid],
 							}
 						: null,
-					{ label: name() || 'Label' },
+					{
+						label: name() || text.translator()('page.label.label'),
+					},
 				]);
 			}),
 		};

@@ -402,6 +402,8 @@ export function unansweredKinds(groups: HomeSearchGroup[]): HomeSearchKind[] {
 /** Catalog albums of one decade and how many of them are in the collection. */
 export interface DecadeCoverage {
 	label: string;
+	/** First year of the decade, the key of its catalog word. */
+	decade: number;
 	catalog: number;
 	collected: number;
 }
@@ -426,6 +428,7 @@ export function decadeCoverage(
 		const decade = Math.floor(album.year / 10) * 10;
 		const entry = decades.get(decade) ?? {
 			label: `${decade}s`,
+			decade,
 			catalog: 0,
 			collected: 0,
 		};

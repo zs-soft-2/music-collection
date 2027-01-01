@@ -27,7 +27,12 @@
 	<button
 		type="button"
 		data-expand-toggle
-		[attr.aria-label]="expanded() ? 'Exit full screen' : 'Open full screen'"
+		[attr.aria-label]="
+			(expanded()
+				? 'ui.networkGraph.exit-full-screen'
+				: 'ui.networkGraph.open-full-screen'
+			) | transloco
+		"
 		(click)="expandToggle.emit()"
 	>
 		<i

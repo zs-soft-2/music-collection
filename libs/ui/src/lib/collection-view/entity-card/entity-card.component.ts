@@ -5,6 +5,7 @@ import {
 	input,
 	output,
 } from '@angular/core';
+import { I18N_IMPORTS } from '@music-collection/core/i18n';
 
 /**
  * One entity in the card view of a collection page. The default content
@@ -13,6 +14,7 @@ import {
 @Component({
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	selector: 'mc-entity-card',
+	imports: [...I18N_IMPORTS],
 	templateUrl: './entity-card.component.html',
 	styleUrls: ['./entity-card.component.scss'],
 })

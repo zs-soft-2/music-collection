@@ -137,7 +137,7 @@ export class AlbumTracksService {
 			return true;
 		} catch (error) {
 			console.error(error);
-			this.error.set('Saving the track failed.');
+			this.error.set('ui.albumTracks.save-track-failed');
 
 			return false;
 		} finally {
@@ -179,7 +179,7 @@ export class AlbumTracksService {
 			return true;
 		} catch (error) {
 			console.error(error);
-			this.error.set('Adding the track failed.');
+			this.error.set('ui.albumTracks.add-failed');
 
 			return false;
 		} finally {
@@ -226,7 +226,7 @@ export class AlbumTracksService {
 			this.removing.set(null);
 		} catch (error) {
 			console.error(error);
-			this.error.set('Removing the track failed.');
+			this.error.set('ui.albumTracks.remove-failed');
 		} finally {
 			this.saving.set(false);
 		}

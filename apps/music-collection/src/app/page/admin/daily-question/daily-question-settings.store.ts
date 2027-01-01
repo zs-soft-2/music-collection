@@ -9,6 +9,7 @@ import {
 	RefreshLeaderboardResult,
 	dailyQuestionDay,
 } from '@music-collection/api';
+import { TextService } from '@music-collection/core/i18n';
 import { tapResponse } from '@ngrx/operators';
 import {
 	patchState,
@@ -138,217 +139,243 @@ export const DailyQuestionSettingsStore = signalStore(
 			}))
 		),
 	})),
-	withMethods((store, effect = inject(DailyQuestionEffect)) => {
-		const load = rxMethod<void>(
-			pipe(
-				tap(() => patchState(store, { isLoading: true, error: null })),
-				switchMap(() =>
-					effect.settings$().pipe(
-						tapResponse({
-							next: (view) =>
-								patchState(store, {
-									settings: view.settings,
-									templates: view.templates,
-									isLoading: false,
-								}),
-							error: (error: unknown) => {
-								console.error(error);
-								patchState(store, {
-									isLoading: false,
-									error: describeWriteError(error),
-								});
-							},
-						})
-					)
-				)
-			)
-		);
-
-		/**
-		 * What the game has been asking. Read straight from the questions
-		 * rather than through a callable: the documents are public — the
-		 * answer lives elsewhere — so a list of them needs no server of its
-		 * own, and no deploy to stay in step.
-		 */
-		const loadHistory = rxMethod<void>(
-			pipe(
-				tap(() => patchState(store, { isHistoryLoading: true })),
-				switchMap(() =>
-					effect.questionHistory$(HISTORY_DAYS).pipe(
-						tapResponse({
-							next: (history) =>
-								patchState(store, {
-									history,
-									isHistoryLoading: false,
-								}),
-							error: (error: unknown) => {
-								console.error(error);
-								patchState(store, { isHistoryLoading: false });
-							},
-						})
-					)
-				)
-			)
-		);
-
-		const set = (change: Partial<DailyQuestionSettings>): void =>
-			patchState(store, {
-				settings: { ...store.settings(), ...change },
-				error: null,
-			});
-
-		return {
-			load,
-			loadHistory,
-			set,
-			setNumber(field: NumberField, value: string): void {
-				const parsed = Number.parseInt(value, 10);
-
-				if (!Number.isFinite(parsed)) return;
-
-				const bounded = Math.min(
-					Math.max(parsed, field === 'bonusDayMultiplier' ? 1 : 0),
-					LIMITS[field]
-				);
-
-				set({ [field]: bounded } as Partial<DailyQuestionSettings>);
-			},
-			setPoints(
-				difficulty: 'easy' | 'medium' | 'hard',
-				value: string
-			): void {
-				const parsed = Number.parseInt(value, 10);
-
-				if (!Number.isFinite(parsed)) return;
-
-				set({
-					points: {
-						...store.settings().points,
-						[difficulty]: Math.min(
-							Math.max(parsed, 0),
-							LIMITS.points
-						),
-					},
-				});
-			},
-			/** The form asks for a percentage; the setting keeps a fraction. */
-			setBonusPercent(value: string): void {
-				const parsed = Number.parseInt(value, 10);
-
-				if (!Number.isFinite(parsed)) return;
-
-				set({
-					bonusDayChance: Math.min(Math.max(parsed, 0), 100) / 100,
-				});
-			},
-			toggleTemplate(key: string, enabled: boolean): void {
-				const off = new Set(store.settings().disabledTemplates);
-
-				if (enabled) off.delete(key);
-				else off.add(key);
-
-				set({ disabledTemplates: [...off] });
-			},
-			save: rxMethod<void>(
+	withMethods(
+		(
+			store,
+			effect = inject(DailyQuestionEffect),
+			text = inject(TextService)
+		) => {
+			const load = rxMethod<void>(
 				pipe(
 					tap(() =>
-						patchState(store, { isSaving: true, error: null })
+						patchState(store, { isLoading: true, error: null })
 					),
 					switchMap(() =>
-						effect.saveSettings$(store.settings()).pipe(
+						effect.settings$().pipe(
 							tapResponse({
 								next: (view) =>
 									patchState(store, {
-										// The server clamps, so what it
-										// returns is the truth — not what
-										// the form sent.
 										settings: view.settings,
 										templates: view.templates,
-										isSaving: false,
-										savedAt: Date.now(),
+										isLoading: false,
 									}),
 								error: (error: unknown) => {
 									console.error(error);
 									patchState(store, {
-										isSaving: false,
-										error: describeWriteError(error),
+										isLoading: false,
+										error: describeWriteError(
+											error,
+											text.translator()
+										),
 									});
 								},
 							})
 						)
 					)
 				)
-			),
-			/**
-			 * Today's question by hand. Without `force` a day already composed
-			 * is left alone — replacing a question somebody has answered would
-			 * grade them against a question they never saw.
-			 */
-			compose: rxMethod<boolean>(
-				pipe(
-					tap(() =>
-						patchState(store, {
-							isComposing: true,
-							composed: null,
-							error: null,
-						})
-					),
-					switchMap((force) =>
-						effect.compose$(undefined, force).pipe(
-							tapResponse({
-								next: (composed) => {
-									patchState(store, {
-										composed,
-										isComposing: false,
-									});
+			);
 
-									// A lista élére most került oda a mai
-									// kérdés.
-									if (composed.created) loadHistory();
-								},
-								error: (error: unknown) => {
-									console.error(error);
-									patchState(store, {
-										isComposing: false,
-										error: describeWriteError(error),
-									});
-								},
-							})
-						)
-					)
-				)
-			),
-			refreshLeaderboard: rxMethod<void>(
+			/**
+			 * What the game has been asking. Read straight from the questions
+			 * rather than through a callable: the documents are public — the
+			 * answer lives elsewhere — so a list of them needs no server of its
+			 * own, and no deploy to stay in step.
+			 */
+			const loadHistory = rxMethod<void>(
 				pipe(
-					tap(() =>
-						patchState(store, {
-							isRefreshing: true,
-							refreshed: null,
-							error: null,
-						})
-					),
+					tap(() => patchState(store, { isHistoryLoading: true })),
 					switchMap(() =>
-						effect.refreshLeaderboard$().pipe(
+						effect.questionHistory$(HISTORY_DAYS).pipe(
 							tapResponse({
-								next: (refreshed) =>
+								next: (history) =>
 									patchState(store, {
-										refreshed,
-										isRefreshing: false,
+										history,
+										isHistoryLoading: false,
 									}),
 								error: (error: unknown) => {
 									console.error(error);
 									patchState(store, {
-										isRefreshing: false,
-										error: describeWriteError(error),
+										isHistoryLoading: false,
 									});
 								},
 							})
 						)
 					)
 				)
-			),
-		};
-	}),
+			);
+
+			const set = (change: Partial<DailyQuestionSettings>): void =>
+				patchState(store, {
+					settings: { ...store.settings(), ...change },
+					error: null,
+				});
+
+			return {
+				load,
+				loadHistory,
+				set,
+				setNumber(field: NumberField, value: string): void {
+					const parsed = Number.parseInt(value, 10);
+
+					if (!Number.isFinite(parsed)) return;
+
+					const bounded = Math.min(
+						Math.max(
+							parsed,
+							field === 'bonusDayMultiplier' ? 1 : 0
+						),
+						LIMITS[field]
+					);
+
+					set({ [field]: bounded } as Partial<DailyQuestionSettings>);
+				},
+				setPoints(
+					difficulty: 'easy' | 'medium' | 'hard',
+					value: string
+				): void {
+					const parsed = Number.parseInt(value, 10);
+
+					if (!Number.isFinite(parsed)) return;
+
+					set({
+						points: {
+							...store.settings().points,
+							[difficulty]: Math.min(
+								Math.max(parsed, 0),
+								LIMITS.points
+							),
+						},
+					});
+				},
+				/** The form asks for a percentage; the setting keeps a fraction. */
+				setBonusPercent(value: string): void {
+					const parsed = Number.parseInt(value, 10);
+
+					if (!Number.isFinite(parsed)) return;
+
+					set({
+						bonusDayChance:
+							Math.min(Math.max(parsed, 0), 100) / 100,
+					});
+				},
+				toggleTemplate(key: string, enabled: boolean): void {
+					const off = new Set(store.settings().disabledTemplates);
+
+					if (enabled) off.delete(key);
+					else off.add(key);
+
+					set({ disabledTemplates: [...off] });
+				},
+				save: rxMethod<void>(
+					pipe(
+						tap(() =>
+							patchState(store, { isSaving: true, error: null })
+						),
+						switchMap(() =>
+							effect.saveSettings$(store.settings()).pipe(
+								tapResponse({
+									next: (view) =>
+										patchState(store, {
+											// The server clamps, so what it
+											// returns is the truth — not what
+											// the form sent.
+											settings: view.settings,
+											templates: view.templates,
+											isSaving: false,
+											savedAt: Date.now(),
+										}),
+									error: (error: unknown) => {
+										console.error(error);
+										patchState(store, {
+											isSaving: false,
+											error: describeWriteError(
+												error,
+												text.translator()
+											),
+										});
+									},
+								})
+							)
+						)
+					)
+				),
+				/**
+				 * Today's question by hand. Without `force` a day already composed
+				 * is left alone — replacing a question somebody has answered would
+				 * grade them against a question they never saw.
+				 */
+				compose: rxMethod<boolean>(
+					pipe(
+						tap(() =>
+							patchState(store, {
+								isComposing: true,
+								composed: null,
+								error: null,
+							})
+						),
+						switchMap((force) =>
+							effect.compose$(undefined, force).pipe(
+								tapResponse({
+									next: (composed) => {
+										patchState(store, {
+											composed,
+											isComposing: false,
+										});
+
+										// A lista élére most került oda a mai
+										// kérdés.
+										if (composed.created) loadHistory();
+									},
+									error: (error: unknown) => {
+										console.error(error);
+										patchState(store, {
+											isComposing: false,
+											error: describeWriteError(
+												error,
+												text.translator()
+											),
+										});
+									},
+								})
+							)
+						)
+					)
+				),
+				refreshLeaderboard: rxMethod<void>(
+					pipe(
+						tap(() =>
+							patchState(store, {
+								isRefreshing: true,
+								refreshed: null,
+								error: null,
+							})
+						),
+						switchMap(() =>
+							effect.refreshLeaderboard$().pipe(
+								tapResponse({
+									next: (refreshed) =>
+										patchState(store, {
+											refreshed,
+											isRefreshing: false,
+										}),
+									error: (error: unknown) => {
+										console.error(error);
+										patchState(store, {
+											isRefreshing: false,
+											error: describeWriteError(
+												error,
+												text.translator()
+											),
+										});
+									},
+								})
+							)
+						)
+					)
+				),
+			};
+		}
+	),
 	withHooks({
 		onInit(store) {
 			store.load();

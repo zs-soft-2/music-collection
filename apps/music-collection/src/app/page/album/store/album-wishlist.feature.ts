@@ -9,6 +9,7 @@ import {
 	WishlistItemStateService,
 	toAlbumReference,
 } from '@music-collection/api';
+import { TextService } from '@music-collection/core/i18n';
 import { tapResponse } from '@ngrx/operators';
 import {
 	patchState,
@@ -83,7 +84,8 @@ export function withAlbumWishlist() {
 		withMethods(
 			(
 				store,
-				wishlistItemStateService = inject(WishlistItemStateService)
+				wishlistItemStateService = inject(WishlistItemStateService),
+				text = inject(TextService)
 			) => ({
 				/** The signed-in user's wanted albums; follows sign-in. */
 				loadWishlist: rxMethod<void>(
@@ -145,8 +147,9 @@ export function withAlbumWishlist() {
 							.some((item) => isWanted(item, userId, album.uid))
 					) {
 						patchState(store, {
-							wishError:
-								'This album is already on your wishlist.',
+							wishError: text.translator()(
+								'page.album.error-already-wished'
+							),
 						});
 						return;
 					}

@@ -1,5 +1,6 @@
 import { ReleaseEntity } from '@music-collection/api';
 import { toAlbumCoverUrl } from '@music-collection/common/engine';
+import type { Translator } from '@music-collection/core/i18n';
 
 import { MediaFormat, toMediaFormat } from '../music-ui';
 
@@ -33,12 +34,15 @@ export function pressingYear(release: ReleaseEntity): number | null {
 	return date && !Number.isNaN(date.getTime()) ? date.getFullYear() : null;
 }
 
-export function toPressingRow(release: ReleaseEntity): PressingRow {
+export function toPressingRow(
+	release: ReleaseEntity,
+	t: Translator
+): PressingRow {
 	const album = release.album ?? null;
 
 	return {
 		uid: release.uid,
-		name: release.name || album?.name || 'Untitled pressing',
+		name: release.name || album?.name || t('common.untitledPressing'),
 		albumUid: album?.uid ?? null,
 		albumName: album?.name ?? null,
 		artistUid: release.artist?.uid ?? null,

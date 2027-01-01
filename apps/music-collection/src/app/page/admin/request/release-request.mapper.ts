@@ -1,4 +1,4 @@
-import { CatalogLabeller } from '@music-collection/core/i18n';
+import { CatalogLabeller, Translator } from '@music-collection/core/i18n';
 import {
 	ReleaseEntity,
 	ReleaseRequest,
@@ -54,16 +54,17 @@ const DATE_FORMAT = new Intl.DateTimeFormat('en-GB', {
 	year: 'numeric',
 });
 
-function formatDate(ms: number | undefined): string | null {
-	return ms ? DATE_FORMAT.format(new Date(ms)) : null;
-}
+const formatDefault = (ms: number): string => DATE_FORMAT.format(new Date(ms));
 
 function requesterName(userId: string, users: Map<string, User>): string {
 	const user = users.get(userId);
 	return user?.displayName || user?.email || userId;
 }
 
-function requestSummary(request: ReleaseRequest): string {
+function requestSummary(
+	request: ReleaseRequest,
+	translate?: Translator
+): string {
 	const pressing = request.pressing;
 	const label = pressing?.label
 		? pressing.catno
@@ -77,8 +78,16 @@ function requestSummary(request: ReleaseRequest): string {
 	if (parts) {
 		return parts;
 	}
-	return request.discogsReleaseId
-		? `Discogs release ${request.discogsReleaseId}`
+	if (request.discogsReleaseId) {
+		return translate
+			? translate('ui.releaseRequestRow.discogs-release', {
+					id: request.discogsReleaseId,
+				})
+			: `Discogs release ${request.discogsReleaseId}`;
+	}
+
+	return translate
+		? translate('ui.releaseRequestRow.described-pressing')
 		: 'Described pressing';
 }
 
@@ -105,7 +114,9 @@ export function toReleaseRequestRows(
 	requests: ReleaseRequest[],
 	users: User[],
 	releases: ReleaseEntity[],
-	word: CatalogLabeller
+	word: CatalogLabeller,
+	translate?: Translator,
+	formatDate: (ms: number) => string = formatDefault
 ): ReleaseRequestRow[] {
 	const usersById = new Map(users.map((user) => [user.uid, user]));
 	const releasesByAlbum = new Map<string, CatalogReleaseOption[]>();
@@ -124,13 +135,15 @@ export function toReleaseRequestRows(
 		status: request.status,
 		statusLabelKey: requestStatusLabelKey(request.status),
 		albumId: request.album?.uid ?? '',
-		albumName: request.album?.name || 'Unknown album',
+		albumName:
+			request.album?.name ||
+			(translate ? translate('catalog.unknownAlbum') : 'Unknown album'),
 		artistName: request.album?.artistName ?? null,
 		requesterName: requesterName(request.userId, usersById),
-		requestedOn: formatDate(request.createdAt) ?? '',
+		requestedOn: request.createdAt ? formatDate(request.createdAt) : '',
 		createdAt: request.createdAt,
-		decidedOn: formatDate(request.decidedAt),
-		summary: requestSummary(request),
+		decidedOn: request.decidedAt ? formatDate(request.decidedAt) : null,
+		summary: requestSummary(request, translate),
 		note: request.note,
 		adminNote: request.adminNote ?? null,
 		discogsUrl: request.discogsReleaseId

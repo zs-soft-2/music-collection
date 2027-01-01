@@ -15,7 +15,6 @@ import { I18N_IMPORTS } from '@music-collection/core/i18n';
 import {
 	AdminEditLinkComponent,
 	ProposeLinkComponent,
-	CREDIT_CATEGORY_LABELS,
 	DiscographyCardComponent,
 	whenDeferredRendered,
 } from '../../shared/music-ui';
@@ -28,12 +27,6 @@ const COLLAPSED_PARAGRAPHS = 2;
 
 /** Bandmates shown before "Show all". */
 const BANDMATE_PREVIEW = 12;
-
-const TYPE_LABELS: Record<string, string> = {
-	band: 'Band',
-	project: 'Project',
-	formation: 'Formation',
-};
 
 /**
  * Musician page: one person's career — the bands they played in (with a time
@@ -65,8 +58,6 @@ export class MusicianPageComponent {
 	private readonly document = inject(DOCUMENT);
 	private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
-	protected readonly roleLabels = CREDIT_CATEGORY_LABELS;
-	protected readonly typeLabels = TYPE_LABELS;
 	protected readonly bandmatePreview = BANDMATE_PREVIEW;
 	protected readonly showAllBandmates = signal(false);
 	protected readonly bioExpanded = signal(false);

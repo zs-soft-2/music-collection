@@ -204,12 +204,9 @@
 							"
 						>
 							@if (params.formGroup.controls['spotify'].invalid) {
-								Not a Spotify album link. In Spotify: Share →
-								Copy album link.
+								{{ 'ui.albumForm.spotify-invalid' | transloco }}
 							} @else {
-								Optional. Paste the album link from Spotify
-								(Share → Copy album link) to show the player on
-								the album page.
+								{{ 'ui.albumForm.spotify-help' | transloco }}
 							}
 						</small>
 					</div>
@@ -289,12 +286,15 @@
 								params.formGroup.controls['youtubeMusic']
 									.invalid
 							) {
-								Not a YouTube playlist link. In YouTube Music:
-								open the album, Share → Copy link.
+								{{
+									'ui.albumForm.youtube-music-invalid'
+										| transloco
+								}}
 							} @else {
-								Optional. Paste the album link from YouTube
-								Music (Share → Copy link) to play the album on
-								the album page.
+								{{
+									'ui.albumForm.youtube-music-help'
+										| transloco
+								}}
 							}
 						</small>
 					</div>
@@ -325,10 +325,15 @@
 								params.formGroup.controls['youtubeVideos']
 									.invalid
 							) {
-								Every line must be a YouTube video link.
+								{{
+									'ui.albumForm.youtube-videos-invalid'
+										| transloco
+								}}
 							} @else {
-								Optional. One YouTube video link per line (music
-								videos, live performances).
+								{{
+									'ui.albumForm.youtube-videos-help'
+										| transloco
+								}}
 							}
 						</small>
 						@if (youtube.canSearchYoutube()) {

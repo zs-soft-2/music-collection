@@ -2,6 +2,7 @@ import { combineLatest, Observable, ReplaySubject, firstValueFrom } from 'rxjs';
 import { switchMap } from 'rxjs/operators';
 
 import { DestroyRef, Injectable, inject, signal } from '@angular/core';
+import { TextService, Translator } from '@music-collection/core/i18n';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FunctionsError } from '@angular/fire/functions';
 import { FormGroup } from '@angular/forms';
@@ -98,21 +99,22 @@ function formatValue(value: unknown): string {
 	return String(value);
 }
 
-function loadErrorMessage(error: unknown): string {
+function loadErrorMessage(error: unknown, translate: Translator): string {
 	const code = error instanceof FunctionsError ? error.code : null;
 
 	if (code === 'functions/not-found') {
-		return 'Discogs does not know this album.';
+		return translate('ui.releaseForm.discogs-unknown');
 	}
 	if (code === 'functions/resource-exhausted') {
-		return 'Discogs is busy, try again in a minute.';
+		return translate('ui.releaseForm.discogs-busy');
 	}
 
-	return 'Loading the pressings failed.';
+	return translate('ui.releaseForm.load-failed');
 }
 
 @Injectable()
 export class ReleaseFormService {
+	private readonly text = inject(TextService);
 	private activatedRoute = inject(ActivatedRoute);
 	private destroyRef = inject(DestroyRef);
 	private releaseStateService = inject(ReleaseStateService);
@@ -301,7 +303,10 @@ export class ReleaseFormService {
 
 			if (!masterId) {
 				this.externalError.set(
-					`No Discogs album found for "${artistName} – ${album.name}".`
+					this.text.translator()('ui.releaseForm.album-not-found', {
+						artist: artistName,
+						album: album.name,
+					})
 				);
 
 				return;
@@ -315,12 +320,14 @@ export class ReleaseFormService {
 				this.externalVersions.set(versions);
 			} else {
 				this.externalError.set(
-					'Discogs lists no pressing of this album.'
+					this.text.translator()('ui.releaseForm.no-pressing')
 				);
 			}
 		} catch (error) {
 			console.error(error);
-			this.externalError.set(loadErrorMessage(error));
+			this.externalError.set(
+				loadErrorMessage(error, this.text.translator())
+			);
 		} finally {
 			this.externalLoading.set(false);
 		}

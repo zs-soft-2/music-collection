@@ -37,20 +37,19 @@ export type UpcomingReleaseKind = 'new' | 'reissue';
 
 /** One day of the timeline, with everything that lands on it. */
 export interface UpcomingDayView {
-	/** `Today`, `Tomorrow`, `in 9 days`. */
+	/** Translation key: `Today`, `Tomorrow`, `in 9 days`. */
 	countdown: string;
 	day: string;
+	/** `YYYY-MM-DD`; the weekday is written from it in the reader's language. */
 	key: string;
 	releases: UpcomingReleaseView[];
-	weekday: string;
 }
 
 /** The days of one month, as the timeline breaks them up. */
 export interface UpcomingMonthView {
 	days: UpcomingDayView[];
+	/** `YYYY-MM`; the month's name is written from it in the reader's language. */
 	key: string;
-	/** The month's name, written by Intl in the reader's own locale. */
-	label: string;
 }
 
 /** Which records the page is showing. */

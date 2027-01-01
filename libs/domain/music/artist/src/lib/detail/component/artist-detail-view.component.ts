@@ -66,12 +66,12 @@ export class ArtistDetailViewComponent extends BaseComponent implements OnInit {
 		this.componentService.init(this.selectAlbumDetail);
 	}
 
-	// A PrimeNG Tabs a fül értékét (itt a label-t) adja vissza, a store viszont a
+	// A PrimeNG Tabs a fül értékét (itt a labelKey-t) adja vissza, a store viszont a
 	// teljes MenuItem-et várja — ahogy a korábbi p-tabMenu activeItemChange-e is.
 	public selectMenuItem(value: unknown): void {
 		const menuItem = this.store
 			.menuItems()
-			.find((item) => item.label === value);
+			.find((item) => item['labelKey'] === value);
 
 		if (menuItem) {
 			this.store.activeItemChange(menuItem);

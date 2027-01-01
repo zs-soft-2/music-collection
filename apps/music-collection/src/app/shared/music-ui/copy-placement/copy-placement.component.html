@@ -73,10 +73,15 @@
 							[class.is-chosen]="cell.chosen"
 							[attr.aria-pressed]="cell.chosen"
 							[attr.aria-label]="
-								cell.label +
 								(cell.filed
-									? ', ' + cell.filed + ' filed here'
-									: ', empty')
+									? 'ui.copyPlacement.cell-filed'
+									: 'ui.copyPlacement.cell-empty'
+								)
+									| transloco
+										: {
+												spot: cell.label,
+												count: cell.filed,
+										  }
 							"
 							[class.is-hosting]="cell.hosting"
 							[title]="
@@ -96,9 +101,13 @@
 				</div>
 				<p class="chosen-name">
 					@if (spot(); as here) {
-						Row {{ here.row }} · Slot {{ here.column }}
+						{{
+							'ui.copyPlacement.spot'
+								| transloco
+									: { row: here.row, slot: here.column }
+						}}
 					} @else {
-						Pick a compartment.
+						{{ 'ui.copyPlacement.pick-a-compartment' | transloco }}
 					}
 				</p>
 			}
@@ -187,7 +196,12 @@
 				class="primary-button"
 				[disabled]="!canPlace()"
 			>
-				{{ busy() ? 'Placing…' : 'Place it here' }}
+				{{
+					(busy()
+						? 'ui.copyPlacement.placing'
+						: 'ui.copyPlacement.place-it-here'
+					) | transloco
+				}}
 			</button>
 		</div>
 	</form>

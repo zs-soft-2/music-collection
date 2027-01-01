@@ -7,6 +7,7 @@ import {
 	output,
 	signal,
 } from '@angular/core';
+import { I18N_IMPORTS } from '@music-collection/core/i18n';
 import {
 	SceneLockText,
 	SceneModel,
@@ -22,10 +23,10 @@ import { SceneGeneratorStore } from './scene-generator.store';
  * has to be asked for, not assumed.
  */
 const DRAFTS: readonly { id: SceneStyleDraft; label: string }[] = [
-	{ id: 'none', label: 'Nincs zár — a szöveg megy ki, változtatás nélkül' },
-	{ id: 'nocturne', label: 'Nocturne — éjszaka, egy meleg fénnyel' },
-	{ id: 'weathered', label: 'Weathered — hideg, ködös, nap nélkül' },
-	{ id: 'interior', label: 'Interior — belső tér, egy lámpával' },
+	{ id: 'none', label: 'ui.sceneGenerator.draft.none' },
+	{ id: 'nocturne', label: 'ui.sceneGenerator.draft.nocturne' },
+	{ id: 'weathered', label: 'ui.sceneGenerator.draft.weathered' },
+	{ id: 'interior', label: 'ui.sceneGenerator.draft.interior' },
 ];
 
 /** What the server accepts; which of them the model honours is another matter. */
@@ -63,53 +64,63 @@ const BRIEF =
  * Closed until asked for, and laid out on its own classes rather than the
  * editor's form grid: nested inside a field, those collapse into a column
  * of full-width boxes.
- *
- * Deliberately untranslated while the locks are still being settled.
  */
 @Component({
 	changeDetection: ChangeDetectionStrategy.OnPush,
 	selector: 'mc-scene-generator',
+	imports: [...I18N_IMPORTS],
 	providers: [SceneGeneratorStore],
 	template: `
 		<details class="panel">
 			<summary>
-				Háttérkép rajzolása
-				<span class="by">képmodell</span>
+				{{ 'ui.sceneGenerator.title' | transloco }}
+				<span class="by">{{ 'ui.sceneGenerator.by' | transloco }}</span>
 			</summary>
 
 			<div class="body">
 				<label class="field">
-					<span class="label">Mi legyen a képen</span>
+					<span class="label">{{
+						'ui.sceneGenerator.subject' | transloco
+					}}</span>
 					<textarea
 						rows="4"
-						placeholder="egy hely, angolul — a zár nélküli módban ez az egész prompt"
+						[placeholder]="
+							'ui.sceneGenerator.subject-placeholder' | transloco
+						"
 						[value]="store.subject()"
 						(input)="store.set({ subject: value($event) })"
 					></textarea>
 					<span class="note">
-						Egy hely, ne egy zenekar: a név védjegy, és a modell
-						úgyis rosszul rajzolja.
+						{{ 'ui.sceneGenerator.subject-note' | transloco }}
 						<b class="count">{{ store.subject().length }}/4000</b>
 					</span>
 				</label>
 
 				<div class="starters">
 					<button type="button" (click)="startFromBrief()">
-						Kezdő sablon
+						{{ 'ui.sceneGenerator.start-from-brief' | transloco }}
 					</button>
 					@if (title()) {
 						<button type="button" (click)="startFromTitle()">
-							{{ title() }} alapján
+							{{
+								'ui.sceneGenerator.start-from-title'
+									| transloco: { title: title() }
+							}}
 						</button>
 					}
 				</div>
 
 				<div class="row">
 					<label class="field">
-						<span class="label">Modell</span>
+						<span class="label">{{
+							'ui.sceneGenerator.model' | transloco
+						}}</span>
 						<select (change)="store.set({ model: value($event) })">
 							<option value="" [selected]="!store.model()">
-								A gateway válasszon
+								{{
+									'ui.sceneGenerator.gateway-picks'
+										| transloco
+								}}
 							</option>
 							@for (model of models(); track model.id) {
 								<option
@@ -123,21 +134,25 @@ const BRIEF =
 					</label>
 
 					<label class="field">
-						<span class="label">Stíluszár</span>
+						<span class="label">{{
+							'ui.sceneGenerator.style-lock' | transloco
+						}}</span>
 						<select (change)="store.set({ draft: draft($event) })">
 							@for (option of drafts; track option.id) {
 								<option
 									[value]="option.id"
 									[selected]="option.id === store.draft()"
 								>
-									{{ option.label }}
+									{{ option.label | transloco }}
 								</option>
 							}
 						</select>
 					</label>
 
 					<label class="field is-narrow">
-						<span class="label">Méret</span>
+						<span class="label">{{
+							'ui.sceneGenerator.size' | transloco
+						}}</span>
 						<select (change)="store.set({ size: value($event) })">
 							@for (size of sizes; track size) {
 								<option
@@ -151,7 +166,9 @@ const BRIEF =
 					</label>
 
 					<label class="field is-narrow">
-						<span class="label">Képek</span>
+						<span class="label">{{
+							'ui.sceneGenerator.count' | transloco
+						}}</span>
 						<input
 							type="number"
 							min="1"
@@ -165,10 +182,13 @@ const BRIEF =
 				@if (outgoing(); as prompt) {
 					<div class="preview">
 						<p class="preview-head">
-							Ez megy ki
+							{{ 'ui.sceneGenerator.outgoing' | transloco }}
 							@if (store.draft() !== 'none') {
 								<span class="warn">
-									— a(z) {{ store.draft() }} zár közé fűzve
+									{{
+										'ui.sceneGenerator.wrapped-in-lock'
+											| transloco: { lock: store.draft() }
+									}}
 								</span>
 							}
 						</p>
@@ -183,10 +203,15 @@ const BRIEF =
 						[disabled]="!store.canProbe()"
 						(click)="store.run()"
 					>
-						{{ store.isProbing() ? 'Rajzol…' : 'Rajzolj' }}
+						{{
+							(store.isProbing()
+								? 'ui.sceneGenerator.drawing'
+								: 'ui.sceneGenerator.draw'
+							) | transloco
+						}}
 					</button>
 					<span class="hint">
-						A kép csak akkor marad meg, ha ráteszed a kollekcióra.
+						{{ 'ui.sceneGenerator.kept-hint' | transloco }}
 					</span>
 				</div>
 
@@ -203,12 +228,7 @@ const BRIEF =
 				-->
 				@if (store.errorReason() === 'no-image') {
 					<p class="refused">
-						A hívás sikerült, kép mégsem lett — ez rendszerint a
-						modell elzárkózása. A leggyakoribb ok, hogy a
-						szövegben valódi előadó-, zenekar- vagy személynév
-						áll; a modell ilyenkor nem rajzol, és a gateway
-						oldalán sikeres, nulla dolláros hívás marad utána.
-						Írd körül a helyet név nélkül, és indítsd újra.
+						{{ 'ui.sceneGenerator.refused' | transloco }}
 					</p>
 				}
 
@@ -219,7 +239,11 @@ const BRIEF =
 								<figure>
 									<img
 										[src]="image"
-										[alt]="'Háttérkép-jelölt ' + ($index + 1)"
+										[alt]="
+											'ui.sceneGenerator.candidate-alt'
+												| transloco
+													: { index: $index + 1 }
+										"
 										(load)="measure($index, $event)"
 									/>
 									<span class="measured" aria-hidden="true">
@@ -232,23 +256,36 @@ const BRIEF =
 										fails here rather than afterwards.
 									-->
 									<figcaption aria-hidden="true">
-										{{ title() || 'A KOLLEKCIÓ NEVE' }}
+										{{
+											title() ||
+												('ui.sceneGenerator.title-placeholder'
+													| transloco)
+										}}
 									</figcaption>
 								</figure>
 
 								<div class="shot-actions">
 									@if (store.kept().includes($index)) {
-										<span class="kept">✓ Ez a háttér</span>
+										<span class="kept"
+											>✓
+											{{
+												'ui.sceneGenerator.this-is-the-backdrop'
+													| transloco
+											}}</span
+										>
 									} @else {
 										<button
 											type="button"
-											[disabled]="store.keeping() !== null"
+											[disabled]="
+												store.keeping() !== null
+											"
 											(click)="take($index)"
 										>
 											{{
-												store.keeping() === $index
-													? 'Mentés…'
-													: 'Ez legyen a háttér'
+												(store.keeping() === $index
+													? 'ui.sceneGenerator.saving'
+													: 'ui.sceneGenerator.use-as-backdrop'
+												) | transloco
 											}}
 										</button>
 									}
@@ -258,7 +295,10 @@ const BRIEF =
 											'hatter-' + ($index + 1) + '.png'
 										"
 									>
-										Letöltés
+										{{
+											'ui.sceneGenerator.download'
+												| transloco
+										}}
 									</a>
 								</div>
 							</li>
@@ -267,13 +307,17 @@ const BRIEF =
 
 					@if (result.dropped) {
 						<p class="warn" role="status">
-							{{ result.dropped }} kép nem fért a válaszba — kérj
-							kevesebbet vagy kisebbet.
+							{{
+								'ui.sceneGenerator.dropped'
+									| transloco: { count: result.dropped }
+							}}
 						</p>
 					}
 
 					<p class="facts">
-						Rajzolta: <b>{{ result.model }}</b> · kért méret:
+						{{ 'ui.sceneGenerator.drawn-by' | transloco }}
+						<b>{{ result.model }}</b> ·
+						{{ 'ui.sceneGenerator.requested-size' | transloco }}
 						<b>{{ result.size }}</b>
 					</p>
 				}

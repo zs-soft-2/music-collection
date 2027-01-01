@@ -1,7 +1,7 @@
 <button
 	type="button"
 	class="card-body"
-	[attr.aria-label]="'Edit ' + title()"
+	[attr.aria-label]="'ui.entityCard.edit-name' | transloco: { name: title() }"
 	(click)="open.emit()"
 >
 	@if (imageUrl()) {

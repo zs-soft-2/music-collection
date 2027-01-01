@@ -135,7 +135,10 @@ export const MusicCollectionAdminStore = signalStore(
 									console.error(error);
 									patchState(store, {
 										isLoading: false,
-										error: describeWriteError(error),
+										error: describeWriteError(
+											error,
+											text.translator()
+										),
 									});
 								},
 							})
@@ -168,7 +171,10 @@ export const MusicCollectionAdminStore = signalStore(
 								error: (error) => {
 									console.error(error);
 									patchState(store, {
-										error: describeWriteError(error),
+										error: describeWriteError(
+											error,
+											text.translator()
+										),
 									});
 								},
 							})
@@ -208,7 +214,10 @@ export const MusicCollectionAdminStore = signalStore(
 									console.error(error);
 									patchState(store, {
 										busyArtistUid: null,
-										error: describeWriteError(error),
+										error: describeWriteError(
+											error,
+											text.translator()
+										),
 									});
 								},
 							})
@@ -248,7 +257,10 @@ export const MusicCollectionAdminStore = signalStore(
 							console.error(error);
 							patchState(store, {
 								busyUid: null,
-								error: describeWriteError(error),
+								error: describeWriteError(
+									error,
+									text.translator()
+								),
 							});
 						},
 					})

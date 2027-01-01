@@ -43,7 +43,9 @@
 						@if (artist.country) {
 							<div>
 								<dt>{{ 'page.artist.country' | transloco }}</dt>
-								<dd>{{ artist.country }}</dd>
+								<dd>
+									{{ artist.country | mcCatalog: 'country' }}
+								</dd>
 							</div>
 						}
 						@if (artist.formedYear) {
@@ -175,7 +177,12 @@
 						[attr.aria-expanded]="bioExpanded()"
 						(click)="bioExpanded.set(!bioExpanded())"
 					>
-						{{ bioExpanded() ? 'Show less' : 'Read more' }}
+						{{
+							(bioExpanded()
+								? 'common.showLess'
+								: 'common.readMore'
+							) | transloco
+						}}
 					</button>
 				}
 			</section>
@@ -248,7 +255,11 @@
 								"
 								(click)="store.setAlbumType(entry.type)"
 							>
-								{{ entry.type }}
+								{{
+									entry.type === 'Other'
+										? ('common.other' | transloco)
+										: (entry.type | mcCatalog: 'format')
+								}}
 								<span class="chip-count">{{
 									entry.count
 								}}</span>

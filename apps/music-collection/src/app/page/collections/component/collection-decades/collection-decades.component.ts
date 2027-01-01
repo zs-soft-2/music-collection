@@ -32,7 +32,9 @@ import { CollectionDecadeView } from '../../collections.model';
 						'ui.collectionDetailPage.decades.one'
 							| transloco
 								: {
-										decade: decade.label,
+										decade:
+											(decade.label.slice(0, -1)
+											| mcCatalog: 'decade'),
 										owned: decade.owned,
 										total: decade.total,
 								  }

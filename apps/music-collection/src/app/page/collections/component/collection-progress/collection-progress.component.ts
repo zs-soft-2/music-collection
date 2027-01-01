@@ -69,7 +69,10 @@ import { CollectionCardView } from '../../collections.model';
 				[attr.aria-valuenow]="item.percentage"
 				aria-valuemin="0"
 				aria-valuemax="100"
-				[attr.aria-label]="'Progress on ' + item.name"
+				[attr.aria-label]="
+					'page.collections.progress-on'
+						| transloco: { name: item.name }
+				"
 			>
 				<span
 					class="collection-fill"
@@ -80,7 +83,7 @@ import { CollectionCardView } from '../../collections.model';
 				{{ item.owned }} / {{ item.total }}
 				<span class="collection-points">
 					{{ item.completed ? item.earnedPoints : item.points }}
-					pts
+					{{ 'common.pts' | transloco }}
 				</span>
 			</span>
 		</a>

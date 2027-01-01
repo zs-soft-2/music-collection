@@ -48,15 +48,15 @@ export class NetworkDetailsComponent {
 	protected readonly membershipsTitle = computed(() => {
 		switch (this.details().node.kind) {
 			case 'musician':
-				return 'Bands, projects & formations';
+				return 'ui.networkDetails.bands-projects-formations';
 			default:
-				return 'Line-up';
+				return 'ui.networkDetails.line-up';
 		}
 	});
 	protected readonly currentLabel = computed(() =>
 		this.details().node.kind === 'musician'
-			? 'Currently in'
-			: 'Current members'
+			? 'ui.networkDetails.currently-in'
+			: 'ui.networkDetails.current-members'
 	);
 	protected readonly current = computed(() =>
 		this.details()

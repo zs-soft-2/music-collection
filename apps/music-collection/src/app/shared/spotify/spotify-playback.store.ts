@@ -51,14 +51,14 @@ const VOLUME_SETTLE_MS = 2000;
 
 const errorMessage = (error: unknown): string => {
 	if (error instanceof SpotifyNotConnectedError) {
-		return 'Sign in to Spotify again.';
+		return 'ui.spotifyPlayback.error.sign-in-again';
 	}
 	if (error instanceof SpotifyApiError) {
 		if (error.status === 404) {
-			return 'The selected device is not available. Refresh the device list or pick another one.';
+			return 'ui.spotifyPlayback.error.device-unavailable';
 		}
 		if (error.status === 403) {
-			return 'Spotify refused the request. Full playback needs Spotify Premium.';
+			return 'ui.spotifyPlayback.error.refused-premium';
 		}
 	}
 	return error instanceof Error ? error.message : String(error);
@@ -405,7 +405,7 @@ export const SpotifyPlaybackStore = signalStore(
 					const deviceId = store.outputDeviceId();
 					if (!deviceId) {
 						patchState(store, {
-							error: 'The Spotify player is not ready yet.',
+							error: 'ui.spotifyPlayback.error.not-ready',
 						});
 						return;
 					}
@@ -415,7 +415,7 @@ export const SpotifyPlaybackStore = signalStore(
 							: null;
 					if (trackId && !trackUri) {
 						patchState(store, {
-							error: 'This track was not found in the Spotify version of the album.',
+							error: 'ui.spotifyPlayback.error.track-not-found',
 						});
 						return;
 					}
@@ -445,7 +445,7 @@ export const SpotifyPlaybackStore = signalStore(
 					const deviceId = store.outputDeviceId();
 					if (!deviceId) {
 						patchState(store, {
-							error: 'The Spotify player is not ready yet.',
+							error: 'ui.spotifyPlayback.error.not-ready',
 						});
 						return;
 					}

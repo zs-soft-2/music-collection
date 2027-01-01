@@ -60,10 +60,11 @@ export const PLAYER_DEFAULTS: Record<PlayerContext, PlayerSettings> = {
 	track: { ...BASE, effects: 'full', backdrop: 'photos', autoAdvance: false },
 };
 
+/** Translation keys of the pages each context covers. */
 export const PLAYER_CONTEXT_LABELS: Record<PlayerContext, string> = {
-	default: 'other pages',
-	album: 'album pages',
-	track: 'track pages',
+	default: 'ui.playerContext.default',
+	album: 'ui.playerContext.album',
+	track: 'ui.playerContext.track',
 };
 
 export function resolvePlayerSettings(

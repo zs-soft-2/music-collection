@@ -37,7 +37,10 @@ import { PlayerStore } from './player.store';
 					class="now"
 					[routerLink]="now.albumId ? ['/album', now.albumId] : null"
 					[attr.aria-label]="
-						now.albumId ? 'Open album: ' + now.title : null
+						now.albumId
+							? ('ui.playerMini.open-album'
+								| transloco: { title: now.title })
+							: null
 					"
 				>
 					@if (now.coverUrl) {
@@ -71,13 +74,19 @@ import { PlayerStore } from './player.store';
 					[class.youtube]="now.source === 'youtube'"
 					[attr.aria-label]="
 						player.sideBreak()
-							? 'Play ' + player.sideBreak()!.label
-							: now.playing
-								? 'Pause'
-								: 'Play'
+							? ('ui.playerSideBreak.play'
+								| transloco
+									: { side: player.sideBreak()!.label })
+							: ((now.playing
+									? 'ui.playerMini.pause'
+									: 'ui.playerMini.play'
+								) | transloco)
 					"
 					[attr.title]="
-						player.sideBreak() ? 'Turn the record over' : null
+						player.sideBreak()
+							? ('ui.playerSideBreak.turn-the-record-over'
+								| transloco)
+							: null
 					"
 					(click)="player.togglePlay()"
 				>
@@ -111,8 +120,8 @@ import { PlayerStore } from './player.store';
 						[attr.title]="
 							player.stationLabel() +
 							' · ' +
-							player.queue().length +
-							' waiting'
+							(player.queue().length
+								| mcPlural: 'ui.playerMini.waiting')
 						"
 						(click)="player.playNextAlbum()"
 					>

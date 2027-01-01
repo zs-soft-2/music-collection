@@ -191,8 +191,10 @@
 						<h2>{{ station.label }}</h2>
 						<p class="description">{{ station.description }}</p>
 						<p class="count">
-							{{ station.count }}
-							{{ station.count === 1 ? 'record' : 'records' }}
+							{{
+								station.count
+									| mcPlural: 'page.radio.recordCount'
+							}}
 						</p>
 						@if (station.preview.length) {
 							<p class="preview">

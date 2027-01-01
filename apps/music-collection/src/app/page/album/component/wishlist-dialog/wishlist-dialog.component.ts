@@ -13,7 +13,7 @@ import {
 } from '@angular/core';
 import { MediaEnum } from '@music-collection/api';
 
-import { WISHLIST_MEDIA_LABELS, WishlistDraft } from '../../album.mapper';
+import { WishlistDraft } from '../../album.mapper';
 
 /** The media a wanted album is looked for on; `all` means any of them. */
 const MEDIA_OPTIONS: MediaEnum[] = [
@@ -44,7 +44,6 @@ export class WishlistDialogComponent {
 	public readonly closed = output<void>();
 
 	protected readonly options = MEDIA_OPTIONS;
-	protected readonly labels = WISHLIST_MEDIA_LABELS;
 
 	/** Any medium until the collector narrows it down. */
 	protected readonly medias = signal<MediaEnum[]>([MediaEnum.all]);

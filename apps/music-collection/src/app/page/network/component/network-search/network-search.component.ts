@@ -2,12 +2,13 @@ import {
 	ChangeDetectionStrategy,
 	Component,
 	computed,
+	inject,
 	input,
 	linkedSignal,
 	output,
 	signal,
 } from '@angular/core';
-import { I18N_IMPORTS } from '@music-collection/core/i18n';
+import { I18N_IMPORTS, TextService } from '@music-collection/core/i18n';
 
 import { NETWORK_KIND_LABELS, NetworkSearchResult } from '../../network.model';
 
@@ -72,7 +73,7 @@ import { NETWORK_KIND_LABELS, NetworkSearchResult } from '../../network.model';
 				>
 					<span class="name">{{ result.name }}</span>
 					<span class="kind" [attr.data-kind]="result.kind">
-						{{ kindLabels[result.kind] }}
+						{{ kindLabels[result.kind] | transloco }}
 					</span>
 				</li>
 			}
@@ -161,6 +162,8 @@ export class NetworkSearchComponent {
 	public readonly queryChange = output<string>();
 	public readonly picked = output<string>();
 
+	private readonly text = inject(TextService);
+
 	protected readonly open = signal(false);
 	/** Index of the highlighted result; back to none on new results. */
 	protected readonly active = linkedSignal<NetworkSearchResult[], number>({
@@ -176,7 +179,7 @@ export class NetworkSearchComponent {
 		if (this.query().trim().length < 2) {
 			return '';
 		}
-		return count === 1 ? '1 result' : `${count} results`;
+		return this.text.pluralizer()('ui.networkSearch.results', count);
 	});
 
 	protected readonly kindLabels = NETWORK_KIND_LABELS;

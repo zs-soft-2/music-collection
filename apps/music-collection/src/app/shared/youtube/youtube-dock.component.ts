@@ -54,7 +54,10 @@ interface Box {
 							<a
 								class="title"
 								[routerLink]="['/album', album.uid]"
-								[attr.aria-label]="'Open album: ' + album.title"
+								[attr.aria-label]="
+									'ui.youtubeDock.open-album'
+										| transloco: { title: album.title }
+								"
 							>
 								{{ youtube.nowPlayingTitle() ?? album.title }}
 							</a>
@@ -79,8 +82,13 @@ interface Box {
 							#frame
 							[src]="src.url"
 							[title]="
-								'YouTube player: ' +
-								(youtube.album()?.title ?? '')
+								'ui.youtubeDock.player-title'
+									| transloco
+										: {
+												title:
+													youtube.album()?.title ??
+													'',
+										  }
 							"
 							referrerpolicy="strict-origin-when-cross-origin"
 							allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"

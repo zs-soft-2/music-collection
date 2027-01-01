@@ -30,7 +30,7 @@ import {
 	DisposalDraft,
 	ReleaseView,
 	decadeDistribution,
-	toReleaseView,
+	toReleaseViewIn,
 	topStyles,
 } from '../../shared/music-ui';
 import { withCollectionFollowing } from '../collections/collection-following.feature';
@@ -485,7 +485,8 @@ export const CollectionPageStore = signalStore(
 			musicCollectionEffect = inject(MusicCollectionEffect),
 			settingsEffect = inject(UserSettingsEffect),
 			authentication = inject(AuthenticationStateService),
-			ratingEffect = inject(RatingEffect)
+			ratingEffect = inject(RatingEffect),
+			releaseText = inject(TextService)
 		) => {
 			const savePreferences = () => {
 				settingsEffect
@@ -533,8 +534,11 @@ export const CollectionPageStore = signalStore(
 										) =>
 											patchState(store, {
 												items: entities,
-												releases:
-													entities.map(toReleaseView),
+												releases: entities.map(
+													toReleaseViewIn(
+														releaseText.translator()
+													)
+												),
 												isLoading: false,
 											}),
 										error: (error) => {

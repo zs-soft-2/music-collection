@@ -64,9 +64,10 @@ import { CompletenessGroup } from '../../admin-dashboard.mapper';
 							<span class="value" aria-hidden="true">
 								<strong>{{ row.share }}%</strong>
 								@if (row.missing) {
-									<span class="missing"
-										>{{ row.missing }} missing</span
-									>
+									<span class="missing">{{
+										'ui.completenessMeters.missing'
+											| transloco: { count: row.missing }
+									}}</span>
 								} @else {
 									<span class="done">
 										<i

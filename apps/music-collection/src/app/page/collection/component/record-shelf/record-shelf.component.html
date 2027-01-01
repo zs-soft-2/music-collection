@@ -69,8 +69,14 @@
 								type="button"
 								class="unit-play"
 								[attr.aria-label]="
-									'Play what stands in ' +
-									(unit.name || 'this unit')
+									'ui.recordShelf.play-what-stands-in'
+										| transloco
+											: {
+													where:
+														unit.name ||
+														('ui.recordShelf.this-unit'
+															| transloco),
+											  }
 								"
 								[title]="
 									'ui.recordShelf.play-what-stands-here'
@@ -78,7 +84,7 @@
 								"
 								(click)="
 									putOn.emit({
-										label: unit.name || 'Your shelf',
+										label: unit.name || yourShelf(),
 										albumIds: unit.albumIds,
 									})
 								"
@@ -218,7 +224,8 @@
 						type="button"
 						class="label-play"
 						[attr.aria-label]="
-							'Play what stands in ' + compartment.label
+							'ui.recordShelf.play-what-stands-in'
+								| transloco: { where: compartment.label }
 						"
 						[title]="
 							'ui.recordShelf.play-what-stands-here2' | transloco

@@ -82,11 +82,10 @@
 									<strong>{{ artist.name }}</strong>
 								</span>
 								<span class="entry-meta">
-									{{ artist.releases }}
 									{{
-										artist.releases === 1
-											? 'pressing'
-											: 'pressings'
+										artist.releases
+											| mcPlural
+												: 'page.label.pressing-count'
 									}}
 								</span>
 							</a>
@@ -125,7 +124,13 @@
 										<img
 											mcCoverFallback
 											[src]="pressing.coverUrl"
-											[alt]="pressing.name + ' cover'"
+											[alt]="
+												'common.coverOf'
+													| transloco
+														: {
+																title: pressing.name,
+														  }
+											"
 											loading="lazy"
 										/>
 									} @else {
@@ -136,7 +141,9 @@
 								<span class="entry-text">
 									<strong>{{ pressing.name }}</strong>
 									<span>{{
-										pressing.artistName ?? 'Unknown artist'
+										pressing.artistName ??
+											('catalog.unknownArtist'
+												| transloco)
 									}}</span>
 								</span>
 

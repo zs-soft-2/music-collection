@@ -40,7 +40,9 @@
 					<a
 						[routerLink]="['/album', store.albumId()]"
 						queryParamsHandling="preserve"
-						>{{ album?.title ?? 'Album' }}</a
+						>{{
+							album?.title ?? ('page.album.album' | transloco)
+						}}</a
 					>
 					@if (album?.artistName) {
 						<span> · {{ album!.artistName }}</span>

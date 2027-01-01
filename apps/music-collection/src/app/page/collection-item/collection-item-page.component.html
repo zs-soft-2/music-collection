@@ -45,7 +45,9 @@
 						mcCoverFallback
 						class="cover"
 						[src]="album.coverUrl"
-						[alt]="album.title + ' cover'"
+						[alt]="
+							'common.coverOf' | transloco: { title: album.title }
+						"
 						fetchpriority="high"
 					/>
 				} @else {
@@ -80,7 +82,8 @@
 										? ('catalog.genericPressing'
 											| transloco)
 										: (pressing.labelName ??
-											'Unknown label')
+											('catalog.unknownLabel'
+												| transloco))
 								}}
 								@if (pressing.country) {
 									· {{ pressing.country }}
@@ -200,7 +203,9 @@
 										| transloco
 								}}
 							</dt>
-							<dd>{{ store.item()?.date | date: 'longDate' }}</dd>
+							<dd>
+								{{ store.item()?.date | mcDate: 'longDate' }}
+							</dd>
 						</div>
 
 						@if (store.provenance(); as provenance) {
@@ -212,7 +217,11 @@
 												| transloco
 										}}
 									</dt>
-									<dd>{{ provenance.date }}</dd>
+									<dd>
+										{{
+											provenance.date | mcDate: 'longDate'
+										}}
+									</dd>
 								</div>
 							}
 							@if (provenance.place) {
@@ -248,7 +257,12 @@
 												| transloco
 										}}
 									</dt>
-									<dd>{{ condition.media }}</dd>
+									<dd>
+										{{ condition.media }} —
+										{{
+											condition.media | mcCatalog: 'grade'
+										}}
+									</dd>
 								</div>
 							}
 							@if (condition.sleeve) {
@@ -259,7 +273,13 @@
 												| transloco
 										}}
 									</dt>
-									<dd>{{ condition.sleeve }}</dd>
+									<dd>
+										{{ condition.sleeve }} —
+										{{
+											condition.sleeve
+												| mcCatalog: 'grade'
+										}}
+									</dd>
 								</div>
 							}
 						}
@@ -413,11 +433,10 @@
 								}}
 							</dt>
 							<dd>
-								{{ store.exclusiveCount() }}
 								{{
-									store.exclusiveCount() === 1
-										? 'track'
-										: 'tracks'
+									store.exclusiveCount()
+										| mcPlural
+											: 'page.collection-item.exclusive-tracks'
 								}}
 							</dd>
 						</div>

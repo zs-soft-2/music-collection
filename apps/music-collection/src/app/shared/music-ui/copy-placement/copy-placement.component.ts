@@ -1,4 +1,4 @@
-import { I18N_IMPORTS } from '@music-collection/core/i18n';
+import { I18N_IMPORTS, TextService } from '@music-collection/core/i18n';
 import {
 	ChangeDetectionStrategy,
 	Component,
@@ -6,6 +6,7 @@ import {
 	afterNextRender,
 	computed,
 	effect,
+	inject,
 	input,
 	linkedSignal,
 	output,
@@ -58,6 +59,7 @@ interface SpotCell {
 	styleUrls: ['./copy-placement.component.scss'],
 })
 export class CopyPlacementComponent {
+	private readonly text = inject(TextService);
 	public readonly albumTitle = input.required<string>();
 	public readonly copy = input.required<ReleaseView>();
 	/** The furniture the collector drew in their profile. */
@@ -198,12 +200,16 @@ export class CopyPlacementComponent {
 		}
 
 		const held = withHeldInserts(this.units());
+		const t = this.text.translator();
 
 		return unitSpots(unit).map((cell) => ({
 			key: spotKey(cell.unitId, cell.row, cell.column),
 			row: cell.row,
 			column: cell.column,
-			label: cell.label,
+			label: t('ui.copyPlacement.spot', {
+				row: cell.row,
+				slot: cell.column,
+			}),
 			filed: counts.get(spotKey(cell.unitId, cell.row, cell.column)) ?? 0,
 			chosen:
 				!!here && here.row === cell.row && here.column === cell.column,
@@ -217,7 +223,11 @@ export class CopyPlacementComponent {
 			new Map(
 				this.units().map((drawn) => [
 					drawn.id,
-					unitTitle(drawn, this.units(), 'Shelf'),
+					unitTitle(
+						drawn,
+						this.units(),
+						this.text.translator()('common.shelf')
+					),
 				])
 			)
 	);

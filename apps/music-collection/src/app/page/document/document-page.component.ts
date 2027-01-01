@@ -1,4 +1,3 @@
-import { DatePipe } from '@angular/common';
 import {
 	ChangeDetectionStrategy,
 	Component,
@@ -21,7 +20,7 @@ import { PageBreadcrumbComponent } from '../../shared/page-breadcrumb';
  */
 @Component({
 	changeDetection: ChangeDetectionStrategy.OnPush,
-	providers: [DatePipe, DocumentPageStore],
+	providers: [DocumentPageStore],
 	selector: 'mc-document-page',
 	templateUrl: './document-page.component.html',
 	styleUrls: ['./document-page.component.scss'],
@@ -34,7 +33,6 @@ import { PageBreadcrumbComponent } from '../../shared/page-breadcrumb';
 	],
 })
 export class DocumentPageComponent {
-	private readonly datePipe = inject(DatePipe);
 	private readonly sanitizer = inject(DomSanitizer);
 	private readonly text = inject(TextService);
 
@@ -66,24 +64,26 @@ export class DocumentPageComponent {
 				labelKey: 'fact.madeFor',
 				value: document?.category
 					? this.text.catalog()('documentCategory', document.category)
-					: 'Uploaded by hand',
+					: this.text.translator()('fact.uploadedByHand'),
 			},
 			{ labelKey: 'fact.fileType', value: document?.fileType ?? null },
 			{
 				labelKey: 'fact.lastChange',
 				value: document?.updatedAt
-					? this.datePipe.transform(document.updatedAt, 'medium')
+					? this.text.date()(document.updatedAt, 'medium')
 					: null,
 			},
 			{
 				labelKey: 'fact.withdrawn',
 				value: withdrawnAt
-					? this.datePipe.transform(withdrawnAt, 'medium')
+					? this.text.date()(withdrawnAt, 'medium')
 					: null,
 			},
 			{
 				labelKey: 'fact.file',
-				value: this.store.fileUrl() ? 'Open in a new tab' : null,
+				value: this.store.fileUrl()
+					? this.text.translator()('fact.openInANewTab')
+					: null,
 				href: this.store.fileUrl(),
 			},
 		];

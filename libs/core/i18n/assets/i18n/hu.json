@@ -71,6 +71,24 @@
 			"exact": "Biztos találat",
 			"likely": "Valószínű",
 			"possible": "Lehetséges"
+		},
+		"present": "napjainkig",
+		"showLess": "Mutass kevesebbet",
+		"showAll": "Mutasd mind",
+		"readMore": "Tovább olvasom",
+		"yearsUnknown": "Évek ismeretlenek",
+		"other": "Egyéb",
+		"monthYearFormat": "y. LLLL",
+		"pts": "pont",
+		"shelf": "Polc",
+		"coverOf": "{{title}} borítója",
+		"untitledPressing": "Névtelen nyomás",
+		"creditCategory": {
+			"performers": "Előadók",
+			"songwriting": "Dalszerzés",
+			"production": "Produkció",
+			"artwork": "Borító és design",
+			"other": "További közreműködők"
 		}
 	},
 	"catalog": {
@@ -232,7 +250,11 @@
 			"2020": "2020-as évek",
 			"2030": "2030-as évek"
 		},
-		"genericPressing": "Kiadás nincs megadva"
+		"genericPressing": "Kiadás nincs megadva",
+		"unknownLabel": "Ismeretlen kiadó",
+		"unknownArtist": "Ismeretlen előadó",
+		"unknownAlbum": "Ismeretlen album",
+		"untitled": "Cím nélkül"
 	},
 	"dailyQuestion": {
 		"template": {
@@ -585,7 +607,16 @@
 			"youtube-already-filled": "A YouTube-link már ki van töltve, a találatokat csak felajánlom.",
 			"youtube-quota": "A YouTube napi keresési kerete elfogyott, holnap újra próbálhatod.",
 			"youtube-error": "A YouTube-keresés nem sikerült. Próbáld újra.",
-			"youtube-not-found": "Nincs találat a YouTube-on."
+			"youtube-not-found": "Nincs találat a YouTube-on.",
+			"image-upload-failed": "A kép feltöltése nem sikerült.",
+			"image-remove-failed": "A kép törlése nem sikerült.",
+			"image-order-failed": "A sorrend mentése nem sikerült.",
+			"models-failed": "A modell-listát nem tudtuk lekérni.",
+			"image-generate-failed": "A kép generálása nem sikerült.",
+			"price-failed": "Az árat nem tudtuk megkérdezni.",
+			"clip-start-failed": "A videó-generálás nem indult el.",
+			"clip-status-failed": "Nem sikerült megkérdezni, hol tart a videó.",
+			"save-failed": "A mentés nem sikerült. Próbáld újra."
 		},
 		"label": {
 			"looking-for-this-label": "Kiadó keresése…",
@@ -605,6 +636,10 @@
 			"showAllPressings": {
 				"one": "Mind a(z) {{count}} nyomás",
 				"other": "Mind a(z) {{count}} nyomás"
+			},
+			"pressing-count": {
+				"one": "{{count}} nyomás",
+				"other": "{{count}} nyomás"
 			}
 		},
 		"document": {
@@ -677,7 +712,26 @@
 			"communityAverage": "{{average}} átlag {{count}} gyűjtőtől",
 			"aboveTheCrowd": "te {{stars}} csillaggal fölötte vagy",
 			"belowTheCrowd": "te {{stars}} csillaggal alatta vagy",
-			"verdict-not-kept": "A véleményed nem mentődött el. Csillagozd meg újra."
+			"verdict-not-kept": "A véleményed nem mentődött el. Csillagozd meg újra.",
+			"album": "Album",
+			"tracklist-failed": "A számlistát nem sikerült betölteni.",
+			"tracklist-not-imported": "Ennek az albumnak a számlistája még nincs betöltve.",
+			"error-discogs-busy": "A Discogs most túlterhelt. Próbáld újra egy perc múlva.",
+			"error-not-on-discogs": "Ez az album nem található a Discogson.",
+			"error-not-allowed": "Ehhez nincs jogosultságod.",
+			"error-discogs-unreachable": "A Discogs most nem érhető el.",
+			"error-generic": "Valami hiba történt. Próbáld újra később.",
+			"error-reader-busy": "A képolvasó most túlterhelt. Próbáld újra egy kicsit később.",
+			"error-photo-unreadable": "Ezt a képet nem sikerült elolvasni. Próbálj egy másikat, vagy írd le a nyomást.",
+			"error-image-unreadable": "Ezt a képet nem sikerült beolvasni. Próbálj JPEG-et vagy PNG-t — egy iPhone-fotót lehet, hogy előbb képként kell megosztanod.",
+			"error-already-owned-release": "Ez a nyomás már megvan a gyűjteményedben.",
+			"error-already-owned-format": "Ez az album ebben a formátumban már megvan a gyűjteményedben.",
+			"error-album-gone": "Ez az album már nincs a katalógusban.",
+			"error-already-wished": "Ez az album már rajta van a kívánságlistádon.",
+			"discogs-release": "Discogs-kiadás: {{id}}",
+			"described-pressing": "Leírt nyomás",
+			"side": "{{side}} oldal",
+			"disc": "{{disc}}. lemez"
 		},
 		"artist": {
 			"artist": "Előadó",
@@ -748,7 +802,21 @@
 			"what-you-think": "Amit a lemezről gondolsz",
 			"another-release": "Másik kiadás",
 			"filed-on-format-alone": "Ez a példány csak a formátum szerint van beosztva — a katalógus nem tudja, melyik nyomás van nálad. Ha megtalálod a listában, válts rá.",
-			"moveFailed": "A kiadás módosítása nem sikerült: {{error}}"
+			"moveFailed": "A kiadás módosítása nem sikerült: {{error}}",
+			"exclusive-tracks": {
+				"one": "{{ count }} szám",
+				"other": "{{ count }} szám"
+			},
+			"serial-mine": "Ezt a számot már bejegyezted egy másik példányodnál.",
+			"serial-theirs": "Ezt a példányt egy másik gyűjtő már bejegyezte. Ha a kezedben lévőről van szó, nézd meg rajta a számot.",
+			"serial-check-failed": "A számot most nem sikerült ellenőrizni. Próbáld újra.",
+			"serial-needs-pressing": "Ez a példány nincs nyomáshoz kötve, így a száma nem jegyezhető be.",
+			"releases-unreadable": "Az album nyomásait most nem sikerült beolvasni.",
+			"photo-save-failed": "A kép mentése nem sikerült. Próbáld újra.",
+			"photo-upload-failed": "A kép feltöltése nem sikerült. Próbáld újra.",
+			"release-gone": "Ez a nyomás már nincs a katalógusban.",
+			"release-taken": "Egy másik példányod már ennél a nyomásnál szerepel.",
+			"copy": "Példány"
 		},
 		"collectors": {
 			"title": "Kollekciók és gyűjtők",
@@ -852,7 +920,16 @@
 			"pointsBase": {
 				"one": "alapérték: {{count}} pont",
 				"other": "alapérték: {{count}} pont"
-			}
+			},
+			"no-match": "Egy kihívás sem illik erre: „{{query}}”.",
+			"nothing-you-follow-published": "Amit követsz, abból semmi sincs már közzétéve — a Mind fülön megtalálod, ami van.",
+			"badge-named": "{{name}} jelvény",
+			"badge": "Jelvény",
+			"complete": "Teljes",
+			"progress-on": "Haladás: {{name}}",
+			"of": "/",
+			"stop-following-name": "{{name}} követésének leállítása",
+			"follow-name": "{{name}} követése"
 		},
 		"daily-question": {
 			"question-of-the-day": "Napi kérdés",
@@ -935,7 +1012,11 @@
 			"drag-to-move-scroll": "Húzd a mozgatáshoz, görgess a nagyításhoz, és válassz egy tűt, hogy lásd, ki van ott.",
 			"back-to-all": "Vissza az összeshez",
 			"where-they-are": "Hol vannak",
-			"no-one-on-the": "Még senki nincs a térképen."
+			"no-one-on-the": "Még senki nincs a térképen.",
+			"pinLabel": {
+				"one": "{{country}}: {{count}} gyűjtő",
+				"other": "{{country}}: {{count}} gyűjtő"
+			}
 		},
 		"musician": {
 			"musician": "Zenész",
@@ -970,6 +1051,21 @@
 			"collectedReleases": {
 				"one": "{{count}} a gyűjteményedben",
 				"other": "{{count}} a gyűjteményedben"
+			},
+			"now": "Most",
+			"show-fewer-bandmates": "Kevesebb zenekartárs",
+			"show-all-bandmates": "Mind a(z) {{count}} zenekartárs",
+			"albumCount": {
+				"one": "{{count}} album",
+				"other": "{{count}} album"
+			},
+			"current-members": "Jelenlegi tagok",
+			"creditCategory": {
+				"performers": "Előadók",
+				"songwriting": "Dalszerzés",
+				"production": "Produkció",
+				"artwork": "Borító és design",
+				"other": "Egyéb közreműködés"
 			}
 		},
 		"network": {
@@ -991,7 +1087,18 @@
 			"member": "Tag",
 			"former-member": "Korábbi tag",
 			"guest": "Vendég",
-			"details": "Részletek"
+			"details": "Részletek",
+			"kind": {
+				"musician": "Zenész",
+				"band": "Zenekar",
+				"project": "Projekt",
+				"formation": "Formáció"
+			},
+			"edge": {
+				"member": "tag",
+				"former": "korábbi tag",
+				"guest": "vendég"
+			}
 		},
 		"radio": {
 			"radio": "Rádió",
@@ -1011,7 +1118,11 @@
 				"consentBefore": "A rádió a YouTube-on és a Spotifyon át szólaltatja meg a lemezeket. Bármelyik beágyazása a tulajdonosa tárolójába ír, és jelzi neki, hogy itt jártál, ezért előbb engedélyt kér — a lenti sáv kérdez, a",
 				"consentAfter": "bármikor visszavonja a választ."
 			},
-			"andMore": "és még {{count}}"
+			"andMore": "és még {{count}}",
+			"recordCount": {
+				"one": "{{count}} lemez",
+				"other": "{{count}} lemez"
+			}
 		},
 		"release": {
 			"looking-for-this-pressing": "Nyomás keresése…",
@@ -1053,7 +1164,12 @@
 			"label": "Kiadó",
 			"catalogue-number": "Katalógusszám",
 			"barcode": "Vonalkód",
-			"year": "Év"
+			"year": "Év",
+			"quota-off": "A fotós felismerés most ki van kapcsolva.",
+			"quota-spent": "Elfogyott a mai fotókereted. Holnap újraindul.",
+			"error-photo-unusable": "Ezt a képet nem lehetett használni. Próbálj egy másikat.",
+			"error-unavailable": "A keresés most nem érhető el. Próbáld újra később.",
+			"error-photo-unreadable": "Ezt a képet nem sikerült beolvasni. Próbálj egy másikat."
 		},
 		"shelf-scan": {
 			"scan-a-shelf": "Polc beolvasása",
@@ -1093,7 +1209,9 @@
 				"cd": "CD",
 				"cassette": "Kazetta",
 				"dvd": "DVD"
-			}
+			},
+			"error-busy": "A felismerés most túlterhelt. Próbáld újra egy perc múlva.",
+			"error-photos-unusable": "Ezeket a képeket nem lehetett használni. Próbálj egy másikat."
 		},
 		"upcoming": {
 			"coming-out": "Megjelenik",
@@ -1118,7 +1236,15 @@
 				"other": "A következő hetekben semmi nem felel meg ennek. Még {{count}} lemez érkezik."
 			},
 			"reissue": "Újrakiadás",
-			"reissueOf": "A(z) {{year}}-es kiadás újrakiadása"
+			"reissueOf": "A(z) {{year}}-es kiadás újrakiadása",
+			"countdown": {
+				"today": "Ma",
+				"tomorrow": "Holnap",
+				"days": "{{value}} nap múlva",
+				"nextWeek": "Jövő héten",
+				"weeks": "{{value}} hét múlva"
+			},
+			"cover-alt": "{{artist}}: {{title}}"
 		},
 		"wishlist-item": {
 			"looking-for-this-wish": "Kívánság keresése…",
@@ -1129,7 +1255,8 @@
 			"on-the-wishlist": "A kívánságlistán",
 			"open-the-album": "Album megnyitása",
 			"pressings-that-would-do": "Nyomások, amik megtennék",
-			"the-catalog-knows-no": "A katalógus még egyetlen nyomását sem ismeri ennek az albumnak."
+			"the-catalog-knows-no": "A katalógus még egyetlen nyomását sem ismeri ennek az albumnak.",
+			"wish": "Kívánság"
 		},
 		"owned-artist": {
 			"title": "Saját zenekaraim",
@@ -1196,7 +1323,14 @@
 			"add-album": "Új album",
 			"add-release": "Új kiadás",
 			"add-label": "Új kiadó",
-			"add-musician": "Új zenész"
+			"add-musician": "Új zenész",
+			"entity": {
+				"artist": "Előadó",
+				"album": "Album",
+				"release": "Nyomás",
+				"label": "Kiadó",
+				"musician": "Zenész"
+			}
 		},
 		"concert": {
 			"title": "Koncertek",
@@ -1277,7 +1411,10 @@
 			"browse-move-up": "Előrébb",
 			"browse-move-down": "Hátrébb",
 			"browse-keys-arrange": "Alt + ↑ ↓ vagy húzás: áthelyezés",
-			"browse-saving": "Mentés…"
+			"browse-saving": "Mentés…",
+			"play-what-stands-in": "Lejátszás innen: {{where}}",
+			"this-unit": "ez a bútor",
+			"your-shelf": "A polcod"
 		},
 		"networkDetails": {
 			"connections-in-view": "Látható kapcsolatok",
@@ -1289,13 +1426,26 @@
 			"parallel-groups": "Párhuzamos zenekarok",
 			"played-together-with": "Együtt játszott vele",
 			"related-albums": "Kapcsolódó albumok",
-			"owned": "Megvan"
+			"owned": "Megvan",
+			"bands-projects-formations": "Zenekarok, projektek és formációk",
+			"line-up": "Felállás",
+			"currently-in": "Jelenleg itt játszik",
+			"current-members": "Jelenlegi tagok",
+			"guest": "Vendég"
 		},
 		"networkGraph": {
 			"view": "Nézet",
 			"zoom-in": "Nagyítás",
 			"zoom-out": "Kicsinyítés",
-			"fit-to-screen": "Képernyőhöz igazítás"
+			"fit-to-screen": "Képernyőhöz igazítás",
+			"in-your-collection": "a gyűjteményedben",
+			"connections": {
+				"one": "{{count}} kapcsolat",
+				"other": "{{count}} kapcsolat"
+			},
+			"summary": "Kapcsolatháló: {{nodes}} csomópont, {{connections}} kapcsolat. A Tabbal lépkedhetsz a csomópontok között, az Enter megmutatja a részleteket, az F fókuszba teszi a csomópontot.",
+			"exit-full-screen": "Kilépés a teljes képernyőből",
+			"open-full-screen": "Teljes képernyő"
 		},
 		"admin": {
 			"close-admin-menu": "Admin menü bezárása",
@@ -1320,7 +1470,8 @@
 			"album-types-in-the": "Albumtípusok a katalógusban",
 			"top-styles": "Vezető stílusok",
 			"top-styles-in-the": "Vezető stílusok a katalógusban",
-			"quick-actions": "Gyors műveletek"
+			"quick-actions": "Gyors műveletek",
+			"albums-unit": "album"
 		},
 		"collectionDetailPage": {
 			"this-collection-is-not": "Ez a kollekció nincs közzétéve, vagy már nem létezik.",
@@ -1398,7 +1549,14 @@
 			"no-photos-of-this": "Nincs fénykép erről a példányról.",
 			"replace": "Csere",
 			"remove": "Eltávolítás",
-			"at-most-two-pictures": "Legfeljebb két kép — az elülső és a hátsó. A böngésző kicsinyíti őket, mielőtt bármi feltöltődne."
+			"at-most-two-pictures": "Legfeljebb két kép — az elülső és a hátsó. A böngésző kicsinyíti őket, mielőtt bármi feltöltődne.",
+			"front": "Elöl",
+			"back": "Hátul",
+			"uploading": "Feltöltés…",
+			"add-a-photo": "Fotó hozzáadása",
+			"add-the-back": "A hátoldal hozzáadása",
+			"turn-over": "{{title}} megfordítása",
+			"side-of": "{{title}} – {{side}}"
 		},
 		"copyDetailsForm": {
 			"how-you-came-by": "Hogyan lett meg",
@@ -1439,7 +1597,10 @@
 			"paste-a-full-address": "Illessz be teljes címet, http:// vagy https:// kezdettel.",
 			"it-lands-on-your": "A saját kívánságlistádra kerül. Ha megvan, ott jelöld megtaláltnak.",
 			"cancel": "Mégse",
-			"addFailed": "Nem sikerült hozzáadni: {{error}}"
+			"addFailed": "Nem sikerült hozzáadni: {{error}}",
+			"any-format": "Bármilyen formátum",
+			"adding": "Hozzáadás…",
+			"submit": "Kívánságlistára teszem"
 		},
 		"copyRemoval": {
 			"remove-from-collection": "Eltávolítás a gyűjteményből",
@@ -1538,7 +1699,9 @@
 			"releases-over-time": "Kiadások az időben",
 			"in-your-collection": "A gyűjteményedben",
 			"not-collected": "Nincs meg",
-			"in-your-collection2": "A gyűjteményedben"
+			"in-your-collection2": "A gyűjteményedben",
+			"marker": "{{title}}, {{year}}",
+			"marker-owned": "{{title}}, {{year}}, a gyűjteményedben"
 		},
 		"wishlistPage": {
 			"wishlist": "Kívánságlista",
@@ -1565,10 +1728,25 @@
 			"found2": "Megvan",
 			"want-again": "Mégis kell",
 			"shop": "Bolt",
-			"saveFailed": "Nem sikerült menteni: {{error}}"
+			"saveFailed": "Nem sikerült menteni: {{error}}",
+			"showing-albums": {
+				"one": "{{ count }} album látszik",
+				"other": "{{ count }} album látszik"
+			},
+			"albums": {
+				"one": "{{ count }} album",
+				"other": "{{ count }} album"
+			},
+			"i-have-it": "Megvan",
+			"mark-found": "Megvan: {{ title }} — megtaláltnak jelölöm",
+			"shop-aria": "Bolt: {{artist}} — {{title}} (új lapon nyílik meg)"
 		},
 		"releaseCard": {
-			"dvd": "DVD"
+			"dvd": "DVD",
+			"move-title": "{{title}} áthelyezése a polcon",
+			"place-title": "{{title}} elhelyezése a polcon",
+			"move-on-the-shelf": "Áthelyezés a polcon",
+			"place-on-the-shelf": "Elhelyezés a polcon"
 		},
 		"copyPlacement": {
 			"place-on-the-shelf": "Elhelyezés a polcon",
@@ -1584,7 +1762,13 @@
 			"cancel": "Mégse",
 			"placeFailed": "Nem sikerült elhelyezni: {{error}}",
 			"against-the-left-wall": "Bal oldalt",
-			"against-the-right-wall": "Jobb oldalt"
+			"against-the-right-wall": "Jobb oldalt",
+			"spot": "{{row}}. sor · {{slot}}. hely",
+			"cell-filed": "{{spot}}, itt {{count}} lemez áll",
+			"cell-empty": "{{spot}}, üres",
+			"pick-a-compartment": "Válassz egy rekeszt.",
+			"placing": "Elhelyezés…",
+			"place-it-here": "Ide teszem"
 		},
 		"collectionViewToggle": {
 			"view": "Nézet",
@@ -1592,7 +1776,8 @@
 			"cards": "Kártyák"
 		},
 		"errorToast": {
-			"close": "Bezárás"
+			"close": "Bezárás",
+			"unknown": "Ismeretlen hiba"
 		},
 		"wishlistItemAdmin": {
 			"wishlist-items": "Kívánságlista-tételek",
@@ -1669,7 +1854,11 @@
 			"the-loaded-data-matches": "A betöltött adatok megegyeznek az űrlappal.",
 			"cancel3": "Mégse",
 			"apply-to-form": "Alkalmazás az űrlapra",
-			"parentOnDiscogs": "Anyakiadó a Discogson: {{name}}. Válaszd ki kézzel — lehet, hogy a katalógusban még nincs meg."
+			"parentOnDiscogs": "Anyakiadó a Discogson: {{name}}. Válaszd ki kézzel — lehet, hogy a katalógusban még nincs meg.",
+			"discogs-unknown": "A Discogs nem ismeri ezt a kiadót.",
+			"discogs-busy": "A Discogs most túlterhelt, próbáld újra egy perc múlva.",
+			"load-failed": "Nem sikerült betölteni a kiadó adatait.",
+			"not-found": "Nincs „{{ name }}” nevű kiadó a Discogson."
 		},
 		"labelTable": {
 			"no-labels-found": "Nincs találat.",
@@ -1709,7 +1898,11 @@
 			"length": "Hossz",
 			"cancel": "Mégse",
 			"albumHeading": "Az album ({{count}})",
-			"ownHeading": "Csak ezen a nyomáson ({{count}})"
+			"ownHeading": "Csak ezen a nyomáson ({{count}})",
+			"save-the-track": "A szám mentése",
+			"add-the-track": "A szám hozzáadása",
+			"save-failed": "Nem sikerült menteni a számot.",
+			"remove-failed": "Nem sikerült eltávolítani a számot."
 		},
 		"releaseForm": {
 			"details": "Adatok",
@@ -1758,7 +1951,12 @@
 			"cancel3": "Mégse",
 			"apply-to-form": "Alkalmazás az űrlapra",
 			"edition-size": "Példányszám",
-			"edition-size-hint": "Hány darab készült ebből a kiadásból, ha a lemez megmondja (számozott vagy limitált széria). A ritkasági szint számol vele."
+			"edition-size-hint": "Hány darab készült ebből a kiadásból, ha a lemez megmondja (számozott vagy limitált széria). A ritkasági szint számol vele.",
+			"discogs-unknown": "A Discogs nem ismeri ezt az albumot.",
+			"discogs-busy": "A Discogs most túlterhelt, próbáld újra egy perc múlva.",
+			"load-failed": "Nem sikerült betölteni a kiadásokat.",
+			"no-pressing": "A Discogs nem tud ennek az albumnak egyetlen kiadásáról sem.",
+			"album-not-found": "Nincs „{{ artist }} – {{ album }}” album a Discogson."
 		},
 		"releaseTable": {
 			"no-releases-found": "Nincs találat.",
@@ -1813,7 +2011,13 @@
 			"take-the-place-back": "Polchely visszavétele",
 			"no-shelf-drawn-yet": "Még nincs megrajzolt polc. Rajzold meg az elemeket a profilodban, és a példányok ide rakhatók.",
 			"cancel": "Mégse",
-			"save": "Mentés"
+			"save": "Mentés",
+			"left-wall": "Bal fal",
+			"right-wall": "Jobb fal",
+			"placement-lost": "Ez a példány egy olyan rekeszben áll, amely már nincs megrajzolva. Válassz másikat, vagy vedd vissza a helyet — addig megtartja a mostanit.",
+			"placement-right": "A rekesz jobb falától számolva, így a vége a helyén marad, akárhogy nő is a bal oldali sor.",
+			"placement-left": "A rekesz bal szélétől számolva; a polc a többit köré rendezi.",
+			"placement-auto": "Nem kézzel elhelyezve: a polc oda teszi ezt a példányt, ahová az olvasási sorrend viszi."
 		},
 		"collectionItemTable": {
 			"no-collection-items-found": "Nincs találat.",
@@ -1923,7 +2127,13 @@
 			"apply-to-form": "Alkalmazás az űrlapra",
 			"filled-in-from": "Kiegészítve innen:",
 			"load-failed": "Az albumadatok betöltése nem sikerült.",
-			"not-found": "Nem található album: „{{artist}} – {{name}}”."
+			"not-found": "Nem található album: „{{artist}} – {{name}}”.",
+			"spotify-invalid": "Ez nem Spotify-albumlink. A Spotifyban: Megosztás → Albumlink másolása.",
+			"spotify-help": "Nem kötelező. Illeszd be az album linkjét a Spotifyból (Megosztás → Albumlink másolása), és az albumlapon megjelenik a lejátszó.",
+			"youtube-music-invalid": "Ez nem YouTube-lejátszási lista linkje. A YouTube Musicban: nyisd meg az albumot, Megosztás → Link másolása.",
+			"youtube-music-help": "Nem kötelező. Illeszd be az album linkjét a YouTube Musicból (Megosztás → Link másolása), és az albumlapon lejátszható lesz az album.",
+			"youtube-videos-invalid": "Minden sor YouTube-videó linkje legyen.",
+			"youtube-videos-help": "Nem kötelező. Soronként egy YouTube-videó linkje (klipek, koncertfelvételek)."
 		},
 		"youtubeVideoPicker": {
 			"title": "Videók: {{query}}",
@@ -1963,7 +2173,10 @@
 			"removeNote": "A szám dalszövege is törlődik. A számlistát újratöltve a szám visszakerül, a dalszöveg nem.",
 			"load-failed": "A számlista betöltése nem sikerült.",
 			"not-found": "Nem található számlista: „{{artist}} – {{name}}”.",
-			"save-failed": "A számlista mentése nem sikerült."
+			"save-failed": "A számlista mentése nem sikerült.",
+			"add-failed": "Nem sikerült hozzáadni a számot.",
+			"remove-failed": "Nem sikerült eltávolítani a számot.",
+			"save-track-failed": "Nem sikerült menteni a számot."
 		},
 		"albumTable": {
 			"no-albums-found": "Nincs találat.",
@@ -2111,7 +2324,8 @@
 			"heading": "Albumok ({{count}})",
 			"note": "A MusicBrainz stúdióalbumai és EP-i, amik még nincsenek a katalógusban. A kijelöltek létrejönnek.",
 			"load-failed": "Az albumok betöltése nem sikerült.",
-			"not-found": "Nem találhatók albumok: „{{name}}”."
+			"not-found": "Nem találhatók albumok: „{{name}}”.",
+			"create-selected": "{{ count }} album létrehozása"
 		},
 		"artistTable": {
 			"no-artists-found": "Nincs találat.",
@@ -2182,7 +2396,10 @@
 			"the-loaded-data-matches": "A betöltött adatok megegyeznek az űrlappal.",
 			"cancel2": "Mégse",
 			"apply-to-form": "Alkalmazás az űrlapra",
-			"nameVariations": "Névváltozatok"
+			"nameVariations": "Névváltozatok",
+			"discogs-unknown": "Nincs {{ id }} azonosítójú előadó a Discogson.",
+			"discogs-busy": "A Discogs most túlterhelt, próbáld újra egy perc múlva.",
+			"load-failed": "Nem sikerült betölteni a zenész adatait."
 		},
 		"musicianTable": {
 			"no-musicians-found": "Nincs találat.",
@@ -2195,7 +2412,9 @@
 			"updated": "Módosítva",
 			"actions": "Műveletek",
 			"biography": "Életrajz",
-			"discogs": "Discogs"
+			"discogs": "Discogs",
+			"edit-name": "{{ name }} szerkesztése",
+			"links": "{{ count }} link"
 		},
 		"documentAdmin": {
 			"documents": "Dokumentumok",
@@ -2311,7 +2530,15 @@
 			"spotify": "Spotify",
 			"youtube": "YouTube",
 			"lyricsEarlierBy": "· dalszöveg {{seconds}} mp-cel korábban",
-			"lyricsLaterBy": "· dalszöveg {{seconds}} mp-cel később"
+			"lyricsLaterBy": "· dalszöveg {{seconds}} mp-cel később",
+			"time-of": "{{position}} / {{duration}}",
+			"pause": "Szünet",
+			"play": "Lejátszás",
+			"stop-following-the-music": "Ne kövesse tovább a zenét",
+			"share-audio-to-follow": "Oszd meg ennek a lapnak a hangját, hogy a látvány kövesse a zenét",
+			"following-the-music": "Követi a zenét",
+			"follow-the-music": "Kövesse a zenét",
+			"dialog-label": "Lejátszó: {{title}}"
 		},
 		"joinPrompt": {
 			"make-it-your-collection": "Legyen a tiéd a gyűjtemény",
@@ -2322,20 +2549,31 @@
 			"in-my-collection": "A gyűjteményemben",
 			"rest-of-the-catalog": "A katalógus többi része",
 			"in-the-catalog": "a katalógusban",
-			"summary": "{{catalog}} katalógusbeli albumból {{collected}} megvan"
+			"summary": "{{catalog}} katalógusbeli albumból {{collected}} megvan",
+			"collected-share": "megvan ({{share}}%)",
+			"short-decade": "’{{year}}",
+			"column": "{{decade}}: {{catalog}} album a katalógusban, {{collected}} megvan"
 		},
 		"networkSearch": {
 			"search-the-network": "Keresés a hálózatban",
 			"search-the-network2": "Keresés a hálózatban…",
-			"search-results": "Találatok"
+			"search-results": "Találatok",
+			"results": {
+				"one": "{{count}} találat",
+				"other": "{{count}} találat"
+			}
 		},
 		"collectionGrowthChart": {
 			"added": "hozzáadva",
-			"in-total": "összesen"
+			"in-total": "összesen",
+			"releases": "kiadás",
+			"delta": "+{{ count }} ebben: {{ label }}",
+			"point": "{{ label }}: {{ added }} új, {{ total }} összesen"
 		},
 		"completenessMeters": {
 			"open-list": "Lista megnyitása",
-			"complete": "teljes"
+			"complete": "teljes",
+			"missing": "{{ count }} hiányzik"
 		},
 		"releaseRequestRow": {
 			"not-in-the-catalog": "Nincs a katalógusban — a jóváhagyás az albumot is létrehozza",
@@ -2350,7 +2588,9 @@
 			"reject": "Elutasítás",
 			"add-the-release-to": "Vedd fel a kiadást az albumhoz az adminban, aztán kösd össze itt.",
 			"importing": "Folyamatban…",
-			"import-from-discogs": "Import a Discogsról"
+			"import-from-discogs": "Import a Discogsról",
+			"discogs-release": "Discogs-kiadás: {{ id }}",
+			"described-pressing": "Leírt kiadás"
 		},
 		"releaseRequestAdmin": {
 			"error-not-found": "Nincs meg: a kérés, az albuma, a kiadás vagy a Discogs-kiadás.",
@@ -2375,7 +2615,20 @@
 			"whoever-earned-its-badge": "? Aki megszerezte a jelvényét, elveszíti, és ez innen nem vonható vissza.",
 			"cancel": "Mégse",
 			"add-discography": "Diszkográfia nyitása",
-			"suspended": "Szünetel"
+			"suspended": "Szünetel",
+			"error": {
+				"already-exists": "Ezt a slugot már egy másik kollekció használja.",
+				"failed-precondition": "Elutasítva: szabály nélküli kollekció nem tehető közzé, a szülő nem lehet leszármazott, és gyerekekkel bíró kollekció nem törölhető.",
+				"invalid-argument": "A definíció nem érvényes.",
+				"not-found": "Ez a kollekció már nem létezik.",
+				"permission-denied": "A kollekciókat nem módosíthatod.",
+				"resource-exhausted": "A mai jelvénykeret elfogyott.",
+				"internal": "A képmodell elutasította a kérést. Próbáld újra később.",
+				"unknown": "Valami hiba történt. Próbáld újra később."
+			},
+			"under": "· szülő: {{ name }}",
+			"badge": "· jelvény: {{ name }}",
+			"deleting": "Törlés…"
 		},
 		"musicCollectionEdit": {
 			"a-collection-is-a": "A kollekció szabály, nem lista: hogy mi tartozik bele, minden olvasáskor a katalógushoz mérve dől el.",
@@ -2455,7 +2708,23 @@
 			"badge": "Jelvény",
 			"the-look": "A kinézet",
 			"the-cover-stands-behind": "A borító a kollekció mögött áll, bárhol is mutatják: a kártyáján és a saját lapja fején.",
-			"tooFewAlbums": "A szűrőkre {{count}} lemez illik. Kollekció 2 lemeztől publikálható; piszkozatként így is menthető."
+			"tooFewAlbums": "A szűrőkre {{count}} lemez illik. Kollekció 2 lemeztől publikálható; piszkozatként így is menthető.",
+			"pin-model": "A pin modellje",
+			"gateway-picks": "A gateway válasszon",
+			"drawing": "Rajzolás…",
+			"draw-again": "Rajzold újra",
+			"generate": "Rajzold meg",
+			"add-collection": "Új kollekció",
+			"edit-collection": "Kollekció szerkesztése",
+			"statusValue": {
+				"published": "közzétéve",
+				"draft": "piszkozat"
+			},
+			"visibilityValue": {
+				"public": "nyilvános",
+				"link": "linkkel",
+				"private": "privát"
+			}
 		},
 		"profileSharing": {
 			"page": "Nyilvános gyűjtő-profil",
@@ -2498,6 +2767,18 @@
 				"country": "Az országom",
 				"city": "Az országom és a városom",
 				"profile": "Az országom, a városom és én"
+			},
+			"placeHint": {
+				"off": "Semmi sem kerül ki arról, hol vagy, a saját beállításaidon túl.",
+				"country": "Az országodhoz számítunk, semmi nem mutat vissza rád.",
+				"city": "Egy tű a városodon, név nélkül.",
+				"profile": "A tűn ott a neved és a képed, és a profilodra vezet."
+			},
+			"preview": {
+				"off": "Nem vagy a térképen, és ebből semmi sem kerül nyilvánosságra.",
+				"no-country": "Válassz országot — csak akkor kerül bármi nyilvánosságra.",
+				"profile": "Mások egy tűt látnak itt: {{place}}, rajta a neveddel és a képeddel.",
+				"anonymous": "Mások egy tűt látnak itt: {{place}}. Semmi nem árulja el rajta, ki vagy."
 			}
 		},
 		"profilePlayback": {
@@ -2506,7 +2787,12 @@
 			"opens": "Így nyílik",
 			"visuals": "Látvány",
 			"show-the-lyrics-when": "Mutassuk a dalszöveget, ha van",
-			"play-on-to-the": "Menjen tovább a következő számra"
+			"play-on-to-the": "Menjen tovább a következő számra",
+			"heading": {
+				"default": "Egyéb lapokon",
+				"album": "Albumlapokon",
+				"track": "Számlapokon"
+			}
 		},
 		"profileShelves": {
 			"draw-the-shelving-you": "Rajzold le a polcot, ami valóban megvan. Egy elem rekeszek rácsa, és egy rekesznek két mérete van: a magassága dönti el, mi fér bele (a bakelit 32 cm, a DVD 20, a CD 12, a kazetta 8), a hossza pedig, hogy mennyi. A lemezek az első elemtől az utolsóig kerülnek be — amit egy rekesz nem tud befogadni, az a következőre vár.",
@@ -2555,7 +2841,10 @@
 				"cd": "CD",
 				"cdbox": "Több CD-s kiadás",
 				"cassette": "Kazetta"
-			}
+			},
+			"default-name": "{{number}}. polc",
+			"default-insert-name": "CD-torony",
+			"rows-by-columns": "{{rows}} × {{columns}}"
 		},
 		"profileSpotify": {
 			"your-own-app-explained": "A saját Spotify appoddal ez a lejátszó vezérli a Spotifyt: sor, rádió, következő szám, a saját hangszóróid. Nélküle marad a Spotify beágyazott kerete az album oldalán — abban teljes hosszban szól a szám, ha be vagy jelentkezve a Spotifyba, de innen semmi nem vezérli. A Spotify appokhoz köti, ki léphet be rajtuk — egy app huszonöt embert bír el —, ezért kell a sajátod.",
@@ -2579,7 +2868,9 @@
 			"refresh-device-list2": "Eszközlista frissítése",
 			"speakers-show-up-when": "A hangszórók akkor jelennek meg, ha támogatják a Spotify Connectet és be vannak kapcsolva. Hiányzik? Játssz le rajta egyszer valamit a Spotify appból, aztán frissíts.",
 			"volume-in-this-browser": "Hangerő ebben a böngészőben",
-			"what-the-browser-player": "Amivel a böngészőbeli lejátszó indul. Ez a böngészőben marad, nem a fiókban — a hangszórók gépenként mások."
+			"what-the-browser-player": "Amivel a böngészőbeli lejátszó indul. Ez a böngészőben marad, nem a fiókban — a hangszórók gépenként mások.",
+			"connecting": "Csatlakozás…",
+			"connect": "Spotify csatlakoztatása (Premium)"
 		},
 		"profileAppearance": {
 			"theme": "Téma",
@@ -2622,16 +2913,26 @@
 		"profileAccount": {
 			"display-name": "Megjelenített név",
 			"saved": "Mentve.",
-			"note": "Ez a név látszik amellett, amit a katalógushoz adsz."
+			"note": "Ez a név látszik amellett, amit a katalógushoz adsz.",
+			"nameless-collector": "Névtelen gyűjtő"
 		},
 		"nextAlbums": {
 			"the-moment-it-is": "abban a pillanatban, hogy a polcon van",
 			"moves": "közelebb visz",
 			"closer": "-hoz",
-			"completes": "Teljessé teszi: {{collections}}"
+			"completes": "Teljessé teszi: {{collections}}",
+			"wanted-by": {
+				"one": "{{ count }} kihívás keresi",
+				"other": "{{ count }} kihívás keresi"
+			},
+			"to-go": {
+				"one": "még {{ count }} hiányzik",
+				"other": "még {{ count }} hiányzik"
+			}
 		},
 		"albumTracklist": {
-			"total-length": "Teljes hossz"
+			"total-length": "Teljes hossz",
+			"play": "{{name}} lejátszása"
 		},
 		"albumCollections": {
 			"part-of": "Része ennek",
@@ -2639,12 +2940,23 @@
 		},
 		"artistLineup": {
 			"former-members": "Korábbi tagok",
-			"guest-musicians": "Vendégzenészek"
+			"guest-musicians": "Vendégzenészek",
+			"current-member": "Jelenlegi tag",
+			"hide-former-members": "Korábbi tagok elrejtése",
+			"show-former-members": "Korábbi tagok mutatása",
+			"hide-guest-musicians": "Vendégzenészek elrejtése",
+			"show-guest-musicians": "Vendégzenészek mutatása",
+			"albums": {
+				"one": "{{count}} album",
+				"other": "{{count}} album"
+			}
 		},
 		"spotifyCallback": {
 			"spotify-sign-in-failed": "A Spotify-belépés nem sikerült",
 			"back-to-home": "Vissza a főoldalra",
-			"connecting-to-spotify": "Csatlakozás a Spotifyhoz…"
+			"connecting-to-spotify": "Csatlakozás a Spotifyhoz…",
+			"access-denied": "A Spotify-hozzáférést nem engedélyezted.",
+			"not-completed": "A Spotify nem fejezte be a bejelentkezést."
 		},
 		"youtubePanel": {
 			"choose-what-to-play": "Válaszd ki, mi szóljon",
@@ -2661,7 +2973,9 @@
 			"open": "{{label}} – videó megnyitása a YouTube-on"
 		},
 		"youtubeDock": {
-			"close-youtube-player": "YouTube-lejátszó bezárása"
+			"close-youtube-player": "YouTube-lejátszó bezárása",
+			"open-album": "Album megnyitása: {{title}}",
+			"player-title": "YouTube-lejátszó: {{title}}"
 		},
 		"consentBar": {
 			"your-choices": "A te döntéseid",
@@ -2684,7 +2998,19 @@
 			"not-in-your-collection": "Nincs a gyűjteményedben"
 		},
 		"adminEditLink": {
-			"edit-in-admin": "Szerkesztés az adminban"
+			"edit-in-admin": "Szerkesztés az adminban",
+			"edit-entity": "Szerkesztés az adminban: {{entity}}",
+			"edit-entity-named": "Szerkesztés az adminban: {{name}} ({{entity}})",
+			"entity": {
+				"artist": "előadó",
+				"album": "album",
+				"release": "nyomás",
+				"label": "kiadó",
+				"musician": "zenész",
+				"collection-item": "gyűjteményi példány",
+				"wishlist-item": "kívánságlista-tétel",
+				"document": "dokumentum"
+			}
 		},
 		"playAlbumButton": {
 			"play-on-spotify": "Lejátszás a Spotifyon: {{title}}",
@@ -2701,7 +3027,14 @@
 			"volume-on-device": "A hangerőt a készülék gombjaival állíthatod",
 			"volume2": "Hangerő",
 			"open-the-full-screen": "Teljes képernyős lejátszó megnyitása",
-			"full-screen": "Teljes képernyő"
+			"full-screen": "Teljes képernyő",
+			"open-album": "Album megnyitása: {{title}}",
+			"pause": "Szünet",
+			"play": "Lejátszás",
+			"waiting": {
+				"one": "{{count}} várakozik",
+				"other": "{{count}} várakozik"
+			}
 		},
 		"playerPanel": {
 			"previous-track": "Előző szám",
@@ -2716,7 +3049,9 @@
 		"playerSideBreak": {
 			"turn-the-record-over": "Fordítsd meg a lemezt",
 			"play": "{{side}} lejátszása",
-			"upNext": "Következik: {{side}}"
+			"upNext": "Következik: {{side}}",
+			"side": "{{side}} oldal",
+			"discSide": "{{disc}}. lemez · {{side}} oldal"
 		},
 		"playerStation": {
 			"station": "Adó",
@@ -2781,7 +3116,9 @@
 			"savingKeepsBoth": "A mentés mindkettőt megtartja — az egyiket a katalógusban olvaszd össze."
 		},
 		"entityPicker": {
-			"noMatch": "Semmi nem felel meg ennek: „{{query}}”."
+			"noMatch": "Semmi nem felel meg ennek: „{{query}}”.",
+			"search": "Keresés…",
+			"remove": "{{ name }} eltávolítása"
 		},
 		"profileLanguage": {
 			"legend": "Nyelv",
@@ -3287,6 +3624,130 @@
 			"access": "Az AI-szolgáltatás nem fogadja az app kéréseit. Szólj az adminnak.",
 			"provider-error": "Az AI-szolgáltatás hibázott. Próbáld újra később.",
 			"unknown": "Az AI-szolgáltatás nem teljesítette a kérést."
+		},
+		"sceneGenerator": {
+			"title": "Háttérkép rajzolása",
+			"by": "képmodell",
+			"subject": "Mi legyen a képen",
+			"subject-placeholder": "egy hely, angolul — a zár nélküli módban ez az egész prompt",
+			"subject-note": "Egy hely, ne egy zenekar: a név védjegy, és a modell úgyis rosszul rajzolja.",
+			"start-from-brief": "Kezdő sablon",
+			"start-from-title": "{{ title }} alapján",
+			"model": "Modell",
+			"gateway-picks": "A gateway válasszon",
+			"style-lock": "Stíluszár",
+			"size": "Méret",
+			"count": "Képek",
+			"outgoing": "Ez megy ki",
+			"wrapped-in-lock": "— a(z) {{ lock }} zár közé fűzve",
+			"drawing": "Rajzol…",
+			"draw": "Rajzolj",
+			"kept-hint": "A kép csak akkor marad meg, ha ráteszed a kollekcióra.",
+			"refused": "A hívás sikerült, kép mégsem lett — ez rendszerint a modell elzárkózása. A leggyakoribb ok, hogy a szövegben valódi előadó-, zenekar- vagy személynév áll; a modell ilyenkor nem rajzol, és a gateway oldalán sikeres, nulla dolláros hívás marad utána. Írd körül a helyet név nélkül, és indítsd újra.",
+			"candidate-alt": "Háttérkép-jelölt {{ index }}",
+			"title-placeholder": "A KOLLEKCIÓ NEVE",
+			"this-is-the-backdrop": "Ez a háttér",
+			"saving": "Mentés…",
+			"use-as-backdrop": "Ez legyen a háttér",
+			"download": "Letöltés",
+			"dropped": "{{ count }} kép nem fért a válaszba — kérj kevesebbet vagy kisebbet.",
+			"drawn-by": "Rajzolta:",
+			"requested-size": "kért méret:",
+			"draft": {
+				"none": "Nincs zár — a szöveg megy ki, változtatás nélkül",
+				"nocturne": "Nocturne — éjszaka, egy meleg fénnyel",
+				"weathered": "Weathered — hideg, ködös, nap nélkül",
+				"interior": "Interior — belső tér, egy lámpával"
+			}
+		},
+		"entityCard": {
+			"edit-name": "{{ name }} szerkesztése"
+		},
+		"viewAction": {
+			"view": "Megnyitás: {{ entity }} {{ name }}",
+			"entity": {
+				"album": "album",
+				"artist": "előadó",
+				"collection-item": "példány",
+				"copy": "példány",
+				"document": "dokumentum",
+				"label": "kiadó",
+				"musician": "zenész",
+				"release": "kiadás",
+				"wishlist-item": "kívánságlista-tétel"
+			}
+		},
+		"carousel": {
+			"earlier": "{{label}}: korábbiak",
+			"further": "{{label}}: továbbiak",
+			"scroll-back": "Vissza",
+			"scroll-on": "Tovább"
+		},
+		"worldMap": {
+			"label": "Világtérkép"
+		},
+		"artistTile": {
+			"releases": {
+				"one": "{{count}} kiadás",
+				"other": "{{count}} kiadás"
+			}
+		},
+		"releaseRow": {
+			"move-title-on-the-shelf": "„{{title}}” áthelyezése a polcon",
+			"place-title-on-the-shelf": "„{{title}}” polcra tétele",
+			"move-on-the-shelf": "Áthelyezés a polcon",
+			"place-on-the-shelf": "Polcra tétel"
+		},
+		"playerContext": {
+			"default": "egyéb lapok",
+			"album": "albumlapok",
+			"track": "számlapok"
+		},
+		"pagePlayButton": {
+			"pause": "Szünet",
+			"play": "Lejátszás"
+		},
+		"spotifyPlayback": {
+			"error": {
+				"sign-in-again": "Jelentkezz be újra a Spotify-ba.",
+				"device-unavailable": "A kiválasztott eszköz nem érhető el. Frissítsd az eszközlistát, vagy válassz másikat.",
+				"refused-premium": "A Spotify elutasította a kérést. A teljes lejátszáshoz Spotify Premium kell.",
+				"not-ready": "A Spotify-lejátszó még nem áll készen.",
+				"track-not-found": "Ez a szám nincs meg az album Spotify-változatában.",
+				"no-app": "Előbb add meg a saját Spotify-alkalmazásodat, csak utána jelentkezz be.",
+				"premium-needed": "A teljes lejátszáshoz Spotify Premium-fiók kell.",
+				"browser-cannot-play": "Ez a böngésző nem tud Spotify-t lejátszani.",
+				"could-not-connect": "A Spotify-lejátszó nem tudott csatlakozni.",
+				"sign-in-unverified": "A Spotify-bejelentkezést nem sikerült ellenőrizni.",
+				"token-request-failed": "A Spotify tokenkérése nem sikerült.",
+				"request-failed": "A Spotify-kérés nem sikerült.",
+				"permission-first": "A Spotify-lejátszóhoz előbb az engedélyed kell.",
+				"could-not-load": "A Spotify-lejátszót nem sikerült betölteni.",
+				"would-not-play": "A Spotify ezt nem akarta lejátszani."
+			}
+		},
+		"audioCapture": {
+			"error": {
+				"unsupported": "Ez a böngésző nem tudja rögzíteni a lap hangját. Próbáld Chrome-mal vagy Edge-dzsel.",
+				"no-sound": "Nem osztottál meg hangot. Válaszd ezt a lapot, és pipáld be a „Lap hangjának megosztása” lehetőséget."
+			}
+		},
+		"youtubePlayback": {
+			"error": {
+				"not-controllable": "A YouTube-ot innen nem lehet vezérelni — valószínűleg egy bővítmény blokkolja a lejátszó szkriptjét. A saját gombjai továbbra is működnek."
+			}
+		},
+		"decadeChart": {
+			"column": {
+				"one": "{{label}}: {{count}} kiadás",
+				"other": "{{label}}: {{count}} kiadás"
+			}
+		},
+		"styleBars": {
+			"releases-unit": "kiadás"
+		},
+		"spotifyPlayer": {
+			"title": "Spotify-lejátszó: {{title}}"
 		}
 	},
 	"admin": {
@@ -3373,7 +3834,11 @@
 			"artistStyles": "Előadó stílusai",
 			"albumFormats": "Album formátumai",
 			"artistCountries": "Előadó országai",
-			"operatorFor": "{{field}} — művelet"
+			"operatorFor": "{{field}} — művelet",
+			"albumStylesHint": "A stílus, amelyben a lemez készült.",
+			"artistStylesHint": "Amiről az előadó ismert — akár évtizedekre is lehet az albumtól.",
+			"albumFormatsHint": "`lp` a stúdióalbumokhoz; az `ep`-t vagy a `live`-ot szándékosan vedd be.",
+			"artistCountriesHint": "Ahonnan az előadó származik, nem ahol a kiadás készült."
 		},
 		"visibility": {
 			"public": "Nyilvános — mindenkinek látszik a listában",
@@ -3843,7 +4308,12 @@
 		"subLabels": "Alkiadók",
 		"pressings": "Nyomások",
 		"artists": "Előadók",
-		"years": "Évek"
+		"years": "Évek",
+		"openThePressing": "A nyomás megnyitása",
+		"anyFormat": "Bármilyen formátum",
+		"openTheOffer": "Az ajánlat megnyitása",
+		"uploadedByHand": "Kézzel feltöltve",
+		"openInANewTab": "Megnyitás új lapon"
 	},
 	"section": {
 		"about": "Bemutatás",

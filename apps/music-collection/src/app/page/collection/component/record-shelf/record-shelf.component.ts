@@ -12,7 +12,7 @@ import {
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { Router } from '@angular/router';
-import { I18N_IMPORTS } from '@music-collection/core/i18n';
+import { I18N_IMPORTS, TextService } from '@music-collection/core/i18n';
 
 import {
 	SHELF_HEIGHT_UNIT_CM,
@@ -415,6 +415,11 @@ export class RecordShelfComponent {
 	public readonly putOn = output<ShelfPlay>();
 
 	private readonly router = inject(Router);
+	private readonly text = inject(TextService);
+	/** What a nameless unit is put on as, in the collector's language. */
+	protected readonly yourShelf = computed(() =>
+		this.text.translator()('ui.recordShelf.your-shelf')
+	);
 	private readonly peek = viewChild.required(RecordShelfPeekComponent);
 	private readonly browser = viewChild.required(RecordShelfBrowserComponent);
 	private readonly room = viewChild.required<ElementRef<HTMLElement>>('room');

@@ -3,8 +3,9 @@ import { COUNTRY_POSITIONS } from './country-atlas';
 /**
  * The countries a collector can say they are in. The codes and the points
  * their pins sit on are generated (`tools/generators/build-country-atlas.mjs`);
- * the names come from the browser (`Intl.DisplayNames`), so they arrive in
- * the reader's own language and there is no name list to maintain. A code
+ * the names come from the browser (`Intl.DisplayNames`), in the language the
+ * app is set to (pass `LanguageService.locale()`), so there is no name list
+ * to maintain. Without a locale the browser's own language is used. A code
  * the browser cannot name is left out rather than shown as itself.
  */
 export interface Country {
@@ -13,26 +14,28 @@ export interface Country {
 	name: string;
 }
 
-let names: Intl.DisplayNames | null | undefined;
-let sorted: Country[] | null = null;
+const names = new Map<string, Intl.DisplayNames | null>();
+const sorted = new Map<string, Country[]>();
 
-function displayNames(): Intl.DisplayNames | null {
-	if (names === undefined) {
+function displayNames(locale?: string): Intl.DisplayNames | null {
+	const key = locale ?? '';
+
+	if (!names.has(key)) {
 		try {
-			names = new Intl.DisplayNames(undefined, { type: 'region' });
+			names.set(key, new Intl.DisplayNames(locale, { type: 'region' }));
 		} catch {
 			// No ICU data for regions: the codes stand in for the names.
-			names = null;
+			names.set(key, null);
 		}
 	}
 
-	return names;
+	return names.get(key) ?? null;
 }
 
 /** The name of a country, or its code where the browser has no name. */
-export function countryName(code: string): string {
+export function countryName(code: string, locale?: string): string {
 	try {
-		return displayNames()?.of(code) ?? code;
+		return displayNames(locale)?.of(code) ?? code;
 	} catch {
 		return code;
 	}
@@ -44,15 +47,19 @@ export function countryPosition(code: string): [number, number] | null {
 }
 
 /** Every country that can be named, in the reader's alphabetical order. */
-export function countries(): Country[] {
-	if (!sorted) {
-		sorted = Object.keys(COUNTRY_POSITIONS)
-			.map((code) => ({ code, name: countryName(code) }))
+export function countries(locale?: string): Country[] {
+	const key = locale ?? '';
+	let list = sorted.get(key);
+
+	if (!list) {
+		list = Object.keys(COUNTRY_POSITIONS)
+			.map((code) => ({ code, name: countryName(code, locale) }))
 			.filter((country) => country.name !== country.code)
-			.sort((one, other) => one.name.localeCompare(other.name));
+			.sort((one, other) => one.name.localeCompare(other.name, locale));
+		sorted.set(key, list);
 	}
 
-	return sorted;
+	return list;
 }
 
 export function isCountryCode(code: unknown): code is string {

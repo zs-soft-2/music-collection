@@ -54,7 +54,7 @@ const HIT_RADIUS = 9;
 			#canvas
 			[attr.viewBox]="'0 0 ' + width + ' ' + height"
 			role="img"
-			[attr.aria-label]="label()"
+			[attr.aria-label]="label() || ('ui.worldMap.label' | transloco)"
 		>
 			<g [attr.transform]="transform().toString()">
 				<path class="land" [attr.d]="landPath()" />
@@ -172,7 +172,8 @@ export class WorldMapComponent {
 	public readonly land = input<FeatureCollection | null>(null);
 	public readonly pins = input<WorldMapPin[]>([]);
 	public readonly selectedId = input<string | null>(null);
-	public readonly label = input('World map');
+	/** Names the map for a screen reader; "World map" when left out. */
+	public readonly label = input('');
 
 	public readonly pick = output<string>();
 

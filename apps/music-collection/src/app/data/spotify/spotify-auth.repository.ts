@@ -96,7 +96,7 @@ export class SpotifyAuthRepository {
 	): Promise<{ clientId: string; token: SpotifyToken; returnUrl: string }> {
 		const pending = this.takePendingLogin();
 		if (!pending || pending.state !== state) {
-			throw new Error('The Spotify sign-in could not be verified.');
+			throw new Error('ui.spotifyPlayback.error.sign-in-unverified');
 		}
 
 		const token = await this.requestToken(
@@ -149,9 +149,8 @@ export class SpotifyAuthRepository {
 			body,
 		});
 		if (!response.ok) {
-			throw new Error(
-				`Spotify token request failed (${response.status}).`
-			);
+			console.warn('Spotify token request failed:', response.status);
+			throw new Error('ui.spotifyPlayback.error.token-request-failed');
 		}
 		const result = (await response.json()) as TokenResponse;
 

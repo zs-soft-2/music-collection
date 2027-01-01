@@ -5,7 +5,9 @@
 				<i class="pi pi-exclamation-triangle" aria-hidden="true"></i>
 
 				<div class="error-body">
-					<span class="error-message">{{ error.message }}</span>
+					<span class="error-message">{{
+						error.message || ('ui.errorToast.unknown' | transloco)
+					}}</span>
 					<span class="error-source">{{ error.source }}</span>
 				</div>
 

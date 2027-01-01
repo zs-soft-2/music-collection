@@ -52,9 +52,10 @@ import { LineupMember, LineupView } from '../../artist.mapper';
 					(click)="showFormer.set(!showFormer())"
 				>
 					{{
-						showFormer()
-							? 'Hide former members'
-							: 'Show former members'
+						(showFormer()
+							? 'ui.artistLineup.hide-former-members'
+							: 'ui.artistLineup.show-former-members'
+						) | transloco
 					}}
 				</button>
 			</div>
@@ -105,13 +106,15 @@ import { LineupMember, LineupView } from '../../artist.mapper';
 						@if (member.years) {
 							{{ member.years }}
 						} @else {
-							Years unknown
+							{{ 'common.yearsUnknown' | transloco }}
 						}
 					</span>
 					@if (member.albumCount) {
 						<span class="albums">
-							{{ member.albumCount }}
-							{{ member.albumCount === 1 ? 'album' : 'albums' }}
+							{{
+								member.albumCount
+									| mcPlural: 'ui.artistLineup.albums'
+							}}
 						</span>
 					}
 				</div>
@@ -156,9 +159,10 @@ import { LineupMember, LineupView } from '../../artist.mapper';
 					(click)="showGuests.set(!showGuests())"
 				>
 					{{
-						showGuests()
-							? 'Hide guest musicians'
-							: 'Show guest musicians'
+						(showGuests()
+							? 'ui.artistLineup.hide-guest-musicians'
+							: 'ui.artistLineup.show-guest-musicians'
+						) | transloco
 					}}
 				</button>
 			</div>

@@ -10,7 +10,6 @@ import {
 } from '@angular/core';
 import {
 	COLLECTION_ITEM_GRADES,
-	COLLECTION_ITEM_GRADE_LABELS,
 	CollectionItemGrade,
 	copySerialProblem,
 } from '@music-collection/api';
@@ -54,7 +53,6 @@ export class CopyDetailsFormComponent {
 	public readonly cancelled = output<void>();
 
 	protected readonly grades = COLLECTION_ITEM_GRADES;
-	protected readonly gradeLabels = COLLECTION_ITEM_GRADE_LABELS;
 	protected readonly storyMaxLength = STORY_MAX_LENGTH;
 	protected readonly placeMaxLength = PLACE_MAX_LENGTH;
 	protected readonly today = toDateInput(new Date());

@@ -97,7 +97,7 @@
 							}}</label>
 							<p-select
 								inputId="placement-side"
-								[options]="sideOptions"
+								[options]="sideOptions()"
 								[ngModel]="params.placement.side"
 								[ngModelOptions]="{ standalone: true }"
 								optionLabel="label"
@@ -126,21 +126,27 @@
 
 					<p class="mc-form-note">
 						@if (params.placement.lost) {
-							This copy is filed into a compartment that is not
-							drawn any more. Pick another one, or take the place
-							back — until then it keeps the one it has.
+							{{
+								'ui.collectionItemForm.placement-lost'
+									| transloco
+							}}
 						} @else if (params.placement.spot) {
 							@if (params.placement.side === 'right') {
-								Counted from the right wall of the compartment,
-								so the far end of it stays put however the
-								left-hand run grows.
+								{{
+									'ui.collectionItemForm.placement-right'
+										| transloco
+								}}
 							} @else {
-								Counted from the left of the compartment; the
-								shelf files the rest around it.
+								{{
+									'ui.collectionItemForm.placement-left'
+										| transloco
+								}}
 							}
 						} @else {
-							Not filed by hand: the shelf puts this copy where
-							the reading order takes it.
+							{{
+								'ui.collectionItemForm.placement-auto'
+									| transloco
+							}}
 						}
 					</p>
 

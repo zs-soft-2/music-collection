@@ -8,6 +8,7 @@ import {
 	CollectionItemStateService,
 	MembershipEntity,
 } from '@music-collection/api';
+import { TextService } from '@music-collection/core/i18n';
 import { tapResponse } from '@ngrx/operators';
 import {
 	patchState,
@@ -26,7 +27,7 @@ import {
 	ReleaseView,
 	toAlbumView,
 	toArtistView,
-	toReleaseView,
+	toReleaseViewIn,
 } from '../../shared/music-ui';
 import {
 	buildNetwork,
@@ -106,7 +107,7 @@ function toDepth(value: string | null): number {
  */
 export const NetworkPageStore = signalStore(
 	withState(initialState),
-	withComputed((store) => {
+	withComputed((store, text = inject(TextService)) => {
 		const currentYear = new Date().getFullYear();
 
 		const index = computed(() => {
@@ -160,7 +161,13 @@ export const NetworkPageStore = signalStore(
 				const id = activeId();
 
 				return id
-					? buildNetworkDetails(index(), graph(), id, currentYear)
+					? buildNetworkDetails(
+							index(),
+							graph(),
+							id,
+							currentYear,
+							text.translator()('common.present')
+						)
 					: null;
 			}),
 			searchResults: computed(() =>
@@ -186,7 +193,8 @@ export const NetworkPageStore = signalStore(
 			artistNetworkEffect = inject(ArtistNetworkEffect),
 			artistStateService = inject(ArtistStateService),
 			albumStateService = inject(AlbumStateService),
-			collectionItemStateService = inject(CollectionItemStateService)
+			collectionItemStateService = inject(CollectionItemStateService),
+			releaseText = inject(TextService)
 		) => {
 			const navigate = (queryParams: Record<string, string | number>) =>
 				router.navigate([], {
@@ -299,8 +307,11 @@ export const NetworkPageStore = signalStore(
 									tapResponse({
 										next: (items) =>
 											patchState(store, {
-												releases:
-													items.map(toReleaseView),
+												releases: items.map(
+													toReleaseViewIn(
+														releaseText.translator()
+													)
+												),
 											}),
 										error: (error) => console.error(error),
 									})

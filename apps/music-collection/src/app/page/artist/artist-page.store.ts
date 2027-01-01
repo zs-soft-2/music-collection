@@ -42,7 +42,7 @@ import {
 	toAlbumView,
 	toArtistView,
 	toDiscography,
-	toReleaseView,
+	toReleaseViewIn,
 } from '../../shared/music-ui';
 import { Crumb, pageTrail } from '../../shared/page-breadcrumb';
 import {
@@ -217,9 +217,14 @@ export const ArtistPageStore = signalStore(
 					: [];
 			}),
 			/** The artist is not in the catalog (only known once all are loaded). */
-			lineup: computed(() =>
-				toLineup(store.memberships(), new Date().getFullYear())
-			),
+			lineup: computed(() => {
+				const t = text.translator();
+
+				return toLineup(store.memberships(), new Date().getFullYear(), {
+					present: t('common.present'),
+					currentMember: t('ui.artistLineup.current-member'),
+				});
+			}),
 			notFound: computed(
 				() =>
 					!store.artist() &&
@@ -239,7 +244,8 @@ export const ArtistPageStore = signalStore(
 			albumStateService = inject(AlbumStateService),
 			collectionItemStateService = inject(CollectionItemStateService),
 			ratingEffect = inject(RatingEffect),
-			albumDetailsEffect = inject(AlbumDetailsEffect)
+			albumDetailsEffect = inject(AlbumDetailsEffect),
+			releaseText = inject(TextService)
 		) => ({
 			/** The track videos of the albums named; follows the list. */
 			loadTrackVideos: rxMethod<readonly string[]>(
@@ -360,7 +366,11 @@ export const ArtistPageStore = signalStore(
 							tapResponse({
 								next: (items) =>
 									patchState(store, {
-										releases: items.map(toReleaseView),
+										releases: items.map(
+											toReleaseViewIn(
+												releaseText.translator()
+											)
+										),
 										releasesLoading: false,
 									}),
 								error: (error) => {

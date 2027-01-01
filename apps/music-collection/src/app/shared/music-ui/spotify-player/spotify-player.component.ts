@@ -42,7 +42,10 @@ const TRACK_HEIGHT = 152;
 		@if (plainSrc(); as plainSrc) {
 			<iframe
 				[src]="plainSrc"
-				[title]="'Spotify player: ' + albumTitle()"
+				[title]="
+					'ui.spotifyPlayer.title'
+						| transloco: { title: albumTitle() }
+				"
 				width="100%"
 				[height]="height()"
 				loading="lazy"

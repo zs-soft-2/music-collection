@@ -58,7 +58,40 @@ export function toMediaFormat(media: unknown): MediaFormat {
 		: 'other';
 }
 
+/**
+ * The words a copy with a gap in its data falls back to. English by default;
+ * a store with a `TextService` builds its mapper with `toReleaseViewIn`.
+ */
+export interface ReleaseViewWords {
+	untitled: string;
+	unknownArtist: string;
+}
+
+const ENGLISH_WORDS: ReleaseViewWords = {
+	untitled: 'Untitled',
+	unknownArtist: 'Unknown artist',
+};
+
+/** `toReleaseView` in the reader's language: `items.map(toReleaseViewIn(t))`. */
+export function toReleaseViewIn(
+	translate: (key: string) => string
+): (item: CollectionItemEntity) => ReleaseView {
+	const words: ReleaseViewWords = {
+		untitled: translate('catalog.untitled'),
+		unknownArtist: translate('catalog.unknownArtist'),
+	};
+
+	return (item) => toReleaseViewWith(item, words);
+}
+
 export function toReleaseView(item: CollectionItemEntity): ReleaseView {
+	return toReleaseViewWith(item, ENGLISH_WORDS);
+}
+
+function toReleaseViewWith(
+	item: CollectionItemEntity,
+	words: ReleaseViewWords
+): ReleaseView {
 	const { release } = item;
 	const descriptions = toDescriptions(release.formatDescription);
 	// Filed under the box set medium, or only tagged as one: either way the
@@ -69,9 +102,9 @@ export function toReleaseView(item: CollectionItemEntity): ReleaseView {
 		id: item.uid,
 		albumId: release.album?.uid ?? '',
 		releaseId: release.uid ?? null,
-		title: release.album?.name || release.name || 'Untitled',
+		title: release.album?.name || release.name || words.untitled,
 		artistId: release.artist?.uid ?? '',
-		artistName: release.artist?.name || 'Unknown artist',
+		artistName: release.artist?.name || words.unknownArtist,
 		coverUrl: toAlbumCoverUrl(release.album),
 		format,
 		albumType: toAlbumType(release.album?.format),

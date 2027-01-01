@@ -102,7 +102,7 @@ export class SpotifyPlaybackEffect {
 	public async beginLogin(returnUrl: string): Promise<void> {
 		const clientId = this.clientId();
 		if (!clientId) {
-			throw new Error('Name a Spotify app before signing in to it.');
+			throw new Error('ui.spotifyPlayback.error.no-app');
 		}
 
 		this.document.location.assign(
@@ -161,7 +161,9 @@ export class SpotifyPlaybackEffect {
 			getOAuthToken: (callback) => {
 				this.accessToken()
 					.then(callback)
-					.catch(() => events.error('Sign in to Spotify again.'));
+					.catch(() =>
+						events.error('ui.spotifyPlayback.error.sign-in-again')
+					);
 			},
 		});
 
@@ -190,21 +192,22 @@ export class SpotifyPlaybackEffect {
 			);
 		});
 		player.addListener('account_error', () =>
-			events.error('Full playback needs a Spotify Premium account.')
+			events.error('ui.spotifyPlayback.error.premium-needed')
 		);
 		player.addListener('authentication_error', () => {
 			this.signOut();
-			events.error('Sign in to Spotify again.');
+			events.error('ui.spotifyPlayback.error.sign-in-again');
 		});
-		player.addListener('initialization_error', ({ message }) =>
-			events.error(`This browser cannot play Spotify: ${message}`)
-		);
+		player.addListener('initialization_error', ({ message }) => {
+			console.warn('Spotify player not initialised:', message);
+			events.error('ui.spotifyPlayback.error.browser-cannot-play');
+		});
 		player.addListener('playback_error', ({ message }) =>
 			events.error(message)
 		);
 
 		if (!(await player.connect())) {
-			throw new Error('The Spotify player could not connect.');
+			throw new Error('ui.spotifyPlayback.error.could-not-connect');
 		}
 		return player;
 	}

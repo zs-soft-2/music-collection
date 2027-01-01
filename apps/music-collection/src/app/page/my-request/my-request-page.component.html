@@ -47,9 +47,15 @@
 								}}</span>
 							</h3>
 							<p class="meta">
-								{{ row.entityType }} · {{ row.askedOn }}
-								@if (row.answeredOn) {
-									· {{ row.answeredOn }}
+								{{
+									row.entityTypeLabelKey
+										? (row.entityTypeLabelKey | transloco)
+										: row.entityType
+								}}
+								· {{ row.askedAt | mcDate: 'mediumDate' }}
+								@if (row.answeredAt) {
+									·
+									{{ row.answeredAt | mcDate: 'mediumDate' }}
 								}
 							</p>
 						</div>

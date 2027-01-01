@@ -93,7 +93,9 @@
 			[disabled]="!store.canSave()"
 			(click)="store.save()"
 		>
-			{{ store.isSaving() ? 'Saving…' : 'Save' }}
+			{{
+				(store.isSaving() ? 'common.saving' : 'common.save') | transloco
+			}}
 		</button>
 	</div>
 }

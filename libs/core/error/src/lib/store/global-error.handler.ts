@@ -44,5 +44,6 @@ function messageOf(error: unknown): string {
 		code?: string;
 	};
 
-	return message || code || 'Ismeretlen hiba';
+	// Empty: the toast says "unknown error" in the reader's language.
+	return message || code || '';
 }

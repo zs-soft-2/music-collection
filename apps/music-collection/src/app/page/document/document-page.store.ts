@@ -100,7 +100,11 @@ export const DocumentPageStore = signalStore(
 							label: text.translator()('admin.nav.documents'),
 							link: '/admin/document',
 						},
-						{ label: name() || 'Document' },
+						{
+							label:
+								name() ||
+								text.translator()('page.document.document'),
+						},
 					])
 				),
 			};

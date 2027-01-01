@@ -116,7 +116,7 @@ export class ReleaseTracksService {
 			return true;
 		} catch (error) {
 			console.error(error);
-			this.error.set('Saving the track failed.');
+			this.error.set('ui.releaseTracks.save-failed');
 
 			return false;
 		} finally {
@@ -135,7 +135,7 @@ export class ReleaseTracksService {
 			await this.albumStateService.deleteReleaseTrack(uid);
 		} catch (error) {
 			console.error(error);
-			this.error.set('Removing the track failed.');
+			this.error.set('ui.releaseTracks.remove-failed');
 		} finally {
 			this.saving.set(false);
 		}

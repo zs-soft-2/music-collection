@@ -76,9 +76,11 @@ const DATE_FORMAT = new Intl.DateTimeFormat('en-GB', {
 	year: 'numeric',
 });
 
-function formatDate(ms: number | undefined): string | null {
-	return ms ? DATE_FORMAT.format(new Date(ms)) : null;
-}
+/** A request's date as the list shows it; the store hands in the reader's language. */
+export type RequestDateFormatter = (ms: number) => string;
+
+const formatDefault: RequestDateFormatter = (ms) =>
+	DATE_FORMAT.format(new Date(ms));
 
 const REFERENCE_URLS: Record<string, (value: string) => string> = {
 	discogs: (value) => `https://www.discogs.com/artist/${value}`,
@@ -120,11 +122,39 @@ function subjectOf(request: EntityRequest): string {
 	return typeof name === 'string' && name ? name : request.uid;
 }
 
+/**
+ * The entity's kind in the reader's words, from the role editor's resource
+ * names (`Collection Item` → `admin.role.resource.collectionItem`). A kind
+ * without a word keeps its own name.
+ */
+function entityTypeLabel(
+	type: string,
+	translate: (key: string) => string
+): string {
+	if (!type) {
+		return '';
+	}
+
+	const camel = type
+		.split(' ')
+		.map((word, i) =>
+			i === 0
+				? word.charAt(0).toLowerCase() + word.slice(1)
+				: word.charAt(0).toUpperCase() + word.slice(1)
+		)
+		.join('');
+	const key = `admin.role.resource.${camel}`;
+	const label = translate(key);
+
+	return label && label !== key ? label : type;
+}
+
 export function toRequestRows(
 	requests: EntityRequest[],
 	responses: EntityResponse[],
 	users: User[],
-	translate: (key: string) => string
+	translate: (key: string) => string,
+	formatDate: RequestDateFormatter = formatDefault
 ): RequestRow[] {
 	const usersById = new Map(users.map((user) => [user.uid, user]));
 	const responsesByRequest = new Map(
@@ -145,12 +175,15 @@ export function toRequestRows(
 			status: request.status,
 			statusLabelKey: requestStatusLabelKey(request.status),
 			operation: request.operation,
-			entityType: request.target?.entityType ?? '',
+			entityType: entityTypeLabel(
+				request.target?.entityType ?? '',
+				translate
+			),
 			subject: subjectOf(request),
 			requesterName: requesterName(request.userId, usersById),
-			requestedOn: formatDate(request.createdAt) ?? '',
+			requestedOn: request.createdAt ? formatDate(request.createdAt) : '',
 			createdAt: request.createdAt,
-			decidedOn: formatDate(request.decidedAt),
+			decidedOn: request.decidedAt ? formatDate(request.decidedAt) : null,
 			note: request.note,
 			adminNote: response?.adminNote ?? null,
 			appliedPath: response?.appliedPath ?? null,

@@ -13,7 +13,7 @@
 		<div>
 			<h2 id="mc-net-details-name">{{ node.label }}</h2>
 			<p class="kind" [attr.data-kind]="node.kind">
-				{{ kindLabel() }}
+				{{ kindLabel() | transloco }}
 			</p>
 		</div>
 	</div>
@@ -21,7 +21,7 @@
 	<dl class="facts">
 		@if (current().length) {
 			<div>
-				<dt>{{ currentLabel() }}</dt>
+				<dt>{{ currentLabel() | transloco }}</dt>
 				<dd>{{ current().join(', ') }}</dd>
 			</div>
 		}
@@ -116,7 +116,12 @@
 				[attr.aria-expanded]="expanded().has('together')"
 				(click)="toggle('together')"
 			>
-				{{ expanded().has('together') ? 'Show less' : 'Show all' }}
+				{{
+					(expanded().has('together')
+						? 'common.showLess'
+						: 'common.showAll'
+					) | transloco
+				}}
 			</button>
 		}
 	</section>
@@ -125,7 +130,7 @@
 @if (view.memberships.length) {
 	<section class="card" aria-labelledby="mc-net-memberships">
 		<h3 id="mc-net-memberships">
-			{{ membershipsTitle() }}
+			{{ membershipsTitle() | transloco }}
 			<span class="count">({{ view.memberships.length }})</span>
 		</h3>
 		<ul class="rows">
@@ -143,7 +148,7 @@
 					</button>
 					<span class="meta" [class.active]="item.active">
 						@if (item.kind === 'guest') {
-							Guest ·
+							{{ 'ui.networkDetails.guest' | transloco }} ·
 						}
 						@if (item.instruments.length) {
 							{{
@@ -152,7 +157,7 @@
 							}}
 							·
 						}
-						{{ item.years ?? 'Years unknown' }}
+						{{ item.years ?? ('common.yearsUnknown' | transloco) }}
 					</span>
 				</li>
 			}
@@ -164,7 +169,12 @@
 				[attr.aria-expanded]="expanded().has('memberships')"
 				(click)="toggle('memberships')"
 			>
-				{{ expanded().has('memberships') ? 'Show less' : 'Show all' }}
+				{{
+					(expanded().has('memberships')
+						? 'common.showLess'
+						: 'common.showAll'
+					) | transloco
+				}}
 			</button>
 		}
 	</section>
@@ -219,7 +229,12 @@
 				[attr.aria-expanded]="expanded().has('albums')"
 				(click)="toggle('albums')"
 			>
-				{{ expanded().has('albums') ? 'Show less' : 'Show all' }}
+				{{
+					(expanded().has('albums')
+						? 'common.showLess'
+						: 'common.showAll'
+					) | transloco
+				}}
 			</button>
 		}
 	</section>

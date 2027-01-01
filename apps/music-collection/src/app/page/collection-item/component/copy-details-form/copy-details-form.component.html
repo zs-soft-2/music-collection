@@ -86,7 +86,7 @@
 					</option>
 					@for (value of grades; track value) {
 						<option [value]="value">
-							{{ value }} — {{ gradeLabels[value] }}
+							{{ value }} — {{ value | mcCatalog: 'grade' }}
 						</option>
 					}
 				</select>
@@ -105,7 +105,7 @@
 					</option>
 					@for (value of grades; track value) {
 						<option [value]="value">
-							{{ value }} — {{ gradeLabels[value] }}
+							{{ value }} — {{ value | mcCatalog: 'grade' }}
 						</option>
 					}
 				</select>
@@ -242,7 +242,7 @@
 			class="button primary"
 			[disabled]="busy() || invalid()"
 		>
-			{{ busy() ? 'Saving…' : 'Save' }}
+			{{ (busy() ? 'common.saving' : 'common.save') | transloco }}
 		</button>
 	</div>
 </form>

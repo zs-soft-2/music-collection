@@ -1,4 +1,4 @@
-import { I18N_IMPORTS } from '@music-collection/core/i18n';
+import { I18N_IMPORTS, TextService } from '@music-collection/core/i18n';
 import {
 	ChangeDetectionStrategy,
 	Component,
@@ -71,7 +71,7 @@ const BAR_COUNT = { off: 0, subtle: 32, full: 64 };
 	host: {
 		role: 'dialog',
 		'aria-modal': 'true',
-		'[attr.aria-label]': '"Player: " + title()',
+		'[attr.aria-label]': 'dialogLabel()',
 		'[attr.data-effects]': 'effects()',
 		'(document:keydown)': 'onKey($event)',
 	},
@@ -196,6 +196,13 @@ export class PlayerStageComponent {
 			''
 		);
 	});
+
+	private readonly text = inject(TextService);
+	protected readonly dialogLabel = computed(() =>
+		this.text.translator()('ui.playerStage.dialog-label', {
+			title: this.title(),
+		})
+	);
 
 	protected readonly subtitle = computed(() => {
 		const request = this.request();

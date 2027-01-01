@@ -60,13 +60,15 @@
 			volna.
 		-->
 		<label class="model-pick">
-			<span class="visually-hidden"> A pin modellje </span>
+			<span class="visually-hidden">{{
+				'ui.musicCollectionEdit.pin-model' | transloco
+			}}</span>
 			<select
 				[disabled]="store.isNew()"
 				(change)="store.setBadgeModel(value($event))"
 			>
 				<option value="" [selected]="!store.badgeModel()">
-					A gateway válasszon
+					{{ 'ui.musicCollectionEdit.gateway-picks' | transloco }}
 				</option>
 				@for (model of store.imageModels(); track model.id) {
 					<option
@@ -85,11 +87,12 @@
 			(click)="store.generateBadge()"
 		>
 			{{
-				store.isGeneratingBadge()
-					? 'Drawing…'
+				(store.isGeneratingBadge()
+					? 'ui.musicCollectionEdit.drawing'
 					: store.badgeImageUrl()
-						? 'Draw again'
-						: 'Generate'
+						? 'ui.musicCollectionEdit.draw-again'
+						: 'ui.musicCollectionEdit.generate'
+				) | transloco
 			}}
 		</button>
 

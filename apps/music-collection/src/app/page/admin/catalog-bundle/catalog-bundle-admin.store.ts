@@ -1,6 +1,7 @@
 import { exhaustMap, pipe, switchMap, tap } from 'rxjs';
 
 import { computed, inject } from '@angular/core';
+import { TextService } from '@music-collection/core/i18n';
 import { tapResponse } from '@ngrx/operators';
 import {
 	patchState,
@@ -84,94 +85,116 @@ export const CatalogBundleAdminStore = signalStore(
 					).length
 		),
 	})),
-	withMethods((store, effect = inject(CatalogBundleEffect)) => ({
-		load: rxMethod<void>(
-			pipe(
-				tap(() => patchState(store, { isLoading: true, error: null })),
-				switchMap(() =>
-					effect.status$().pipe(
-						tapResponse({
-							next: (bundles) =>
-								patchState(store, {
-									bundles,
-									isLoading: false,
-									checkedAt: Date.now(),
-								}),
-							error: (error: unknown) =>
-								patchState(store, {
-									isLoading: false,
-									error: describeWriteError(error),
-								}),
-						})
+	withMethods(
+		(
+			store,
+			effect = inject(CatalogBundleEffect),
+			text = inject(TextService)
+		) => ({
+			load: rxMethod<void>(
+				pipe(
+					tap(() =>
+						patchState(store, { isLoading: true, error: null })
+					),
+					switchMap(() =>
+						effect.status$().pipe(
+							tapResponse({
+								next: (bundles) =>
+									patchState(store, {
+										bundles,
+										isLoading: false,
+										checkedAt: Date.now(),
+									}),
+								error: (error: unknown) =>
+									patchState(store, {
+										isLoading: false,
+										error: describeWriteError(
+											error,
+											text.translator()
+										),
+									}),
+							})
+						)
 					)
 				)
-			)
-		),
+			),
 
-		askRebuild(bundle: CatalogBundleStatus): void {
-			patchState(store, { pendingRebuild: catalogBundleId(bundle) });
-		},
+			askRebuild(bundle: CatalogBundleStatus): void {
+				patchState(store, { pendingRebuild: catalogBundleId(bundle) });
+			},
 
-		cancelRebuild(): void {
-			patchState(store, { pendingRebuild: null });
-		},
-	})),
-	withMethods((store, effect = inject(CatalogBundleEffect)) => ({
-		confirmRebuild: rxMethod<void>(
-			pipe(
-				exhaustMap(() => {
-					const id = store.pendingRebuild();
-					const bundle = store
-						.bundles()
-						.find((candidate) => catalogBundleId(candidate) === id);
-					const startedAt = Date.now();
+			cancelRebuild(): void {
+				patchState(store, { pendingRebuild: null });
+			},
+		})
+	),
+	withMethods(
+		(
+			store,
+			effect = inject(CatalogBundleEffect),
+			text = inject(TextService)
+		) => ({
+			confirmRebuild: rxMethod<void>(
+				pipe(
+					exhaustMap(() => {
+						const id = store.pendingRebuild();
+						const bundle = store
+							.bundles()
+							.find(
+								(candidate) => catalogBundleId(candidate) === id
+							);
+						const startedAt = Date.now();
 
-					if (!id || !bundle) {
-						return [];
-					}
+						if (!id || !bundle) {
+							return [];
+						}
 
-					const failures = Object.fromEntries(
-						Object.entries(store.failures()).filter(
-							([key]) => key !== id
-						)
-					);
+						const failures = Object.fromEntries(
+							Object.entries(store.failures()).filter(
+								([key]) => key !== id
+							)
+						);
 
-					patchState(store, {
-						pendingRebuild: null,
-						rebuilding: id,
-						failures,
-					});
+						patchState(store, {
+							pendingRebuild: null,
+							rebuilding: id,
+							failures,
+						});
 
-					return effect.rebuild$(bundle.kind, bundle.key).pipe(
-						tapResponse({
-							next: (result) => {
-								patchState(store, {
-									rebuilding: null,
-									rebuilt: {
-										...store.rebuilt(),
-										[id]: {
-											result,
-											tookMs: Date.now() - startedAt,
+						return effect.rebuild$(bundle.kind, bundle.key).pipe(
+							tapResponse({
+								next: (result) => {
+									patchState(store, {
+										rebuilding: null,
+										rebuilt: {
+											...store.rebuilt(),
+											[id]: {
+												result,
+												tookMs: Date.now() - startedAt,
+											},
 										},
-									},
-								});
-								// The counts start again from the new build.
-								store.load();
-							},
-							error: (error: unknown) =>
-								patchState(store, {
-									rebuilding: null,
-									failures: {
-										...store.failures(),
-										[id]: describeWriteError(error),
-									},
-								}),
-						})
-					);
-				})
-			)
-		),
-	})),
+									});
+									// The counts start again from the new build.
+									store.load();
+								},
+								error: (error: unknown) =>
+									patchState(store, {
+										rebuilding: null,
+										failures: {
+											...store.failures(),
+											[id]: describeWriteError(
+												error,
+												text.translator()
+											),
+										},
+									}),
+							})
+						);
+					})
+				)
+			),
+		})
+	),
 	withHooks({
 		onInit: (store) => store.load(),
 	})

@@ -27,7 +27,10 @@ import { CountDatum } from '../count-stats';
 						class="slot"
 						tabindex="0"
 						[attr.aria-label]="
-							column.label + ': ' + column.count + ' releases'
+							column.count
+								| mcPlural
+									: 'ui.decadeChart.column'
+									: { label: column.label }
 						"
 					>
 						<span class="bar-area" aria-hidden="true">

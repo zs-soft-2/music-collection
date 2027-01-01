@@ -5,7 +5,11 @@ import {
 	inject,
 	linkedSignal,
 } from '@angular/core';
-import { I18N_IMPORTS } from '@music-collection/core/i18n';
+import {
+	I18N_IMPORTS,
+	LanguageService,
+	TextService,
+} from '@music-collection/core/i18n';
 
 import {
 	CITY_MAX_LENGTH,
@@ -18,7 +22,7 @@ import { ProfilePageStore } from '../../profile-page.store';
 interface LevelChoice {
 	value: UserLocationLevel;
 	labelKey: string;
-	description: string;
+	descriptionKey: string;
 }
 
 /**
@@ -49,7 +53,7 @@ interface LevelChoice {
 					/>
 					<span class="level-text">
 						<b>{{ choice.labelKey | transloco }}</b>
-						<span>{{ choice.description }}</span>
+						<span>{{ choice.descriptionKey | transloco }}</span>
 					</span>
 				</label>
 			}
@@ -67,7 +71,7 @@ interface LevelChoice {
 					<option value="" [selected]="!store.location().countryCode">
 						{{ 'ui.profilePrivacy.not-chosen' | transloco }}
 					</option>
-					@for (country of countries; track country.code) {
+					@for (country of countries(); track country.code) {
 						<option
 							[value]="country.code"
 							[selected]="
@@ -251,33 +255,35 @@ interface LevelChoice {
 })
 export class ProfilePrivacyComponent {
 	protected readonly store = inject(ProfilePageStore);
+	private readonly text = inject(TextService);
 
-	protected readonly countries = countries();
+	private readonly language = inject(LanguageService);
+
+	protected readonly countries = computed(() =>
+		countries(this.language.locale())
+	);
 	protected readonly cityMaxLength = CITY_MAX_LENGTH;
 
 	protected readonly levels: LevelChoice[] = [
 		{
 			value: 'off',
 			labelKey: 'ui.profilePrivacy.place.off',
-			description:
-				'Nothing about where you are leaves your own settings.',
+			descriptionKey: 'ui.profilePrivacy.placeHint.off',
 		},
 		{
 			value: 'country',
 			labelKey: 'ui.profilePrivacy.place.country',
-			description:
-				'You are counted into your country, with nothing that points back to you.',
+			descriptionKey: 'ui.profilePrivacy.placeHint.country',
 		},
 		{
 			value: 'city',
 			labelKey: 'ui.profilePrivacy.place.city',
-			description: 'A pin on your city, with no name on it.',
+			descriptionKey: 'ui.profilePrivacy.placeHint.city',
 		},
 		{
 			value: 'profile',
 			labelKey: 'ui.profilePrivacy.place.profile',
-			description:
-				'The pin carries your name and picture, and leads to your profile.',
+			descriptionKey: 'ui.profilePrivacy.placeHint.profile',
 		},
 	];
 
@@ -290,26 +296,27 @@ export class ProfilePrivacyComponent {
 
 	protected readonly preview = computed(() => {
 		const { level, countryCode } = this.store.location();
+		const t = this.text.translator();
 
 		if (level === 'off') {
-			return 'You are not on the map, and nothing of this is published.';
+			return t('ui.profilePrivacy.preview.off');
 		}
 
 		if (!countryCode) {
-			return 'Pick a country, and that is when anything is published.';
+			return t('ui.profilePrivacy.preview.no-country');
 		}
 
 		const city = this.city().trim();
 		const place =
 			level === 'country' || !city
-				? countryName(countryCode)
-				: `${city}, ${countryName(countryCode)}`;
+				? countryName(countryCode, this.language.locale())
+				: `${city}, ${countryName(countryCode, this.language.locale())}`;
 
 		if (level === 'profile') {
-			return `Others see a pin on ${place} with your name and picture on it.`;
+			return t('ui.profilePrivacy.preview.profile', { place });
 		}
 
-		return `Others see a pin on ${place}. Nothing on it says who you are.`;
+		return t('ui.profilePrivacy.preview.anonymous', { place });
 	});
 
 	protected selectCountry(event: Event): void {

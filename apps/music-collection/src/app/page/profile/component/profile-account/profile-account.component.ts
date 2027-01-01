@@ -33,7 +33,10 @@ import { ProfilePageStore } from '../../profile-page.store';
 			}
 
 			<div class="who">
-				<b>{{ store.displayName() || 'Nameless collector' }}</b>
+				<b>{{
+					store.displayName() ||
+						('ui.profileAccount.nameless-collector' | transloco)
+				}}</b>
 				@if (store.email(); as email) {
 					<span>{{ email }}</span>
 				}

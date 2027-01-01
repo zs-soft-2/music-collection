@@ -10,6 +10,7 @@ import {
 } from 'rxjs';
 
 import { Injectable, inject } from '@angular/core';
+import { TextService } from '@music-collection/core/i18n';
 import { performanceLog } from '@music-collection/common/engine';
 import {
 	AlbumStateService,
@@ -123,6 +124,7 @@ function entities$<T>(
 @Injectable({ providedIn: 'root' })
 export class MusicCollectionEffect {
 	private readonly repository = inject(MusicCollectionRepository);
+	private readonly text = inject(TextService);
 	private readonly albumStateService = inject(AlbumStateService);
 	private readonly artistStateService = inject(ArtistStateService);
 	private readonly collectionItemStateService = inject(
@@ -352,7 +354,7 @@ export class MusicCollectionEffect {
 		]).pipe(
 			map(([albums, definitions]) =>
 				listDiscographyCandidates(
-					albums.map(toCatalogAlbum),
+					albums.map((album) => toCatalogAlbum(album)),
 					definitions
 				)
 			)
@@ -621,11 +623,19 @@ export class MusicCollectionEffect {
 			),
 			this.repository.listCredits$(creditsNeededFor(collections)),
 		]).pipe(
-			map(([albums, artists, credits]) => ({
-				albums: albums.map(toCatalogAlbum),
-				artists: artists.map(toCatalogArtist),
-				credits,
-			}))
+			map(([albums, artists, credits]) => {
+				const unknownArtist = this.text.translator()(
+					'catalog.unknownArtist'
+				);
+
+				return {
+					albums: albums.map((album) =>
+						toCatalogAlbum(album, unknownArtist)
+					),
+					artists: artists.map(toCatalogArtist),
+					credits,
+				};
+			})
 		);
 	}
 }
