@@ -13,6 +13,7 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
 import { BaseComponent, RoleNames } from '@music-collection/api';
 
 import { PlayerMiniComponent } from '../../../../shared/player/player-mini.component';
+import { PlayerStore } from '../../../../shared/player/player.store';
 import { DemoTourService } from '../../../../data/demo-tour';
 import { ExternalPlayerConsentService } from '../../../../data/external-player';
 import { LanguagePickerComponent } from '../../../../i18n';
@@ -52,6 +53,8 @@ export class TopBarComponent extends BaseComponent {
 	protected readonly backdrop = inject(SceneBackdropService);
 	/** Whether the outside players may be on the page at all. */
 	protected readonly players = inject(ExternalPlayerConsentService);
+	/** What plays now: the mini player takes the name's room on a phone. */
+	protected readonly player = inject(PlayerStore);
 
 	protected readonly adminRoles = [RoleNames.ADMIN];
 

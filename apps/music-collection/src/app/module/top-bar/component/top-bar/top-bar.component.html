@@ -1,4 +1,8 @@
-<header class="bar" *transloco="let t">
+<header
+	class="bar"
+	[class.is-playing]="players.allowed() && !!player.now()"
+	*transloco="let t"
+>
 	<!--
 		A bal oldali sáv kapcsolója. Csak ott van, ahol a sáv maga is:
 		keskenyebb képernyőn a jobb szélső hamburger nyitja a lapot

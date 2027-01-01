@@ -366,8 +366,16 @@
 	}
 
 	.brand svg {
+		flex-shrink: 0;
 		width: 24px;
 		height: 24px;
+	}
+
+	/* Lejátszás közben a mini lejátszó foglalja el a név helyét: a logó
+	   marad, a név elmegy. Különben „MUSI…" maradt belőle, a logó pedig
+	   pöttyé zsugorodott. */
+	.is-playing .word {
+		display: none;
 	}
 
 	.actions {
