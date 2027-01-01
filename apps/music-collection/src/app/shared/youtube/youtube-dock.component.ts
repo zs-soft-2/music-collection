@@ -66,7 +66,7 @@ interface Box {
 								'ui.youtubeDock.close-youtube-player'
 									| transloco
 							"
-							(click)="youtube.close()"
+							(click)="close()"
 						>
 							<i class="pi pi-times" aria-hidden="true"></i>
 						</button>
@@ -319,5 +319,15 @@ export class YoutubeDockComponent {
 			view?.removeEventListener('resize', measure);
 			observer?.disconnect();
 		});
+	}
+
+	/**
+	 * Closes the player from the dock. Goes through the main player so the
+	 * session and the full-screen stage close with it, not just the YouTube
+	 * frame — a bare `youtube.close()` leaves the stage stranded on "nothing
+	 * to play" off an album page.
+	 */
+	protected close(): void {
+		this.player.closeYoutube();
 	}
 }

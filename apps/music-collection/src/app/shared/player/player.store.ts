@@ -1120,6 +1120,29 @@ export const PlayerStore = signalStore(
 			store.stopStation();
 			youtube.playVideos(videoIds, index, label);
 		},
+
+		/**
+		 * Closes the app's YouTube player from its dock. YouTube is the whole
+		 * of what this player has on, so closing it stops the session and
+		 * shuts the stage with it: left open, the stage would fall back to the
+		 * current page, and off an album page (the artist page, say) there is
+		 * none, so it would strand on "nothing to play". Spotify, if that is
+		 * what plays, is left alone.
+		 */
+		closeYoutube(): void {
+			youtube.close();
+			if (store.sessionSource() !== 'youtube') {
+				return;
+			}
+			store.stopStation();
+			patchState(store, {
+				session: null,
+				sessionSource: null,
+				sideBreak: null,
+				sideResumedTrackId: null,
+				stageOpen: false,
+			});
+		},
 	})),
 	withFeature((store) =>
 		withPlayerSettings(() => store.shown().request?.context ?? 'default')

@@ -44,7 +44,10 @@ function render(state: {
 			{ provide: YoutubePlaybackStore, useValue: youtube },
 			{
 				provide: PlayerStore,
-				useValue: { stageOpen: signal(state.stageOpen ?? false) },
+				useValue: {
+					stageOpen: signal(state.stageOpen ?? false),
+					closeYoutube: jest.fn(),
+				},
 			},
 			{
 				provide: ExternalPlayerConsentService,
@@ -80,6 +83,19 @@ describe('YoutubeDockComponent, off the album page', () => {
 		const element = render({ autoplay: false, started: true });
 
 		expect(element.querySelector('iframe')).not.toBeNull();
+	});
+
+	// Closing goes through the main player, so the session and the stage close
+	// with the frame; a bare youtube.close() would strand the stage on
+	// "nothing to play" off an album page.
+	it('closes through the player, not the YouTube store alone', () => {
+		const element = render({ autoplay: true, started: true });
+		const player = TestBed.inject(PlayerStore);
+		const close = element.querySelector('.close') as HTMLButtonElement;
+
+		close.click();
+
+		expect(player.closeYoutube).toHaveBeenCalled();
 	});
 });
 
