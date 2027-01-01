@@ -49,7 +49,7 @@ describe('toWallEntries', () => {
 			points: 1240,
 			initial: 'Z',
 		});
-		expect(entry.place).toContain('Budapest');
+		expect(entry.place?.city).toBe('Budapest');
 		expect(entry.badges).toHaveLength(1);
 	});
 
@@ -216,6 +216,14 @@ describe('filterWall', () => {
 		expect(
 			filterWall(wall(), null, 'szeged').map(({ uid }) => uid)
 		).toEqual(['u2']);
+	});
+
+	it('finds the country by its name in the reader language', () => {
+		const search = (query: string, locale: string) =>
+			filterWall(wall(), null, query, locale).map(({ uid }) => uid);
+
+		expect(search('ungarn', 'de-DE')).toEqual(['u1', 'u2']);
+		expect(search('ungarn', 'en-GB')).toEqual([]);
 	});
 });
 

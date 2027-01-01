@@ -7,7 +7,7 @@ import {
 	positiveNumber,
 	wholeNumber,
 } from '../../data/collector-profile';
-import { countryName } from '../../data/user-location';
+import { Place, placeName } from '../../data/user-location';
 import { NAME_MAX, TITLE_MAX } from '../collector/collector.model';
 
 import { MusicCollectionEntity } from '@music-collection/domain/music-collection/api';
@@ -101,23 +101,15 @@ function toRecords(entry: CollectorCardDocument): WallRecord[] {
 		.filter((record) => !!record.title);
 }
 
-function toPlace(entry: CollectorCardDocument, locale?: string): string | null {
-	const code = clipText(entry.countryCode, 2);
-	const city = clipText(entry.city, 60);
+function toPlace(entry: CollectorCardDocument): Place | null {
+	const countryCode = clipText(entry.countryCode, 2) || null;
+	const city = clipText(entry.city, 60) || null;
 
-	if (!code) {
-		return city || null;
-	}
-
-	return city
-		? `${city}, ${countryName(code, locale)}`
-		: countryName(code, locale);
+	return countryCode || city ? { city, countryCode } : null;
 }
 
-/** `locale`: the app's language, which names the countries. */
 export function toWallEntries(
-	documents: readonly CollectorCardDocument[],
-	locale?: string
+	documents: readonly CollectorCardDocument[]
 ): WallEntry[] {
 	return (
 		documents
@@ -130,7 +122,7 @@ export function toWallEntries(
 					displayName,
 					photoURL: pictureUrl(entry.photoURL),
 					initial: (displayName ?? '?').charAt(0).toUpperCase(),
-					place: toPlace(entry, locale),
+					place: toPlace(entry),
 					copies: wholeNumber(entry.copies) ?? 0,
 					points: positiveNumber(entry.points) ?? 0,
 					badges: toBadges(entry),
@@ -187,7 +179,9 @@ export function toWallCollections(
 export function filterWall(
 	entries: readonly WallEntry[],
 	slug: string | null,
-	query: string
+	query: string,
+	/** The app's language, which names the countries searched. */
+	locale?: string
 ): WallEntry[] {
 	const needle = query.trim().toLocaleLowerCase();
 
@@ -200,7 +194,9 @@ export function filterWall(
 				(entry.displayName ?? '')
 					.toLocaleLowerCase()
 					.includes(needle) ||
-				(entry.place ?? '').toLocaleLowerCase().includes(needle) ||
+				(placeName(entry.place, locale) ?? '')
+					.toLocaleLowerCase()
+					.includes(needle) ||
 				entry.badges.some((badge) =>
 					badge.name.toLocaleLowerCase().includes(needle)
 				))

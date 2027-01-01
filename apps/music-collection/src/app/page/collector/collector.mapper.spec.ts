@@ -82,11 +82,11 @@ describe('toCollectorView: the shelf', () => {
 		expect(view?.numbers.formats).toEqual([]);
 	});
 
-	it('names the place with the city where one was shared', () => {
+	it('keeps the place as shared, for the page to name', () => {
 		expect(
 			toCollectorView(document({ countryCode: 'HU', city: 'Budapest' }))
 				?.hero.place
-		).toContain('Budapest');
+		).toEqual({ city: 'Budapest', countryCode: 'HU' });
 	});
 });
 

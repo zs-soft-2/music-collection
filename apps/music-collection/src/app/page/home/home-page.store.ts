@@ -14,7 +14,7 @@ import {
 import { computed, inject } from '@angular/core';
 import { toObservable } from '@angular/core/rxjs-interop';
 import { measure } from '@music-collection/common/engine';
-import { LanguageService, TextService } from '@music-collection/core/i18n';
+import { TextService } from '@music-collection/core/i18n';
 import {
 	AlbumStateService,
 	AnalyticsService,
@@ -656,7 +656,6 @@ export const HomePageStore = signalStore(
 			bandOfTheWeekEffect = inject(BandOfTheWeekEffect),
 			collectorProfiles = inject(CollectorProfileEffect),
 			ratingEffect = inject(RatingEffect),
-			language = inject(LanguageService),
 			releaseText = inject(TextService)
 		) => {
 			/**
@@ -925,10 +924,7 @@ export const HomePageStore = signalStore(
 								tapResponse({
 									next: (cards: CollectorCardDocument[]) =>
 										patchState(store, {
-											wall: toWallEntries(
-												cards,
-												language.locale()
-											),
+											wall: toWallEntries(cards),
 											wallLoading: false,
 										}),
 									error: (error) => {

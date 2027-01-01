@@ -46,7 +46,9 @@ import { StarRatingComponent } from '../star-rating/star-rating.component';
 				<span class="title">{{ item.title }}</span>
 				<span class="meta">
 					@if (item.albumType) {
-						<span class="type">{{ item.albumType }}</span>
+						<span class="type">{{
+							item.albumType | mcCatalog: 'format'
+						}}</span>
 					}
 					@if (item.styles.length) {
 						<span class="style">{{ item.styles.join(' · ') }}</span>

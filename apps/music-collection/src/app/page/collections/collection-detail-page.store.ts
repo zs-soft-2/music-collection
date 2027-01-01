@@ -1,7 +1,7 @@
 import { of, pipe, switchMap, tap } from 'rxjs';
 
 import { computed, inject } from '@angular/core';
-import { LanguageService, TextService } from '@music-collection/core/i18n';
+import { TextService } from '@music-collection/core/i18n';
 import { AuthenticationStateService } from '@music-collection/api';
 import {
 	MusicCollectionEffect,
@@ -206,8 +206,7 @@ export const CollectionDetailPageStore = signalStore(
 			store,
 			effect = inject(MusicCollectionEffect),
 			profiles = inject(CollectorProfileEffect),
-			authentication = inject(AuthenticationStateService),
-			language = inject(LanguageService)
+			authentication = inject(AuthenticationStateService)
 		) => ({
 			/** Google sign-in, the same the top bar offers. */
 			signIn: () => authentication.dispatchLogin(),
@@ -237,10 +236,7 @@ export const CollectionDetailPageStore = signalStore(
 							tapResponse({
 								next: (cards: CollectorCardDocument[]) =>
 									patchState(store, {
-										wall: toWallEntries(
-											cards,
-											language.locale()
-										),
+										wall: toWallEntries(cards),
 									}),
 								error: (error) =>
 									console.error(

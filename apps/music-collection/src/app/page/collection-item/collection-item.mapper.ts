@@ -140,8 +140,10 @@ export interface CopyProvenanceView {
 	/** When it was bought, in ms; null when only the place is known. */
 	date: number | null;
 	place: string | null;
-	/** "4 500 HUF", already formatted. */
-	price: string | null;
+	/** What was paid; the page formats it in the reader's language. */
+	price: number | null;
+	/** The currency code, e.g. "HUF"; null when none was noted. */
+	currency: string | null;
 	/** Nothing at all is told about the purchase. */
 	empty: boolean;
 }
@@ -219,12 +221,16 @@ export function toCopyProvenance(
 	const purchase = item.purchase ?? null;
 	const date = purchase?.date || null;
 	const place = purchase?.place || null;
-	const price =
-		purchase?.price != null
-			? formatPrice(purchase.price, purchase.currency)
-			: null;
+	const price = purchase?.price ?? null;
+	const currency = price !== null ? purchase?.currency || null : null;
 
-	return { date, place, price, empty: !date && !place && !price };
+	return {
+		date,
+		place,
+		price,
+		currency,
+		empty: !date && !place && price === null,
+	};
 }
 
 export function toCopyCondition(item: CollectionItemEntity): CopyConditionView {
@@ -265,17 +271,4 @@ export function toCopyTracks(
 		duration: track.duration,
 		exclusive: !!releaseUid && track.releaseUid === releaseUid,
 	}));
-}
-
-/**
- * The price as it was paid. The currency is shown as the code rather than a
- * symbol: a collection crosses borders, and "4 500 HUF" cannot be mistaken
- * for anything else the way a bare number could.
- */
-function formatPrice(price: number, currency: string | null): string {
-	const amount = new Intl.NumberFormat(undefined, {
-		maximumFractionDigits: 2,
-	}).format(price);
-
-	return currency ? `${amount} ${currency}` : amount;
 }

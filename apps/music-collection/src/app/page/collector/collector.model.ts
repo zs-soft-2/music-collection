@@ -1,6 +1,8 @@
 import { MediaEnum } from '@music-collection/common/api';
 import { MediaFormat } from '@music-collection/ui/music-view';
 
+import type { Place } from '../../data/user-location';
+
 /**
  * The public page of one collector, as this page draws it.
  *
@@ -17,7 +19,8 @@ export interface CollectorHeroView {
 	/** Stands in for a missing picture. */
 	initial: string;
 	/** "Budapest, Hungary", or just the country — whatever was shared. */
-	place: string | null;
+	/** Put into words on the page (`mcPlace`), in the reader's language. */
+	place: Place | null;
 	/** Epoch ms of the snapshot; the page says how long ago that was. */
 	updatedAt: number | null;
 }

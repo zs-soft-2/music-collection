@@ -2,7 +2,6 @@ import { map, of, pipe, switchMap, tap } from 'rxjs';
 
 import { inject } from '@angular/core';
 import { AuthenticationStateService } from '@music-collection/api';
-import { LanguageService } from '@music-collection/core/i18n';
 import { tapResponse } from '@ngrx/operators';
 import { computed } from '@angular/core';
 import {
@@ -80,8 +79,7 @@ export const CollectorPageStore = signalStore(
 		(
 			store,
 			profiles = inject(CollectorProfileEffect),
-			authentication = inject(AuthenticationStateService),
-			language = inject(LanguageService)
+			authentication = inject(AuthenticationStateService)
 		) => ({
 			/**
 			 * The page of the collector the address names.
@@ -102,12 +100,7 @@ export const CollectorPageStore = signalStore(
 									.pipe(
 										switchMap((profile) =>
 											profile
-												? of(
-														toCollectorView(
-															profile,
-															language.locale()
-														)
-													)
+												? of(toCollectorView(profile))
 												: profiles
 														.card$(uid)
 														.pipe(
