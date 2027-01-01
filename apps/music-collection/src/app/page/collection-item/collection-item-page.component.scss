@@ -1,6 +1,8 @@
 .page {
 	max-width: 68rem;
-	padding: 0 1rem 4rem;
+	/* Felül ugyanannyi hely, mint az album- és előadólapon: a morzsamenü
+	   különben a felső sávhoz tapad. */
+	padding: clamp(1rem, 2vw, 1.5rem) 1rem 4rem;
 	margin: 0 auto;
 }
 
@@ -345,6 +347,17 @@
 	.cover {
 		width: 8rem;
 		height: 8rem;
+	}
+
+	/* Telefonon a cím és a gombjai nem férnek egy sorba: a gombok a cím alá
+	   kerülnek, ahelyett hogy a címet két sorba törnék. */
+	.section-head {
+		flex-wrap: wrap;
+		row-gap: 0;
+	}
+
+	.section-head .section-actions {
+		margin-bottom: 0.75rem;
 	}
 }
 

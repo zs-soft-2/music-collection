@@ -34,18 +34,24 @@
 	gap: 0.35rem;
 }
 
+/* A fejléc a többi lapéval egyezik (napi kérdés, gyűjtemény): színes
+   felülcím, display-betűs cím. */
 .eyebrow {
 	margin: 0;
-	font-size: 0.72rem;
+	font-size: 0.75rem;
 	font-weight: 700;
-	letter-spacing: 0.16em;
+	letter-spacing: 0.2em;
 	text-transform: uppercase;
-	color: var(--mc-text-muted);
+	color: var(--mc-primary);
 }
 
 h1 {
 	margin: 0;
-	font-size: 1.75rem;
+	font-family: var(--mc-font-display);
+	font-size: clamp(2.5rem, 6vw, 4rem);
+	font-weight: 400;
+	line-height: 1;
+	letter-spacing: 0.02em;
 	color: var(--mc-text);
 }
 
@@ -367,5 +373,14 @@ h2 {
 @keyframes station-pulse {
 	50% {
 		opacity: 0.25;
+	}
+}
+
+/* Telefonon a sorrend-kártya a szöveg alá kerül: a jobbra tolt, keskeny
+   kártya ott csak egy furcsa behúzás volt. */
+@media (max-width: 720px) {
+	.order {
+		max-width: none;
+		margin-left: 0;
 	}
 }

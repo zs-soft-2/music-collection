@@ -444,7 +444,16 @@ button.option {
 
 	.field {
 		flex: 1 1 8rem;
+		/* Az input saját szélessége nélkül is összemehet: különben telefonon
+		   is egymás alá törnek, és a gap meg a margin-top összeadódik. */
+		min-width: 0;
 		max-width: 12rem;
+
+		input {
+			width: 100%;
+			min-width: 0;
+			box-sizing: border-box;
+		}
 	}
 }
 
