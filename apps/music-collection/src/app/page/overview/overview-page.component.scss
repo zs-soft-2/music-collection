@@ -157,7 +157,9 @@ h1 {
 	display: grid;
 	grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
 	gap: 1rem;
-	margin-top: 1rem;
+	/* A PrimeFlex globális .grid osztálya -0.5rem oldalmargót ad: a panelek
+	   különben szélesebbek a fenti kártyáknál. */
+	margin: 1rem 0 0;
 }
 
 .panel {
@@ -355,6 +357,16 @@ h1 {
 
 	.kpi-value {
 		font-size: 1.75rem;
+	}
+
+	.panel {
+		padding: 1rem;
+	}
+
+	/* Egy hasábban minden érkezés egy egész képernyőnyi borító lenne. */
+	.arrivals {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 0.75rem;
 	}
 
 	.progress {

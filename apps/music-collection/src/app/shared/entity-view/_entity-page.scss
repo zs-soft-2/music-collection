@@ -13,7 +13,9 @@
 
 	.page {
 		max-width: 62rem;
-		padding: 0 1rem 4rem;
+		/* Felül ugyanannyi hely, mint az album- és előadólapon: a morzsamenü
+		   különben a felső sávhoz tapad. */
+		padding: clamp(1rem, 2vw, 1.5rem) 1rem 4rem;
 		margin: 0 auto;
 	}
 
