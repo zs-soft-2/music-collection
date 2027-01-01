@@ -123,6 +123,15 @@ interface Box {
 			box-shadow: 0 0.75rem 2rem rgb(0 0 0 / 45%);
 		}
 
+		/* Telefonon kép a képben: a teljes szélességű ablak a képernyő
+		   harmadát eltakarta a lap fölött. */
+		@media (max-width: 720px) {
+			.dock.floating {
+				right: 0.75rem;
+				width: min(15rem, calc(100vw - 1.5rem));
+			}
+		}
+
 		/* Over the full-screen player's place for the video. */
 		.dock.staged {
 			position: fixed;
