@@ -46,6 +46,40 @@ export const stamp = (data) => ({
 
 export const featureKeyOf = (ref) => ref.parent.id;
 
+/** Firestore takes at most 500 writes in one batch. */
+const SERVER_ONLY_BATCH = 400;
+
+/**
+ * Writes a field only the server reads, WITHOUT a stamp: no `updatedAt`, and
+ * the `sync/catalog` version does not move. The one exception to `stamp` and
+ * `touchCatalog` (#156, ADR-008), the twin of `writeServerOnlyFields` in
+ * apps/functions/src/catalog-sync.ts.
+ *
+ * `genreSlugs` is such a field: the Firestore rules and the admin lists that
+ * page from the server read it, the client cache does not. Stamped, every
+ * client would download the documents again — after a backfill, the whole
+ * catalog, which is exactly what #155 is there to prevent.
+ *
+ * `updates` is `[{ ref, data }]`; `onProgress(written, total)` after each batch.
+ */
+export async function writeServerOnlyFields(db, updates, onProgress) {
+	for (let from = 0; from < updates.length; from += SERVER_ONLY_BATCH) {
+		const batch = db.batch();
+
+		updates
+			.slice(from, from + SERVER_ONLY_BATCH)
+			.forEach(({ ref, data }) => batch.update(ref, data));
+
+		await batch.commit();
+		onProgress?.(
+			Math.min(from + SERVER_ONLY_BATCH, updates.length),
+			updates.length
+		);
+	}
+
+	return updates.length;
+}
+
 export function tombstone(db, ref) {
 	return {
 		ref: db
