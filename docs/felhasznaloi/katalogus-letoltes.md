@@ -3,7 +3,7 @@
 **Azonosító-előtag:** CATALOG
 **Technikai:** [katalógus-letöltés architektúra](../technikai/architektura/katalogus-letoltes.md), [ADR-008](../technikai/adr/ADR-008-katalogus-soha-nem-egyben.md)
 **UX:** [web katalógus-letöltés](../ux/web/katalogus-letoltes.md)
-**Ticket:** #155 (doksi)
+**Ticket:** #155 (doksi); feature-ticketek: #156–#160
 
 ## Felhasználói leírás
 
@@ -35,6 +35,7 @@ műfajhoz. Ami ezen kívül esik, azt az app név vagy azonosító szerint, egye
 
 **Felület:** mindkettő
 **Technikai:** [hatókörök](../technikai/architektura/katalogus-letoltes.md#hatókörök)
+**Ticket:** #158
 
 ### REQ-CATALOG-002: Hiányzó bundle-nél nincs visszaesés
 
@@ -45,6 +46,7 @@ kap (REQ-CATALOG-017).
 
 **Felület:** mindkettő
 **Technikai:** [visszaesés](../technikai/architektura/katalogus-letoltes.md#visszaesés-helyett-egyenkénti-lekérés)
+**Ticket:** #158
 
 ### REQ-CATALOG-003: Vendég és műfaj nélküli gyűjtő: a kirakat
 
@@ -52,6 +54,7 @@ A vendég és a műfajt még nem választott gyűjtő a kirakatot kapja, ahogy m
 a műfaj-választó áll (#63), mögötte a kirakaton túl semmi nem töltődik le.
 
 **Felület:** mindkettő
+**Ticket:** #158
 
 ### REQ-CATALOG-004: Gyűjtő: csak a műfajai
 
@@ -59,6 +62,7 @@ A műfajt választott gyűjtő csak a választott (legfeljebb két) műfaj bundl
 miatt egy hiányzó műfaj-bundle sem húzza le a teljes katalógust.
 
 **Felület:** mindkettő
+**Ticket:** #158
 
 ### REQ-CATALOG-005: A kiadás a műfaj-bundle-be kerül
 
@@ -66,6 +70,7 @@ A kiadás (release) az albuma műfaját kapja, és a műfaj-bundle része lesz. 
 
 **Felület:** mindkettő
 **Technikai:** [adatmodell](../technikai/architektura/katalogus-letoltes.md#adatmodell)
+**Ticket:** #156, #158
 
 ### REQ-CATALOG-006: A kis entitások teljesek maradnak
 
@@ -73,6 +78,7 @@ A kiadó (label), a collection-definíció (music-collection), a taxonómiák (m
 helyszín továbbra is teljesen töltődnek le. Ezek kicsik, és több műfajon átívelnek.
 
 **Felület:** mindkettő
+**Ticket:** #158
 
 ### REQ-CATALOG-007: A teljes jogú admin is műfajokban dolgozik
 
@@ -83,6 +89,7 @@ admin listák (REQ-CATALOG-008) ettől függetlenül működnek.
 
 **Felület:** web
 **UX:** [munkaterület](../ux/web/katalogus-letoltes.md#munkaterület-az-adminnak)
+**Ticket:** #158
 
 ### REQ-CATALOG-008: Az admin listák a szerverről, lapozva töltenek
 
@@ -93,6 +100,7 @@ oldalnyit (50 sort) tölt le, és a következő oldalt csak kérésre.
 **Felület:** web
 **UX:** [lapozott admin lista](../ux/web/katalogus-letoltes.md#lapozott-admin-lista)
 **Technikai:** [lapozott lekérdezés](../technikai/architektura/katalogus-letoltes.md#lapozott-admin-listák)
+**Ticket:** #157
 
 ### REQ-CATALOG-009: Az admin vezérlőpult számai a szerverről jönnek
 
@@ -100,6 +108,7 @@ A vezérlőpult darabszámai és statisztikái (albumok, előadók, számok, tag
 nem a teljes lista letöltéséből.
 
 **Felület:** web
+**Ticket:** #157
 
 ### REQ-CATALOG-010: A kapcsolatháló a hatókörön belül marad
 
@@ -107,6 +116,7 @@ A kapcsolatháló a letöltött műfajok előadóiból és tagságaiból épül.
 háló egy zenészen át odavezet, és akkor azt az egy előadót kéri le az app.
 
 **Felület:** web
+**Ticket:** #158
 
 ### REQ-CATALOG-011: A release-kérések elbírálása azonosító szerint tölt
 
@@ -114,6 +124,7 @@ A release-kérések admin lapja csak azokat a kiadásokat és albumokat kéri le
 hivatkoznak, nem a teljes kiadás-listát.
 
 **Felület:** web
+**Ticket:** #157
 
 ### REQ-CATALOG-012: A collection-szerkesztő választói szerverről keresnek
 
@@ -121,6 +132,7 @@ A collection-szerkesztő előadó- és zenész-választója gépelésre a szerve
 listából szűr.
 
 **Felület:** web
+**Ticket:** #157
 
 ### REQ-CATALOG-013: Műfajhoz kötött szerepkör
 
@@ -129,6 +141,7 @@ nem üres, a szerepkör katalógus-jogai (létrehozás, szerkesztés, törlés) 
 
 **Felület:** web
 **Technikai:** [jogosultság](../technikai/architektura/katalogus-letoltes.md#jogosultság)
+**Ticket:** #160
 
 ### REQ-CATALOG-014: A műfaj-admin csak a saját műfajában ír
 
@@ -138,6 +151,7 @@ csak olvasásra mutat neki.
 
 **Felület:** web
 **Technikai:** [szabályok](../technikai/architektura/katalogus-letoltes.md#szabályok)
+**Ticket:** #156, #160
 
 ### REQ-CATALOG-015: A műfaj-admin alapból a saját műfajait tölti le
 
@@ -145,6 +159,7 @@ A műfaj-admin letöltési hatókörét a szerepköre műfajai és a profilban g
 A szerepkör műfajai a választóban zárt címkék, nem vehetők le; a profilban legfeljebb két további műfajt választhat.
 
 **Felület:** web
+**Ticket:** #160
 
 ### REQ-CATALOG-016: Műfajlista a szerepkör-szerkesztőben
 
@@ -153,6 +168,7 @@ melyik szerepkör melyik műfajokra szól.
 
 **Felület:** web
 **UX:** [szerepkör-szerkesztő](../ux/web/katalogus-letoltes.md#szerepkör-szerkesztő-műfajlistával)
+**Ticket:** #160
 
 ### REQ-CATALOG-017: A bundle admin lap figyelmeztet a hiányzó bundle-re
 
@@ -161,6 +177,7 @@ bundle-je régebbi a műfaj legutóbbi változásánál, és felajánlja az újr
 
 **Felület:** web
 **UX:** [bundle figyelmeztetés](../ux/web/katalogus-letoltes.md#bundle-admin-figyelmeztetés)
+**Ticket:** #159
 
 ### REQ-CATALOG-018: A műfaj-admin eléri az admin felületet
 
@@ -168,6 +185,7 @@ A műfaj-admin az admin felületen a katalógus lapjait (előadó, album, kiadá
 műfajaira szűrnek. A felhasználó- és szerepkör-kezelés, valamint a kiadó csak a teljes jogú adminé.
 
 **Felület:** web
+**Ticket:** #160
 
 ### REQ-CATALOG-019: A több műfajú entitások szerkesztése
 
@@ -176,6 +194,7 @@ zenész műfajai a zenekarai műfajai). Kiadót csak a műfajkorlát nélküli a
 
 **Felület:** web
 **Technikai:** [jogosultság](../technikai/architektura/katalogus-letoltes.md#jogosultság)
+**Ticket:** #156, #160
 
 ### REQ-CATALOG-020: A műfaj-admin a saját műfajában bírál és épít bundle-t
 
@@ -184,6 +203,7 @@ lapon. Collection-t nem definiálhat, mert a collection több műfajon átívelh
 
 **Felület:** web
 **Technikai:** [jogosultság](../technikai/architektura/katalogus-letoltes.md#jogosultság)
+**Ticket:** #160
 
 ## Nem része
 
