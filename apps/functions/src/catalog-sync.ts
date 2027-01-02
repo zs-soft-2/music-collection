@@ -77,6 +77,46 @@ export function searchParameters(name: string): string[] {
 	return prefixes;
 }
 
+/** Egy szerveroldali mező írása: melyik dokumentum, mit kap. */
+export interface ServerOnlyUpdate {
+	reference: DocumentReference;
+	data: Record<string, unknown>;
+}
+
+/** Ennyi írás megy egy batch-be (a Firestore korlátja 500). */
+const SERVER_ONLY_BATCH = 400;
+
+/**
+ * Csak a szerver által olvasott mező írása, bélyeg NÉLKÜL: nincs `updatedAt`,
+ * és a `sync/catalog` verziója sem mozdul. Ez az egyetlen kivétel a
+ * `stamp`/`touchCatalog` szabály alól (#156, ADR-008).
+ *
+ * A `genreSlugs` ilyen mező: a Firestore-szabály és a szerverről lapozó admin
+ * listák olvassák, a kliens-cache nem. Bélyeggel minden kliens újra letöltené
+ * az érintett dokumentumokat — egy műfajváltásnál egy album minden számát,
+ * a visszatöltés után az egész katalógust, pont amit a #155 el akar kerülni.
+ * A kliens-cache-ben a mező ezért elavult lehet; olvasni ott nem szabad.
+ */
+export async function writeServerOnlyFields(
+	database: Firestore,
+	updates: ServerOnlyUpdate[]
+): Promise<number> {
+	for (let start = 0; start < updates.length; start += SERVER_ONLY_BATCH) {
+		const batch = database.batch();
+
+		for (const { reference, data } of updates.slice(
+			start,
+			start + SERVER_ONLY_BATCH
+		)) {
+			batch.update(reference, data);
+		}
+
+		await batch.commit();
+	}
+
+	return updates.length;
+}
+
 /** Beágyazáshoz: a szinkron-mezőt nem visszük át a másik dokumentumba. */
 export function withoutUpdatedAt<T extends Record<string, unknown>>(
 	data: T

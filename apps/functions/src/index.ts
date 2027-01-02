@@ -30,6 +30,14 @@ export {
 } from './permissions.functions';
 export { syncAlbumRating } from './album-rating.functions';
 export {
+	genreSlugsOnAlbumWrite,
+	genreSlugsOnArtistWrite,
+	genreSlugsOnContributionWrite,
+	genreSlugsOnMembershipWrite,
+	genreSlugsOnReleaseWrite,
+	genreSlugsOnTrackWrite,
+} from './genre-slugs.functions';
+export {
 	discogsArtistProfile,
 	discogsLabelProfile,
 	discogsLabelSearch,

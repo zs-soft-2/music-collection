@@ -90,6 +90,12 @@ A hatókör-kulcs ezentúl mindig egy bundle-halmazt jelöl. A `''` kulcs (minde
     - a zenészét a tagság és a közreműködés írása frissíti.
     - A meglévő adatot egy visszatöltő script (`tools/sync/backfill-genre-slugs.mjs`) tölti fel, a szokásos dry run →
       `--confirm` menettel.
+    - **Bélyeg nélkül ír** (`writeServerOnlyFields`, a functionsben és a `tools/sync/catalog-sync.mjs`-ben is). Ez az
+      egyetlen kivétel a `FirestoreSyncService` / bélyeg szabály alól: a mező csak a szabályoknak és a szerveroldali
+      lapozott listáknak kell, a kliens gyorsítótára nem olvassa. Bélyeggel a visszatöltés a teljes katalógust
+      újraküldené minden kliensnek, a trigger pedig minden műfajváltásnál a gyerekek egész fáját.
+    - A trigger csak akkor számol, ha a dokumentum új, ha hiányzik róla a `genreSlugs`, vagy ha a bemenete (műfaj,
+      szülő-hivatkozás) megváltozott. A saját írása így nem indít újabb kört.
 - **A release a műfaj-bundle-be kerül:** `GENRE_SCOPED_FEATURES` += `release`. A `build-genre-bundles.mjs` és a
   `rebuildGenreBundle` a release-t az albuma szerint sorolja be.
 - **Szerepkör:** `role/{id}.genres?: string[]` (slugok). Üres vagy hiányzó érték: minden műfaj.
@@ -115,6 +121,9 @@ Admin lista (komponens)
 - **Indexek:** összetett index kell
     - a `genreSlugs` (array-contains) + `name` (asc) párra;
     - a `searchParameters` (array-contains) + `name` párra.
+
+    Az album és a release beágyazott kollekció, ezért az indexük `COLLECTION_GROUP`; az artist, a musician és a label
+    gyökér-kollekció, azoké `COLLECTION`.
 
     A kettő együtt nem használható, mert egy lekérdezésben csak egy `array-contains` lehet. Kereséskor a műfaj-szűrő a
     kliens oldalon szűr, az oldal méretén belül.

@@ -1,5 +1,132 @@
 {
-	"indexes": [],
+	"indexes": [
+		{
+			"collectionGroup": "artist",
+			"queryScope": "COLLECTION",
+			"fields": [
+				{
+					"fieldPath": "genreSlugs",
+					"arrayConfig": "CONTAINS"
+				},
+				{
+					"fieldPath": "name",
+					"order": "ASCENDING"
+				}
+			]
+		},
+		{
+			"collectionGroup": "artist",
+			"queryScope": "COLLECTION",
+			"fields": [
+				{
+					"fieldPath": "searchParameters",
+					"arrayConfig": "CONTAINS"
+				},
+				{
+					"fieldPath": "name",
+					"order": "ASCENDING"
+				}
+			]
+		},
+		{
+			"collectionGroup": "album",
+			"queryScope": "COLLECTION_GROUP",
+			"fields": [
+				{
+					"fieldPath": "genreSlugs",
+					"arrayConfig": "CONTAINS"
+				},
+				{
+					"fieldPath": "name",
+					"order": "ASCENDING"
+				}
+			]
+		},
+		{
+			"collectionGroup": "album",
+			"queryScope": "COLLECTION_GROUP",
+			"fields": [
+				{
+					"fieldPath": "searchParameters",
+					"arrayConfig": "CONTAINS"
+				},
+				{
+					"fieldPath": "name",
+					"order": "ASCENDING"
+				}
+			]
+		},
+		{
+			"collectionGroup": "release",
+			"queryScope": "COLLECTION_GROUP",
+			"fields": [
+				{
+					"fieldPath": "genreSlugs",
+					"arrayConfig": "CONTAINS"
+				},
+				{
+					"fieldPath": "name",
+					"order": "ASCENDING"
+				}
+			]
+		},
+		{
+			"collectionGroup": "release",
+			"queryScope": "COLLECTION_GROUP",
+			"fields": [
+				{
+					"fieldPath": "searchParameters",
+					"arrayConfig": "CONTAINS"
+				},
+				{
+					"fieldPath": "name",
+					"order": "ASCENDING"
+				}
+			]
+		},
+		{
+			"collectionGroup": "musician",
+			"queryScope": "COLLECTION",
+			"fields": [
+				{
+					"fieldPath": "genreSlugs",
+					"arrayConfig": "CONTAINS"
+				},
+				{
+					"fieldPath": "name",
+					"order": "ASCENDING"
+				}
+			]
+		},
+		{
+			"collectionGroup": "musician",
+			"queryScope": "COLLECTION",
+			"fields": [
+				{
+					"fieldPath": "searchParameters",
+					"arrayConfig": "CONTAINS"
+				},
+				{
+					"fieldPath": "name",
+					"order": "ASCENDING"
+				}
+			]
+		},
+		{
+			"collectionGroup": "label",
+			"queryScope": "COLLECTION",
+			"fields": [
+				{
+					"fieldPath": "searchParameters",
+					"arrayConfig": "CONTAINS"
+				},
+				{
+					"fieldPath": "name",
+					"order": "ASCENDING"
+				}
+			]
+		}
+	],
 	"fieldOverrides": [
 		{
 			"collectionGroup": "album",

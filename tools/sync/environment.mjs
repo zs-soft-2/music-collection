@@ -12,6 +12,9 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const ENVIRONMENTS = {
 	dev: 'environment.ts',
 	prod: 'environment.prod.ts',
+	// The local emulators (`firebase.e2e.json`, demo project). Only with the
+	// emulator hosts set: without them the Admin SDK would go to Google.
+	emulator: 'environment.emulator.ts',
 };
 
 /** The `--env` option, for the scripts' `parseArgs`. */
@@ -20,6 +23,12 @@ export const ENV_OPTION = { type: 'string', default: 'dev' };
 /** `{ projectId, storageBucket, apiKey }` of the environment, dev by default. */
 export async function readEnvironment(env = 'dev') {
 	const file = ENVIRONMENTS[env];
+
+	if (env === 'emulator' && !process.env.FIRESTORE_EMULATOR_HOST) {
+		throw new Error(
+			'--env emulator needs FIRESTORE_EMULATOR_HOST (and FIREBASE_STORAGE_EMULATOR_HOST) set'
+		);
+	}
 
 	if (!file) {
 		throw new Error(
